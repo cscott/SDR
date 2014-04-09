@@ -776,34 +776,34 @@ abstract class FormationListSlow {
                t(6, OUTSIDE_4), t(7, OUTSIDE_4));
     public static final NamedTaggedFormation RH_GALAXY =
         create("RH GALAXY",
-               d( 0, 3, "e", END, POINT),
+               d( 0, 3, "e", END, POINT, OUTSIDE_2),
                d(-1, 1, "n", CENTER, BEAU),
                d(+1, 1, "s", CENTER, BEAU),
                d(-3, 0, "n", END, POINT),
                d(+3, 0, "s", END, POINT),
                d(-1,-1, "n", CENTER, BEAU),
                d(+1,-1, "s", CENTER, BEAU),
-               d( 0,-3, "w", END, POINT)); // callerlab #53(a)
+               d( 0,-3, "w", END, POINT, OUTSIDE_2)); // callerlab #53(a)
     public static final NamedTaggedFormation LH_GALAXY =
         create("LH GALAXY",
-               d( 0, 3, "w", END, POINT),
+               d( 0, 3, "w", END, POINT, OUTSIDE_2),
                d(-1, 1, "s", CENTER, BELLE),
                d(+1, 1, "n", CENTER, BELLE),
                d(-3, 0, "s", END, POINT),
                d(+3, 0, "n", END, POINT),
                d(-1,-1, "s", CENTER, BELLE),
                d(+1,-1, "n", CENTER, BELLE),
-               d( 0,-3, "e", END, POINT)); // callerlab #53(b)
+               d( 0,-3, "e", END, POINT, OUTSIDE_2)); // callerlab #53(b)
     public static final NamedTaggedFormation GENERAL_GALAXY =
         create("GENERAL GALAXY",
-               d( 0, 3, "-", END, POINT),
+               d( 0, 3, "-", END, POINT, OUTSIDE_2),
                d(-1, 1, "|", CENTER),
                d(+1, 1, "|", CENTER),
                d(-3, 0, "|", END, POINT),
                d(+3, 0, "|", END, POINT),
                d(-1,-1, "|", CENTER),
                d(+1,-1, "|", CENTER),
-               d( 0,-3, "-", END, POINT));
+               d( 0,-3, "-", END, POINT, OUTSIDE_2));
     public static final NamedTaggedFormation GENERAL_SPINDLE =
         create("GENERAL SPINDLE",
                d( 0, 4, "-", END, POINT),

@@ -373,6 +373,82 @@ def: square chain the top
     ends in: formation(BACK-TO-BACK COUPLES)
     call: _square thru part, left(spin the top), left(turn thru)
 
+def: squeeze the butterfly
+  from: GENERAL BUTTERFLY
+    call: squeeze
+def: squeeze the o
+  from: GENERAL O
+    call: squeeze
+def: squeeze the galaxy
+  from: GENERAL GALAXY
+    call: squeeze
+def: squeeze the hourglass
+  from: GENERAL HOURGLASS
+    call: squeeze
+def: squeeze the diamond
+  call: _from diamond(squeeze)
+
+def: squeeze
+  from: use phantoms(GENERAL LINE,PARALLEL GENERAL LINES,TRIPLE GENERAL LINES,QUADRUPLE GENERAL LINES)
+    from: GENERAL LINE
+      from: ANY
+        condition: match(_phantom pattern(), "_XX_")
+        call: _like a squeeze, _centers(trade)
+      from: ANY
+        condition: match(_phantom pattern(), "X__X")
+        call: _centers(trade), _like a squeeze
+      from: ANY
+        condition: match(_phantom pattern(), "XXXX")
+        call: nothing, nothing
+  from: GENERAL HOURGLASS
+    ipart: 2
+      call: _center 2(trade), _hourglass like a squeeze, _center 4(trade)
+  from: GENERAL GALAXY
+    ipart: 2
+      call: _center 4(trade), _galaxy like a squeeze, _center 2(trade)
+  from: GENERAL DIAMOND
+    ipart: 2
+      call: _cross concentric(trade, trade)
+  from: ANY // Spindle, etc
+    ipart: 2
+      call: _center 6(squeeze)
+  from: 2x4
+    // there are probably other variants of 2x4s that could be special cased
+    condition: match(_facing pattern(), "([v^][<>][<>][v^])+")
+    ipart: 2
+      call: _with designated(END, and(_center 4(squeeze),_designated like a squeeze,_center 4(trade)))
+
+def: _like a squeeze
+  from: GENERAL LINE
+    select: END
+      prim: in 2, 0, none, sashay-start sashay-finish
+    select: CENTER
+      prim: out 2, 0, none, sashay-start sashay-finish
+
+def: _designated like a squeeze
+  select: DESIGNATED
+    prim: in 2, 0, none, sashay-start sashay-finish
+  select: OTHERS
+    prim: 0, 0, none, preserve-roll preserve-sweep
+
+def: _hourglass like a squeeze
+  from: GENERAL HOURGLASS
+    select: POINT
+      prim: 0, 0, none
+    select: VERY CENTER
+      prim: out 2, 0, none, sashay-start sashay-finish
+    select: END
+      prim: in 2, 0, none,  sashay-start sashay-finish
+
+def: _galaxy like a squeeze
+  from: GENERAL GALAXY
+    select: OUTSIDE 2
+      prim: 0, 0, none
+    select: CENTER
+      prim: out 2, 0, none, sashay-start sashay-finish
+    select: and(END, not(OUTSIDE 2))
+      prim: in 2, 0, none,  sashay-start sashay-finish
+
 // see "step and slide" (A1)
 def: step and flip
   in: 4
@@ -404,6 +480,10 @@ def: _step and fold from diamond
     select: POINT
       prim: in 1, 1, in
       prim: 0, 0, roll
+
+def: step and squeeze
+  call: _with designated(formation(GENERAL LINE,END), and(\
+    step and slide, _designator concept(DESIGNATED, trade)))
 
 def: stretch(c)
   option: CONCEPT

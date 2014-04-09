@@ -3540,26 +3540,26 @@ abstract class FormationListFast {
       *  |
       *  |       3B<
       *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
-      *  [POINT, END]
+      *  [POINT, END, OUTSIDE_2]
       *  [BEAU, CENTER]
       *  [BEAU, CENTER]
       *  [POINT, END]
       *  [POINT, END]
       *  [BEAU, CENTER]
       *  [BEAU, CENTER]
-      *  [POINT, END]
+      *  [POINT, END, OUTSIDE_2]
       */
     public static final NamedTaggedFormation RH_GALAXY =
         new NamedTaggedFormation("RH GALAXY",
             null,
-            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(3), ExactRotation.EAST), Tag.POINT, Tag.END),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(3), ExactRotation.EAST), Tag.POINT, Tag.END, Tag.OUTSIDE_2),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(1), ExactRotation.NORTH), Tag.BEAU, Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(1), ExactRotation.SOUTH), Tag.BEAU, Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-3), Fraction.valueOf(0), ExactRotation.NORTH), Tag.POINT, Tag.END),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(3), Fraction.valueOf(0), ExactRotation.SOUTH), Tag.POINT, Tag.END),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-1), ExactRotation.NORTH), Tag.BEAU, Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-1), ExactRotation.SOUTH), Tag.BEAU, Tag.CENTER),
-            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), ExactRotation.WEST), Tag.POINT, Tag.END));
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), ExactRotation.WEST), Tag.POINT, Tag.END, Tag.OUTSIDE_2));
 
     /** LH GALAXY formation.
       * @doc.test
@@ -3572,26 +3572,26 @@ abstract class FormationListFast {
       *  |
       *  |       3B>
       *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
-      *  [POINT, END]
+      *  [POINT, END, OUTSIDE_2]
       *  [BELLE, CENTER]
       *  [BELLE, CENTER]
       *  [POINT, END]
       *  [POINT, END]
       *  [BELLE, CENTER]
       *  [BELLE, CENTER]
-      *  [POINT, END]
+      *  [POINT, END, OUTSIDE_2]
       */
     public static final NamedTaggedFormation LH_GALAXY =
         new NamedTaggedFormation("LH GALAXY",
             null,
-            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(3), ExactRotation.WEST), Tag.POINT, Tag.END),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(3), ExactRotation.WEST), Tag.POINT, Tag.END, Tag.OUTSIDE_2),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(1), ExactRotation.SOUTH), Tag.BELLE, Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(1), ExactRotation.NORTH), Tag.BELLE, Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-3), Fraction.valueOf(0), ExactRotation.SOUTH), Tag.POINT, Tag.END),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(3), Fraction.valueOf(0), ExactRotation.NORTH), Tag.POINT, Tag.END),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-1), ExactRotation.SOUTH), Tag.BELLE, Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-1), ExactRotation.NORTH), Tag.BELLE, Tag.CENTER),
-            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), ExactRotation.EAST), Tag.POINT, Tag.END));
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), ExactRotation.EAST), Tag.POINT, Tag.END, Tag.OUTSIDE_2));
 
     /** GENERAL GALAXY formation.
       * @doc.test
@@ -3604,26 +3604,26 @@ abstract class FormationListFast {
       *  |
       *  |       -
       *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
-      *  [POINT, END]
+      *  [POINT, END, OUTSIDE_2]
       *  [CENTER]
       *  [CENTER]
       *  [POINT, END]
       *  [POINT, END]
       *  [CENTER]
       *  [CENTER]
-      *  [POINT, END]
+      *  [POINT, END, OUTSIDE_2]
       */
     public static final NamedTaggedFormation GENERAL_GALAXY =
         new NamedTaggedFormation("GENERAL GALAXY",
             null,
-            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(3), Rotation.fromAbsoluteString("-")), Tag.POINT, Tag.END),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(3), Rotation.fromAbsoluteString("-")), Tag.POINT, Tag.END, Tag.OUTSIDE_2),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(1), Rotation.fromAbsoluteString("|")), Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(1), Rotation.fromAbsoluteString("|")), Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-3), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.POINT, Tag.END),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(3), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.POINT, Tag.END),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|")), Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|")), Tag.CENTER),
-            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), Rotation.fromAbsoluteString("-")), Tag.POINT, Tag.END));
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), Rotation.fromAbsoluteString("-")), Tag.POINT, Tag.END, Tag.OUTSIDE_2));
 
     /** GENERAL SPINDLE formation.
       * @doc.test
