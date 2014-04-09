@@ -458,7 +458,7 @@ public abstract class C1List {
                     nx = nx.add((p.x.compareTo(Fraction.ZERO) < 0 ?
                                  centerBounds.ll : centerBounds.ur).x);
                 }
-                location.put(d, p.relocate(nx, ny, p.facing));
+                location.put(d, p.relocatePreservingRot8(nx, ny));
             }
             return new Formation(location);
         }
@@ -525,7 +525,7 @@ public abstract class C1List {
                                        Box inside, Box nominal, Box actual) {
             Point pt = expandO(p.toPoint(),
                                inside, nominal, actual);
-            return p.relocate(pt.x, pt.y, p.facing);
+            return p.relocatePreservingRot8(pt.x, pt.y);
         }
         public static Formation expandO(Formation f, Box nominal, Box actual) {
             Map<Dancer,Position> m = new HashMap<>

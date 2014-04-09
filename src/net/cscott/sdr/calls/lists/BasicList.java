@@ -476,8 +476,8 @@ public abstract class BasicList {
                         tP = fP.relocate(tP.x, tP.y, fP.facing);
                         // some dancers need to have facing dir turn the corner
                         if (rCorner[i])
-                            tP = tP.relocate
-                              (tP.x, tP.y, tP.facing.add(Fraction.ONE_QUARTER));
+                            tP = tP.relocatePreservingRot8
+                              (tP.facing.add(Fraction.ONE_QUARTER));
                         // rotate whole formation 1/8
                         tP = tP.rotateAroundOrigin(mR);
                         // make a dancer path

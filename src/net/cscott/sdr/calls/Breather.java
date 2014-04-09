@@ -442,7 +442,7 @@ public class Breather {
      */
     public static Formation breathe(Formation f) {
         // special case for 1/8-off formations
-        if (isOneEighthRotated(f)) {
+        if (f.isOneEighthRotated()) {
             Formation ff = breathe(f.rotate(ExactRotation.ONE_EIGHTH));
             return ff.rotate(ExactRotation.ONE_EIGHTH.negate());
         }
@@ -456,13 +456,6 @@ public class Breather {
             fpl.add(new FormationPiece(in, out));
         }
         return breathe(fpl);
-    }
-    private static boolean isOneEighthRotated(Formation f) {
-        Rotation E = Rotation.fromAbsoluteString("x");
-        for (Dancer d : f.dancers())
-            if (!E.includes(f.location(d).facing))
-                return false;
-        return true;
     }
     /**
      * Take a set of input formation pieces and substitute the
@@ -679,7 +672,8 @@ public class Breather {
                                     new Point(x.bounds.get(origBounds.ur.x),
                                               y.bounds.get(origBounds.ur.y)));
             Point newCenter = newBounds.center();
-            // translate the output formation to this center.
+            // translate the output formation to this center, keeping
+            // the ROT8 flag of each output dancer
             for (Dancer d: fp.output.dancers()) {
                 Position oldPos = fp.output.location(d);
                 nf.put(d, oldPos.relocate(oldPos.x.add(newCenter.x),
@@ -797,7 +791,7 @@ public class Breather {
         // the facing directions in the meta to 'north'
         for (Dancer d : meta.dancers()) {
             Position p = meta.location(d);
-            meta = meta.move(d, p.relocate(p.x, p.y, ExactRotation.ZERO));
+            meta = meta.move(d, p.relocatePreservingRot8(ExactRotation.ZERO));
         }
         // okay, put the pieces together!
         Formation f = insert(meta, m(p(dd[0],a.output),p(dd[1],b.output)));

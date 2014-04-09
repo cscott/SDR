@@ -366,7 +366,7 @@ public abstract class EvalPrim {
         // sense later
         Rotation fromRot = from.facing;
         if (!fromRot.isExact())
-            from = from.relocate(new ExactRotation(fromRot.amount));
+            from = from.relocatePreservingRot8(new ExactRotation(fromRot.amount));
         // evaluate ROLL/SWEEP modifiers
         Fraction fwdAmt = computeRollSweep
             (prim.y, prim.dirY, from,
@@ -470,6 +470,8 @@ public abstract class EvalPrim {
                      Position.Flag.SWEEP_RIGHT, Position.Flag.SWEEP_LEFT);
         if (prim.flags.contains(Prim.Flag.PASS_LEFT))
             to = to.addFlags(Position.Flag.PASS_LEFT);
+        if (prim.flags.contains(Prim.Flag.ROT8))
+            to = to.addFlags(Position.Flag.ROT8);
 
         // set dancerpath flags
         List<DancerPath.Flag> flags = new ArrayList<>();
@@ -480,7 +482,7 @@ public abstract class EvalPrim {
 
         // restore inexact rotation, if necessary, and sanity-check
         if (!fromRot.isExact()) {
-            to = to.relocate(new Rotation(to.facing.amount, fromRot.modulus));
+            to = to.relocatePreservingRot8(new Rotation(to.facing.amount, fromRot.modulus));
             if ((prim.dirX==Direction.ASIS && !prim.x.equals(Fraction.ZERO)) ||
                 (prim.dirY==Direction.ASIS && !prim.y.equals(Fraction.ZERO)))
                 throw new BadCallException("absolute motion not possible with "+

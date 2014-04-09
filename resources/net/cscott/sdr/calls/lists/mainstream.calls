@@ -177,18 +177,19 @@ def: _cast 1/8
       call: _miniwave cast 1/8
     from: GENERAL LINE
       call: _with designated(END, _designated end cast 1/8)
-// 1/8 casts breathe better on a 1-unit grid, rather than a 2-unit grid
+// 1/8 casts end on 1/8-rotated spots, as Position.rotateAroundOrigin
+// would put them, so they set the rot8 flag
 def: _miniwave cast 1/8
   in: 1
   from: MINIWAVE
-    prim: in 1/2, 1/2, in 1/8
+    prim: 0, 1, in 1/8, rot8
 def: _beau cast 1/8
   in: 1
   from: COUPLE
     select: BEAU // pivot
-      prim: 0, 0, left 1/8
+      prim: 0, 0, left 1/8, rot8
     select: BELLE // pusher
-      prim: -1, 1, left 1/8
+      prim: 0, 2, left 1/8, rot8
 def: _designated end cast 1/8
   in: 1
   from: mixed(RH MINIWAVE, LH MINIWAVE, COUPLE)

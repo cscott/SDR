@@ -106,7 +106,14 @@ public class Prim extends SeqCall {
         /**
          * Heaven help me, someday I might implement "ladies in, men sashay."
          */
-        SKIRT_WORK;
+        SKIRT_WORK,
+        /**
+         * This prim ends in a "1/8 rotated" spot, see
+         * {@link net.cscott.sdr.calls.Position.Flag#ROT8}.
+         * This indicates that the movement ends a factor of sqrt(2) out from
+         * its 'real' position, due to our "squared circle" approximation.
+         */
+        ROT8;
 
         /**
          * Returns true iff the given string names a valid {@link Prim.Flag}.

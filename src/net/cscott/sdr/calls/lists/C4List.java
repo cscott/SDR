@@ -285,7 +285,7 @@ public abstract class C4List {
                         // xxx use the last movement of this particular dancer?
                         Fraction time = nds.lastMovement();
                         // force no roll at end
-                        end = end.setFlags().relocate(start.facing);
+                        end = end.setFlags().relocatePreservingRot8(start.facing);
                         // create & add new dancer path
                         DancerPath dp = new DancerPath(start, end, time, null);
                         ds.add(d, dp);

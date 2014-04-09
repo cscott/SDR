@@ -43,6 +43,14 @@ public class Position implements Comparable<Position> {
         SWEEP_LEFT,
         /** Sweep direction was to the dancer's right. */
         SWEEP_RIGHT,
+        /** Internal "1/8 rotation" flag, to provide reversible rotation
+         *  transformations.  Since we use a "squared circle" approximation,
+         *  when this flag is set it means that distances from the origin
+         *  have been multiplied by sqrt(2) from their "proper" values.
+         *  Another eighth rotation will multiply by another sqrt(2)
+         *  factor---but now this is a rational again, so we can scale down by
+         *  two to restore the proper distances from the origin. */
+        ROT8,
     };
     /** Location. Always non-null. */
     public final Fraction x, y;
@@ -64,7 +72,7 @@ public class Position implements Comparable<Position> {
         this._flags = EnumSet.noneOf(Flag.class);
         this._flags.addAll(Arrays.asList(flags));
         this.flags = Collections.unmodifiableSet(this._flags);
-        // ROLL_RIGHT and ROL
+        // ROLL_RIGHT and ROLL_LEFT
         assert !(this._flags.contains(Flag.ROLL_RIGHT) &&
                  this._flags.contains(Flag.ROLL_LEFT)) :
                "ROLL_RIGHT and ROLL_LEFT are exclusive.";
@@ -81,7 +89,7 @@ public class Position implements Comparable<Position> {
     /**
      * Create a Position object from the given x and y coordinates,
      * facing {@link Rotation}, and the given {@link Set} of {@link Flag}s. */
-    protected Position(Fraction x,Fraction y,Rotation facing, Set<Flag> flags){
+    private Position(Fraction x,Fraction y,Rotation facing,Set<Flag> flags){
         this(x, y, facing);
         assert !(flags.contains(Flag.ROLL_RIGHT) &&
                  flags.contains(Flag.ROLL_LEFT)) :
@@ -303,9 +311,10 @@ public class Position implements Comparable<Position> {
      * specifying a point at which to evaluate the "in/out" direction.
      */
     public Position turn(Fraction amount, boolean faceIn, Position reference) {
+        // XXX should this set the rot8 flag if the resulting position is 1/8?
         if (amount.equals(Fraction.ZERO) && this.flags.isEmpty()) return this;
         assert facing!=null : "rotation unspecified!";
-        Position p1 = new Position(x, y, facing.add(amount));
+        Position p1 = new Position(x, y, facing.add(amount), rot8Flags());
         if (!faceIn) return p1; // simple case!
         if (!facing.isExact()) {
             if (facing.modulus.compareTo(Fraction.ZERO)==0)
@@ -316,9 +325,9 @@ public class Position implements Comparable<Position> {
             for (ExactRotation er : facing.included())
                 rl.add(new Position(x, y, er).turn(amount, faceIn, reference)
                         .facing);
-            return new Position(x, y, Rotation.union(rl));
+            return new Position(x, y, Rotation.union(rl), rot8Flags());
         }
-        Position p2 = new Position(x, y, facing.subtract(amount));
+        Position p2 = new Position(x, y, facing.subtract(amount), rot8Flags());
         // don't allow in/out if facing direction toward the center
         // direction from dancer to center point
         ExactRotation awayCenter =
@@ -336,7 +345,8 @@ public class Position implements Comparable<Position> {
     }
     /**
      * Return a new {@link Position} identical to this one, except
-     * with exactly the given flags set.
+     * with exactly the given flags set.  {@link Flag#ROT8} is the
+     * exception: it describes the coordinates, and is kept as it is.
      *
      * @doc.test Set the SWEEP_LEFT and ROLL_RIGHT flags:
      *  js> importPackage(net.cscott.sdr.util)
@@ -345,10 +355,30 @@ public class Position implements Comparable<Position> {
      *  0,0,n,[PASS_LEFT, ROLL_RIGHT]
      *  js> p.setFlags(Position.Flag.ROLL_RIGHT, Position.Flag.SWEEP_LEFT)
      *  0,0,n,[ROLL_RIGHT, SWEEP_LEFT]
+     * @doc.test The ROT8 flag is kept as it is:
+     *  js> p = Position.getGrid(0,1,"n").
+     *    >     rotateAroundOrigin(ExactRotation.ONE_EIGHTH);
+     *  1,1,ne,[ROT8]
+     *  js> p = p.setFlags(Position.Flag.ROLL_RIGHT)
+     *  1,1,ne,[ROLL_RIGHT, ROT8]
+     *  js> p = p.setFlags()
+     *  1,1,ne,[ROT8]
+     *  js> Position.getGrid(0,1,"n").setFlags(Position.Flag.ROT8)
+     *  0,1,n
      */
     public Position setFlags(Flag... flags) {
-        if (flags.length == 0 && this.flags.isEmpty()) return this;
-        return new Position(this.x, this.y, this.facing, flags);
+        // ROT8 describes our coordinates, not the movement: keep ours
+        EnumSet<Flag> es = rot8Flags();
+        for (Flag f : flags)
+            if (f != Flag.ROT8)
+                es.add(f);
+        if (es.equals(this._flags)) return this; // optimization
+        return new Position(this.x, this.y, this.facing, es);
+    }
+    /** Return just the {@link Flag#ROT8} flag of this position, if set. */
+    private EnumSet<Flag> rot8Flags() {
+        return _flags.contains(Flag.ROT8) ? EnumSet.of(Flag.ROT8) :
+            EnumSet.noneOf(Flag.class);
     }
     /**
      * Return a new {@link Position} identical to this one, except
@@ -380,7 +410,27 @@ public class Position implements Comparable<Position> {
         return new Position(this.x, this.y, this.facing, es);
     }
     /**
-     * Move a {@link Position}, preserving its flags.
+     * Return a new {@link Position} identical to this one, except
+     * with the given flags cleared.
+     *
+     * @doc.test Clear the PASS_LEFT flag:
+     *  js> importPackage(net.cscott.sdr.util)
+     *  js> p = new Position(Fraction.ZERO, Fraction.ZERO, ExactRotation.ZERO,
+     *    >                  Position.Flag.PASS_LEFT, Position.Flag.ROLL_RIGHT);
+     *  0,0,n,[PASS_LEFT, ROLL_RIGHT]
+     *  js> p=p.clearFlags(Position.Flag.PASS_LEFT)
+     *  0,0,n,[ROLL_RIGHT]
+     *  js> p=p.clearFlags(Position.Flag.ROLL_RIGHT, Position.Flag.SWEEP_LEFT)
+     *  0,0,n
+     */
+    public Position clearFlags(Flag... flags) {
+        EnumSet<Flag> es = EnumSet.copyOf(this._flags);
+        es.removeAll(Arrays.asList(flags));
+        if (es.equals(this._flags)) return this; // optimization
+        return new Position(this.x, this.y, this.facing, es);
+    }
+    /**
+     * Move a {@link Position}, preserving its flags (except for ROT8).
      *
      * @doc.test Add the SWEEP_LEFT flag:
      *  js> importPackage(net.cscott.sdr.util)
@@ -389,12 +439,61 @@ public class Position implements Comparable<Position> {
      *  0,0,n,[PASS_LEFT, ROLL_RIGHT]
      *  js> p = p.relocate(Fraction.ONE, Fraction.TWO, ExactRotation.ONE_QUARTER);
      *  1,2,e,[PASS_LEFT, ROLL_RIGHT]
+     * @doc.test This form clears the implicit "1/8 rotation" flag:
+     *  js> importPackage(net.cscott.sdr.util)
+     *  js> p = Position.getGrid(0,1,"n").
+     *    >     rotateAroundOrigin(ExactRotation.ONE_EIGHTH);
+     *  1,1,ne,[ROT8]
+     *  js> p.relocate(Fraction.ZERO, Fraction.ZERO, ExactRotation.ZERO);
+     *  0,0,n
      */
     public Position relocate(Fraction x, Fraction y, Rotation facing) {
-        return new Position(x, y, facing, this._flags);
+        return relocatePreservingRot8(x, y, facing).clearFlags(Flag.ROT8);
     }
-    public Position relocate(Rotation facing) {
-        return relocate(this.x, this.y, facing);
+    /**
+     * Update facing direction for a {@link Position}, preserving its flags
+     * (including ROT8).
+     *
+     * @doc.test Use an inexact rotation:
+     *  js> p = Position.getGrid(0,1,"n").
+     *    >     rotateAroundOrigin(ExactRotation.ONE_EIGHTH);
+     *  1,1,ne,[ROT8]
+     *  js> p.relocatePreservingRot8(Rotation.fromAbsoluteString("x"));
+     *  1,1,x,[ROT8]
+     */
+    public Position relocatePreservingRot8(Rotation facing) {
+        return relocatePreservingRot8(this.x, this.y, facing);
+    }
+    /**
+     * Move a {@link Position}, preserving all its flags (including ROT8,
+     * so the new coordinates are taken to be in the same frame as ours).
+     *
+     * @doc.test
+     *  js> importPackage(net.cscott.sdr.util)
+     *  js> p = Position.getGrid(0,1,"n").
+     *    >     rotateAroundOrigin(ExactRotation.ONE_EIGHTH);
+     *  1,1,ne,[ROT8]
+     *  js> p.relocatePreservingRot8(Fraction.valueOf(3), Fraction.ONE);
+     *  3,1,ne,[ROT8]
+     */
+    public Position relocatePreservingRot8(Fraction x, Fraction y) {
+        return relocatePreservingRot8(x, y, this.facing);
+    }
+    /**
+     * Move a {@link Position}, preserving all its flags (including ROT8,
+     * so the new coordinates are taken to be in the same frame as ours).
+     *
+     * @doc.test
+     *  js> importPackage(net.cscott.sdr.util)
+     *  js> p = Position.getGrid(0,1,"n").
+     *    >     rotateAroundOrigin(ExactRotation.ONE_EIGHTH);
+     *  1,1,ne,[ROT8]
+     *  js> p.relocatePreservingRot8(Fraction.valueOf(3), Fraction.ONE,
+     *    >                          p.facing);
+     *  3,1,ne,[ROT8]
+     */
+    public Position relocatePreservingRot8(Fraction x, Fraction y, Rotation facing) {
+        return new Position(x, y, facing, this._flags);
     }
     /**
      * Return a roll amount from the {@link Flag#ROLL_LEFT} and
@@ -463,15 +562,41 @@ public class Position implements Comparable<Position> {
      *  -1,-3,n,[PASS_LEFT]
      *  js> p.rotateAroundOrigin(ExactRotation.ONE_QUARTER)
      *  -3,1,e,[PASS_LEFT]
+     * @doc.test Special handling of 1/8 rotations to prevent unbounded
+     *  expansion (since each one scales up by sqrt(2)).
+     *  js> p = Position.getGrid(0,1,"w")
+     *  0,1,w
+     *  js> p = p.rotateAroundOrigin(ExactRotation.ONE_EIGHTH)
+     *  1,1,nw,[ROT8]
+     *  js> p = p.rotateAroundOrigin(ExactRotation.ONE_EIGHTH)
+     *  1,0,n
      */
     public Position rotateAroundOrigin(ExactRotation rot) {
         // x' =  x*cos(rot) + y*sin(rot)
         // y' = -x*sin(rot) + y*cos(rot)
         // where sin(rot) = rot.toX() and cos(rot) = rot.toY()
         Fraction cos = rot.toY(), sin = rot.toX();
+        boolean nrot8 = this._flags.contains(Flag.ROT8);
+        boolean willMultBySqrt2 = rot.amount.getDenominator() == 8;
+        if (willMultBySqrt2) {
+            // See discussion of the ROT8 flag, above.  Record when we've
+            // scaled by (irrational) sqrt(2), and if we've done it twice
+            // take out a (rational) factor of 2.
+            nrot8 = !nrot8;
+            if (!nrot8) {
+                cos = cos.divide(Fraction.TWO);
+                sin = sin.divide(Fraction.TWO);
+            }
+        }
         Fraction nx = this.x.multiply(cos).add(this.y.multiply(sin));
         Fraction ny = this.y.multiply(cos).subtract(this.x.multiply(sin));
-        return new Position(nx, ny, facing.add(rot.amount), this._flags);
+        EnumSet<Flag> es = EnumSet.copyOf(this._flags);
+        if (nrot8) {
+            es.add(Flag.ROT8);
+        } else {
+            es.remove(Flag.ROT8);
+        }
+        return new Position(nx, ny, facing.add(rot.amount), es);
     }
 
     /**
@@ -489,6 +614,7 @@ public class Position implements Comparable<Position> {
         EnumSet<Flag> nflags = EnumSet.noneOf(Flag.class);
         for (Flag f : this.flags) {
             switch (f) {
+            case ROT8 -> nflags.add(Flag.ROT8);
             case ROLL_LEFT -> nflags.add(Flag.ROLL_RIGHT);
             case ROLL_RIGHT -> nflags.add(Flag.ROLL_LEFT);
             case SWEEP_LEFT -> nflags.add(Flag.SWEEP_RIGHT);
@@ -522,7 +648,7 @@ public class Position implements Comparable<Position> {
      *  1/4
      */
     public Position normalize() {
-        return new Position(x, y, facing.normalize(), this._flags);
+        return relocatePreservingRot8(this.x, this.y, facing.normalize());
     }
 
     // positions in the standard 4x4 grid.
@@ -561,7 +687,8 @@ public class Position implements Comparable<Position> {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Position p)) return false;
-        return equalsIgnoringFlags(p) && Objects.equals(_flags, p._flags);
+        return equalsIgnoringFlags(p) &&
+            Objects.equals(_flags, p._flags);
     }
     public boolean equalsIgnoringFlags(Position p) {
         return Objects.equals(x, p.x) && Objects.equals(y, p.y) &&
@@ -624,6 +751,8 @@ public class Position implements Comparable<Position> {
         String s = roll + sweep;
         if (flags.contains(Position.Flag.PASS_LEFT))
             s = s.toLowerCase().replace(' ', '_');
+        if (flags.contains(Flag.ROT8))
+            s = s + '8';
         return s;
     }
     /** Emit an executable representation of this position.
@@ -636,6 +765,11 @@ public class Position implements Comparable<Position> {
      *  new Position(Fraction.valueOf(0), Fraction.valueOf(1,2), ExactRotation.ONE_EIGHTH, Position.Flag.PASS_LEFT, Position.Flag.ROLL_RIGHT)
      */
     public String repr() {
+        if (_flags.contains(Flag.ROT8)) {
+            return "(" +
+                rotateAroundOrigin(ExactRotation.ONE_EIGHTH.negate()).repr() +
+                ").rotateAroundOrigin(ExactRotation.ONE_EIGHTH)";
+        }
         StringBuilder sb = new StringBuilder();
         sb.append("new Position(");
         sb.append(x.repr()); sb.append(", ");
@@ -749,9 +883,9 @@ public class Position implements Comparable<Position> {
      *  true
      *  js> t.isCentered()
      *  true
-     * @doc.test (EXPECT FAIL)
-     *  Note that the transformation is not lossless if 1/8 rotations are
-     *  involved, due to the approximations we make to keep Positions
+     * @doc.test
+     *  Note that the transformation can be lossless even if 1/8 rotations
+     *  are involved, due to the ROT8 flag used to keep Positions
      *  rational.
      *  js> p = Position.getGrid(0,1,"e");
      *    > t = new Position.Transform(p, Position.getGrid(1,1,"se"));
@@ -775,12 +909,14 @@ public class Position implements Comparable<Position> {
         }
         public Position apply(Position p) {
             p = p.rotateAroundOrigin(this.rotate);
-            return p.relocate(p.x.add(this.translate.x),
-                              p.y.add(this.translate.y), p.facing);
+            return p.relocatePreservingRot8
+                (p.x.add(this.translate.x),
+                 p.y.add(this.translate.y), p.facing);
         }
         public Position unapply(Position p) {
-            p = p.relocate(p.x.subtract(this.translate.x),
-                           p.y.subtract(this.translate.y), p.facing);
+            p = p.relocatePreservingRot8
+                (p.x.subtract(this.translate.x),
+                 p.y.subtract(this.translate.y), p.facing);
             return p.rotateAroundOrigin(this.rotate.negate());
         }
         public boolean isCentered() {

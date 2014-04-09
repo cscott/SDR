@@ -203,7 +203,7 @@ public class GeneralFormationMatcher {
      *  js> function makePhantom(f, d, r) {
      *    >   p = f.location(d);
      *    >   return f.move(d, f.location(d)
-     *    >       .relocate(Rotation.fromAbsoluteString(r)));
+     *    >       .relocatePreservingRot8(Rotation.fromAbsoluteString(r)));
      *    > }
      *    > f = FormationList.RH_COLUMN.mapStd([]);
      *    > for (let d of f.dancers()) {
@@ -904,7 +904,7 @@ public class GeneralFormationMatcher {
             if (gp==null) return null; // no position match
             Rotation r = p.facing.intersect(gp.getValue().facing);
             if (r == null) return null; // inconsistent rotations
-            matched.put(gp.getKey(), p(id, p.relocate(r)));
+            matched.put(gp.getKey(), p(id, p.relocatePreservingRot8(r)));
         }
         // it's a match!
         // create a new TaggedFormation
@@ -958,7 +958,7 @@ public class GeneralFormationMatcher {
         Collection<ExactRotation> included = r.included();
         List<Position> all = new ArrayList<>(included.size());
         for (ExactRotation rr : included)
-            all.add(p.relocate(rr));
+            all.add(p.relocatePreservingRot8(rr));
         return all;
     }
     private static Set<Position> rotated(Position p) {

@@ -215,7 +215,7 @@ public class Formation {
         for (Map.Entry<Dancer,Position> me : location.entrySet()) {
             Dancer d = me.getKey();
             Position p = me.getValue();
-            m.put(d, p.relocate(p.x.subtract(ox), p.y.subtract(oy), p.facing));
+            m.put(d, p.relocatePreservingRot8(p.x.subtract(ox), p.y.subtract(oy)));
         }
         return new Formation(Collections.unmodifiableMap(m), selected);
     }
@@ -250,6 +250,17 @@ public class Formation {
         for (Map.Entry<Dancer,Position> me : location.entrySet())
             m.put(me.getKey(), me.getValue().rotateAroundOrigin(rotation));
         return new Formation(Collections.unmodifiableMap(m), selected);
+    }
+    /**
+     * Return true if every dancer in this formation faces a diagonal
+     * direction (northeast, southeast, southwest or northwest).
+     */
+    public boolean isOneEighthRotated() {
+        Rotation E = Rotation.fromAbsoluteString("x");
+        for (Dancer d : dancers())
+            if (!E.includes(location(d).facing))
+                return false;
+        return true;
     }
     /**
      * Return true if the given formation is centered at the origin.
