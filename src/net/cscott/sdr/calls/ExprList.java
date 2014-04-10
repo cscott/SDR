@@ -660,6 +660,41 @@ public class ExprList {
     static { exprStringFuncs.put(_FACING_PATTERN.getName(), _FACING_PATTERN); }
 
     /**
+     * The {@link #_PHANTOM_PATTERN} is used after <code>allow phantom</code>
+     * matches to make sure you know where the phantoms ended up.
+     * @doc.test
+     *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET);
+     *    > e = net.cscott.sdr.calls.ast.AstNode.valueOf(
+     *    >     "(Expr use phantoms '4x4)");
+     *  (Expr use phantoms '4 x4)
+     *  js> sel = e.evaluate(java.lang.Class.forName("net.cscott.sdr.calls.Matcher"), ds);
+     *  use phantoms(4x4)
+     *  js> fm = sel.match(ds.currentFormation()); fm.toString("|");
+     *    > ds = ds.cloneAndClear(fm.matches.values().iterator().next());
+     *    > ds.currentFormation().toStringDiagram("|");
+     *  |  +  3Gv  3Bv    +
+     *  |
+     *  |4B>    +    +  2G<
+     *  |
+     *  |4G>    +    +  2B<
+     *  |
+     *  |  +  1B^  1G^    +
+     *  js> e = net.cscott.sdr.calls.ast.AstNode.valueOf(
+     *    >            "(Expr _PHANTOM PATTERN)");
+     *    > sc = java.lang.Class.forName("java.lang.String");
+     *    > e.evaluate(sc, ds);
+     *  X__X_XX__XX_X__X
+     */
+    public static final ExprFunc<String> _PHANTOM_PATTERN =
+        new SubsetPatternFunc("_phantom pattern") {
+        @Override
+        protected String dancerToString(TaggedFormation tf, Dancer d) {
+            return (d instanceof PhantomDancer) ? "X" : "_";
+        }
+    };
+    static { exprStringFuncs.put(_PHANTOM_PATTERN.getName(), _PHANTOM_PATTERN); }
+
+    /**
      * The {@link #_COUPLE_NUM_PATTERN} is mostly for determining when we're
      * "at home".
      * @doc.test Dancers in pattern are in "reading order":
