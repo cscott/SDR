@@ -338,4 +338,20 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
             }
         return '.'; // unrepresentable
     }
+    public static ExactRotation fromDiagramChar(char c) {
+        switch (c) {
+        case '^': return eighths[0];
+        case '7': return eighths[1];
+        case '>': return eighths[2];
+        case 'Q': return eighths[3];
+        case 'V': // Compatibility with Bill's SD
+        case 'v': return eighths[4];
+        case 'L': return eighths[5];
+        case '<': return eighths[6];
+        case '`': return eighths[7];
+        default:
+            assert false : "Bad diagram character";
+            return null;
+        }
+    }
 }

@@ -23,6 +23,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import net.cscott.jdoctest.Doctests;
 import net.cscott.sdr.util.Box;
@@ -505,6 +507,99 @@ public class Formation {
             }
             return sb.toString();
         }
+    }
+    /**
+     * Convert a formation diagram string into a {@link Formation}.
+     *
+     * @doc.test
+     *  js> f1 = Formation.SQUARED_SET;
+     *    > f2 = Formation.parse(f1.toStringDiagram());
+     *    > f1.equals(f2);
+     *  true
+     * @doc.test
+     *  Note that our current output scaling does not place diamond points
+     *  on precisely the right spots.  We should switch to a 6/2 scaling
+     *  factor like SD uses.
+     *  js> function isGeneral(f) {
+     *    >   for (let d of f.dancers())
+     *    >     if (!f.location(d).facing.isExact())
+     *    >       return true;
+     *    > }
+     *    > for (let f of FormationList.all) {
+     *    >   if (isGeneral(f) || f.dancers().size() > 8) continue;
+     *    >   let f1 = f.mapStd([]);
+     *    >   let f2 = Formation.parse(f1.toStringDiagram());
+     *    >   if (!f2.equals(f1)) {
+     *    >     print("Parse mismatch: "+f.getName());
+     *    >     //print(f1.toStringDiagram());
+     *    >     //print("vs");
+     *    >     //print(f2.toStringDiagram());
+     *    >   }
+     *    > } ; undefined
+     *  Parse mismatch: RH DIAMOND
+     *  Parse mismatch: RH FACING DIAMOND
+     *  Parse mismatch: LH DIAMOND
+     *  Parse mismatch: LH FACING DIAMOND
+     *  Parse mismatch: RH STAR
+     *  Parse mismatch: LH STAR
+     *  Parse mismatch: RH SINGLE 1/4 TAG
+     *  Parse mismatch: LH SINGLE 1/4 TAG
+     *  Parse mismatch: RH SINGLE 3/4 TAG
+     *  Parse mismatch: LH SINGLE 3/4 TAG
+     *  Parse mismatch: STAR PROMENADE
+     *  Parse mismatch: WRONG WAY STAR PROMENADE
+     *  Parse mismatch: THAR
+     *  Parse mismatch: WRONG WAY THAR
+     *  Parse mismatch: RIGHT AND LEFT GRAND DIAMOND
+     *  Parse mismatch: RH TWIN DIAMONDS
+     *  Parse mismatch: LH TWIN DIAMONDS
+     *  Parse mismatch: RH POINT-TO-POINT DIAMONDS
+     *  Parse mismatch: RH POINT-TO-POINT FACING DIAMONDS
+     *  Parse mismatch: LH POINT-TO-POINT DIAMONDS
+     *  Parse mismatch: LH POINT-TO-POINT FACING DIAMONDS
+     *  Parse mismatch: RH TWIN FACING DIAMONDS
+     *  Parse mismatch: LH TWIN FACING DIAMONDS
+     *  Parse mismatch: RH HOURGLASS
+     *  Parse mismatch: LH HOURGLASS
+     *  Parse mismatch: RH GALAXY
+     *  Parse mismatch: LH GALAXY
+     *  js> // ideally there would be no output above :(
+     */
+    public static Formation parse(String formationDiagram) {
+        return Formation.parse(formationDiagram.split("\r\n?|\n"));
+    }
+    public static Formation parse(String... formationLines) {
+        Map<String,Dancer> dancerMap = new LinkedHashMap<>(8);
+        for (Map.Entry<Dancer,String> me : dancerNames.entrySet())
+            dancerMap.put(me.getValue(), me.getKey());
+        return Formation.parse(formationLines,dancerMap,Fraction.valueOf(5,2));
+    }
+    // NB: Bill's program uses a 6/2 scale
+    public static Formation parse(String[] formationLines,
+                                  Map<String,Dancer> dancerNames,
+                                  Fraction xscale) {
+        Pattern P_dancer = Pattern.compile
+            ("([1234][BbGg]|([A-Ha-h])\\2?)([7>QVvL<`^])");
+        Map<Dancer,Position> locations = new LinkedHashMap<>();
+        int y = 0;
+        for (String line: formationLines) {
+            Matcher m = P_dancer.matcher(line);
+            while (m.find()) {
+                int x = m.end();
+                String name = m.group(1).toUpperCase();
+                if (name.length() == 1) name = name + name;
+                Dancer d = dancerNames.get(name);
+                Position p = new Position
+                    (Fraction.valueOf(x).divide(xscale),
+                     Fraction.valueOf(y).negate(),
+                     ExactRotation.fromDiagramChar(m.group(3).charAt(0)));
+                assert !locations.containsKey(d);
+                locations.put(d, p);
+            }
+            y++;
+        }
+        // center the positions
+        return new Formation(locations).recenter();
     }
 
     /**
