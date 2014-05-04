@@ -174,6 +174,12 @@ public class MatcherList {
         GeneralFormationMatcher.makeMatcher(FormationList._1x3);
     public static final Matcher GENERAL_LINE_OF_3 =
         GeneralFormationMatcher.makeMatcher(FormationList.GENERAL_LINE_OF_3);
+    public static final Matcher RH_TRIANGLE =
+        GeneralFormationMatcher.makeMatcher(FormationList.RH_TRIANGLE);
+    public static final Matcher LH_TRIANGLE =
+        GeneralFormationMatcher.makeMatcher(FormationList.LH_TRIANGLE);
+    public static final Matcher TRIANGLE =
+        OR("TRIANGLE", RH_TRIANGLE, LH_TRIANGLE);
 
     // 4-person matchers
     public static final Matcher GENERAL_LINE =

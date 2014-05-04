@@ -211,7 +211,7 @@ def: zoom roll circulate
   in: 4 // to match timing of 'zoom'
   from: PARALLEL_WAVES, PARALLEL_TWO_FACED_LINES, PARALLEL_GENERAL_LINES
     condition: equal num(NUM DANCERS(and(END,LEADER)), 2), \
-      "Exactly one end in each line must be facing out."
+      "Exactly one end in each line must be facing out"
     from: condition(MATCH(_SELECTION PATTERN(and(END,LEADER)), "X_+X"),\
                     PARALLEL GENERAL LINES)
       select: and(LEADER,END)
@@ -962,7 +962,13 @@ def: fan chain the star
 Set Back
 Cross Straight Away
 Deuces Wild
-Cloverflow
+*/
+
+def: clover flow
+  call: clover and(pass thru)
+  call: clover and(pass thru)
+
+/*
 Tag Circulate
 Ends Cut In
 Nice & Easy
@@ -1421,8 +1427,21 @@ def: tap(sel)
 
 // 5.5
 
+// see 'bend the line' (BASIC)
+def: retreat the line
+  in: 4
+  call: as couples(_single retreat)
+def: _single retreat
+  from: COUPLE, MINIWAVE
+    prim: 0, 0, out
+
 def: shuffle the deck
+  in: 4
   call: as couples(single shuffle)
+
+def: _shuffle the deck preserving roll
+  in: 4
+  call: as couples(_single shuffle preserving roll)
 
 def: single shuffle
   in: 2
@@ -1431,17 +1450,174 @@ def: single shuffle
       prim: in 1, 1, none, sashay-finish
     select: BEAU
       prim: in 1, -1, none, sashay-finish
-/*
-Mix the Line
-Triple Turn
-Turn & Left Thru
-Reciprocate
-Touch Tone
-Cloverleaf Turn
-Trim a Web
-Criss Cross the Diamond
-Roll the Wave
-*/
+
+def: _single shuffle preserving roll
+  in: 2
+  from: COUPLE
+    select: BELLE
+      prim: in 1, 1, none, sashay-finish preserve-roll
+    select: BEAU
+      prim: in 1, -1, none, sashay-finish preserve-roll
+
+def: mix the line
+  from: FACING LINES
+    call: retreat the line
+    call: _shuffle the deck preserving roll
+
+def: triple turn
+  call: turn to a line
+  call: turn and deal
+  call: turn to a line
+// xxx: Eric wants the caller to use 'secondly mirror' instead of
+// 'left triple turn'
+def: left triple turn
+  call: turn to a line
+  call: left(turn and deal)
+  call: turn to a line
+// xxx: these definitions won't be necessary once the 'single' concept
+//      is implemented
+def: single triple turn
+  call: single turn to a line, single turn and deal, single turn to a line
+def: single turn and deal
+  in: 4
+  from: GENERAL PARTNERS
+    call: face in, _middle part single turn and deal, roll
+def: _middle part single turn and deal // touch, but preserve toll
+  in: 2
+  ipart:
+    from: FACING DANCERS
+      prim: -1, 1, none, preserve-roll
+
+def: turn and left thru
+  call: turn thru
+  call: _courtesy turn(1/2)
+
+def: reciprocate
+  call: _center 4(_central spin the windmill, _ends part reciprocate, \
+                  _o concentric)
+def: _ends part reciprocate
+  call: _from(use phantoms(TRADE BY), cast back)
+  call: _from(use phantoms(FACING LINES), _touch(3/4))
+
+def: touch tone(m=0,n=0)
+  spoken: touch tone <m=fraction> by <n=fraction>
+  call: _touch tone([m], _touch tone cast([n]))
+// xxx in theory we could probably do 'touch tone shazam by 1/2', too,
+//     but we don't allow that in our grammar
+def: _touch tone(m=0, call=nothing)
+  option: SUPERCALL
+  spoken: touch tone <m=fraction> by <call=anything>
+  from: PARALLEL WAVES
+    call: extend
+    xpart:
+      call: _touch tone part 2
+      call: _center 4(_touch tone cast([m]), _from(MINIWAVE, [call]))
+def: _touch tone part 2
+  from: ANY // right handed version
+    call: _center 4(_from(RH OCEAN WAVE, nothing), \
+                    and(_from(use phantoms(TRADE BY), cast back), \
+                        touch), _o concentric)
+  from: ANY // left-handed version
+    call: _center 4(_from(LH OCEAN WAVE, nothing), \
+                    and(_from(use phantoms(TRADE BY), cast back), \
+                        left(touch)), _o concentric)
+
+def: _touch tone cast(m)
+  from: condition(equal num([m], 0))
+    call: nothing
+  from: condition(greater([m], 0))
+    call: cast([m])
+
+def: cloverleaf turn
+  call: clover and(turn thru)
+  call: clover and(turn thru)
+
+// XXX cloverleaf turn reaction/reactivate/etc.
+
+// alternately, start the 'make a star' portion with a 'reshape the triangle'?
+// that would make a more smooth dance motion.
+def: trim the web
+  spoken: trim (the | a) web
+  call: _center 4(_start central trim the web)
+  call: _center 2(_nothing preserve roll, \
+                  _n person call(3, _trim the web part 2))
+  call: _center 4(_nothing preserve roll, face in)
+def: _start central trim the web
+  from: GENERAL LINE
+    call: trade // handle partner trade
+  from: ANY
+    call: _maybe touch(cast(1/2))
+def: _trim the web part 2
+  call: _trim the web make a star
+  call: 2(triangle circulate)
+def: _trim the web make a star
+  from: ANY
+    ends in: formation(RH TRIANGLE), "Not a rh triangle"
+      select: formation(allow unmatched(COUPLE, RH MINIWAVE, LH MINIWAVE), \
+                        or(BEAU, BELLE))
+        select: match(_inout pattern(), "o")
+          prim: 0, 0, right
+        select: match(_inout pattern(), "i")
+          prim: 0, 0, left
+      select: OTHERS // point
+        prim: 0, 0, none
+  from: ANY
+    ends in: formation(LH TRIANGLE), "Not a lh triangle"
+      select: formation(allow unmatched(COUPLE, RH MINIWAVE, LH MINIWAVE), \
+                        or(BEAU, BELLE))
+        select: match(_inout pattern(), "o")
+          prim: 0, 0, left
+        select: match(_inout pattern(), "i")
+          prim: 0, 0, right
+      select: OTHERS // point
+        prim: 0, 0, none
+
+def: triangle circulate
+  from: TRIANGLE
+    select: POINT
+      prim: in 2, 1, in
+      prim: 0, 0, roll
+    select: LEADER
+      prim: in 2, -1, in
+      prim: 0, 0, roll
+    select: TRAILER
+      prim: 0, 2, none
+      prim: 0, 0, none
+
+// see 'trade the diamond' (C3B)
+def: criss cross the diamond
+  call: criss cross the deucey
+  call: _center 4(hinge)
+  call: _from diamond(diamond circulate)
+  call: _center 4(hinge)
+
+def: roll the wave
+  from: GENERAL LINE
+    condition: formation(OCEAN WAVE), "Perhaps you mean 'roll the line'?"
+    call: _roll the line
+def: roll the line
+  from: GENERAL LINE
+    condition: not(formation(OCEAN WAVE)), "Perhaps you mean 'roll the wave'?"
+    call: _roll the line
+// Bill's definition: "u turn back away from center of line, explode"
+// NOTE: Bill's definition only works from waves!
+def: _roll the line
+  ipart:
+    call: _start roll the line
+    call: _finish roll the line
+def: _start roll the line
+  from: GENERAL LINE
+    prim: 0, 0, out
+    prim: 0, 0, roll
+// xxx the various forms of 3-and-1 line
+def: _finish roll the line
+  from: OCEAN WAVE
+    call: _explode
+  from: TWO-FACED LINE, ONE-FACED LINE
+    select: END
+      prim: in 2, 1, in
+    select: CENTER
+      prim: 0, -1, in, sashay-finish
 
 // 5.6
 

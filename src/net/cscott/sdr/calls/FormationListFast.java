@@ -206,6 +206,42 @@ abstract class FormationListFast {
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(2), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.END));
 
+    /** RH TRIANGLE formation.
+      * @doc.test
+      *  js> tf = FormationList.RH_TRIANGLE; tf.toStringDiagram('|');
+      *  |^
+      *  |     v
+      *  |^
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [LEADER]
+      *  [POINT]
+      *  [TRAILER]
+      */
+    public static final NamedTaggedFormation RH_TRIANGLE =
+        new NamedTaggedFormation("RH TRIANGLE",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(1), ExactRotation.NORTH), Tag.LEADER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), ExactRotation.SOUTH), Tag.POINT),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-1), ExactRotation.NORTH), Tag.TRAILER));
+
+    /** LH TRIANGLE formation.
+      * @doc.test
+      *  js> tf = FormationList.LH_TRIANGLE; tf.toStringDiagram('|');
+      *  |     ^
+      *  |v
+      *  |     ^
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [LEADER]
+      *  [POINT]
+      *  [TRAILER]
+      */
+    public static final NamedTaggedFormation LH_TRIANGLE =
+        new NamedTaggedFormation("LH TRIANGLE",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(1), ExactRotation.NORTH), Tag.LEADER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), ExactRotation.SOUTH), Tag.POINT),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-1), ExactRotation.NORTH), Tag.TRAILER));
+
     /** GENERAL LINE formation.
       * @doc.test
       *  js> tf = FormationList.GENERAL_LINE; tf.toStringDiagram('|');
@@ -4459,6 +4495,8 @@ abstract class FormationListFast {
             FormationListFast.LH_MINIWAVE,
             FormationListFast._1x3,
             FormationListFast.GENERAL_LINE_OF_3,
+            FormationListFast.RH_TRIANGLE,
+            FormationListFast.LH_TRIANGLE,
             FormationListFast.GENERAL_LINE,
             FormationListFast.GENERAL_COLUMN,
             FormationListFast._1x4,

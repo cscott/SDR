@@ -31,15 +31,24 @@ import net.cscott.jdoctest.Doctests;
  *  js> // note no output from the above.
  * @doc.test Canonical formations should be oriented so that "most"
  *  dancers are facing north or south.  This seems to match standard
- *  diagrams best.
+ *  diagrams best.  For asymmetric formations (like triangles), most
+ *  dancers should be facing north.
  *  js> ns = Rotation.fromAbsoluteString("|");
  *  0 mod 1/2
+ *  js> n = Rotation.fromAbsoluteString("n");
+ *  0
  *  js> for (let f of FormationList.all) {
  *    >   facing = Array.from(f.dancers(), d => f.location(d).facing)
  *    >   l=facing.map(dir => (ns.includes(dir) || dir.includes(ns)))
  *    >   if (l.filter(b => b).length <
  *    >       l.filter(b => !b).length) {
  *    >     print("Unexpected orientation: "+f.getName());
+ *    >   }
+ *    >   l = facing.filter(dir => (ns.includes(dir) || dir.includes(ns)))
+ *    >             .map(dir => (n.includes(dir) || dir.includes(n)))
+ *    >   if (l.filter(b => b).length <
+ *    >       l.filter(b => !b).length) {
+ *    >     print("Unexpected asymmetric orientation: "+f.getName());
  *    >   }
  *    > } ; undefined
  *  js> // note no output from the above.

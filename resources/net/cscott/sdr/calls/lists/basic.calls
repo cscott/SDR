@@ -194,15 +194,17 @@ def: _center 4(c1, c2=nothing, concentric=_quasi concentric)
 def: _center 6(c1, c2=nothing, concentric=_quasi concentric)
   from: CENTER 6
     call: _apply([concentric], [c1], [c2])
-def: _four person call(c)
+def: _n person call(n, c)
   from: ANY
-    condition: equal num(NUM DANCERS(), 4), "Four person call"
+    condition: equal num(NUM DANCERS(), [n]), "Not the right number of dancers"
     call: [c]
-  from: condition(greater(NUM DANCERS(), 4))
+  from: condition(greater(NUM DANCERS(), [n]))
     from: SPLIT TALL
       call: [c]
     from: SPLIT WIDE
       call: [c]
+def: _four person call(c)
+  call: _n person call(4, [c])
 def: those facing(c)
   option: CONCEPT
   spoken: those facing <c=anything>
@@ -1387,6 +1389,7 @@ def: _single veer left
   call: _extend
 
 // callerlab #20: BEND THE LINE
+// see 'retreat the line' (C4)
 def: bend the line
   in: 4
   call: as couples(_single bend)

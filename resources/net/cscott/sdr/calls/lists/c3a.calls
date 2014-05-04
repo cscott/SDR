@@ -309,6 +309,10 @@ def: the gamut but(c=cut the diamond)
   call: _center 4(and(cast(3/4), slip, trade the wave), 2(circulate))
   call: [c]
 
+def: trade the deucey
+  ipart:
+    call: _blend last(acey deucey, _spread)
+
 def: travel thru
   call: pass thru
   call: as couples(quarter right)

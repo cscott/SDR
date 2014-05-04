@@ -242,7 +242,7 @@ def: cross roll
 
 def: switch the line
   from: GENERAL LINE
-    condition: not(formation(OCEAN WAVE)), "Don't you mean: switch the wave?"
+    condition: not(formation(OCEAN WAVE)), "Perhaps you mean 'switch the wave'?"
     call: _switch the line // defined in a2.calls by 'switch the wave'
 
 def: dixie diamond

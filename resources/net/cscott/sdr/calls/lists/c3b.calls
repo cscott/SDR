@@ -746,6 +746,13 @@ def: split turn the key
   call: split counter rotate
   call: hinge
 
+// see 'criss cross the diamond' (C4)
+def: trade the diamond
+  call: trade the deucey
+  call: _center 4(hinge)
+  call: _from diamond(diamond circulate)
+  call: _center 4(hinge)
+
 def: turnstyle
   spoken: turn style
   select: CENTER

@@ -107,6 +107,16 @@ abstract class FormationListSlow {
     public static final NamedTaggedFormation GENERAL_LINE_OF_3 =
         create("GENERAL LINE OF 3", f("|||"), WhetherTagger.NO_AUTO_TAGS,
                t(0, END), t(1, CENTER), t(2, END));
+    public static final NamedTaggedFormation RH_TRIANGLE =
+        create("RH TRIANGLE",
+               d(-1, 1, "n", LEADER),
+               d( 1, 0, "s", POINT),
+               d(-1,-1, "n", TRAILER));
+    public static final NamedTaggedFormation LH_TRIANGLE =
+        create("LH TRIANGLE",
+               d( 1, 1, "n", LEADER),
+               d(-1, 0, "s", POINT),
+               d( 1,-1, "n", TRAILER));
     // 4-person formations
     public static final NamedTaggedFormation GENERAL_LINE =
         create("GENERAL LINE", f("||||"), WhetherTagger.NO_AUTO_TAGS,
@@ -1149,7 +1159,8 @@ abstract class FormationListSlow {
     private static void emitOne(PrintWriter pw, String fieldName,
                                 NamedTaggedFormation ntf) {
         String mapStd = ""; Formation mntf = ntf;
-        if (ntf.dancers().size() <= 8 && !isGeneral(ntf)) {
+        if (ntf.dancers().size() <= 8 && ntf.dancers().size() != 3 &&
+            !isGeneral(ntf)) {
             mapStd = ".mapStd([])";
             mntf = ntf.mapStd();
         }

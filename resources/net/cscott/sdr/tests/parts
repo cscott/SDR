@@ -265,4 +265,7 @@ sdr> /assertParts("bail out", 2)
 sdr> /assertParts("spin a wheel", 3)
 sdr> /assertParts("round off", 2)
 sdr> /assertParts("turn by", 2)
+sdr> /assertParts("triple turn", 3)
+sdr> /assertParts("triple wheel", 3)
+sdr> /assertParts("criss cross the diamond", 4)
 sdr> /exit
