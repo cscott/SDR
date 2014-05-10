@@ -87,6 +87,42 @@ def: box recycle
       "For clarity, use 'split recycle' or 'centers box recycle'"
     call: split recycle
 
+def: cast back
+  call: _anyone cast back(LEADER)
+def: _anyone cast back(who)
+  call: _with designated(formation(2x2, [who]), _designated cast back)
+
+def: cross cast back
+  call: _anyone cross cast back(LEADER)
+def: _anyone cross cast back(who)
+  call: _with designated(formation(2x2, [who]), _designated cross cast back)
+
+// This is a space invader
+def: _designated cast back
+  select: and(DESIGNATED, formation(2x2, and(LEADER, BEAU)))
+    prim: 0, 0, left
+    prim: -2, 2, roll
+  select: and(DESIGNATED, formation(2x2, and(LEADER, BELLE)))
+    prim: 0, 0, right
+    prim: 2, 2, roll
+  // Deliberately fail if the designated dancers aren't matched by the above
+  select: not(DESIGNATED)
+    prim: 0, 0, none
+    prim: 0, 0, none
+
+// This is a space invader
+def: _designated cross cast back
+  select: and(DESIGNATED, formation(2x2, and(LEADER, BEAU)))
+    prim: 1, 1, right, pass-left
+    prim: 3, 3, roll
+  select: and(DESIGNATED, formation(2x2, and(LEADER, BELLE)))
+    prim: -1, 1, left, pass-left
+    prim: -3, 3, roll
+  // Deliberately fail if the designated dancers aren't matched by the above
+  select: not(DESIGNATED)
+    prim: 0, 0, none
+    prim: 0, 0, none
+
 // No spoken form, due to ambiguities.  This is also different from
 // <atc> chain thru!
 def: _chain thru(c)

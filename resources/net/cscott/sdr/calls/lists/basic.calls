@@ -87,6 +87,12 @@ def: _designator concept(sel, c1, c2=nothing)
   // ditto for "nobody"
   from: condition(EQUAL CALL([sel], NONE))
     call: [c2]
+  // grammar hack to support "<anyone> cast back"
+  from: condition(and(EQUAL CALL([c1], cast back), EQUAL CALL([c2], nothing)))
+    call: _anyone cast back([sel])
+  // grammar hack to support "<anyone> cross cast back"
+  from: condition(and(EQUAL CALL([c1], cross cast back), EQUAL CALL([c2], nothing)))
+    call: _anyone cross cast back([sel])
   // special case HEADS and SIDES from static square
   from: STATIC SQUARE
     call: _anyone while others static square([sel],[c1],[c2])
@@ -125,7 +131,7 @@ def: _designator concept(sel, c1, c2=nothing)
                   and(ARE([sel], not(CENTER)), ARE(not(CENTER), [sel])))
     condition: GREATER(NUM DANCERS(), 6)
     call: _quasi concentric([c2],[c1])
-  // ugly hack to support "boys trade" == "boys trade down the line"
+  // grammar hack to support "boys trade" == "boys trade down the line"
   from: condition(and(EQUAL CALL([c1], trade), EQUAL CALL([c2], nothing)))
     call: trade down the line([sel])
   from: condition(GREATER(NUM DANCERS([sel]), 0))
