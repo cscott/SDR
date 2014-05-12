@@ -1,0 +1,67 @@
+Tests for criss cross your neighbor, criss cross the deucey.
+
+sdr> /program = C2
+C2
+sdr> /setFormation(FormationList.RH_BOX)
+| 1B^  1Gv
+| 
+| 3G^  3Bv
+sdr> criss cross your neighbor
+| 1G<
+| 
+| 3B>
+| 
+| 1B<
+| 
+| 3G>
+sdr> /setFormation(FormationList.PARALLEL_RH_WAVES); undefined
+sdr> girls quarter in
+| 1B^  1G<  2B^  2G<
+| 
+| 4G>  4Bv  3G>  3Bv
+sdr> criss cross your neighbor
+|      4B>            3B>
+| 4G^       1Gv  3G^       2Gv
+|      1B<            2B<
+sdr> /program = C3B
+C3B
+sdr> /setFormation(FormationList.PARALLEL_RH_WAVES)
+| 1B^  1Gv  2B^  2Gv
+| 
+| 4G^  4Bv  3G^  3Bv
+sdr> criss cross the deucey
+| 1G<  2G<
+| 
+| 4B>  1B>
+| 
+| 3B<  2B<
+| 
+| 4G>  3G>
+sdr> /setFormation(FormationList.PARALLEL_RH_WAVES); undefined
+sdr> girls quarter in
+| 1B^  1G<  2B^  2G<
+| 
+| 4G>  4Bv  3G>  3Bv
+sdr> criss cross the deucey
+|      4B>            1B>
+| 4G^       1Gv  3G^       2Gv
+|      3B<            2B<
+sdr> /// vic thinks this is legit
+sdr> /setFormation(Formation.SQUARED_SET) ; undefined
+sdr> girls u-turn back
+|      3G^  3Bv
+| 
+| 4B>            2G>
+| 
+| 4G<            2B<
+| 
+|      1B^  1Gv
+sdr> criss cross the deucey
+|        3B<
+| 
+|        4G>
+| 4Bv  1G^  3Gv  2B^
+|        2G<
+| 
+|        1B>
+sdr> /exit

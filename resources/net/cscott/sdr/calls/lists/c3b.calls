@@ -332,6 +332,43 @@ def: change the(c) // XXX NOL Vic Ceder 1992
 
 /* .... */
 
+// see: criss cross your neighbor (C2)
+// XXX vic wants to define this from O spots as well.
+def: criss cross the deucey
+  ipart:
+    call: _start criss cross
+    call: _center 4(_middle criss cross the deucey)
+    call: _finish criss cross the deucey
+def: _middle criss cross the deucey
+  from: STAR
+    call: 3(_counter rotate 1/4)
+  from: MINIWAVE
+    call: cast(3/4)
+def: _finish criss cross the deucey
+  from: PARALLEL GENERAL LINES
+    call: and spread(_center 4(nothing, circulate))
+  from: ANY
+    call: _from two diamonds(_finish criss cross the deucey from diamonds)
+  from: THAR, WRONG WAY THAR
+    select: CENTER
+      prim: out 2, 0, none
+    select: OTHERS
+      prim: in 3, 1, in
+def: _finish criss cross the deucey from diamonds
+  from: TWIN GENERAL DIAMONDS
+    select: and(POINT, match(_inout pattern(), "o"))
+      prim: 0, 0, in
+      prim: out 1, 3, roll
+    select: and(POINT, match(_inout pattern(), "i"))
+      prim: 0, 0, none
+      prim: in 1, 5, none
+    select: VERY CENTER
+      prim: 0, 0, none
+      prim: 0, 0, none
+    select: CENTER
+      prim: 0, 0, none
+      prim: out 2, 0, none, sashay-start sashay-finish
+
 def: cross cycle
   in: 4
   from: TWO FACED LINE

@@ -75,6 +75,39 @@ def: chisel thru
   call: _center 4(pass out, pass in)
   call: pass in
 
+// see: criss cross the deucey (C3B)
+def: criss cross your neighbor
+  from: 2x2
+    ipart:
+      call: _start criss cross
+      call: _center 2(cast(3/4), _nothing preserve roll)
+      call: _finish criss cross
+def: _start criss cross
+  // leaders 1/2 box circ while trailers cross extend
+  from: 2x2
+    select: LEADER
+      prim: in 1, 1, in
+    select: TRAILER
+      prim: in 2, 1, none
+  // vic thinks this is legit, see criss cross the deucey (C3B)
+  from: ALAMO RING
+    select: match(_inout pattern(), "i")
+      prim: in 2, 3, none
+    select: match(_inout pattern(), "o")
+      prim: in 1, 0, in, sashay-start
+def: _finish criss cross
+  from: GENERAL LINE
+    call: cross run(END)
+  from: ANY
+    call: _from diamond(_finish criss cross from diamond)
+def: _finish criss cross from diamond
+  select: POINT
+    prim: in 2, 1, in
+    prim: in 1, 1, roll
+  select: OTHERS
+    prim: out 2, 0, none
+    prim: in 1, 0, none
+
 // keep this def in sync with 'and cross' (a1)
 def: cross back
   in: 2

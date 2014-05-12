@@ -284,6 +284,8 @@ public class MatcherList {
         GeneralFormationMatcher.makeMatcher(FormationList.RH_STAR);
     public static final Matcher LH_STAR =
         GeneralFormationMatcher.makeMatcher(FormationList.LH_STAR);
+    public static final Matcher STAR =
+        OR("STAR", RH_STAR, LH_STAR);
     public static final Matcher RH_SINGLE_PROMENADE =
         GeneralFormationMatcher.makeMatcher(FormationList.RH_SINGLE_PROMENADE);
     public static final Matcher LH_SINGLE_PROMENADE =
