@@ -117,6 +117,16 @@ abstract class FormationListSlow {
                d( 1, 1, "n", LEADER),
                d(-1, 0, "s", POINT),
                d( 1,-1, "n", TRAILER));
+    public static final NamedTaggedFormation GENERAL_WAVE_BASED_TRIANGLE =
+        create("GENERAL WAVE-BASED TRIANGLE", // or couple-based
+               d(-1,-1, "|"),
+               d( 0, 1, "-", POINT),
+               d( 1,-1, "|"));
+    public static final NamedTaggedFormation GENERAL_TANDEM_BASED_TRIANGLE =
+        create("GENERAL TANDEM-BASED TRIANGLE", // or facing dancers etc
+               d(-1, 1, "|"),
+               d( 1, 0, "|", POINT),
+               d(-1,-1, "|"));
     // 4-person formations
     public static final NamedTaggedFormation GENERAL_LINE =
         create("GENERAL LINE", f("||||"), WhetherTagger.NO_AUTO_TAGS,

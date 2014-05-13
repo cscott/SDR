@@ -907,7 +907,29 @@ Press for Time
 use Hinge and Trade <====
 Diamond Inlet
 Continue to Invert the Column
-Pair the Line
+*/
+
+// see 'cross pair the line' (C4) and 'rip the line' (C4)
+def: pair the line
+  ipart: // "fold" can't be divided
+    from: GENERAL LINE
+      select: CENTER // u-turn back
+        prim: 0, 0, in
+        prim: 0, 0, roll
+      select: END // fold
+        prim: in 2, 2, in
+        prim: 0, 0, roll
+    from: 1x4 // t-boned centers
+      condition: match(_facing pattern(END), "[v^]+"), \
+                 "Ends must be in lines"
+      select: CENTER // u-turn back
+        prim: 0, 0, right // use right-face u-turn back
+        prim: 0, 0, roll
+      select: END // fold
+        prim: in 2, 2, in
+        prim: 0, 0, roll
+
+/*
 Cross Mini Pleasure <====
 4.4
 Diamond Recycle (from Box to Diamonds)
@@ -921,7 +943,19 @@ Swivel (and Cross Swivel) <====
 Pop
 Shove Off <=====
 Spin/Fan Back
-Cross Pair the Line
+*/
+
+// see 'pair the line' (C4) and 'rip the line' (C4)
+def: cross pair the line
+  from: GENERAL LINE
+    select: CENTER // trade
+      prim: in 1, 1, in
+      prim: in 1, 1, roll
+    select: END // cross fold
+      prim: in 3, 2, in
+      prim: 0, 1, roll
+
+/*
 Continue to Cross Invert <====
 Stroll & Cycle
 Turn & Weave (box & column)
@@ -1622,10 +1656,61 @@ def: _finish roll the line
 
 // 5.6
 
-// XXX define derby
+def: derby
+  from: TWO-FACED LINE, GENERAL LINE
+    call: _with designated(END, _designated ends derby)
+  from: ANY
+    // this supports 'yoyo derby' from diamonds
+    call: _from diamond(_with designated(POINT, _designated ends derby))
+def: _designated ends derby
+  call: _derby part 1
+  call: _derby part 2
+def: _derby part 1
+  // centers trade...
+  call: _quasi concentric(trade, nothing, not(DESIGNATED))
+def: _derby part 2
+  // ...while the ends fold, folders step while others spread
+  from: GENERAL LINE
+    call: fold(DESIGNATED)
+    call: _finish derby from zee or box
+  from: ANY
+    call: _from diamond(_finish derby from diamond)
+def: _finish derby from zee or box
+  // folders step forward while the others spread
+  from: 2x2, SINGLE ZEE SPOTS
+    condition: ARE(DESIGNATED, TRAILER)
+      select: DESIGNATED
+        prim: 0, 2, none
+      select: OTHERS
+        prim: out 2, 0, none, sashay-start sashay-finish
+def: _finish derby from diamond
+  // ends (points) fold, folders step forward while others spread
+  from: GENERAL DIAMOND
+    condition: ARE(DESIGNATED, POINT)
+      select: DESIGNATED // fold, step forward
+        prim: in 1, 0, in
+        prim: 0, 0, roll
+      select: OTHERS // spread
+        prim: out 1, 0, none, sashay-start sashay-finish
+        prim: 0, 0, none
+
+// HACK since we don't have the yoyo concept yet
+def: yoyo derby
+  from: 1x4
+    call: _with designated(END, _designated ends yoyo derby)
+def: _designated ends yoyo derby
+  call: _yoyo derby part 1
+  call: _derby part 2
+def: _yoyo derby part 1
+  // centers cast off 3/4...
+  call: _quasi concentric(cast(3/4), nothing, not(DESIGNATED))
 
 def: dixie derby
-  call: dixie style to a wave
+  call: dixie style
+  call: derby
+
+def: split dixie derby
+  call: split dixie style to a wave
   call: derby
 
 def: trixie spin
@@ -1635,11 +1720,88 @@ def: trixie spin
 
 /*
 In Roll to a Wave
-Rip the Line
-Convert the Triangle
-Clover the Horn
-Mesh
-5.7
+*/
+
+// see 'pair the line' (C4) and 'cross pair the line' (C4)
+def: rip the line
+  from: GENERAL LINE, 1x4
+    condition: match(_facing pattern(END), "[v^]+"), \
+               "Ends must be in lines"
+    select: CENTER // u-turn back
+      prim: 0, 0, in
+      prim: 0, 0, roll
+    select: END // cross fold
+      prim: in 3, 2, in // right shoulder pass
+      prim: 0, 1, roll
+  from: 1x4 // t-boned centers
+    condition: match(_facing pattern(END), "[v^]+"), \
+               "Ends must be in lines"
+    xpart: // u-turn back direction is not well-defined
+      select: CENTER // u-turn back
+        prim: 0, 0, right // use right-face u-turn back
+        prim: 0, 0, roll
+      select: END // cross fold
+        prim: in 3, 2, in // right shoulder pass
+        prim: 0, 1, roll
+
+def: convert the triangle
+  from: GENERAL TANDEM-BASED TRIANGLE
+    condition: formation(allow unmatched(TANDEM)), \
+      "Base dancers must be in tandem, wave, or couple"
+    condition: not(match(_facing pattern(), "vvv|\\^\\^\\^")), \
+      "Point must be facing opposite base dancers"
+    select: POINT
+      prim: 0, 1, none
+    select: LEADER
+      prim: in 1, 0, in
+    select: TRAILER
+      prim: 0, 0, none
+  from: GENERAL WAVE-BASED TRIANGLE
+    from: condition(match(_facing pattern(POINT), "<"))
+      call: mirror(convert the triangle)
+    from: condition(match(_facing pattern(POINT), ">"))
+      // couple-based triangle
+      from: condition(formation(allow unmatched(COUPLE)), \
+                      GENERAL WAVE-BASED TRIANGLE)
+        condition: match(_facing pattern(not(POINT)), "\\^\\^"), \
+          "Base of a couple-based triangle must be facing in"
+        select: POINT
+          prim: in 1, 2, none
+        select: OTHERS
+          prim: -1, 1, right, sashay-finish
+      // wave-based triangle (not facing)
+      from: condition(formation(allow unmatched(RH MINIWAVE)), \
+                      GENERAL WAVE-BASED TRIANGLE)
+        select: POINT
+          prim: 0, 1, none
+        select: match(_inout pattern(), "i")
+          prim: 0, 2, in, sashay-finish
+        select: match(_inout pattern(), "o")
+          prim: in 1, 0, in, sashay-start
+      // wave-based triangle (facing)
+      from: condition(formation(allow unmatched(LH MINIWAVE)), \
+                      GENERAL WAVE-BASED TRIANGLE)
+        select: POINT
+          prim: 0, 1, none
+        select: match(_inout pattern(), "i")
+          prim: in 2, 2, out, sashay-finish
+        select: match(_inout pattern(), "o")
+          prim: in 1, 0, in, sashay-start
+
+
+// Clover the Horn (defined above)
+
+def: mesh
+  from: TANDEM
+    select: LEADER
+      prim: 0, 0, none
+    select: TRAILER
+      prim: 2, 2, none
+  from: FACING DANCERS
+    prim: 1, 1, none
+
+// 5.7
+/*
 ATC-eroo also use Switcheroo <==
 Sashay Thru
 Cross Town Roll

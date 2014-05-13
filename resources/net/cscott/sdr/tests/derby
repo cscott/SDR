@@ -1,0 +1,21 @@
+Tests for derby
+
+sdr> /program=C4
+C4
+sdr> heads lead right ; veer left
+| 4B>  1B>
+| 
+| 4G>  1G>
+| 
+| 3G<  2G<
+| 
+| 3B<  2B<
+sdr> derby
+| 3G>  2G>
+| 
+| 4B<  1B<
+| 
+| 3B>  2B>
+| 
+| 4G<  1G<
+sdr> /exit

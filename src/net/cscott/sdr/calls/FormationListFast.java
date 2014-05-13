@@ -242,6 +242,42 @@ abstract class FormationListFast {
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), ExactRotation.SOUTH), Tag.POINT),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-1), ExactRotation.NORTH), Tag.TRAILER));
 
+    /** GENERAL WAVE-BASED TRIANGLE formation.
+      * @doc.test
+      *  js> tf = FormationList.GENERAL_WAVE_BASED_TRIANGLE; tf.toStringDiagram('|');
+      *  |  -
+      *  |
+      *  ||    |
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [POINT]
+      *  []
+      *  []
+      */
+    public static final NamedTaggedFormation GENERAL_WAVE_BASED_TRIANGLE =
+        new NamedTaggedFormation("GENERAL WAVE-BASED TRIANGLE",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(1), Rotation.fromAbsoluteString("-")), Tag.POINT),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|"))),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|"))));
+
+    /** GENERAL TANDEM-BASED TRIANGLE formation.
+      * @doc.test
+      *  js> tf = FormationList.GENERAL_TANDEM_BASED_TRIANGLE; tf.toStringDiagram('|');
+      *  ||
+      *  |     |
+      *  ||
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  []
+      *  [POINT]
+      *  []
+      */
+    public static final NamedTaggedFormation GENERAL_TANDEM_BASED_TRIANGLE =
+        new NamedTaggedFormation("GENERAL TANDEM-BASED TRIANGLE",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(1), Rotation.fromAbsoluteString("|"))),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.POINT),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|"))));
+
     /** GENERAL LINE formation.
       * @doc.test
       *  js> tf = FormationList.GENERAL_LINE; tf.toStringDiagram('|');
@@ -4497,6 +4533,8 @@ abstract class FormationListFast {
             FormationListFast.GENERAL_LINE_OF_3,
             FormationListFast.RH_TRIANGLE,
             FormationListFast.LH_TRIANGLE,
+            FormationListFast.GENERAL_WAVE_BASED_TRIANGLE,
+            FormationListFast.GENERAL_TANDEM_BASED_TRIANGLE,
             FormationListFast.GENERAL_LINE,
             FormationListFast.GENERAL_COLUMN,
             FormationListFast._1x4,

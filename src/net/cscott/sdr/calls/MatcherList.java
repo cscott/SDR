@@ -180,6 +180,15 @@ public class MatcherList {
         GeneralFormationMatcher.makeMatcher(FormationList.LH_TRIANGLE);
     public static final Matcher TRIANGLE =
         OR("TRIANGLE", RH_TRIANGLE, LH_TRIANGLE);
+    public static final Matcher GENERAL_WAVE_BASED_TRIANGLE =
+        Tagger.autotag2(GeneralFormationMatcher.makeMatcher
+                        (FormationList.GENERAL_WAVE_BASED_TRIANGLE));
+    public static final Matcher GENERAL_TANDEM_BASED_TRIANGLE =
+        Tagger.autotag2(GeneralFormationMatcher.makeMatcher
+                        (FormationList.GENERAL_TANDEM_BASED_TRIANGLE));
+    public static final Matcher GENERAL_TRIANGLE =
+        OR("GENERAL TRIANGLE",
+           GENERAL_WAVE_BASED_TRIANGLE, GENERAL_TANDEM_BASED_TRIANGLE);
 
     // 4-person matchers
     public static final Matcher GENERAL_LINE =
@@ -241,9 +250,13 @@ public class MatcherList {
     public static final Matcher SINGLE_THREE_QUARTER_ZEE =
         OR("SINGLE 3/4 ZEE", RH_SINGLE_THREE_QUARTER_ZEE, LH_SINGLE_THREE_QUARTER_ZEE);
     public static final Matcher RH_SINGLE_ZEE_SPOTS =
-        GeneralFormationMatcher.makeMatcher(FormationList.RH_SINGLE_ZEE_SPOTS);
+        Tagger.autotag2
+            (GeneralFormationMatcher.makeMatcher(FormationList.RH_SINGLE_ZEE_SPOTS));
     public static final Matcher LH_SINGLE_ZEE_SPOTS =
-        GeneralFormationMatcher.makeMatcher(FormationList.LH_SINGLE_ZEE_SPOTS);
+        Tagger.autotag2
+            (GeneralFormationMatcher.makeMatcher(FormationList.LH_SINGLE_ZEE_SPOTS));
+    public static final Matcher SINGLE_ZEE_SPOTS =
+        OR("SINGLE ZEE SPOTS", RH_SINGLE_ZEE_SPOTS, LH_SINGLE_ZEE_SPOTS);
     public static final Matcher ONE_FACED_LINE =
         GeneralFormationMatcher.makeMatcher(FormationList.ONE_FACED_LINE);
     public static final Matcher RH_TWO_FACED_LINE =

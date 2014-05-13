@@ -557,27 +557,27 @@ def: swing the fractions
   call: _those who can turn right(1/4)
 
 def: triple box(c)
-  spoken: triple box <c=anything>
+  spoken: triple (box|boxes) <c=anything>
   option: CONCEPT
   from: use phantoms(2x6)
     from: 2x2
       call: [c]
 def: triple column(c)
-  spoken: triple column <c=anything>
+  spoken: triple (column|columns) <c=anything>
   option: CONCEPT
   from: use phantoms(3x4), use phantoms(1x12), \
         use phantoms(TRIPLE GENERAL H), use phantoms(TRIPLE GENERAL PLUS)
     from: GENERAL COLUMN // 1x4
       call: [c]
 def: triple line(c)
-  spoken: triple line <c=anything>
+  spoken: triple (line|lines) <c=anything>
   option: CONCEPT
   from: use phantoms(3x4), use phantoms(1x12), \
         use phantoms(TRIPLE GENERAL H), use phantoms(TRIPLE GENERAL PLUS)
     from: GENERAL LINE // 1x4
       call: [c]
 def: triple wave(c)
-  spoken: triple wave <c=anything>
+  spoken: triple (wave|waves) <c=anything>
   option: CONCEPT
   from: use phantoms(3x4), use phantoms(1x12), \
         use phantoms(TRIPLE GENERAL H), use phantoms(TRIPLE GENERAL PLUS)
