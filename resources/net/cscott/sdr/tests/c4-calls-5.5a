@@ -1,0 +1,131 @@
+C4 calls, Richard Tuck's C4 Teach Order tip 5.5
+
+This should be a danceable sequence.
+
+This is a trimmed-down version of c4-calls-5.5, which a different
+resolve, and a reciprocate with ends facing in.  Sides start, so
+people get different parts from c4-calls-5.5.
+
+sdr> /program = C4
+C4
+sdr> /// "sides turn and left thru and roll twice"
+sdr> sides turn and left thru while the heads girls run
+| 3Bv  3G^
+| 
+| 4G>  2B<
+| 
+| 4B>  2G<
+| 
+| 1Gv  1B^
+sdr> reciprocate
+| 3B>  2B^  2Gv  3G>
+| 
+| 1G<  4G^  4Bv  1B<
+sdr> /// "outsides leave off the last part, concentric triple turn"
+sdr> /// or "concentric (finally heads triple turn)"
+sdr> concentric (do 2/3 of a triple turn) ; centers turn to a line
+| 3G>                      3B>
+|      2Bv  2G^  4Gv  4B^
+| 1B<                      1G<
+sdr> trim the web and roll
+| 2Gv                      1G^
+|      1B<  2B<  4B>  3B>
+| 3Gv                      4G^
+sdr> tandem (girls run and roll)
+| 1B<  2B<  3G<  2G<  4G>  1G>  4B>  3B>
+sdr> cross concentric single triple turn
+| 2G>  1G<
+| 
+| 2B>  3B<
+| 
+| 1B>  4B<
+| 
+| 3G>  4G<
+sdr> shuffle the deck
+| 2G>  1B>  1G<  4B<
+| 
+| 2B>  3G>  3B<  4G<
+sdr> reciprocate
+| 2G^  4Bv
+| 
+| 1G^  3Bv
+| 
+| 1B^  3Gv
+| 
+| 2B^  4Gv
+sdr> walk and dodge
+| 1G^  2G^
+| 
+| 3Bv  4Bv
+| 
+| 2B^  1B^
+| 
+| 4Gv  3Gv
+sdr> cloverleaf turn
+| 3B>  1G<  2G>  4B<
+| 
+| 2B>  4G<  3G>  1B<
+sdr> /// "central reciprocate"
+sdr> swing thru ; cast 3/4
+| 1G^  4Gv  4B^  1Bv
+| 
+| 3B^  2Bv  2G^  3Gv
+sdr> circulate
+| 3B^  4Bv  2G^  1Gv
+| 
+| 3G^  4Gv  2B^  1Bv
+sdr> criss cross the diamond
+| 1B>  2G>
+| 
+| 3G<  2B<
+| 
+| 4B>  1G>
+| 
+| 4G<  3B<
+sdr> roll the wave
+| 1Bv  3Gv  2Gv  2Bv
+| 
+| 4B^  4G^  1G^  3B^
+sdr> /// "evenly couples twosome triple turn"
+sdr> turn to a line ; as couples turn and deal ; half sashay ; turn to a line
+| 1Gv  3Bv  4Bv  4Gv  2G^  2B^  1B^  3G^
+sdr> retreat the line
+| 1G<  4G>  2B<  1B>
+| 
+| 3B<  4B>  2G<  3G>
+sdr> /// "cloverleaf turn reaction"
+sdr> cloverleaf turn ; centers trade ; centers pass thru ; centers trade ; centers step to a wave ; chain reaction
+| 2G^  4Bv  1G^  1Bv
+| 
+| 3B^  3Gv  2B^  4Gv
+sdr> /// "(touch tone 2/3 recycle by 3/4) and roll"
+sdr> touch tone 0/4 by 0/4 ; boys do 2/3 of a recycle while the girls cast 3/4 ; roll
+| 2Gv  4Bv  3Bv  1Gv
+| 
+| 3G^  1B^  2B^  4G^
+sdr> /// "mix the line and new centers as couples roll"
+sdr> mix the line ; centers (as couples roll)
+| 2G<                      2B>
+|      1Bv  3Gv  1G^  3B^
+| 4B<                      4G>
+sdr> trim the web
+| 4B>                      1G<
+|      2G^  1B^  3Bv  4Gv
+| 3G>                      2B<
+sdr> centers roll the line
+| 4B>  1B>  4G<  1G<
+| 
+| 3G>  2G>  3B<  2B<
+sdr> stretched box turn and left thru
+| 3G>  3B<  2G>  2B<
+| 
+| 4B>  4G<  1B>  1G<
+sdr> right and left grand ; promenade home ; you're home
+|      3Gv  3Bv
+| 
+| 4B>            2G<
+| 
+| 4G>            2B<
+| 
+|      1B^  1G^
+sdr> /exit

@@ -9,7 +9,6 @@
  *  FAILED TESTS:
  *   acey-deucey-3 at line 15
  *   breathing-2 at line 26
- *   buckle-and at line 38
  *   c4-calls-1 at line 64
  *   c4-calls-5.2 at line 77
  *   c4-calls-5.3 at line 54

@@ -323,6 +323,16 @@ def: _centers back out
       prim: out 2, 0, none // "press out"
     select: OTHERS
       prim: 0, 0, none // stay where they are
+  // Slight variant of the above
+  from: 2x4
+    condition: match(_facing pattern(), "v<<<>>>\\^")
+    ends in: formation(SINGLE FILE PROMENADE)
+    select: CENTER
+      prim: out 2, 0, none // "press out"
+    select: match(_facing pattern(), "[<>]")
+      prim: 0, 0, out
+    select: OTHERS
+      prim: 0, 0, none // stay where they are
 
 def: sides back out
   from: 2x4

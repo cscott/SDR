@@ -473,4 +473,23 @@ def: recycle
     condition: PROGRAM AT LEAST(C1), "Split recycle not allowed below C1"
     call: split recycle
 
+////////// NOL //////////////
+// "ends divide" is not an any list, and appears to be partly an invention
+// of Bill Ackerman's SD.  But it's useful!  And Vic lists it at mainstream.
+def: ends divide
+  ipart:
+    call: _center 4(nothing, _ends divide, _o concentric)
+def: _ends divide
+  from: use phantoms(2x4)
+    select: CENTER
+      prim: 0, 0, none
+      prim: 0, 0, none
+    select: and(END, match(_facing pattern(), "[v^]"),\
+                     match(_inout pattern(), "o"))
+      prim: 0, 0, none
+      prim: in 2, 2, in
+    select: and(END, match(_facing pattern(), "[<>]"))
+      prim: 0, 0, out
+      prim: in 2, 2, in
+
 ////////// end of mainstream list //////////////

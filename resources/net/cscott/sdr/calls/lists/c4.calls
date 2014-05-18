@@ -1495,8 +1495,9 @@ def: turn and left thru
 def: reciprocate
   call: _center 4(_central spin the windmill, _ends part reciprocate, \
                   _o concentric)
+// ends part starts with 'ends divide' (we used to have 'cast back' here)
 def: _ends part reciprocate
-  call: _from(use phantoms(TRADE BY), cast back)
+  call: _ends divide
   call: _from(use phantoms(FACING LINES), _touch(3/4))
 
 def: touch tone(m=0,n=0)
