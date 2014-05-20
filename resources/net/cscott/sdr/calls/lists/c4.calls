@@ -1802,8 +1802,12 @@ def: mesh
 
 // 5.7
 /*
-ATC-eroo also use Switcheroo <==
-Sashay Thru
+ATC-eroo also use Switcheroo
+*/
+
+def: sashay thru
+  call: 3/4(dosado), slither
+/*
 Cross Town Roll
 Snap the Diamond
 Shuttle dir | call
