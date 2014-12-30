@@ -1814,6 +1814,85 @@ Shuttle dir | call
 Spin Chain & Circulate In
 */
 
+/*
+6.1
+Cross Breed Thru
+Cross Horseshoe Turn
+Curlique
+Finish the Stack
+Peel the Deal
+Round & Cross
+Retreat the Line
+Square the Bases +2
+Swing About | About
+Sandwich
+Straight
+Snag
+6.2
+Curli Pass
+Bye, Bye Bye, Bye Bye Bye
+(Left | Twin) Orbit Circulate
+Reverse Flip/Cut the Triangle/Z
+Right Roll the / Left Roll the
+Sets in Motion +1, +2
+Shuffle the Deck
+Diamond Concept (1/4 thru family)
+Single Concept
+6.3
+<anyone> Bypass
+<call> and Anything
+Create a Column
+Cross the Top
+Detract n | call
+Fiddle Around
+Linear Action but Cross It
+Shuffle & Wheel
+Diamond Concept (Single wheel family. 2-person shape changers)
+Fractional Stable
+Interlocked Parallelograms
+Mystic inclu. Mystic Triple Box
+6.4
+<ATC> and Trade
+Change the Web
+Curli Wheel
+Lines Walk <dir>
+(Rev) Swap the Windmill
+Wheel to a Line
+1/2 & 1/2 Concept
+4 Phantom Interlocked Blocks formation
+Invert Concept
+Piecewise Concept
+[Grand] Single [Cross] Concentric Concept
+
+Erratum to tip 6.4: the 5th sequence (begins with
+Heads Sandwich Recoil around Lockit) doesn't resolve as called.
+Replace "Girls run; Prom." with "Cross By; Allemand Left"
+
+6.5
+<ATC> & Spin <Direction>
+Cross the Ocean
+Explode the Clover
+Hourglass Outlet
+Tip Toe
+Triple Wheel
+Single File Concept
+Scatter Concept
+Standard Concept
+Phantom Offset Waves & Columns formation
+Once Removed 3x1 Triangle formation
+Z Cols/Lines/Waves Formation
+6.6
+Circle to a Two-Faced Line
+(Grand) (Left) 1/4 | 3/4 Cross
+3x1 Concept
+Skew, Skewsome, Skew 1/4 Skewsome Concepts
+Right | Left Wing
+Anchor <anyone> For a <call>
+<any flowing call> Plus 1 | 2
+Trace <call1> by <call2>
+Pinwheel
+*/
+
 // Other calls:
 def: dodge circulate
   call: _center 4(_in(4, walk and dodge), _acey circulate, _o concentric)
