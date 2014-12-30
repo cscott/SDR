@@ -95,6 +95,27 @@ def: bias circulate
         prim: in 1, 1, right
         prim: out 2, 1, none
 
+def: big block(c)
+  spoken: big block <c=anything>
+  option: CONCEPT
+  call: _blend last(_with big block(_blend first(_start big block, [c]), \
+                                    _finish big block or stagger))
+def: _start big block
+  ends in: formation(PARALLEL GENERAL LINES), \
+    "Must make lines after compressing the big block"
+    select: DESIGNATED
+      prim: 0, in 2, none, preserve-roll
+    select: OTHERS
+      prim: 0, 0, none, preserve-roll
+def: _finish big block or stagger
+  from: 2x4
+    select: and(DESIGNATED, MATCH(_FACING PATTERN(), "[v^]"))
+      prim: 0, out 2, none, preserve-roll
+    select: and(DESIGNATED, MATCH(_FACING PATTERN(), "[<>]"))
+      prim: out 2, 0, none, preserve-roll
+    select: OTHERS
+      prim: 0, 0, none, preserve-roll
+
 def: couple up
   call: _box circulate
   call: _like a couple up

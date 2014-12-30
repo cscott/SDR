@@ -1,6 +1,7 @@
 package net.cscott.sdr.calls;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -540,6 +541,15 @@ public abstract class Evaluator {
         public EvaluatorChain(Evaluator head, Evaluator next) {
             this.head = head;
             this.next = next;
+        }
+        /** Helper to make a chain from a list of evals. */
+        public EvaluatorChain(List<Evaluator> evals) {
+            this(evals.get(0), evals.size()==2 ? evals.get(1) :
+                 new EvaluatorChain(evals.subList(1, evals.size())));
+        }
+        /** Helper to make a chain from a varargs of evals. */
+        public EvaluatorChain(Evaluator... evals) {
+            this(Arrays.asList(evals));
         }
         @Override
         public Evaluator evaluate(DanceState ds) {

@@ -185,6 +185,45 @@ public abstract class BasicList {
     };
 
     /**
+     * Helper class to push a set of designated dancers, and clean up
+     * the designated dancer stack after evaluating a call.
+     */
+    public static class DesignatedEvaluator extends Evaluator {
+        private final Evaluator subEval;
+        private final Set<Dancer> designated;
+        public DesignatedEvaluator(Expr arg, Set<Dancer> designated) {
+            // fetch the subcall, and wrap it with a "from: ANY" so that
+            // the MetaEvaluator will apply the DESIGNATED tags to the
+            // dance state's formation
+            Comp wrapped =
+                new Opt(new OptCall(Expr.literal("ANY"),
+                                    new Seq(new Apply(arg))));
+            this.subEval = new Evaluator.Standard(wrapped);
+            this.designated = designated;
+        }
+        @Override
+        public Evaluator evaluate(DanceState ds) {
+            ds.pushDesignated(this.designated);
+            // make an evaluator which will eventually
+            // pop the designated dancers to clean up.
+            return new Evaluator() {
+                private Evaluator next = subEval;
+                @Override
+                public Evaluator evaluate(DanceState ds) {
+                    this.next = next.evaluate(ds);
+                    if (this.next == null) {
+                        // we're finally done with the subcall!
+                        // pop the designated
+                        ds.popDesignated();
+                        return null;
+                    }
+                    return this;
+                }
+            }.evaluate(ds);
+        }
+    }
+
+    /**
      * The "with designated" concept saves the designated dancers (in the
      * {@link DanceState}) so that they can be referred to later in the call.
      * This is used for '&lt;anyone&gt; hop' and even for the humble
@@ -214,33 +253,8 @@ public abstract class BasicList {
             Expr sexpr = (args.size() == 2) ? args.get(0) :
                 new Expr("OR", args.subList(0, args.size()-1));
             final Selector selector = sexpr.evaluate(Selector.class, ds);
+            final Expr sub = args.get(args.size()-1);
 
-            // fetch the subcall, and wrap it with a "from: ANY" so that
-            // the MetaEvaluator will apply the DESIGNATED tags to the
-            // dance state's formation
-            final Comp wrapped =
-                new Opt(new OptCall(Expr.literal("ANY"),
-                                    new Seq(new Apply(args.get(1)))));
-            final Evaluator subEval = new Evaluator.Standard(wrapped);
-            // make an evaluator which will eventually
-            // pop the designated dancers to clean up.
-            final Evaluator popEval = new Evaluator() {
-                private Evaluator next = subEval;
-                @Override
-                public Evaluator evaluate(DanceState ds) {
-                    this.next = next.evaluate(ds);
-                    if (this.next == null) {
-                        // we're finally done with the subcall!
-                        ds.popDesignated();
-                        return null;
-                    }
-                    return this;
-                }
-            };
-
-            // return an evaluator which matches the tags against the current
-            // formation, mutates the dance state, and then delegates to the
-            // popEval to do the actual evaluation and eventual cleanup
             return new Evaluator() {
                 @Override
                 public Evaluator evaluate(DanceState ds) {
@@ -248,9 +262,8 @@ public abstract class BasicList {
                     Formation f = ds.currentFormation();
                     TaggedFormation tf = TaggedFormation.coerce(f);
                     Set<Dancer> matched = selector.select(tf);
-                    ds.pushDesignated(matched);
-                    // delegate, eventually clean up
-                    return popEval.evaluate(ds);
+
+                    return new DesignatedEvaluator(sub, matched).evaluate(ds);
                 }
             };
         }

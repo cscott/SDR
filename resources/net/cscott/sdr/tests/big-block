@@ -1,0 +1,81 @@
+Testing the "big block" concept.
+
+sdr> /program = C3A ; setFormation(FormationList.O_DOUBLE_PASS_THRU)
+|      1Gv  1Bv
+| 
+| 2Gv            2Bv
+| 
+| 4B^            4G^
+| 
+|      3B^  3G^
+sdr> big block u-turn back
+|      1G^  1B^
+| 
+| 2G^            2B^
+| 
+| 4Bv            4Gv
+| 
+|      3Bv  3Gv
+sdr> big block trade
+|      2Gv  2Bv
+| 
+| 1Gv            1Bv
+| 
+| 3B^            3G^
+| 
+|      4B^  4G^
+sdr> big block split counter rotate
+|      4B<  4G>
+| 
+| 3B>            3G<
+| 
+| 1G>            1B<
+| 
+|      2G<  2B>
+sdr> /setFormation(FormationList.BUTTERFLY_DOUBLE_PASS_THRU)
+| 1Gv            1Bv
+| 
+|      2Gv  2Bv
+| 
+|      4B^  4G^
+| 
+| 3B^            3G^
+sdr> big block counter rotate
+| 3B>            3G<
+| 
+|      4B>  4G<
+| 
+|      2G>  2B<
+| 
+| 1G>            1B<
+sdr> /setFormation(FormationList.PARALLEL_RH_TWO_FACED_LINES)
+| 1B^  1G^  2Gv  2Bv
+| 
+| 4B^  4G^  3Gv  3Bv
+sdr> heads press ahead
+| 1B^  1G^
+| 
+|           2Gv  2Bv
+| 
+| 4B^  4G^
+| 
+|           3Gv  3Bv
+sdr> big block acey deucey
+| 4B^  2G^
+| 
+|           1Gv  1Bv
+| 
+| 3B^  3G^
+| 
+|           4Gv  2Bv
+sdr> big block partner hinge
+* Can't restore big block spots
+sdr> big block face right
+| 4B>  2G>
+| 
+|           1G<  1B<
+| 
+| 3B>  3G>
+| 
+|           4G<  2B<
+sdr> /exit
