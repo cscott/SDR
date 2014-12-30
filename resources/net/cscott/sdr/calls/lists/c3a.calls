@@ -71,6 +71,30 @@ def: three quarter wheel the sea
   from: RH TWO FACED LINE
     call: 1 1/2(wheel around), _finish wheel the sea
 
+def: bias circulate
+  // Equivalent to: Leaders circulate as trailers diagonal box circulate
+  // Equivalent to: Trapezoid Split Trade Circulate
+  ipart:
+    from: PARALLEL LH WAVES
+      call: mirror(bias circulate)
+    from: PARALLEL RH WAVES
+      select: and(LEADER,END)
+        prim: in 3, 3, in
+        prim: 0, 0, none, preserve-roll
+        prim: in 3, 3, roll
+      select: and(LEADER,CENTER)
+        prim: in 1, 1, in
+        prim: 0, 0, none, preserve-roll
+        prim: in 1, 1, roll
+      select: and(TRAILER,END)
+        prim: in 2, 1, none
+        prim: in 1, 1, right
+        prim: 0, 1, left, force-roll-none
+      select: and(TRAILER,CENTER)
+        prim: in 1, 0, in
+        prim: in 1, 1, right
+        prim: out 2, 1, none
+
 def: couple up
   call: _box circulate
   call: _like a couple up

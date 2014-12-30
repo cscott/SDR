@@ -1,0 +1,55 @@
+Tests for bingo.
+
+sdr> /program = C3B
+C3B
+sdr> heads square thru ; touch
+| 4B>  3B>
+| 
+| 3G<  2G<
+| 
+| 4G>  1G>
+| 
+| 1B<  2B<
+sdr> bingo
+| 2G^  3Bv
+| 
+| 3G^  4Bv
+| 
+| 2B^  1Gv
+| 
+| 1B^  4Gv
+sdr> /// 3/4 out, not 1/4 in!
+sdr> roll
+| 2G>  3B>
+| 
+| 3G<  4B<
+| 
+| 2B>  1G>
+| 
+| 1B<  4G<
+sdr> /// from t-boned setup
+sdr> sides quarter in
+| 2Gv  3B>
+| 
+| 3G<  4B^
+| 
+| 2Bv  1G>
+| 
+| 1B<  4G^
+sdr> bingo
+| 4B<  3Bv
+| 
+| 3G^  2G>
+| 
+| 4G<  1Gv
+| 
+| 1B^  2B>
+sdr> roll
+| 4Bv  3B>
+| 
+| 3G<  2G^
+| 
+| 4Gv  1G>
+| 
+| 1B<  2B^
+sdr> /exit

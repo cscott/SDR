@@ -66,7 +66,7 @@ def: fourthly(concept,call)
 def: _steps at a time(n)
   spoken: <n=number> steps at a time
   from: COLUMNS
-  // lead dancers do an Nx(4-n) peel off, as-couples-on-N quarter in (3 parts)
+  // lead dancers do an Nx(4-n) peel off, press ahead, as-couples-of-N quarter in (3 parts)
   // other dancers circulate (n/2) times, trade, roll (3 parts)
 */
 
@@ -76,9 +76,15 @@ def: _steps at a time(n)
 def: bingo
   from: RH BOX, LH BOX, 2x2
     select: LEADER
-      call: 3/4 out
+      // "3/4 out"
+      prim: 0, 0, out
+      prim: 0, 0, roll
+      prim: 0, 0, roll
     select: TRAILER
-      call: any shoulder wheel thru // XXX: any shoulder is a concept?
+      // "any shoulder wheel thru"
+      prim: 0, 1, none
+      prim: in 1, 1, in
+      prim: 0, 1, none, preserve-roll
   example: bingo // from RH box
     before:
     !  A> a>
