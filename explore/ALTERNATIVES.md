@@ -153,7 +153,13 @@ in 56 files):
   by `cargo test`, with hidden setup lines (`# use ...;`).  They use
   `assert_eq!` rather than comparing printed REPL output, and each is
   compiled code, not a script.  Edition 2024 merges doctests into one
-  binary, which fixes their old slowness.
+  binary, which fixes their old slowness.  Multi-line expected output
+  (formation diagrams) reads well with `indoc!` (strips common
+  indentation) or, better, inline snapshots (`insta`'s
+  `assert_snapshot!(x, @"...")`, or `expect-test`), which also print
+  diffs and can rewrite the expected text in place
+  (`cargo insta review`, `UPDATE_EXPECT=1`); whether that rewriting
+  works inside doctests, rather than unit tests, needs checking.
 - **C#**: nothing built in; XML-doc `<example>` code is never run.  A
   jdoctest equivalent is a small project: extract REPL-style examples
   from the XML docs (or the compiler's XML output), run them with Roslyn
