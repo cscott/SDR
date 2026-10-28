@@ -1,0 +1,13 @@
+[package]
+name = "sdr-poc"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "PoC: SDR jdoctests ported to Rust doctests with inline snapshots"
+
+[dependencies]
+
+[dev-dependencies]
+expect-test = "1"
+indoc = "2"
+insta = "1"
