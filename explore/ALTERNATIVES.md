@@ -158,8 +158,11 @@ in 56 files):
   indentation) or, better, inline snapshots (`insta`'s
   `assert_snapshot!(x, @"...")`, or `expect-test`), which also print
   diffs and can rewrite the expected text in place
-  (`cargo insta review`, `UPDATE_EXPECT=1`); whether that rewriting
-  works inside doctests, rather than unit tests, needs checking.
+  (`cargo insta review`, `UPDATE_EXPECT=1`).  **Tested
+  (`rust-doctest-snapshots/`): rewriting works in `#[test]` functions but
+  not in doctests**, where the update modes silently pass instead.  Inline
+  snapshots in doctests still read and diff well; updates are by hand.
+  Both tools strip common indentation, so keep the `|` diagram prefix.
 - **C#**: nothing built in; XML-doc `<example>` code is never run.  A
   jdoctest equivalent is a small project: extract REPL-style examples
   from the XML docs (or the compiler's XML output), run them with Roslyn
