@@ -1,0 +1,256 @@
+From 7f2e02bd008f3b1dd7483d912069e425407f66f0 Mon Sep 17 00:00:00 2001
+From: "C. Scott Ananian" <cscott@cscott.net>
+Date: Wed, 28 Oct 2026 18:48:27 -0400
+Subject: [PATCH] Recognize edition 2024 merged doctests
+
+Since edition 2024 rustdoc compiles doctests into one crate,
+`doctest_bundle_2024`, with a module per doctest, and `file!()` names a
+temporary file.  `is_doctest()` only matched the old `rust_out::main::_doctest`
+prefix, so in merged doctests:
+
+- inline snapshots were written to a pending file in rustdoc's temporary
+  directory, so `cargo insta test --accept` passed and reported nothing to
+  review, without the "cannot update inline snapshots in doctests" warning;
+- file snapshots were looked up in, and written to, that temporary
+  directory: never found, and lost on accept;
+- unnamed snapshots didn't hit the "use explicit names" panic.
+
+Match merged doctests too, and panic for file snapshots in them, since
+rustdoc doesn't say which file the doctest is in.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CHANGELOG.md                            |   5 +
+ cargo-insta/tests/functional/doctest.rs | 129 ++++++++++++++++++++++++
+ cargo-insta/tests/functional/main.rs    |   1 +
+ insta/src/runtime.rs                    |  39 ++++++-
+ 4 files changed, 173 insertions(+), 1 deletion(-)
+ create mode 100644 cargo-insta/tests/functional/doctest.rs
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e9b2a0d..832a383 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -4,6 +4,11 @@ All notable changes to insta and cargo-insta are documented here.
+ 
+ ## Unreleased
+ 
++- Recognize edition 2024 merged doctests as doctests.  `cargo insta test`
++  again warns that inline snapshots in doctests can't be updated, instead of
++  silently passing, and file snapshots in merged doctests now fail with a
++  message instead of being written to rustdoc's temporary directory, where
++  they were lost.  Doctests marked `standalone_crate` work as before.
+ - Fix `**` redaction selectors with two or more segments after the wildcard
+   (e.g. `.**.a.b` or `.**[].*`) spuriously matching paths too short to contain
+   those trailing segments. The segments after `**` are matched against the end
+diff --git a/cargo-insta/tests/functional/doctest.rs b/cargo-insta/tests/functional/doctest.rs
+new file mode 100644
+index 0000000..d5a0080
+--- /dev/null
++++ b/cargo-insta/tests/functional/doctest.rs
+@@ -0,0 +1,129 @@
++use insta::assert_snapshot;
++use std::process::Stdio;
++
++use crate::TestFiles;
++
++fn cargo_toml(name: &str, edition: &str) -> String {
++    format!(
++        r#"
++[package]
++name = "{name}"
++version = "0.1.0"
++edition = "{edition}"
++
++[dependencies]
++insta = {{ path = '$PROJECT_PATH' }}
++"#
++    )
++}
++
++/// Since edition 2024 rustdoc merges doctests into one crate; insta must
++/// still recognize them as doctests.
++#[test]
++fn test_doctest_edition_2024_inline_warns() {
++    let test_project = TestFiles::new()
++        .add_file("Cargo.toml", cargo_toml("doctest_2024_inline", "2024"))
++        .add_file(
++            "src/lib.rs",
++            r#"
++//! ```
++//! insta::assert_snapshot!("new", @"old");
++//! ```
++"#
++            .to_string(),
++        )
++        .create_project();
++
++    let output = test_project
++        .insta_cmd()
++        .args(["test", "--accept"])
++        .stderr(Stdio::piped())
++        .output()
++        .unwrap();
++
++    let stderr = String::from_utf8_lossy(&output.stderr);
++    assert!(
++        stderr.contains("warning: cannot update inline snapshots in doctests"),
++        "Expected warning not found in stderr:\n{stderr}"
++    );
++    assert_snapshot!(test_project.file_tree_diff(), @"
++    --- Original file tree
++    +++ Updated file tree
++    @@ -1,3 +1,4 @@
++    +  Cargo.lock
++       Cargo.toml
++       src
++         src/lib.rs
++    ");
++}
++
++/// A merged doctest's `file!()` is a temporary file, so a file snapshot would
++/// be stored there and lost.
++#[test]
++fn test_doctest_edition_2024_file_snapshot_fails() {
++    let test_project = TestFiles::new()
++        .add_file("Cargo.toml", cargo_toml("doctest_2024_file", "2024"))
++        .add_file(
++            "src/lib.rs",
++            r#"
++//! ```
++//! insta::assert_snapshot!("named", "value");
++//! ```
++"#
++            .to_string(),
++        )
++        .create_project();
++
++    let output = test_project
++        .insta_cmd()
++        .args(["test", "--accept"])
++        .stdout(Stdio::piped())
++        .stderr(Stdio::piped())
++        .output()
++        .unwrap();
++
++    assert!(!output.status.success());
++    let stdout = String::from_utf8_lossy(&output.stdout);
++    assert!(
++        stdout.contains("Cannot locate snapshot files in merged doctests"),
++        "Expected panic not found in stdout:\n{stdout}"
++    );
++}
++
++/// `standalone_crate` doctests are compiled as before edition 2024, so file
++/// snapshots work.
++#[test]
++fn test_doctest_edition_2024_standalone_file_snapshot() {
++    let test_project = TestFiles::new()
++        .add_file("Cargo.toml", cargo_toml("doctest_2024_standalone", "2024"))
++        .add_file(
++            "src/lib.rs",
++            r#"
++//! ```standalone_crate
++//! insta::assert_snapshot!("named", "value");
++//! ```
++"#
++            .to_string(),
++        )
++        .create_project();
++
++    let output = test_project
++        .insta_cmd()
++        .args(["test", "--accept"])
++        .stderr(Stdio::piped())
++        .output()
++        .unwrap();
++
++    assert!(output.status.success());
++    assert_snapshot!(test_project.file_tree_diff(), @"
++    --- Original file tree
++    +++ Updated file tree
++    @@ -1,3 +1,6 @@
++    +  Cargo.lock
++       Cargo.toml
++       src
++         src/lib.rs
++    +    src/snapshots
++    +      src/snapshots/doctest_lib_rs__named.snap
++    ");
++}
+diff --git a/cargo-insta/tests/functional/main.rs b/cargo-insta/tests/functional/main.rs
+index 8592d09..b4d7d96 100644
+--- a/cargo-insta/tests/functional/main.rs
++++ b/cargo-insta/tests/functional/main.rs
+@@ -72,6 +72,7 @@ mod back_compat;
+ mod binary;
+ mod comparator;
+ mod delete_pending;
++mod doctest;
+ mod glob_errors;
+ mod glob_filter;
+ mod inline;
+diff --git a/insta/src/runtime.rs b/insta/src/runtime.rs
+index 0521ea5..18e428a 100644
+--- a/insta/src/runtime.rs
++++ b/insta/src/runtime.rs
+@@ -197,7 +197,22 @@ impl<'a> From<BinarySnapshotValue<'a>> for SnapshotValue<'a> {
+ }
+ 
+ fn is_doctest(function_name: &str) -> bool {
+-    function_name.starts_with("rust_out::main::_doctest")
++    // Before edition 2024, and with `standalone_crate`, each doctest is its
++    // own crate named `rust_out`.
++    function_name.starts_with("rust_out::main::_doctest") || is_merged_doctest(function_name)
++}
++
++/// Since edition 2024 rustdoc merges doctests into one crate, named after the
++/// edition (`doctest_bundle_2024`), with a module per doctest (`__doctest_0`).
++/// `file!()` then names a temporary file, not the file with the doctest in it.
++fn is_merged_doctest(function_name: &str) -> bool {
++    let mut parts = function_name.split("::");
++    parts
++        .next()
++        .map_or(false, |krate| krate.starts_with("doctest_bundle_"))
++        && parts
++            .next()
++            .map_or(false, |module| module.starts_with("__doctest_"))
+ }
+ 
+ fn detect_snapshot_name(function_name: &str, module_path: &str) -> Result<String, &'static str> {
+@@ -353,6 +368,9 @@ impl<'a> SnapshotAssertionContext<'a> {
+                             .into()
+                     }
+                 };
++                if is_merged_doctest(function_name) {
++                    panic!("Cannot locate snapshot files in merged doctests (edition 2024), as rustdoc does not say which file the doctest is in.  Use an inline snapshot, or mark the doctest `standalone_crate`.");
++                }
+                 if allow_duplicates() {
+                     duplication_key = Some(format!("named:{module_path}|{name}"));
+                 }
+@@ -991,3 +1009,22 @@ pub fn assert_snapshot(
+ /// insta::assert_snapshot!(some_string, @"Coucou je suis un joli bug");
+ /// ```
+ const _DOCTEST1: bool = false;
++
++#[cfg(test)]
++mod test {
++    use super::*;
++
++    #[test]
++    fn detects_doctests() {
++        // Edition 2021, and edition 2024 with `standalone_crate`.
++        assert!(is_doctest("rust_out::main::_doctest_main_src_lib_rs_9_0"));
++        // Edition 2024, merged.
++        assert!(is_doctest("doctest_bundle_2024::__doctest_0::main"));
++        assert!(is_merged_doctest("doctest_bundle_2024::__doctest_12::main"));
++        assert!(!is_merged_doctest(
++            "rust_out::main::_doctest_main_src_lib_rs_9_0"
++        ));
++        assert!(!is_doctest("my_crate::tests::test_doctest_bundle"));
++        assert!(!is_doctest("doctest_bundle_2024"));
++    }
++}
+-- 
+2.47.3
+
