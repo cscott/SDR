@@ -111,6 +111,44 @@ transcript tests run with the language's own test runner.
 | GDScript | Rewrite in a dynamic language; slow for search-heavy evaluator | via Godot | via Godot | via Godot | via Godot | native | none |
 | Java (keep) | none | JVM | Android | RoboVM/GraalVM native image (hard) | TeaVM, CheerpJ (runs the JVM in a browser, a WebStart successor), GraalVM Wasm backend (experimental) | no | ANTLR 4 Java target |
 
+### Rust vs C#
+
+Performance is not the deciding factor:
+
+- **Speech recognition does not run in the host language.**  Vosk (Kaldi),
+  sherpa-onnx (ONNX Runtime), whisper.cpp (ggml) and the Android/iOS
+  recognizers are native code with NEON/SIMD and NPU/GPU paths.  The host
+  passes them an audio buffer 10-50 times a second and reads back text;
+  P/Invoke and Rust FFI cost the same, which is nothing.  On mobile the
+  battery and thermal budget goes to model inference either way.
+- **C# is not necessarily JIT.**  iOS forbids JIT, so .NET on iOS is
+  always ahead-of-time compiled (Godot uses NativeAOT there *(verify)*).
+  Desktop uses a tiered JIT, which can stall briefly the first time a code
+  path runs; ReadyToRun or NativeAOT removes that.  Android uses Mono, JIT
+  or AOT.
+- **GC pauses** matter only on the audio thread.  .NET gen0 pauses are
+  usually around a millisecond; a ~50 ms generator buffer absorbs them.
+  Rust has no GC; native synth code (TinySoundFont) in the mix callback
+  avoids the question in either language.
+- **The dance engine** (formation matching, evaluation of N hypotheses per
+  call) should take milliseconds in either language; Rust may be 1.5-3x
+  faster on allocation-heavy code.  Measure the Java engine first.
+
+Where they really differ:
+
+| | C# | Rust |
+|---|---|---|
+| Porting from Java | Near line-by-line: classes, visitors, GC'd shared immutable objects all carry over | Redesign: `Rc`/`Arc` or arenas for shared formations; visitors become `enum` + `match` (nicer for the AST, more work to get there) |
+| Parser | ANTLR 4 C# target | No maintained ANTLR target: lalrpop, pest, or hand-written |
+| Godot | Official, first-class | gdext (community), good but thinner; web export experimental |
+| Web/WASM | Standalone .NET WASM works (multi-MB runtime); no Godot C# web export | Best WASM story, small modules |
+| Reuse as a library from native mobile apps (Kotlin/Swift) | Awkward | Natural (UniFFI) |
+| Size/startup | Runtime adds MBs; AOT helps | Small, instant |
+| Learning curve | New language, Java-like | Already known, not loved |
+
+So: C# unless web, or a single core library shared by native Android/iOS
+apps, is a priority; that is where Rust earns its extra cost.
+
 ### Why not C++
 
 Godot's C++ path (GDExtension) is for performance-critical modules, not
