@@ -68,6 +68,8 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
     }
 
     final DanceState ds;
+    /** Calls we are in the middle of expanding, to cut off recursion. */
+    private final Set<String> expanding = new HashSet<>();
     public PartsCounter(DanceState ds) { this.ds = ds; }
 
     @Override
@@ -109,7 +111,18 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
         if (!e.hasSimpleExpansion())
             throw new CantCountPartsException("Can't expand complex concept to find parts: "+apply);
         // okay, this concept can be simply expanded...
-        return e.simpleExpansion().accept(this, t);
+        // A recursive reference (eg "squeeze" is "_o concentric(squeeze,
+        // squeeze)" from some formations) must have the same number of
+        // parts as the call itself, so it tells us nothing: count it as
+        // ZERO, which consistentParts() ignores.
+        String key = apply.call.toString();
+        if (!expanding.add(key))
+            return Fraction.ZERO;
+        try {
+            return e.simpleExpansion().accept(this, t);
+        } finally {
+            expanding.remove(key);
+        }
     }
 
     @Override
