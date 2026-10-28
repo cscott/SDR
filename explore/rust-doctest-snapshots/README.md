@@ -61,14 +61,22 @@ What the doctest sees (scratch test, Rust 1.96):
   2021: `is_doctest()` (`insta/src/runtime.rs`) matches the function-name
   prefix `rust_out::main::_doctest`, and merged edition-2024 doctests are
   named `doctest_bundle_2024::__doctest_N::...`, so the warning is lost and
-  `cargo insta test --accept` reports nothing.  Not reported upstream;
-  unchanged on master.
+  `cargo insta test --accept` reports nothing.  *File* snapshots in merged
+  doctests are worse: they are looked up in and written to rustdoc's
+  temporary directory, so they never match and are lost on accept.  Not
+  reported upstream; unchanged on master.  Drafted issue and fix:
+  [`../upstream/`](../upstream/).
 - **rustc**: [rust-lang/rust#73469] "Doctest panic line numbers are
   incorrect", open since 2020; a comment says a fix needs a `#[line]`-like
   directive, which has been rejected before.  [#79417] (coverage line
   mapping) is related.  The rustdoc team is working on doctest line
   computation right now ([#164685], fixed October 2026), but for the
-  *test-name* line, not `line!()` inside the doctest.
+  *test-name* line, not `line!()` inside the doctest.  rustc already has
+  the offset for standalone doctests (`FileName::DocTest`, applied by
+  `SourceMap::doctest_offset_line` to compile errors, which do point at
+  the right line), but `line!()` and panic locations don't apply it.  So a
+  `#[line]` attribute shouldn't be needed for standalone doctests; draft
+  comment in [`../upstream/`](../upstream/).
 - **expect-test**: nothing reported.  Under edition 2024 it writes nothing
   and passes.  Under edition 2021 `UPDATE_EXPECT=1` looks at the wrong line
   of `src/lib.rs` and panics ("Couldn't find closing delimiter for
