@@ -146,6 +146,23 @@ Where they really differ:
 | Size/startup | Runtime adds MBs; AOT helps | Small, instant |
 | Learning curve | New language, Java-like | Already known, not loved |
 
+Doctests (the Java code has 499 `@doc.test` blocks, ~1900 `js>` lines,
+in 56 files):
+
+- **Rust**: built in.  Code blocks in `///` comments are compiled and run
+  by `cargo test`, with hidden setup lines (`# use ...;`).  They use
+  `assert_eq!` rather than comparing printed REPL output, and each is
+  compiled code, not a script.  Edition 2024 merges doctests into one
+  binary, which fixes their old slowness.
+- **C#**: nothing built in; XML-doc `<example>` code is never run.  A
+  jdoctest equivalent is a small project: extract REPL-style examples
+  from the XML docs (or the compiler's XML output), run them with Roslyn
+  scripting (`Microsoft.CodeAnalysis.CSharp.Scripting`, the engine behind
+  the `csi` REPL), compare printed values.  Snapshot testing (Verify) and
+  Polyglot notebooks cover nearby ground.
+- Either way the transcript tests (`resources/.../tests/`) port as-is:
+  they're data, driven by a test runner.
+
 So: C# unless web, or a single core library shared by native Android/iOS
 apps, is a priority; that is where Rust earns its extra cost.
 
