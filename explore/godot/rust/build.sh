@@ -27,7 +27,10 @@ android)
     export AR_aarch64_linux_android="$tc/llvm-ar"
     export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"
     cargo build -p sdr-godot $flag --target aarch64-linux-android
-    cp "target/aarch64-linux-android/$profile/libsdr_godot.so" "$bin/libsdr_godot.android.$profile.arm64.so"
+    # Without its debug info (most of a debug build's 250 MB), which goes
+    # into the APK whole; the symbols stay, for backtraces.
+    "$tc/llvm-strip" --strip-debug -o "$bin/libsdr_godot.android.$profile.arm64.so" \
+        "target/aarch64-linux-android/$profile/libsdr_godot.so"
     ;;
 web)
     export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-nightly}

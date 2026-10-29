@@ -5,3 +5,16 @@ members = ["sdr-sound", "sdr-godot"]
 [workspace.package]
 edition = "2024"
 license = "GPL-2.0-or-later"
+
+# Debug builds (the editor's, and debug exports) with the AEC, synths and
+# FST code optimized, so their load numbers mean something.  (Not "*":
+# godot-core at opt-level 3 with debug info takes more memory than this
+# VM has.)  TinySoundFont is built by sdr-sound's build script.
+[profile.dev.package.aec3]
+opt-level = 3
+[profile.dev.package.rustfst]
+opt-level = 3
+[profile.dev.package.rustysynth]
+opt-level = 3
+[profile.dev.package.sdr-sound]
+opt-level = 2

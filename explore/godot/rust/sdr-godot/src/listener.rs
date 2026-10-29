@@ -19,12 +19,20 @@ enum ToEngine {
     Mic(Vec<f32>, Instant),
     /// Recognize a 16-bit WAV file, as fast as possible, with no echo.
     Wav(PathBuf),
+    RecordStart,
+    /// A label at the current point of the recording.
+    Label(String),
+    /// Ends the recording and writes it (see `sdr_sound::recording`) with
+    /// this base path and metadata (JSON).
+    RecordStop(PathBuf, String),
 }
 
 enum FromEngine {
     Status(String),
     Event(Event, f64),
     Stats(pipeline::Stats),
+    /// The recording's `.wav`, written.
+    Recorded(PathBuf),
 }
 
 /// What it takes to make an engine.
@@ -58,6 +66,8 @@ struct Engine {
     make: Option<MakeRecognizer>,
     mic_config: pipeline::Config,
     dfa: sdr_sound::grammar::Dfa,
+    /// For a recording's metadata.
+    grammar_mode: &'static str,
     last_stats: Instant,
 }
 
@@ -98,6 +108,7 @@ impl Engine {
             make,
             mic_config: c.pipeline,
             dfa,
+            grammar_mode: c.mode.name(),
             last_stats: Instant::now(),
         };
         Ok((engine, status))
@@ -142,12 +153,48 @@ impl Engine {
                 let ms = t.elapsed().as_secs_f64() * 1000.0;
                 out.extend(events.into_iter().map(|e| FromEngine::Event(e, ms)));
             }
+            ToEngine::RecordStart => {
+                self.listener.recording = Some(sdr_sound::recording::Recording::new());
+            }
+            ToEngine::Label(text) => {
+                if let Some(r) = &mut self.listener.recording {
+                    r.label(&text);
+                }
+            }
+            ToEngine::RecordStop(base, metadata) => {
+                let r = self.listener.recording.take().ok_or("not recording")?;
+                let metadata = serde_json::from_str(&metadata).unwrap_or(serde_json::Value::String(metadata));
+                let wav = r
+                    .write(&base, metadata, self.pipeline_json())
+                    .map_err(|e| format!("writing {}: {e}", base.display()))?;
+                out.push(FromEngine::Recorded(wav));
+            }
         }
         if self.last_stats.elapsed() > Duration::from_millis(500) {
             self.last_stats = Instant::now();
             out.push(FromEngine::Stats(self.listener.stats.clone()));
         }
         Ok(())
+    }
+}
+
+impl Engine {
+    fn pipeline_json(&self) -> serde_json::Value {
+        let c = &self.mic_config;
+        let s = &self.listener.stats;
+        let secs = (s.frames as f64 / 100.0).max(1e-9);
+        serde_json::json!({
+            "recognizer": self.listener.recognizer_name(),
+            "grammar_mode": self.grammar_mode,
+            "echo_canceller": self.listener.aec_name(),
+            "early_commit": c.early_commit,
+            "hold_ms": c.hold_ms,
+            "mic_rate": c.mic_rate,
+            "reference_rate": c.reference_rate,
+            "aec_delay_ms": s.aec_delay_ms,
+            "aec_load": s.aec_ns as f64 / 1e9 / secs,
+            "asr_load": s.asr_ns as f64 / 1e9 / secs,
+        })
     }
 }
 
@@ -227,6 +274,9 @@ pub struct SdrListener {
     #[init(val = 300)]
     hold_ms: i32,
     runner: Option<Runner>,
+    recording: bool,
+    /// The grammar's phrases, for `random_call`.
+    phrases: Vec<String>,
     #[cfg(target_family = "wasm")]
     web: Option<crate::web::WebVosk>,
     stats: VarDictionary,
@@ -282,6 +332,11 @@ impl SdrListener {
     #[signal]
     fn status(text: GString);
 
+    /// A recording was written: its `.wav`, with `.txt` and `.json` beside
+    /// it.
+    #[signal]
+    fn recorded(wav_path: GString);
+
     #[func]
     fn grammar_modes() -> PackedStringArray {
         GrammarMode::ALL.iter().map(|m| GString::from(m.name())).collect()
@@ -307,6 +362,7 @@ impl SdrListener {
     #[func]
     fn stop(&mut self) {
         self.runner = None;
+        self.recording = false;
         #[cfg(target_family = "wasm")]
         {
             self.web = None;
@@ -317,27 +373,57 @@ impl SdrListener {
     /// arrive as `heard` signals like the microphone's.  Not on the web.
     #[func]
     fn recognize_file(&mut self, path: GString) {
-        let path = global_path(&path);
-        let mut out = Vec::new();
-        match &mut self.runner {
-            Some(Runner::Thread { tx, .. }) => {
-                let _ = tx.send(ToEngine::Wav(path));
-            }
-            Some(Runner::Inline(engine)) => {
-                if let Err(e) = engine.step(ToEngine::Wav(path), &mut out) {
-                    out.push(FromEngine::Status(format!("error: {e}")));
-                }
-            }
-            None => {}
-        }
-        for m in out {
-            self.deliver(m);
-        }
+        self.send(ToEngine::Wav(global_path(&path)));
     }
 
     #[func]
     fn stats(&self) -> VarDictionary {
         self.stats.clone()
+    }
+
+    /// Starts recording the microphone, the echo reference and the
+    /// cleaned audio, from now.  Restarting the listener loses it.
+    #[func]
+    fn start_recording(&mut self) {
+        self.recording = self.runner.is_some();
+        self.send(ToEngine::RecordStart);
+    }
+
+    #[func]
+    fn is_recording(&self) -> bool {
+        self.recording
+    }
+
+    /// Marks this point of the recording ("prompt: ...", say).  What was
+    /// heard is labelled already.
+    #[func]
+    fn label(&mut self, text: GString) {
+        self.send(ToEngine::Label(text.to_string()));
+    }
+
+    /// Ends the recording and writes `base_path` + `.wav`, `.txt` and
+    /// `.json`; `metadata_json` goes in the last.  Watch `recorded`.
+    #[func]
+    fn stop_recording(&mut self, base_path: GString, metadata_json: GString) {
+        self.recording = false;
+        self.send(ToEngine::RecordStop(global_path(&base_path), metadata_json.to_string()));
+    }
+
+    /// A call from the grammar, at random, to ask the speaker for.
+    #[func]
+    fn random_call(&mut self) -> GString {
+        if self.phrases.is_empty() {
+            let text = FileAccess::get_file_as_string(&self.grammar_path).to_string();
+            match Grammar::parse(&text).map_err(|e| e.to_string()).and_then(|g| g.phrases().map_err(|e| e.to_string())) {
+                Ok(p) => self.phrases = p.into_iter().map(|w| w.join(" ")).collect(),
+                Err(e) => godot_error!("SdrListener: {e}"),
+            }
+        }
+        if self.phrases.is_empty() {
+            return GString::new();
+        }
+        let i = godot::global::randi() as usize % self.phrases.len();
+        GString::from(self.phrases[i].as_str())
     }
 }
 
@@ -425,6 +511,24 @@ impl SdrListener {
         Some(ToEngine::Mic(mono, Instant::now()))
     }
 
+    fn send(&mut self, m: ToEngine) {
+        let mut out = Vec::new();
+        match &mut self.runner {
+            Some(Runner::Thread { tx, .. }) => {
+                let _ = tx.send(m);
+            }
+            Some(Runner::Inline(engine)) => {
+                if let Err(e) = engine.step(m, &mut out) {
+                    out.push(FromEngine::Status(format!("error: {e}")));
+                }
+            }
+            None => {}
+        }
+        for m in out {
+            self.deliver(m);
+        }
+    }
+
     fn deliver(&mut self, m: FromEngine) {
         match m {
             FromEngine::Status(s) => {
@@ -455,6 +559,10 @@ impl SdrListener {
                     early.to_variant(),
                 ];
                 self.base_mut().emit_signal("heard", &args);
+            }
+            FromEngine::Recorded(wav) => {
+                let path = GString::from(wav.to_string_lossy().as_ref());
+                self.base_mut().emit_signal("recorded", &[path.to_variant()]);
             }
             FromEngine::Stats(s) => {
                 let secs = s.frames as f64 / 100.0;

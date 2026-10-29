@@ -10,6 +10,7 @@
 use crate::aec::{self, EchoCanceller};
 use crate::asr::{Hypothesis, Recognizer, Update};
 use crate::grammar::{Dfa, Status};
+use crate::recording::Recording;
 use crate::resample::Resampler;
 use std::collections::VecDeque;
 use std::time::Instant;
@@ -86,6 +87,11 @@ pub struct Listener {
     /// If set, every cleaned frame is appended here (for listening, and
     /// for measuring the canceller).
     pub record: Option<Vec<f32>>,
+    /// If set, every frame of the microphone, the reference and the
+    /// cleaned audio goes here, and every result is labelled in it.
+    pub recording: Option<Recording>,
+    /// The reference and microphone frames, kept for `recording`.
+    frame_in: Vec<f32>,
 }
 
 impl Listener {
@@ -107,6 +113,8 @@ impl Listener {
             extendable_since: None,
             stats: Stats::default(),
             record: None,
+            recording: None,
+            frame_in: Vec::new(),
             config,
         })
     }
@@ -169,10 +177,21 @@ impl Listener {
         }
         let t = Instant::now();
         self.aec.render(&self.frame);
+        if self.recording.is_some() {
+            self.frame_in.clear();
+            self.frame_in.extend_from_slice(&self.frame);
+        }
         for x in self.frame.iter_mut() {
             *x = self.mic.pop_front().unwrap();
         }
+        if self.recording.is_some() {
+            self.frame_in.extend_from_slice(&self.frame);
+        }
         self.aec.capture(&mut self.frame);
+        if let Some(r) = &mut self.recording {
+            let (reference, mic) = self.frame_in.split_at(aec::FRAME);
+            r.push(&self.frame, mic, reference);
+        }
         self.stats.aec_ns += t.elapsed().as_nanos() as u64;
         self.stats.aec_delay_ms = self.aec.delay_ms();
         self.stats.frames += 1;
@@ -243,6 +262,11 @@ impl Listener {
     }
 
     fn final_event(&mut self, alternatives: Vec<Hypothesis>, early: bool, events: &mut Vec<Event>) {
+        if let Some(r) = &mut self.recording
+            && let Some(best) = alternatives.first()
+        {
+            r.label(&format!("heard: {}{}", best.text, if early { " (early)" } else { "" }));
+        }
         let call = self.dfa.as_ref().and_then(|dfa| {
             alternatives
                 .iter()
@@ -381,5 +405,22 @@ mod tests {
         port.result("sides pass thru");
         let ev = l.push_mic(&vec![0.0; 160]);
         assert_eq!(finals(&ev), [(Some("sides pass thru".into()), true, 0.02)]);
+    }
+
+    #[test]
+    fn a_recording_keeps_mic_reference_and_results() {
+        let mut l = listener(vec![Update::Partial("heads square thru four".into())]);
+        l.recording = Some(Recording::new());
+        l.push_reference(&vec![0.25; 320]);
+        l.push_mic(&vec![0.5; 320]);
+        let r = l.recording.take().unwrap();
+        assert_eq!(r.seconds(), 0.02);
+        assert_eq!(r.labels(), [(0.01, "heard: heads square thru four (early)".to_owned())]);
+        let dir = std::env::temp_dir().join(format!("sdr-pipeline-rec-{}", std::process::id()));
+        let wav = r.write(&dir.join("t"), serde_json::json!({}), serde_json::json!({})).unwrap();
+        let s: Vec<i16> = hound::WavReader::open(wav).unwrap().samples::<i16>().map(|s| s.unwrap()).collect();
+        // Cleaned (no canceller: the mic), mic, reference.
+        assert_eq!(&s[..3], &[16384, 16384, 8192]);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }
