@@ -211,13 +211,13 @@ impl Formation {
     /// let sides: Vec<_> = f.sorted_dancers().into_iter().filter(|d| d.is_side()).collect();
     /// assert_snapshot!(js_list(&sides), @"COUPLE 4 BOY,COUPLE 2 GIRL,COUPLE 4 GIRL,COUPLE 2 BOY");
     /// let f2 = f.select(&sides).only_selected();
-    /// assert_snapshot!(f2, @r"
+    /// assert_snapshot!(f2, @"
     /// Formation[
     ///   location={COUPLE 4 BOY=-3,1,e, COUPLE 2 GIRL=3,1,w, COUPLE 4 GIRL=-3,-1,e, COUPLE 2 BOY=3,-1,w}
     ///   selected=[COUPLE 4 BOY, COUPLE 2 GIRL, COUPLE 4 GIRL, COUPLE 2 BOY]
     /// ]
     /// ");
-    /// assert_snapshot!(f2.to_string_diagram_with_prefix("|"), @r"
+    /// assert_snapshot!(f2.to_string_diagram_with_prefix("|"), @"
     /// |4B>            2G<
     /// |
     /// |4G>            2B<
@@ -256,7 +256,7 @@ impl Formation {
     /// ```
     /// # use insta::assert_snapshot;
     /// use sdr_poc::Formation;
-    /// assert_snapshot!(Formation::squared_set().to_string_diagram_with_prefix("|"), @r"
+    /// assert_snapshot!(Formation::squared_set().to_string_diagram_with_prefix("|"), @"
     /// |     3Gv  3Bv
     /// |
     /// |4B>            2G<

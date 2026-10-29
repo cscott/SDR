@@ -1,0 +1,53 @@
+From 9c8f66140e716934f7e705374bd32aa0f1d7fa7a Mon Sep 17 00:00:00 2001
+From: "C. Scott Ananian" <cscott@cscott.net>
+Date: Thu, 29 Oct 2026 00:55:24 -0400
+Subject: [PATCH] PERSONAL: cargo-insta: share one run id across test
+ processes
+
+Each standalone doctest runs in its own process, and insta's RUN_ID was
+per process (a timestamp unless NEXTEST_RUN_ID is set).
+PendingInlineSnapshot::load_batch keeps only the entries of the last
+run id, so cargo insta test kept only the last doctest's inline
+snapshots.  cargo-insta now sets INSTA_RUN_ID for the whole run, and
+insta uses it after NEXTEST_RUN_ID.
+
+Written by an LLM (Claude Code) for personal use.
+---
+ cargo-insta/src/cli.rs | 7 +++++++
+ insta/src/snapshot.rs  | 2 ++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/cargo-insta/src/cli.rs b/cargo-insta/src/cli.rs
+index 21886b5..8d939f6 100644
+--- a/cargo-insta/src/cli.rs
++++ b/cargo-insta/src/cli.rs
+@@ -924,6 +924,13 @@ fn has_doctests(packages: &[Package]) -> bool {
+ fn test_run(mut cmd: TestCommand, color: ColorWhen) -> Result<(), Box<dyn Error>> {
+     let loc = handle_target_args(&cmd.target_args, &cmd.test_runner_options.package)?;
+ 
++    // One run id for every test process.  Each doctest is its own process,
++    // and pending inline snapshots from other runs are dropped, so with one
++    // id per process only the last doctest's snapshots would remain.
++    if env::var_os("INSTA_RUN_ID").is_none() {
++        env::set_var("INSTA_RUN_ID", Uuid::new_v4().to_string());
++    }
++
+     if cmd.accept_unseen {
+         eprintln!(
+             "{} If this option is materially helpful to you, please add a comment at https://github.com/mitsuhiko/insta/issues/659.", 
+diff --git a/insta/src/snapshot.rs b/insta/src/snapshot.rs
+index 72ea6da..af2727c 100644
+--- a/insta/src/snapshot.rs
++++ b/insta/src/snapshot.rs
+@@ -17,6 +17,8 @@ use std::{borrow::Cow, iter::once};
+ static RUN_ID: Lazy<String> = Lazy::new(|| {
+     if let Ok(run_id) = env::var("NEXTEST_RUN_ID") {
+         run_id
++    } else if let Ok(run_id) = env::var("INSTA_RUN_ID") {
++        run_id
+     } else {
+         let d = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+         format!("{}-{}", d.as_secs(), d.subsec_nanos())
+-- 
+2.47.3
+
