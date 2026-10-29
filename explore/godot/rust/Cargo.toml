@@ -1,0 +1,7 @@
+[workspace]
+resolver = "3"
+members = ["sdr-sound", "sdr-godot"]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-2.0-or-later"

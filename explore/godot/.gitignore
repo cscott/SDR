@@ -1,0 +1,4 @@
+/deps/
+/rust/target/
+/project/.godot/
+!/rust/sdr-sound/src/bin/
