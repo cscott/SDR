@@ -149,7 +149,11 @@ appears.
 - **Grammar mode**: `phrases` is the bench's best.  `fst` commits fastest
   but takes almost anything as a call.
 - **Tempo**: move the slider while the music plays, and watch whether the
-  ball stays on the beat you hear.  Bluetooth output has a lot of
+  ball stays on the beat you hear.  The slider and "BPM" are the MIDI
+  file's beats; the ball, the light and the counter follow *steps* (one
+  foot-fall), which for Miss Sawyer are 2 beats (240 BPM, 120 steps a
+  minute).  The "÷" drop-down tries 1, 2 or 4 beats per step;
+  `SONGS` in `main.gd` holds each song's value.  Bluetooth output has a lot of
   latency, so the ball should look late unless Godot's
   `get_output_latency()` reports it.
 - **Load**: the stats line shows each stage's share of real time.  If it

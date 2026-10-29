@@ -9,6 +9,13 @@ extends Node2D
 ## res:// is a package) copies it out to user:// the first time.  On the
 ## web, vosk-browser downloads it as a .tar.gz from next to the page.
 ##
+## Beats and steps: a *beat* is the MIDI file's, a *step* is the dance's
+## (one foot-fall), and the game keeps time in steps.  Miss Sawyer's MIDI
+## says 240 BPM; a dance is about 120 steps a minute.  SONGS gives each
+## song's beats per step.  The ball, the light and the counter follow
+## steps; the tempo slider and the recordings' "bpm" stay in beats.
+## SDR_BEATS_PER_STEP overrides SONGS, and so does the "÷" drop-down.
+##
 ## Headless check: godot --headless --path . -- --wav FILE.wav [--seconds N]
 ## recognizes the file, prints the beat clock for N seconds, and quits.
 ##
@@ -20,6 +27,10 @@ extends Node2D
 
 const DATA := "res://data/"
 const MODEL := "vosk-model-small-en-us-0.15"
+## MIDI beats per step, by song file; 1 for songs not listed.
+const SONGS := {
+	"miss-sawyer.midi": 2,
+}
 
 var music: SdrMusic
 var player: AudioStreamPlayer
@@ -31,6 +42,8 @@ var partial_label: Label
 var heard_label: Label
 var stats_label: Label
 var bpm_label: Label
+## MIDI beats per step.
+var beats_per_step := 1
 var heard_lines: Array[String] = []
 
 ## What a recording was made with, for its metadata.
@@ -69,6 +82,7 @@ func _ready() -> void:
 	music = SdrMusic.new()
 	music.midi_path = _env("SDR_MIDI", DATA + "miss-sawyer.midi")
 	music.soundfont_path = _env("SDR_SF2", DATA + "TimGM6mb.sf2")
+	beats_per_step = int(_env("SDR_BEATS_PER_STEP", str(SONGS.get(music.midi_path.get_file(), 1))))
 	player = AudioStreamPlayer.new()
 	player.stream = music
 	add_child(player)
@@ -167,7 +181,7 @@ func _build_ui() -> void:
 	var row := HBoxContainer.new()
 	panel.add_child(row)
 	bpm_label = Label.new()
-	bpm_label.custom_minimum_size = Vector2(90, 0)
+	bpm_label.custom_minimum_size = Vector2(170, 0)
 	row.add_child(bpm_label)
 	var bpm := HSlider.new()
 	bpm.min_value = 60
@@ -178,6 +192,8 @@ func _build_ui() -> void:
 	bpm.custom_minimum_size = Vector2(300, 0)
 	bpm.value_changed.connect(func(v): music.set_tempo(v))
 	row.add_child(bpm)
+	_option(row, "÷", PackedStringArray(["1", "2", "4"]), str(beats_per_step),
+		func(v): beats_per_step = int(v))
 	var restart := Button.new()
 	restart.text = "Restart song"
 	restart.pressed.connect(func(): music.restart())
@@ -295,6 +311,7 @@ func _toggle_recording() -> void:
 		"music": music.midi_path.get_file(),
 		"synth": music.synth,
 		"bpm": music.get_tempo(),
+		"beats_per_step": beats_per_step,
 		"music_volume_db": player.volume_db,
 	}
 	if OS.has_feature("web"):
@@ -347,7 +364,7 @@ func _process(delta: float) -> void:
 		prompt_left -= delta
 		if prompt_left <= 0.0:
 			_next_prompt()
-	bpm_label.text = "%d BPM" % roundi(music.get_tempo())
+	bpm_label.text = "%d BPM, %d steps/min" % [roundi(music.get_tempo()), roundi(music.get_tempo() / beats_per_step)]
 	var m := music.stats()
 	var l := listener.stats()
 	stats_label.text = "synth %s @ %d Hz, block %d, render %.0f µs (max %.0f)\n" % [
@@ -361,17 +378,17 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var beat := music.beat_now()
-	var phase := fposmod(beat, 1.0)
-	# A ball that lands on every beat...
+	var step := music.beat_now() / beats_per_step
+	var phase := fposmod(step, 1.0)
+	# A ball that lands on every step...
 	var y := FLOOR_Y - BOUNCE * 4.0 * phase * (1.0 - phase)
 	draw_line(Vector2(BALL_X - 80, FLOOR_Y + 30), Vector2(BALL_X + 80, FLOOR_Y + 30), Color.GRAY, 2)
 	draw_circle(Vector2(BALL_X, y), 30, Color(0.9, 0.4, 0.2))
-	# ...and a light that flashes on it, brighter on the downbeat.
-	var accent := 1.0 if posmod(floori(beat), 4) == 0 else 0.6
+	# ...and a light that flashes on it, brighter every fourth step.
+	var accent := 1.0 if posmod(floori(step), 4) == 0 else 0.6
 	var glow := accent * exp(-6.0 * phase)
 	draw_circle(Vector2(BALL_X, 90), 40, Color(glow, glow, 0.2 * glow))
-	draw_string(ThemeDB.fallback_font, Vector2(BALL_X - 40, 160), "beat %.2f" % beat)
+	draw_string(ThemeDB.fallback_font, Vector2(BALL_X - 40, 160), "step %.2f" % step)
 
 
 func _headless_check(wav: String, seconds: int) -> void:

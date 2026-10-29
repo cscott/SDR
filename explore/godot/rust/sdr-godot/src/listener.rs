@@ -202,18 +202,33 @@ impl Engine {
 enum Runner {
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
     Thread {
+        // Dropped in this order: the closed channel ends the thread, and
+        // the join waits for it.
         tx: Sender<ToEngine>,
         rx: Receiver<FromEngine>,
+        thread: Joined,
     },
     #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
     Inline(Box<Engine>),
+}
+
+/// A thread that is joined when dropped.  Godot unloads the extension
+/// at exit, and a thread still running in it then crashes.
+struct Joined(Option<std::thread::JoinHandle<()>>);
+
+impl Drop for Joined {
+    fn drop(&mut self) {
+        if let Some(t) = self.0.take() {
+            let _ = t.join();
+        }
+    }
 }
 
 #[cfg_attr(target_family = "wasm", allow(dead_code))]
 fn spawn(config: EngineConfig) -> Runner {
     let (to_tx, to_rx) = mpsc::channel();
     let (tx, rx) = mpsc::channel();
-    std::thread::Builder::new()
+    let thread = std::thread::Builder::new()
         .name("sdr-listener".into())
         .spawn(move || {
             let run = || -> Result<(), String> {
@@ -237,7 +252,11 @@ fn spawn(config: EngineConfig) -> Runner {
             }
         })
         .expect("spawn listener thread");
-    Runner::Thread { tx: to_tx, rx }
+    Runner::Thread {
+        tx: to_tx,
+        rx,
+        thread: Joined(Some(thread)),
+    }
 }
 
 #[derive(GodotClass)]
@@ -292,7 +311,7 @@ impl INode for SdrListener {
         let mic = self.capture();
         let mut out = Vec::new();
         match self.runner.as_mut().unwrap() {
-            Runner::Thread { tx, rx } => {
+            Runner::Thread { tx, rx, .. } => {
                 if let Some(m) = mic {
                     let _ = tx.send(m);
                 }
@@ -361,7 +380,15 @@ impl SdrListener {
     /// so after this the music must be restarted for echo cancellation.
     #[func]
     fn stop(&mut self) {
-        self.runner = None;
+        // The thread finishes what it was sent (a recording to save, say)
+        // before it ends, and what it says about it is still delivered.
+        if let Some(Runner::Thread { tx, rx, thread }) = self.runner.take() {
+            drop(tx);
+            drop(thread);
+            for m in rx.try_iter() {
+                self.deliver(m);
+            }
+        }
         self.recording = false;
         #[cfg(target_family = "wasm")]
         {
