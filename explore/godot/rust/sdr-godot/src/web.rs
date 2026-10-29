@@ -75,7 +75,7 @@ impl WebVosk {
         for (kind, text) in events {
             match kind.as_str() {
                 "partial" => self.port.partial(&text),
-                "result" => self.port.result(&text),
+                "result" => self.port.result(&text),  // Vosk's JSON
                 _ => statuses.push(format!("vosk-browser {kind}: {text}")),
             }
         }

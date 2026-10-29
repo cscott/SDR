@@ -147,7 +147,11 @@ appears.
   enough to hear from the speakers.  `aec3-linear` did best in the bench.
   With `none`, the music should get into the recognizer.
 - **Grammar mode**: `phrases` is the bench's best.  `fst` commits fastest
-  but takes almost anything as a call.
+  but takes many things that are not calls as calls.  In `fst` mode,
+  each heard line shows its least sure word's confidence, and a call
+  below the **Min confidence** drop-down's value is not taken (✘).
+  Silence should give nothing at all; it used to give "zoom" and
+  "hinge" (README, "Confidence in `fst` mode").
 - **Tempo**: move the slider while the music plays, and watch whether the
   ball stays on the beat you hear.  The slider and "BPM" are the MIDI
   file's beats; the ball, the light and the counter follow *steps* (one
@@ -241,6 +245,26 @@ mic, or the phone's? see below); desktop built-in speakers and mic; and
 desktop with a wired headset, which is almost echo-free and serves as a
 baseline.
 
+### Replaying a recording
+
+`sdr-bench replay` runs a recording through the recognizer again, with
+any settings, and scores it against the prompts:
+
+```sh
+cd rust
+cargo run --release --bin sdr-bench -- replay ../../../recordings/X.wav
+#   --aec aec3-linear      cancel again from the mic and reference
+#                          channels (default: use the cleaned channel)
+#   --gaps 15              only the room tone between calls, 15 times
+#   --mode phrases         another grammar mode
+#   --min-confidence 0.7   and --silence-cost, --unk-cost (fst mode)
+```
+
+Each line is one result: `+` a call that was prompted, `!` another
+call, `?` a call that was not taken (too unsure), and a blank for
+nothing.  It also shows the least sure word's confidence and each
+word's.
+
 ## Headless checks
 
 These need no sound card, so they work in CI or over ssh:
@@ -249,6 +273,9 @@ These need no sound card, so they work in CI or over ssh:
 # The beat clock, and a WAV through the whole pipeline:
 espeak-ng -w /tmp/call.wav "heads square thru four"
 deps/Godot_v4.7.2-stable_linux.x86_64 --headless --path project -- --wav /tmp/call.wav --seconds 4
+# The same with the fst grammar (--grammar takes any mode; on the web,
+# ?grammar=fst):
+deps/Godot_v4.7.2-stable_linux.x86_64 --headless --path project -- --wav /tmp/call.wav --grammar fst
 
 # The exported build makes a recording, and quits.  With the dummy driver
 # the mic is silent, and the reference channel has the music:
@@ -303,6 +330,10 @@ keep the downloads, set `download.default_directory` in the profile's
 - **Web early commits**: on the web, "all eight circulate" was heard
   correctly 5 times out of 8 (natively, 6 out of 6).  The misses commit
   early on a partial result (see the README).
+- **The web debug build aborts** (`RuntimeError: Aborted(native code
+  called abort())`) once the page starts loading the model; the release
+  build is fine.  Use `./export.sh web release`.  The cause is not yet
+  known.
 - **Web load**: the recognizer's load reads about 0 on the web, because
   Vosk runs in a worker that we do not measure.
 - **Latency on Bluetooth**: the ball's sync depends on Godot's reported

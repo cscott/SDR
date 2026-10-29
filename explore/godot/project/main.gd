@@ -19,6 +19,8 @@ extends Node2D
 ## Headless check: godot --headless --path . -- --wav FILE.wav [--seconds N]
 ## recognizes the file, prints the beat clock for N seconds, and quits.
 ##
+## `-- --grammar MODE` (on the web, `?grammar=MODE`) picks the grammar mode.
+##
 ## Recording: the Record button saves the microphone, the music it heard
 ## and the echo canceller's output, with the calls asked for and heard, to
 ## user://recordings (and, on the web, downloads them).  `-- --record N`
@@ -100,6 +102,9 @@ func _ready() -> void:
 	listener.heard.connect(_on_heard)
 	listener.recorded.connect(_on_recorded)
 	add_child(listener)
+	var args := OS.get_cmdline_user_args()
+	if _user_arg(args, "grammar") != "":
+		listener.grammar_mode = _user_arg(args, "grammar")
 
 	_build_ui()
 
@@ -114,7 +119,6 @@ func _ready() -> void:
 			listener.vosk_library = OS.get_executable_path().get_base_dir() + "/libvosk.so"
 		# Android: libvosk.so is in the APK, found by name.
 
-	var args := OS.get_cmdline_user_args()
 	var wav := args.find("--wav")
 	if wav >= 0:
 		_headless_check(args[wav + 1], int(args[args.find("--seconds") + 1]) if args.has("--seconds") else 4)
@@ -125,7 +129,7 @@ func _ready() -> void:
 	player.play()
 	mic.play()
 	listener.start()
-	var secs := _record_arg(args)
+	var secs := float(_user_arg(args, "record"))
 	if secs > 0:
 		# Once the recognizer is loaded, or near enough.
 		await get_tree().create_timer(5.0).timeout
@@ -138,13 +142,15 @@ func _ready() -> void:
 			get_tree().quit()
 
 
-func _record_arg(args: PackedStringArray) -> float:
-	if args.has("--record"):
-		return float(args[args.find("--record") + 1])
+## `--name VALUE` after `--` on the command line, or `?name=VALUE` in the
+## web page's URL; empty if neither.
+func _user_arg(args: PackedStringArray, name: String) -> String:
+	if args.has("--" + name):
+		return args[args.find("--" + name) + 1]
 	if OS.has_feature("web"):
-		var q = JavaScriptBridge.eval("new URLSearchParams(location.search).get('record') || ''")
-		return float(q) if q != null and q != "" else 0.0
-	return 0.0
+		var q = JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s') || ''" % name)
+		return q if q != null else ""
+	return ""
 
 
 func _on_permission(permission: String, granted: bool) -> void:
@@ -211,7 +217,13 @@ func _build_ui() -> void:
 	early.text = "End on complete call"
 	early.button_pressed = listener.early_commit
 	early.toggled.connect(func(on): listener.early_commit = on; _restart())
-	panel.add_child(early)
+	row = HBoxContainer.new()
+	panel.add_child(row)
+	row.add_child(early)
+	# A call whose least sure word is below this is not taken (fst mode).
+	_option(row, "Min confidence", PackedStringArray(["0", "0.5", "0.6", "0.7", "0.8", "0.9"]),
+		str(snappedf(listener.min_confidence, 0.1)),
+		func(v): listener.min_confidence = float(v); _restart())
 
 	row = HBoxContainer.new()
 	panel.add_child(row)
@@ -344,8 +356,11 @@ func _on_status(text: String) -> void:
 	print("status: ", text)
 
 
-func _on_heard(call: String, text: String, alternatives: PackedStringArray, lag_ms: float, early: bool) -> void:
+func _on_heard(call: String, text: String, confidence: float, alternatives: PackedStringArray,
+		lag_ms: float, early: bool) -> void:
 	var line := ("✔ " + call) if call != "" else ("✘ (" + text + ")")
+	if confidence >= 0.0:
+		line += "  %.2f" % confidence
 	line += "   %d ms%s" % [lag_ms, " early" if early else ""]
 	print("heard: ", line, "  ", alternatives)
 	heard_lines.push_front(line)

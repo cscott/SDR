@@ -62,7 +62,12 @@ The bench, for repeatable numbers without a microphone:
 cd rust
 cargo run --release --bin sdr-bench -- grammar ../calls.gram
 cargo run --release --bin sdr-bench -- asr              # ~2 min
+cargo run --release --bin sdr-bench -- replay RECORDING.wav
 ```
+
+`replay` runs a recording from the demo's Record button (TESTING.md)
+through the recognizer again, and scores what it hears against the
+prompts; `--gaps N` replays only the room tone between the calls.
 
 `asr` speaks calls (and some non-calls) with espeak-ng in four voices,
 mixes them with the music through a simulated room (40 ms delay plus
@@ -175,9 +180,9 @@ That gives three ways to give it our grammar, plus none:
   type, and takes word IDs from `graph/words.txt` when the FST has no
   symbol table.  So we write our own `Gr.fst`: the grammar's DFA as an
   OpenFst acceptor over the model's word IDs (`rustfst`), with
-  −log(1/choices) weights and an `[unk]` path that costs 8.  We put it in
-  a copy of the model directory (symlinks), in a cache.  Compiling takes
-  2 ms.
+  −log(1/choices) weights, an `[unk]` path that costs 8, and an empty
+  path for silence (see below).  We put it in a copy of the model
+  directory (symlinks), in a cache.  Compiling takes 2 ms.
 
 `sdr-bench grammar` for `calls.gram`: 107 words, 1100 phrases (4309
 words), DFA 93 states / 342 arcs, 689 bigrams, cover 543 phrases; every
@@ -200,12 +205,14 @@ non-calls rejected of 6, for quiet).  Linux x86_64, release build.
 
 | scene | open | phrases | bigram-cover | fst | ERLE |
 |---|---|---|---|---|---|
-| quiet | 9 (6/6) | 35 (3/6) | 34 (4/6) | 34 (1/6) | |
-| music, no AEC | 0 | 11 | 10 | 16 | |
-| music + aec3 | 0 | 6 | 5 | 5 | 20 dB |
-| music + aec3-ns | 0 | 10 | 8 | 7 | 22 dB |
+| quiet | 9 (6/6) | 35 (3/6) | 34 (4/6) | 34 (2/6) | |
+| music, no AEC | 0 | 11 | 10 | 15 | |
+| music + aec3 | 0 | 6 | 5 | 4 | 20 dB |
+| music + aec3-ns | 0 | 10 | 8 | 6 | 22 dB |
 | music + aec3-linear | 0 | 25 | 21 | 21 | 6 dB |
 | quiet + aec3 | 7 | 35 | 35 | 35 | |
+
+(`fst` with its silence path and a 0.6 confidence minimum; see below.)
 
 - **A grammar is essential**: open recognition gets 9/40 even in quiet
   (espeak's voices are hard for it).  The grammar modes get 34-35.
@@ -217,12 +224,59 @@ non-calls rejected of 6, for quiet).  Linux x86_64, release build.
   80-block filter; the reason is still open (the simulated room, or the
   delay estimator, which says 32 ms against a true 40 ms).
 - `fst` has the best latency (p90 ~80-100 ms) but rejects few non-calls:
-  a hard grammar forces everything into a call, so a confidence
-  threshold will be needed.  `phrases` is the best overall now.
+  a hard grammar forces everything into a call.  Word confidences help
+  (below), but `phrases` is still the best overall on the bench.
 - Cost, per second of audio: grammar-mode Vosk ~2% of a core, open ~6-10%;
   the worst single call 11-22 ms (grammar) vs. 120-190 ms (open).
 - Results move by ±3 between runs: treat differences smaller than that
   as noise.
+
+## Confidence in `fst` mode
+
+The first recording from a phone (Pixel 7, speakerphone, music at volume
+0, 18 prompted calls) was heard 17/18 in `fst` mode, the 18th as a
+shorter call.  But in use, `fst` "heard" calls in silence, mostly
+"zoom".  Replaying only the room tone between that recording's calls
+(`sdr-bench replay --gaps 15`, 315 s) gave 57 false calls, one about
+every 5 s: "hinge", "zoom", "run".  The 5 s is Kaldi's endpoint rule for
+silence with nothing decoded.  `Gr.fst` had no empty path, so when that
+rule ended an utterance of silence, the best path had to go through a
+word: a one-word call, or `[unk]` if that was cheaper.
+
+Two fixes, both on by default:
+
+- **A path for silence.**  `Gr.fst`'s start state is final, at cost 0
+  (`vosk::SILENCE_COST`), so silence decodes to nothing.  The false
+  calls in room tone went from 57 to 0 (also through `aec3-linear`), with
+  the 17 calls still right, and the bench no worse (the table above).
+- **Word confidence.**  With `vosk_recognizer_set_words` and no n-best
+  list, Vosk gives each word a confidence: its posterior in the lattice
+  (minimum Bayes risk), 0..1.  In `fst` mode we ask for that instead of
+  alternatives (every alternative is a call anyway).  A call whose least
+  sure word is below `Config::min_word_confidence` (0.6) is not taken;
+  the demo shows it as ✘ with its confidence, and the "Min confidence"
+  drop-down changes the minimum.  The n-best "confidence" Vosk gave
+  before is a total score, not comparable between utterances.
+
+What a minimum would keep, on the bench (calls heard: right / another
+call than the one said / something not a call):
+
+| scene | none | 0.6 | 0.7 | 0.8 | 0.9 |
+|---|---|---|---|---|---|
+| quiet | 34/6/5 | 34/6/4 | 34/4/4 | 34/3/4 | 33/2/4 |
+| music + aec3-linear | 21/19/6 | 21/12/4 | 21/10/4 | 21/10/3 | 20/9/3 |
+| music, no AEC | 16/16/2 | 15/14/2 | 15/13/2 | 14/10/2 | 12/10/2 |
+
+So a minimum removes a third to a half of the wrong calls and costs
+almost no right ones.  But it doesn't reject most non-calls: a
+non-call that sounds like a call gets high confidence.  On the phone
+recording, the least sure word of a right call was 0.62 ("ends" in
+"ends spin the top", at the very start), which is why the default is
+0.6 rather than 0.7.  More real recordings should set it.
+
+Word durations would be another signal: the false "hinge"s spanned
+0.8-5 s, where real words take 0.2-0.5 s.  With the silence path there
+were none left to catch, so the pipeline doesn't use it yet.
 
 ## Platform notes
 
@@ -246,6 +300,6 @@ non-calls rejected of 6, for quiet).  Linux x86_64, release build.
 - More recognizers behind `Recognizer`: sherpa-onnx (streaming
   zipformer, with hotwords/contextual biasing), whisper.cpp, and the
   platform recognizers (Android `SpeechRecognizer`, Web Speech API).
-- A confidence threshold for `fst` mode; partial-result endpointing
-  tuned on real speech.
+- Set `fst` mode's confidence minimum from more real recordings, with
+  the music on; partial-result endpointing tuned on real speech.
 - Why AEC3's linear filter converges to so little.

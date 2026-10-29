@@ -28,6 +28,9 @@ pub struct Config {
     pub hold_ms: u32,
     /// Audio per recognizer call, in 10 ms frames.
     pub asr_frames: usize,
+    /// A call whose least confident word is below this is not taken (when
+    /// the recognizer gives word confidences: Vosk in `fst` mode).
+    pub min_word_confidence: f32,
 }
 
 impl Default for Config {
@@ -39,6 +42,7 @@ impl Default for Config {
             early_commit: true,
             hold_ms: 300,
             asr_frames: 3,
+            min_word_confidence: 0.6,
         }
     }
 }
@@ -52,8 +56,12 @@ pub enum Event {
     },
     Final {
         alternatives: Vec<Hypothesis>,
-        /// The first alternative that is a call in the grammar.
+        /// The first alternative that is a call in the grammar, if its
+        /// words are confident enough.
         call: Option<String>,
+        /// The lowest word confidence of that alternative (or the first),
+        /// if the recognizer gives them.
+        confidence: Option<f32>,
         at: f64,
         /// Ended by the grammar rather than by the recognizer.
         early: bool,
@@ -262,24 +270,39 @@ impl Listener {
     }
 
     fn final_event(&mut self, alternatives: Vec<Hypothesis>, early: bool, events: &mut Vec<Event>) {
+        let found = self.dfa.as_ref().and_then(|dfa| {
+            alternatives
+                .iter()
+                .find(|h| dfa.accepts(&h.text.split_whitespace().collect::<Vec<_>>()))
+        });
+        let confidence = found.or(alternatives.first()).and_then(Hypothesis::word_confidence);
+        let sure = confidence.is_none_or(|c| c >= self.config.min_word_confidence);
+        let call = found
+            .filter(|_| sure)
+            .map(|h| h.text.split_whitespace().collect::<Vec<_>>().join(" "));
         if let Some(r) = &mut self.recording
             && let Some(best) = alternatives.first()
         {
-            r.label(&format!("heard: {}{}", best.text, if early { " (early)" } else { "" }));
+            let mut notes: Vec<String> = Vec::new();
+            if early {
+                notes.push("early".into());
+            }
+            if let Some(c) = confidence {
+                notes.push(format!("{c:.2}"));
+            }
+            if found.is_some() && !sure {
+                notes.push("unsure".into());
+            }
+            let notes = if notes.is_empty() { String::new() } else { format!(" ({})", notes.join(", ")) };
+            r.label(&format!("heard: {}{notes}", best.text));
         }
-        let call = self.dfa.as_ref().and_then(|dfa| {
-            alternatives
-                .iter()
-                .map(|h| h.text.split_whitespace().collect::<Vec<_>>())
-                .find(|w| dfa.accepts(w))
-                .map(|w| w.join(" "))
-        });
         // An utterance of silence or `[unk]`.
         if alternatives.is_empty() || alternatives.iter().all(|h| h.text == "[unk]") && call.is_none() {
             if !alternatives.is_empty() {
                 events.push(Event::Final {
                     alternatives,
                     call: None,
+                    confidence,
                     at: self.now(),
                     early,
                 });
@@ -289,6 +312,7 @@ impl Listener {
         events.push(Event::Final {
             alternatives,
             call,
+            confidence,
             at: self.now(),
             early,
         });
@@ -328,6 +352,7 @@ mod tests {
             Update::Final(vec![Hypothesis {
                 text: "heads square thru four".into(),
                 confidence: 1.0,
+                ..Default::default()
             }])
         }
     }
@@ -378,10 +403,37 @@ mod tests {
             Update::Final(vec![Hypothesis {
                 text: "sides pass thru".into(),
                 confidence: 0.9,
+                ..Default::default()
             }]),
         ]);
         let ev = l.push_mic(&vec![0.0; 160 * 3]);
         assert_eq!(finals(&ev), [(Some("sides pass thru".into()), false, 0.02)]);
+    }
+
+    #[test]
+    fn a_call_with_an_unsure_word_is_not_taken() {
+        let word = |text: &str, conf| crate::asr::Word {
+            text: text.into(),
+            conf: Some(conf),
+            ..Default::default()
+        };
+        let heard = |conf| {
+            Update::Final(vec![Hypothesis {
+                text: "sides pass thru".into(),
+                words: vec![word("sides", 0.9), word("pass", conf), word("thru", 1.0)],
+                ..Default::default()
+            }])
+        };
+        let mut l = listener(vec![heard(0.4), heard(0.7)]);
+        let ev = l.push_mic(&vec![0.0; 160 * 2]);
+        let got: Vec<(Option<String>, Option<f32>)> = ev
+            .iter()
+            .filter_map(|e| match e {
+                Event::Final { call, confidence, .. } => Some((call.clone(), *confidence)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(got, [(None, Some(0.4)), (Some("sides pass thru".into()), Some(0.7))]);
     }
 
     #[test]
@@ -402,7 +454,7 @@ mod tests {
             .map(|r| matches!(r, crate::asr::bridge::Request::Finish))
             .collect();
         assert_eq!(asked, [false, true]);
-        port.result("sides pass thru");
+        port.result(r#"{"text": "sides pass thru"}"#);
         let ev = l.push_mic(&vec![0.0; 160]);
         assert_eq!(finals(&ev), [(Some("sides pass thru".into()), true, 0.02)]);
     }
