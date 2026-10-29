@@ -416,7 +416,9 @@ impl SdrListener {
             let text = FileAccess::get_file_as_string(&self.grammar_path).to_string();
             match Grammar::parse(&text).map_err(|e| e.to_string()).and_then(|g| g.phrases().map_err(|e| e.to_string())) {
                 Ok(p) => self.phrases = p.into_iter().map(|w| w.join(" ")).collect(),
-                Err(e) => godot_error!("SdrListener: {e}"),
+                Err(e) => {
+                    godot_error!("SdrListener: {e}");
+                }
             }
         }
         if self.phrases.is_empty() {

@@ -240,6 +240,14 @@ keep the downloads, set `download.default_directory` in the profile's
 - **Android is untested.**  The APK builds and its signature verifies,
   but nobody has started it.  Watch `adb logcat -s godot` on the first
   run.
+- **Godot crashes the first time it opens the project** (SIGSEGV on
+  exit, in Godot's own code, with our extension loaded).  This happens
+  with `--import` and with the editor alike, and only when
+  `project/.godot` does not exist yet.  The import is complete by then,
+  and later runs are clean.  `export.sh` expects it and imports a second
+  time.  If you open a fresh checkout in the editor, expect one crash on
+  quit.  The cause is not yet known.  Finding it needs a Godot build with
+  symbols.
 - **Bluetooth headsets on Android**: to get a Bluetooth headset's
   microphone, an app normally has to start SCO, a call-style link
   (`AudioManager.startBluetoothSco()` or `setCommunicationDevice()`).
