@@ -26,8 +26,14 @@ rust/build.sh "$platform" "$profile"
 [ -f project/bin/libsdr_godot.linux.debug.x86_64.so ] || rust/build.sh linux debug
 mkdir -p "$(dirname "$out")"
 # The first run imports the project; an export on an unimported project
-# can miss the extension's classes.
-[ -d project/.godot ] || "$godot" --headless --path project --import
+# can miss the extension's classes.  Godot 4.7.2 crashes on exit (SIGSEGV,
+# in its own code) the first time it opens the project with the extension,
+# after the import is done; the next run is clean, and has to succeed.
+if [ ! -d project/.godot ]; then
+    "$godot" --headless --path project --import ||
+        echo "export.sh: Godot crashed after the first import (expected); importing again" >&2
+    "$godot" --headless --path project --import
+fi
 "$godot" --headless --path project "--export-$profile" "$preset" "../$out"
 
 case $platform in
