@@ -1,0 +1,92 @@
+# A stripped-down set of Basic and Mainstream calls, for trying out
+# recognizers.  See rust/sdr-sound/src/grammar.rs for the syntax.
+#
+# Words are spelled the way vosk-model-small-en-us-0.15 spells them;
+# the model has no "allemande", "dosado" or "rollaway", so those are
+# "aleman", "do sa do" and "roll away".
+
+<call> = <anyone> | [<who>] <move> | <everyone> ;
+
+# Calls with no dancers named.
+<anyone> = <aleman> [<partner_swing>]
+         | right and left grand
+         | wrong way grand
+         | promenade [home]
+         | swing your (partner | corner)
+         | <circle>
+         | four ladies chain [three quarters]
+         | <dosado> [your (partner | corner)]
+         | see saw your partner
+         | bow to your (partner | corner)
+         | grand square
+         | square your set
+         ;
+
+<aleman> = aleman (left | right) [your corner] ;
+<partner_swing> = and swing your partner ;
+<circle> = circle (left | right | to a line | four [to the] (left | right)) ;
+<dosado> = do sa do | do si do ;
+
+<who> = heads | sides | boys | girls | centers | ends
+      | head ladies | side ladies | all four ladies
+      | head gents | side gents
+      | everybody
+      ;
+
+# Calls that take a "who".
+<move> = square thru [<number>]
+       | pass thru
+       | swing thru
+       | star thru
+       | slide thru
+       | spin the top
+       | dive thru
+       | california twirl
+       | courtesy turn
+       | half sashay
+       | roll away [with a half sashay]
+       | (ladies | girls) chain
+       | right and left thru
+       | flutter wheel
+       | reverse flutter wheel
+       | ferris wheel
+       | wheel and deal
+       | recycle
+       | scoot back
+       | zoom
+       | touch a quarter
+       | (partner | couples) trade
+       | trade
+       | run
+       | fold
+       | cross run
+       | hinge
+       | <circulate>
+       | (veer | lead) (left | right)
+       | bend the line
+       | pass to the center
+       | separate around (one | two) [to a line]
+       | <star>
+       | (face | turn) (in | out | left | right)
+       | <dosado>
+       | u turn back
+       | tag the line
+       | partner tag
+       | walk and dodge
+       | cast off three quarters
+       | double pass thru
+       | first couple left next right
+       | cloverleaf
+       | sweep a quarter
+       | eight chain <number>
+       ;
+
+<circulate> = [all eight | split | box | couples] circulate ;
+<star> = star (right | left) ;
+<number> = one | two | three | four | five | six | seven | eight ;
+
+# Calls that are about everyone.
+<everyone> = all eight circulate
+           | everybody home
+           | that's it
+           ;

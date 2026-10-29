@@ -1,0 +1,14 @@
+[package]
+name = "sdr-godot"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = { version = "0.5", features = ["experimental-threads", "api-4-7"] }
+sdr-sound = { path = "../sdr-sound" }
+rtrb = "0.3"
+hound = "3.5"

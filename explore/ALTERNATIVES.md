@@ -159,9 +159,11 @@ in 56 files):
   `assert_snapshot!(x, @"...")`, or `expect-test`), which also print
   diffs and can rewrite the expected text in place
   (`cargo insta review`, `UPDATE_EXPECT=1`).  **Tested
-  (`rust-doctest-snapshots/`): rewriting works in `#[test]` functions but
-  not in doctests**, where the update modes silently pass instead.  Inline
-  snapshots in doctests still read and diff well; updates are by hand.
+  (`rust-doctest-snapshots/`): with stock tools, rewriting works in
+  `#[test]` functions but not in doctests**, where the update modes
+  silently pass instead.  With personal patches to rustdoc and
+  insta/cargo-insta (`personal/`, not for upstreaming), inline snapshots
+  in doctests *are* rewritten in place: a workflow jdoctest never had.
   Both tools strip common indentation, so keep the `|` diagram prefix.
 - **C#**: nothing built in; XML-doc `<example>` code is never run.  A
   jdoctest equivalent is a small project: extract REPL-style examples
@@ -258,7 +260,10 @@ Pick MeltySynth if we go C#; otherwise TinySoundFont.
    - Measure: call accuracy, end-of-speech → decision latency, effect of
      AEC.
 2. **MIDI clock spike**: play a `.midi` file through a SoundFont synth in
-   Godot with live tempo changes and a beat-locked animation.
+   Godot with live tempo changes and a beat-locked animation.  **Started
+   in `godot/`** (Rust GDExtension: TinySoundFont/rustysynth, Vosk with
+   the call grammar, AEC3 against the music; a bench binary and a
+   freestyle demo app).  See `godot/README.md`.
 3. Choose the platform/language from 1 and 2; port the dance engine and
    get the transcript tests passing.
 4. Build the front end; wire in the winning recognizer.
@@ -272,4 +277,15 @@ Pick MeltySynth if we go C#; otherwise TinySoundFont.
 
 ## Decision log
 
-- (none yet)
+- 2026-10-29, leaning (not decided): **Rust** for the dance engine.
+  - The doctest exploration showed Rust supports a jdoctest-like style,
+    and (with personal patches to rust and insta) can even update
+    expected results in place when the code changes, which jdoctest
+    can't.
+  - One library shared by native apps on every platform, and no GC
+    pauses.
+  - `match` suits the engine's style of code.
+  - The harder Java→Rust port is acceptable (Claude helps with it).
+  - Next: a "realistic" performance test of speech, music and Godot on
+    web, Android and Linux (and Windows/iOS), with speech and MIDI
+    engines pluggable so several can be compared: `godot/`.
