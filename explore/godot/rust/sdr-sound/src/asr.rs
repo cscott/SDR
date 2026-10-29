@@ -11,11 +11,31 @@
 
 use std::fmt;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Hypothesis {
     pub text: String,
     /// Recognizer-specific; higher is better.
     pub confidence: f32,
+    /// Each word's timing, and confidence if the recognizer gives one;
+    /// empty if it gives neither.
+    pub words: Vec<Word>,
+}
+
+impl Hypothesis {
+    /// The lowest of the words' confidences, if the recognizer gave them.
+    pub fn word_confidence(&self) -> Option<f32> {
+        self.words.iter().filter_map(|w| w.conf).reduce(f32::min)
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Word {
+    pub text: String,
+    /// Seconds from the start of the recognizer's audio.
+    pub start: f32,
+    pub end: f32,
+    /// 0..1 (Vosk: the word's posterior in the lattice).
+    pub conf: Option<f32>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -33,6 +53,45 @@ pub trait Recognizer {
     fn accept(&mut self, audio: &[f32]) -> Update;
     /// Ends the utterance now, without waiting for silence.
     fn finish(&mut self) -> Update;
+}
+
+/// Vosk's JSON: `{"text": .., "result": [words]}`, or with
+/// alternatives, `{"alternatives": [{"text": .., "confidence": ..,
+/// "result": [words]}, ..]}`.  A word is `{"word", "start", "end"}`,
+/// and `"conf"` without alternatives; `result` is there only with
+/// `set_words`.
+pub fn parse_vosk(json: &str) -> Vec<Hypothesis> {
+    let v: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
+    let words = |r: &serde_json::Value| -> Vec<Word> {
+        r.as_array()
+            .into_iter()
+            .flatten()
+            .map(|w| Word {
+                text: w["word"].as_str().unwrap_or("").to_owned(),
+                start: w["start"].as_f64().unwrap_or(0.0) as f32,
+                end: w["end"].as_f64().unwrap_or(0.0) as f32,
+                conf: w["conf"].as_f64().map(|c| c as f32),
+            })
+            .collect()
+    };
+    let mut out = Vec::new();
+    if let Some(alts) = v["alternatives"].as_array() {
+        for a in alts {
+            out.push(Hypothesis {
+                text: a["text"].as_str().unwrap_or("").to_owned(),
+                confidence: a["confidence"].as_f64().unwrap_or(0.0) as f32,
+                words: words(&a["result"]),
+            });
+        }
+    } else if let Some(t) = v["text"].as_str() {
+        out.push(Hypothesis {
+            text: t.to_owned(),
+            confidence: 1.0,
+            words: words(&v["result"]),
+        });
+    }
+    out.retain(|h| !h.text.is_empty());
+    out
 }
 
 #[derive(Debug)]
@@ -140,16 +199,9 @@ pub mod bridge {
             self.0.lock().unwrap().back.push_back(Update::Partial(text.to_owned()));
         }
 
-        pub fn result(&self, text: &str) {
-            let alternatives = if text.trim().is_empty() {
-                vec![]
-            } else {
-                vec![Hypothesis {
-                    text: text.trim().to_owned(),
-                    confidence: 1.0,
-                }]
-            };
-            self.0.lock().unwrap().back.push_back(Update::Final(alternatives));
+        /// A final result, as Vosk's JSON (see [`parse_vosk`]).
+        pub fn result(&self, json: &str) {
+            self.0.lock().unwrap().back.push_back(Update::Final(parse_vosk(json)));
         }
     }
 
@@ -230,6 +282,7 @@ pub mod vosk {
         rec_new_grm: RecNewGrm,
         rec_free: RecFree,
         set_max_alternatives: RecSetInt,
+        set_words: RecSetInt,
         accept_f: RecAccept,
         result: RecResult,
         partial: RecResult,
@@ -264,6 +317,7 @@ pub mod vosk {
                     rec_new_grm: sym!(b"vosk_recognizer_new_grm\0"),
                     rec_free: sym!(b"vosk_recognizer_free\0"),
                     set_max_alternatives: sym!(b"vosk_recognizer_set_max_alternatives\0"),
+                    set_words: sym!(b"vosk_recognizer_set_words\0"),
                     accept_f: sym!(b"vosk_recognizer_accept_waveform_f\0"),
                     result: sym!(b"vosk_recognizer_result\0"),
                     partial: sym!(b"vosk_recognizer_partial_result\0"),
@@ -315,10 +369,13 @@ pub mod vosk {
     impl VoskRecognizer {
         /// `phrases`: `None` for the model's own language model, or the
         /// phrase list.  Alternatives: N-best size (0 for just the best).
+        /// `words`: each word's timing (and, with no alternatives, its
+        /// confidence) in the results.
         pub fn new(
             model: Arc<Model>,
             phrases: Option<&[Vec<String>]>,
             alternatives: i32,
+            words: bool,
             name: String,
         ) -> Result<VoskRecognizer, AsrError> {
             let v = &model.vosk;
@@ -336,7 +393,10 @@ pub mod vosk {
             if ptr.is_null() {
                 return Err(AsrError("Vosk could not create a recognizer".into()));
             }
-            unsafe { (v.set_max_alternatives)(ptr, alternatives) };
+            unsafe {
+                (v.set_max_alternatives)(ptr, alternatives);
+                (v.set_words)(ptr, words as c_int);
+            }
             Ok(VoskRecognizer {
                 model,
                 ptr,
@@ -349,7 +409,7 @@ pub mod vosk {
         fn take(&mut self, f: RecResult) -> Update {
             let json = unsafe { CStr::from_ptr(f(self.ptr)) }.to_string_lossy().into_owned();
             self.last_partial.clear();
-            Update::Final(parse_final(&json))
+            Update::Final(parse_vosk(&json))
         }
     }
 
@@ -357,28 +417,6 @@ pub mod vosk {
         fn drop(&mut self) {
             unsafe { (self.model.vosk.rec_free)(self.ptr) }
         }
-    }
-
-    /// Vosk's JSON: `{"text": ..}`, or with alternatives,
-    /// `{"alternatives": [{"text": .., "confidence": ..}, ..]}`.
-    fn parse_final(json: &str) -> Vec<Hypothesis> {
-        let v: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
-        let mut out = Vec::new();
-        if let Some(alts) = v["alternatives"].as_array() {
-            for a in alts {
-                out.push(Hypothesis {
-                    text: a["text"].as_str().unwrap_or("").to_owned(),
-                    confidence: a["confidence"].as_f64().unwrap_or(0.0) as f32,
-                });
-            }
-        } else if let Some(t) = v["text"].as_str() {
-            out.push(Hypothesis {
-                text: t.to_owned(),
-                confidence: 1.0,
-            });
-        }
-        out.retain(|h| !h.text.is_empty());
-        out
     }
 
     impl Recognizer for VoskRecognizer {
@@ -411,15 +449,28 @@ pub mod vosk {
         }
     }
 
+    /// [`Factory::unk_cost`]'s default.
+    pub const UNK_COST: f32 = 8.0;
+    /// [`Factory::silence_cost`]'s default.
+    pub const SILENCE_COST: f32 = 0.0;
+
     /// Recognizers for each [`GrammarMode`], sharing models.
     pub struct Factory {
         vosk: Arc<Vosk>,
         model_dir: PathBuf,
         cache_dir: PathBuf,
         models: Mutex<Vec<(PathBuf, Arc<Model>)>>,
+        /// N-best size, except in `Fst` mode, where every hypothesis is in
+        /// the grammar anyway, and which gives word confidences instead.
         pub alternatives: i32,
+        /// Word timings (and confidences) in results; always in `Fst` mode.
+        pub words: bool,
         /// Cost of the `[unk]` path in `Fst` mode.
         pub unk_cost: f32,
+        /// Cost of the empty path in `Fst` mode.  Without one, the decoder
+        /// has to find a call (or `[unk]`) in every stretch of silence it
+        /// ends, which in room tone is a call every 5 s or so.
+        pub silence_cost: Option<f32>,
     }
 
     impl Factory {
@@ -431,7 +482,9 @@ pub mod vosk {
                 cache_dir: cache_dir.to_owned(),
                 models: Mutex::new(Vec::new()),
                 alternatives: 3,
-                unk_cost: 8.0,
+                words: false,
+                unk_cost: UNK_COST,
+                silence_cost: Some(SILENCE_COST),
             }
         }
 
@@ -445,21 +498,23 @@ pub mod vosk {
             Ok(m)
         }
 
+        /// The `Fst` mode's model; see [`fst_model`].
+        pub fn fst_model(&self, dfa: &Dfa) -> Result<PathBuf, AsrError> {
+            fst_model(&self.model_dir, dfa, self.unk_cost, self.silence_cost, &self.cache_dir)
+        }
+
         pub fn create(&self, mode: GrammarMode, dfa: &Dfa, phrases: &[Vec<String>]) -> Result<VoskRecognizer, AsrError> {
             let name = format!("vosk-{}", mode.name());
             match mode {
-                GrammarMode::Open => VoskRecognizer::new(self.model(&self.model_dir)?, None, self.alternatives, name),
+                GrammarMode::Open => VoskRecognizer::new(self.model(&self.model_dir)?, None, self.alternatives, self.words, name),
                 GrammarMode::Phrases => {
-                    VoskRecognizer::new(self.model(&self.model_dir)?, Some(phrases), self.alternatives, name)
+                    VoskRecognizer::new(self.model(&self.model_dir)?, Some(phrases), self.alternatives, self.words, name)
                 }
                 GrammarMode::BigramCover => {
                     let cover = dfa.bigram_cover();
-                    VoskRecognizer::new(self.model(&self.model_dir)?, Some(&cover), self.alternatives, name)
+                    VoskRecognizer::new(self.model(&self.model_dir)?, Some(&cover), self.alternatives, self.words, name)
                 }
-                GrammarMode::Fst => {
-                    let dir = fst_model(&self.model_dir, dfa, self.unk_cost, &self.cache_dir)?;
-                    VoskRecognizer::new(self.model(&dir)?, None, self.alternatives, name)
-                }
+                GrammarMode::Fst => VoskRecognizer::new(self.model(&self.fst_model(dfa)?)?, None, 0, true, name),
             }
         }
     }
@@ -467,7 +522,13 @@ pub mod vosk {
     /// Makes (once) a copy of the lookahead model at `model_dir` whose
     /// `graph/Gr.fst` is the grammar, and returns its directory.  The big
     /// files are linked, not copied.
-    pub fn fst_model(model_dir: &Path, dfa: &Dfa, unk_cost: f32, cache_dir: &Path) -> Result<PathBuf, AsrError> {
+    pub fn fst_model(
+        model_dir: &Path,
+        dfa: &Dfa,
+        unk_cost: f32,
+        silence_cost: Option<f32>,
+        cache_dir: &Path,
+    ) -> Result<PathBuf, AsrError> {
         let io = |e: std::io::Error| AsrError(e.to_string());
         let gr = model_dir.join("graph/Gr.fst");
         if !model_dir.join("graph/HCLr.fst").exists() || !gr.exists() {
@@ -482,6 +543,7 @@ pub mod vosk {
         model_dir.hash(&mut h);
         format!("{dfa:?}").hash(&mut h);
         unk_cost.to_bits().hash(&mut h);
+        silence_cost.map(f32::to_bits).hash(&mut h);
         let dir = cache_dir.join(format!("vosk-fst-{:016x}", h.finish()));
         if dir.join("graph/Gr.fst").exists() {
             return Ok(dir);
@@ -505,7 +567,7 @@ pub mod vosk {
         // Our Gr.fst carries no symbol table, so Vosk reads words.txt.
         std::fs::write(tmp.join("graph/words.txt"), symbols.to_text()).map_err(io)?;
         let missing = dfa
-            .to_openfst(&symbols, Some(("[unk]", unk_cost)), &tmp.join("graph/Gr.fst"))
+            .to_openfst(&symbols, Some(("[unk]", unk_cost)), silence_cost, &tmp.join("graph/Gr.fst"))
             .map_err(|e| AsrError(e.0))?;
         if !missing.is_empty() {
             return Err(AsrError(format!("words not in the model: {}", missing.join(", "))));
@@ -532,5 +594,33 @@ pub mod vosk {
                 std::fs::copy(from, to).map(|_| ())
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_vosks_results() {
+        let words = parse_vosk(
+            r#"{"result": [{"conf": 0.5, "end": 1.2, "start": 0.9, "word": "heads"},
+                           {"conf": 1.0, "end": 1.5, "start": 1.2, "word": "zoom"}],
+                "text": "heads zoom"}"#,
+        );
+        assert_eq!(words.len(), 1);
+        assert_eq!(words[0].text, "heads zoom");
+        assert_eq!(words[0].words[0].start, 0.9);
+        assert_eq!(words[0].word_confidence(), Some(0.5));
+
+        let alts = parse_vosk(
+            r#"{"alternatives": [{"confidence": 61.4, "text": "heads zoom"},
+                                 {"confidence": 58.0, "text": "sides zoom"}]}"#,
+        );
+        let got: Vec<(&str, f32, Option<f32>)> =
+            alts.iter().map(|h| (h.text.as_str(), h.confidence, h.word_confidence())).collect();
+        assert_eq!(got, [("heads zoom", 61.4, None), ("sides zoom", 58.0, None)]);
+
+        assert_eq!(parse_vosk(r#"{"text": ""}"#), []);
     }
 }

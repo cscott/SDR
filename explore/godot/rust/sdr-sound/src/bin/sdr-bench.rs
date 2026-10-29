@@ -10,6 +10,22 @@
 //!     Makes the `fst` mode's model (the grammar as its Gr.fst) and prints
 //!     its directory, whose links a `tar -h` follows.  For the web, where
 //!     vosk-browser takes a model as a .tar.gz.
+//! sdr-bench replay [options] RECORDING.wav
+//!     Runs a recording from the demo's record button (its .wav and .txt)
+//!     through the recognizer again, and prints every result with its
+//!     words' confidences, against the calls it prompted.
+//! ```
+//!
+//! `replay` options (and `--vosk-lib`, `--model`, `--grammar`, `--cache`,
+//! `--no-early`, `--hold-ms`, `--min-confidence`, `--unk-cost` and
+//! `--silence-cost` as for `asr`):
+//!
+//! ```text
+//! --mode M            grammar mode [fst]
+//! --aec NAME          run this canceller on the mic and reference channels;
+//!                     without it, use the recording's cleaned channel
+//! --gaps N            instead, only the room tone between calls (from
+//!                     each result to just after the next prompt), N times
 //! ```
 //!
 //! `asr` options (defaults in brackets):
@@ -28,6 +44,10 @@
 //!                     music-aec3,music-aec3-ns,music-aec3-linear]
 //! --no-early          don't let the grammar end utterances
 //! --hold-ms MS        [300]
+//! --min-confidence C  lowest word confidence for a call [0.6]; see the
+//!                     table at the end for others
+//! --unk-cost C        the `fst` mode's `[unk]` path cost [8]
+//! --silence-cost C    the `fst` mode's empty path cost, or none [0]
 //! --wav DIR           write each scene's microphone and cleaned audio
 //! --verbose           print every utterance
 //! ```
@@ -108,7 +128,8 @@ fn main() {
         Some("grammar") => grammar_stats(&args),
         Some("asr") => asr(&args),
         Some("fst-model") => fst_model(&args),
-        _ => Err("usage: sdr-bench (grammar|asr|fst-model) [options]; see the source".into()),
+        Some("replay") => replay(&args),
+        _ => Err("usage: sdr-bench (grammar|asr|fst-model|replay) [options]; see the source".into()),
     };
     if let Err(e) = result {
         eprintln!("sdr-bench: {e}");
@@ -167,9 +188,33 @@ fn fst_model(args: &Args) -> R<()> {
     let model = PathBuf::from(args.get("model", default_model()));
     let cache = PathBuf::from(args.map.get("cache").ok_or("--cache DIR is needed")?);
     std::fs::create_dir_all(&cache)?;
-    let dir = sdr_sound::asr::vosk::fst_model(&model, &g.dfa()?, 8.0, &cache)?;
+    use sdr_sound::asr::vosk::{fst_model, SILENCE_COST, UNK_COST};
+    let dir = fst_model(&model, &g.dfa()?, UNK_COST, Some(SILENCE_COST), &cache)?;
     println!("{}", dir.display());
     Ok(())
+}
+
+/// A recognizer factory with the options' settings.
+fn factory(args: &Args, vosk: std::sync::Arc<Vosk>, cache: &Path) -> R<Factory> {
+    let mut f = Factory::new(vosk, Path::new(&args.get("model", default_model())), cache);
+    if let Some(c) = args.map.get("unk-cost") {
+        f.unk_cost = c.parse()?;
+    }
+    if let Some(c) = args.map.get("silence-cost") {
+        f.silence_cost = if c == "none" { None } else { Some(c.parse()?) };
+    }
+    Ok(f)
+}
+
+/// The pipeline's settings from the options.
+fn config(args: &Args) -> R<Config> {
+    let d = Config::default();
+    Ok(Config {
+        early_commit: !args.flag("no-early"),
+        hold_ms: args.get("hold-ms", d.hold_ms.to_string()).parse()?,
+        min_word_confidence: args.get("min-confidence", d.min_word_confidence.to_string()).parse()?,
+        ..d
+    })
 }
 
 /// Spoken utterance, placed in the test recording.
@@ -287,6 +332,9 @@ struct Score {
     asr_ms_max: f64,
     erle_db: Option<f64>,
     aec_delay_ms: Option<f32>,
+    /// Each call heard: its confidence, and whether it was the one said
+    /// (`Some(false)`: another call; `None`: something not a call).
+    heard: Vec<(f32, Option<bool>)>,
 }
 
 fn percentile(v: &mut [f64], p: f64) -> f64 {
@@ -364,7 +412,7 @@ fn asr(args: &Args) -> R<()> {
         "vosk-lib",
         deps().join("vosk-linux-x86_64-0.3.45/libvosk.so").to_string_lossy(),
     ))))?;
-    let factory = Factory::new(vosk, Path::new(&args.get("model", default_model())), &cache);
+    let factory = factory(args, vosk, &cache)?;
     let modes: Vec<GrammarMode> = args
         .get("modes", "open,phrases,bigram-cover,fst")
         .split(',')
@@ -375,11 +423,7 @@ fn asr(args: &Args) -> R<()> {
         .split(',')
         .map(String::from)
         .collect();
-    let config = Config {
-        early_commit: !args.flag("no-early"),
-        hold_ms: args.get("hold-ms", "300").parse()?,
-        ..Config::default()
-    };
+    let config = config(args)?;
 
     let mut scores = Vec::new();
     for scene in &scenes {
@@ -446,6 +490,7 @@ fn asr(args: &Args) -> R<()> {
                 asr_ms_max: l.stats.asr_ns_max as f64 / 1e6,
                 erle_db: None,
                 aec_delay_ms: l.stats.aec_delay_ms,
+                heard: Vec::new(),
             };
             // Echo removed in the gaps between calls, after 5 s to settle.
             if with_music && aec != "none" {
@@ -464,7 +509,7 @@ fn asr(args: &Args) -> R<()> {
             for (i, u) in utterances.iter().enumerate() {
                 let from = u.start as f64 / RATE as f64;
                 let to = utterances.get(i + 1).map_or(f64::INFINITY, |n| n.start as f64 / RATE as f64);
-                let finals: Vec<(&Option<String>, f64, bool, String)> = events
+                let finals: Vec<(&Option<String>, f64, bool, String, f32)> = events
                     .iter()
                     .filter_map(|e| match e {
                         Event::Final {
@@ -472,13 +517,24 @@ fn asr(args: &Args) -> R<()> {
                             at,
                             early,
                             alternatives,
-                        } if *at >= from && *at < to => Some((call, *at, *early, alternatives[0].text.clone())),
+                            ..
+                        } if *at >= from && *at < to => Some((
+                            call,
+                            *at,
+                            *early,
+                            alternatives[0].text.clone(),
+                            min_conf(&alternatives[0]),
+                        )),
                         _ => None,
                     })
                     .collect();
                 let heard = finals.iter().find(|f| f.0.is_some()).or(finals.first());
                 let got = heard.and_then(|f| f.0.clone());
                 let ok = got == u.expected;
+                // For the table: the first call heard, sure or not.
+                if let Some(f) = finals.iter().find(|f| dfa.accepts(&f.3.split(' ').collect::<Vec<_>>())) {
+                    sc.heard.push((f.4, u.expected.as_ref().map(|e| *e == f.3)));
+                }
                 match &u.expected {
                     Some(_) => {
                         sc.in_grammar += 1;
@@ -495,7 +551,7 @@ fn asr(args: &Args) -> R<()> {
                     }
                 }
                 if args.flag("verbose") && !ok {
-                    let all: Vec<&str> = finals.iter().map(|f| f.3.as_str()).collect();
+                    let all: Vec<String> = finals.iter().map(|f| format!("{} ({:.2})", f.3, f.4)).collect();
                     println!(
                         "  {scene}/{}: said {:?}, got {:?} (heard {:?})",
                         mode.name(),
@@ -515,6 +571,28 @@ fn asr(args: &Args) -> R<()> {
             );
             scores.push(sc);
         }
+    }
+
+    // How a word confidence threshold would do.
+    let thresholds = [0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95];
+    println!();
+    println!(
+        "Calls heard, sure or not, kept at each lowest word confidence (right / another call / not a call): {}",
+        thresholds.map(|t| t.to_string()).join(", ")
+    );
+    println!();
+    for s in &scores {
+        if s.heard.iter().all(|h| h.0 == 1.0) {
+            continue;
+        }
+        let cells: Vec<String> = thresholds
+            .iter()
+            .map(|&t| {
+                let n = |k: Option<bool>| s.heard.iter().filter(|h| h.1 == k && h.0 >= t).count();
+                format!("{}/{}/{}", n(Some(true)), n(Some(false)), n(None))
+            })
+            .collect();
+        println!("  {:18} {:13} {}", s.scene, s.mode, cells.join("  "));
     }
 
     println!();
@@ -541,5 +619,168 @@ fn asr(args: &Args) -> R<()> {
             s.aec_delay_ms.map_or("".into(), |d| format!("{d:.0}")),
         );
     }
+    Ok(())
+}
+
+/// A recording's labels: `(seconds, text)`, from its Audacity label track.
+fn read_labels(txt: &Path) -> R<Vec<(f64, String)>> {
+    let mut out = Vec::new();
+    for line in std::fs::read_to_string(txt)?.lines() {
+        let mut f = line.splitn(3, '\t');
+        if let (Some(t), Some(_), Some(text)) = (f.next(), f.next(), f.next()) {
+            out.push((t.parse()?, text.to_owned()));
+        }
+    }
+    Ok(out)
+}
+
+/// The lowest word confidence of the best hypothesis (1 if it has none).
+fn min_conf(h: &sdr_sound::asr::Hypothesis) -> f32 {
+    h.word_confidence().unwrap_or(1.0)
+}
+
+fn replay(args: &Args) -> R<()> {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let wav = PathBuf::from(args.positional.get(1).ok_or("replay needs a RECORDING.wav")?);
+    let labels = read_labels(&wav.with_extension("txt"))?;
+    let mut r = hound::WavReader::open(&wav)?;
+    let spec = r.spec();
+    if spec.channels != 3 || spec.sample_rate != RATE as u32 {
+        return Err(format!("{}: want 3 channels at {RATE} Hz", wav.display()).into());
+    }
+    let all: Vec<f32> = r.samples::<i16>().map(|s| s.unwrap() as f32 / 32768.0).collect();
+    let channel = |c: usize| -> Vec<f32> { all.iter().skip(c).step_by(3).copied().collect() };
+    let aec = args.map.get("aec").cloned();
+    // What we run: the cleaned channel, or the mic channel and reference.
+    let (mut mic, mut reference) = match &aec {
+        Some(_) => (channel(1), channel(2)),
+        None => (channel(0), vec![0.0; all.len() / 3]),
+    };
+    let prompts: Vec<(f64, String)> = labels
+        .iter()
+        .filter_map(|(t, l)| l.strip_prefix("prompt: ").map(|p| (*t, p.to_owned())))
+        .collect();
+
+    // Room tone only: from each result to 0.3 s after the next prompt
+    // (before anyone could answer it), joined with 10 ms crossfades.
+    let gaps: usize = args.get("gaps", "0").parse()?;
+    if gaps > 0 {
+        let mut spans = Vec::new();
+        for w in labels.windows(2) {
+            if w[0].1.starts_with("heard: ") && w[1].1.starts_with("prompt: ") {
+                spans.push((w[0].0 + 0.05, w[1].0 + 0.3));
+            }
+        }
+        let fade = RATE / 100;
+        let join = |x: &[f32]| -> Vec<f32> {
+            let mut out: Vec<f32> = Vec::new();
+            for _ in 0..gaps {
+                for &(a, b) in &spans {
+                    let seg = &x[(a * RATE as f64) as usize..((b * RATE as f64) as usize).min(x.len())];
+                    let n = fade.min(out.len()).min(seg.len());
+                    let at = out.len() - n;
+                    for i in 0..n {
+                        let g = i as f32 / n as f32;
+                        out[at + i] = out[at + i] * (1.0 - g) + seg[i] * g;
+                    }
+                    out.extend_from_slice(&seg[n..]);
+                }
+            }
+            out
+        };
+        mic = join(&mic);
+        reference = join(&reference);
+        eprintln!(
+            "{} gaps, {:.1} s of room tone ({gaps} times)",
+            spans.len(),
+            mic.len() as f64 / RATE as f64
+        );
+    }
+
+    let grammar = Grammar::load(Path::new(&args.get("grammar", default_grammar())))?;
+    let phrases = grammar.phrases()?;
+    let dfa = grammar.dfa()?;
+    let cache = PathBuf::from(args.get("cache", manifest.join("../target/sdr-bench").to_string_lossy()));
+    std::fs::create_dir_all(&cache)?;
+    let vosk = Vosk::load(Some(Path::new(&args.get(
+        "vosk-lib",
+        deps().join("vosk-linux-x86_64-0.3.45/libvosk.so").to_string_lossy(),
+    ))))?;
+    let mut factory = factory(args, vosk, &cache)?;
+    factory.alternatives = 0;
+    factory.words = true;
+    let mode = args.get("mode", "fst");
+    let mode = GrammarMode::from_name(&mode).ok_or(format!("no mode {mode}"))?;
+    let mut l = Listener::new(
+        Config {
+            aec: aec.clone().unwrap_or("none".into()),
+            ..config(args)?
+        },
+        Box::new(factory.create(mode, &dfa, &phrases)?),
+        Some(dfa.clone()),
+    )?;
+    let mut events = Vec::new();
+    for (m, r) in mic.chunks(160).zip(reference.chunks(160)) {
+        l.push_reference(r);
+        events.extend(l.push_mic(m));
+    }
+    events.extend(l.finish());
+
+    // Each result against the prompt before it.
+    let (mut right, mut wrong, mut unsure_right, mut unsure_wrong) = (0, 0, 0, 0);
+    for e in &events {
+        let Event::Final {
+            alternatives,
+            call,
+            at,
+            early,
+            confidence,
+        } = e
+        else {
+            continue;
+        };
+        let best = &alternatives[0];
+        let prompt = if gaps > 0 {
+            None
+        } else {
+            prompts.iter().rev().find(|p| p.0 < *at).map(|p| p.1.as_str())
+        };
+        // A call, sure or not.
+        let heard = call.as_deref().or(dfa
+            .accepts(&best.text.split(' ').collect::<Vec<_>>())
+            .then_some(best.text.as_str()));
+        let ok = heard.is_some() && heard == prompt;
+        match (heard.is_some(), call.is_some(), ok) {
+            (false, ..) => {}
+            (_, true, true) => right += 1,
+            (_, true, false) => wrong += 1,
+            (_, false, true) => unsure_right += 1,
+            (_, false, false) => unsure_wrong += 1,
+        }
+        let words: Vec<String> = best
+            .words
+            .iter()
+            .map(|w| format!("{}:{:.2}", w.text, w.conf.unwrap_or(f32::NAN)))
+            .collect();
+        let span = match (best.words.first(), best.words.last()) {
+            (Some(a), Some(b)) => format!("{:.2}-{:.2}", a.start, b.end),
+            _ => "".into(),
+        };
+        println!(
+            "{at:7.2} {} {:5} {:28} min {:.2}  [{span}] {}{}",
+            if heard.is_none() { " " } else if call.is_none() { "?" } else if ok { "+" } else { "!" },
+            if *early { "early" } else { "" },
+            call.as_deref().unwrap_or(&format!("({})", best.text)),
+            confidence.unwrap_or(f32::NAN),
+            words.join(" "),
+            match prompt {
+                Some(p) if !ok => format!("   (prompt: {p})"),
+                _ => "".into(),
+            },
+        );
+    }
+    eprintln!(
+        "calls taken: {right} right, {wrong} wrong; unsure (not taken): {unsure_right} right, {unsure_wrong} wrong"
+    );
     Ok(())
 }

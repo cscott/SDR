@@ -565,13 +565,15 @@ impl Dfa {
     /// The grammar as a weighted acceptor over `symbols` (the model's word
     /// ids), each state's choices equally likely, plus a one-word path
     /// through `garbage` (normally `[unk]`) if given, with cost
-    /// `garbage_cost`, to soak up speech that is not a call.
+    /// `garbage_cost`, to soak up speech that is not a call, and if
+    /// `empty` is given, the empty sentence with that cost, for silence.
     ///
     /// Returns the words `symbols` lacks; they are left out.
     pub fn to_openfst(
         &self,
         symbols: &SymbolTable,
         garbage: Option<(&str, f32)>,
+        empty: Option<f32>,
         path: &Path,
     ) -> Result<Vec<String>, GrammarError> {
         use rustfst::prelude::*;
@@ -604,6 +606,10 @@ impl Dfa {
             let cost = if choices == 0 { 0.0 } else { (choices as f32).ln() };
             if st.is_final {
                 fst.set_final(s as u32, cost).map_err(e)?;
+            } else if s == self.start
+                && let Some(c) = empty
+            {
+                fst.set_final(s as u32, c).map_err(e)?;
             }
             for &(l, t) in &st.arcs {
                 if let Some(id) = ids[l] {
@@ -795,7 +801,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("sdr-grammar-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("G.fst");
-        let missing = d.to_openfst(&syms, Some(("[unk]", 5.0)), &path).unwrap();
+        let missing = d.to_openfst(&syms, Some(("[unk]", 5.0)), None, &path).unwrap();
         assert!(missing.is_empty(), "{missing:?}");
 
         use rustfst::prelude::{ExpandedFst, SerializableFst, TropicalWeight, VectorFst};
@@ -805,6 +811,13 @@ mod tests {
         // OpenFst's magic number, then the "vector" type name.
         assert_eq!(&bytes[..4], &2125659606i32.to_le_bytes());
         assert_eq!(&bytes[8..14], b"vector");
+
+        // With a path for silence: the start state is final.
+        use rustfst::prelude::{CoreFst, Semiring};
+        assert!(!fst.is_final(d.start as u32).unwrap());
+        d.to_openfst(&syms, Some(("[unk]", 5.0)), Some(1.5), &path).unwrap();
+        let fst = VectorFst::<TropicalWeight>::read(&path).unwrap();
+        assert_eq!(fst.final_weight(d.start as u32).unwrap(), Some(TropicalWeight::new(1.5)));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

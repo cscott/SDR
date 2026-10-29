@@ -35,7 +35,9 @@ window.sdrVosk = (() => {
     }
     if (mine !== generation) return;
     rec = grammar ? new m.KaldiRecognizer(16000, grammar) : new m.KaldiRecognizer(16000);
-    rec.on("result", (msg) => push("result", msg.result.text));
+    // Each word's timing and confidence, as the native build has them.
+    rec.setWords(true);
+    rec.on("result", (msg) => push("result", JSON.stringify(msg.result)));
     rec.on("partialresult", (msg) => push("partial", msg.result.partial));
     rec.on("error", (msg) => push("error", msg.error));
     push("status", "ready" + (grammar ? ` (${JSON.parse(grammar).length} phrases)` : ""));

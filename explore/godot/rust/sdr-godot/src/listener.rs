@@ -189,6 +189,7 @@ impl Engine {
             "echo_canceller": self.listener.aec_name(),
             "early_commit": c.early_commit,
             "hold_ms": c.hold_ms,
+            "min_word_confidence": c.min_word_confidence,
             "mic_rate": c.mic_rate,
             "reference_rate": c.reference_rate,
             "aec_delay_ms": s.aec_delay_ms,
@@ -292,6 +293,10 @@ pub struct SdrListener {
     #[export]
     #[init(val = 300)]
     hold_ms: i32,
+    /// A call with a word less sure than this is not taken (`fst` mode).
+    #[export]
+    #[init(val = pipeline::Config::default().min_word_confidence)]
+    min_confidence: f32,
     runner: Option<Runner>,
     recording: bool,
     /// The grammar's phrases, for `random_call`.
@@ -341,12 +346,21 @@ impl SdrListener {
     #[signal]
     fn partial(text: GString);
 
-    /// An utterance is over.  `call` is empty if it was not a call;
-    /// `text` is the recognizer's best guess either way.  `lag_ms` is how
+    /// An utterance is over.  `call` is empty if it was not a call, or a
+    /// word in it was less sure than `min_confidence`; `text` is the
+    /// recognizer's best guess either way.  `confidence` is its least sure
+    /// word's, 0..1, or -1 if the recognizer gives none.  `lag_ms` is how
     /// long after its last audio was captured the result came; `early` is
     /// true when the grammar ended the utterance.
     #[signal]
-    fn heard(call: GString, text: GString, alternatives: PackedStringArray, lag_ms: f64, early: bool);
+    fn heard(
+        call: GString,
+        text: GString,
+        confidence: f32,
+        alternatives: PackedStringArray,
+        lag_ms: f64,
+        early: bool,
+    );
 
     #[signal]
     fn status(text: GString);
@@ -477,6 +491,7 @@ impl SdrListener {
             aec: self.echo_canceller.to_string(),
             early_commit: self.early_commit,
             hold_ms: self.hold_ms.max(0) as u32,
+            min_word_confidence: self.min_confidence,
             ..pipeline::Config::default()
         };
 
@@ -570,19 +585,34 @@ impl SdrListener {
                 Event::Final {
                     alternatives,
                     call,
+                    confidence,
                     early,
                     ..
                 },
                 lag,
             ) => {
                 let text = alternatives.first().map_or("", |h| h.text.as_str());
+                // Each word's confidence if there are any, else the whole's.
                 let alts: PackedStringArray = alternatives
                     .iter()
-                    .map(|h| GString::from(format!("{} ({:.2})", h.text, h.confidence).as_str()))
+                    .map(|h| {
+                        let s = if h.word_confidence().is_some() {
+                            let w: Vec<String> = h
+                                .words
+                                .iter()
+                                .map(|w| format!("{}:{:.2}", w.text, w.conf.unwrap_or(f32::NAN)))
+                                .collect();
+                            w.join(" ")
+                        } else {
+                            format!("{} ({:.2})", h.text, h.confidence)
+                        };
+                        GString::from(s.as_str())
+                    })
                     .collect();
                 let args = [
                     GString::from(call.as_deref().unwrap_or("")).to_variant(),
                     GString::from(text).to_variant(),
+                    confidence.unwrap_or(-1.0).to_variant(),
                     alts.to_variant(),
                     lag.to_variant(),
                     early.to_variant(),
