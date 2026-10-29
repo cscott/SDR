@@ -43,6 +43,10 @@ experiment() {
     rm -rf "$work/crate"
     mkdir "$work/crate"
     cp -r "$here/Cargo.toml" "$here/Cargo.lock" "$here/src" "$work/crate/"
+    # Extra Cargo.toml text, eg a [patch.crates-io] section (../personal/).
+    if [ -n "${POC_CARGO_EXTRA:-}" ]; then
+        printf '%s\n' "$POC_CARGO_EXTRA" >> "$work/crate/Cargo.toml"
+    fi
     blank "$work/crate" "$which"
     (cd "$work/crate" && "$@" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' |
         grep -v '^\s*\(Compiling\|Finished\|Running\|Doc-tests\)' |

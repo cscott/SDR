@@ -1,0 +1,51 @@
+From 0ac74e1669a3c581ad460f8298523334403aacd3 Mon Sep 17 00:00:00 2001
+From: "C. Scott Ananian" <cscott@cscott.net>
+Date: Thu, 29 Oct 2026 00:04:30 -0400
+Subject: [PATCH] PERSONAL: apply doctest line offset to line!() and caller
+ locations
+
+Personal use only.  LLM-generated (Claude) under the personal-use
+exemption of rust-lang/rust's AGENTS.md; not for upstream.
+---
+ compiler/rustc_builtin_macros/src/source_util.rs | 3 ++-
+ compiler/rustc_middle/src/mir/consts.rs          | 5 +++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/compiler/rustc_builtin_macros/src/source_util.rs b/compiler/rustc_builtin_macros/src/source_util.rs
+index 85f5113ef6..fc4566b667 100644
+--- a/compiler/rustc_builtin_macros/src/source_util.rs
++++ b/compiler/rustc_builtin_macros/src/source_util.rs
+@@ -37,8 +37,9 @@ pub(crate) fn expand_line(
+ 
+     let topmost = cx.expansion_cause().unwrap_or(sp);
+     let loc = cx.source_map().lookup_char_pos(topmost.lo());
++    let line = cx.source_map().doctest_offset_line(&loc.file.name, loc.line);
+ 
+-    ExpandResult::Ready(MacEager::expr(cx.expr_u32(topmost, loc.line as u32)))
++    ExpandResult::Ready(MacEager::expr(cx.expr_u32(topmost, line as u32)))
+ }
+ 
+ /// Expand `column!()` to the current column number.
+diff --git a/compiler/rustc_middle/src/mir/consts.rs b/compiler/rustc_middle/src/mir/consts.rs
+index 95fbe87a45..84568e6838 100644
+--- a/compiler/rustc_middle/src/mir/consts.rs
++++ b/compiler/rustc_middle/src/mir/consts.rs
+@@ -532,12 +532,13 @@ fn fmt(&self, fmt: &mut Formatter<'_>) -> fmt::Result {
+ impl<'tcx> TyCtxt<'tcx> {
+     pub fn span_as_caller_location(self, span: Span) -> ConstValue {
+         let topmost = span.ctxt().outer_expn().expansion_cause().unwrap_or(span);
+-        let caller = self.sess.source_map().lookup_char_pos(topmost.lo());
++        let source_map = self.sess.source_map();
++        let caller = source_map.lookup_char_pos(topmost.lo());
+         self.const_caller_location(
+             Symbol::intern(
+                 &caller.file.name.display(RemapPathScopeComponents::MACRO).to_string_lossy(),
+             ),
+-            caller.line as u32,
++            source_map.doctest_offset_line(&caller.file.name, caller.line) as u32,
+             caller.col_display as u32 + 1,
+         )
+     }
+-- 
+2.47.3
+
