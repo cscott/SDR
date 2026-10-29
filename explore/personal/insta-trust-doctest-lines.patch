@@ -1,0 +1,46 @@
+From 761cf6392368bf2b41f8656bfc3e75f37b10a806 Mon Sep 17 00:00:00 2001
+From: "C. Scott Ananian" <cscott@cscott.net>
+Date: Thu, 29 Oct 2026 00:03:00 -0400
+Subject: [PATCH] PERSONAL: update inline snapshots in doctests with
+ INSTA_TRUST_DOCTEST_LINES=1
+
+Only correct with a rustc whose line!() applies the doctest line offset
+(personal patch, not upstreamable).  Not for upstream.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ insta/src/runtime.rs | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/insta/src/runtime.rs b/insta/src/runtime.rs
+index 18e428a..edb74c2 100644
+--- a/insta/src/runtime.rs
++++ b/insta/src/runtime.rs
+@@ -215,6 +215,15 @@ fn is_merged_doctest(function_name: &str) -> bool {
+             .map_or(false, |module| module.starts_with("__doctest_"))
+ }
+ 
++/// Personal patch: with a rustc whose `line!()` honours the doctest line
++/// offset, `INSTA_TRUST_DOCTEST_LINES=1` lets inline snapshots in standalone
++/// doctests be updated.  Merged doctests report a temporary `file!()`, which
++/// is absolute, so they stay excluded.
++fn doctest_lines_trusted(assertion_file: &str) -> bool {
++    std::env::var("INSTA_TRUST_DOCTEST_LINES").map_or(false, |v| v == "1")
++        && Path::new(assertion_file).is_relative()
++}
++
+ fn detect_snapshot_name(function_name: &str, module_path: &str) -> Result<String, &'static str> {
+     // clean test name first
+     let name = function_name.rsplit("::").next().unwrap();
+@@ -632,7 +641,7 @@ impl<'a> SnapshotAssertionContext<'a> {
+                             style(new_path.display()).cyan().underlined(),
+                         );
+                     }
+-                } else if self.is_doctest {
++                } else if self.is_doctest && !doctest_lines_trusted(self.assertion_file) {
+                     if should_print {
+                         elog!(
+                             "{}",
+-- 
+2.47.3
+
