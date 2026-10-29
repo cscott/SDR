@@ -22,6 +22,7 @@ calls.gram        a small call grammar (JSGF-like)
 web/sdr-vosk.js   the web page's side of the web recognizer
 setup.sh          fetches libvosk, the model, Godot and vosk-browser
 export.sh         builds and exports to build/linux, build/android, build/web
+TESTING.md        building and testing on each platform; recording; retrospective
 ```
 
 ## Running it
@@ -37,7 +38,10 @@ Talk into the microphone: "heads square thru four", "all eight circulate",
 heard (✔ a call, ✘ something else), how long after the audio each took,
 and the load of each stage.  The slider changes the tempo while the
 music plays; the drop-downs switch grammar mode, echo canceller and
-synth.  Paths can be overridden with `SDR_DEPS`, `SDR_SF2` and
+synth.  **● Record** saves the microphone, the music and the echo
+canceller's output, prompting for calls, as test data for each
+platform and device: see [TESTING.md](TESTING.md#recording-test-data).
+Paths can be overridden with `SDR_DEPS`, `SDR_SF2` and
 `SDR_MIDI` (default: the repo's `miss-sawyer.midi`).
 
 Headless check (no window, no sound card needed): prints the beat clock
@@ -66,6 +70,10 @@ reflections, some noise), and runs every grammar mode against every
 scene.
 
 ## Exporting
+
+[TESTING.md](TESTING.md) has the full setup for each platform, what to
+test, and a retrospective of the three builds (what they share, each
+one's weaknesses, and what to try next).
 
 `./export.sh linux|android|web [debug|release]` builds the extension
 for the platform (`rust/build.sh`), then exports with Godot's headless
@@ -232,7 +240,7 @@ non-calls rejected of 6, for quiet).  Linux x86_64, release build.
 ## Next
 
 - Run the demo on real hardware: Linux desktop, an Android phone, the
-  web export.  Measure the beat clock against the sound card, and the
+  web export, and record each setup (TESTING.md).  Measure the beat clock against the sound card, and the
   speech results with a real voice and real speakers.
 - More recognizers behind `Recognizer`: sherpa-onnx (streaming
   zipformer, with hotwords/contextual biasing), whisper.cpp, and the

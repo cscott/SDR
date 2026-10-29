@@ -6,6 +6,7 @@ config_version=5
 
 config/name="SDR sound PoC"
 run/main_scene="res://main.tscn"
+config/icon="res://icon.svg"
 config/features=PackedStringArray("4.7")
 
 [audio]
@@ -19,3 +20,7 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 
 window/size/viewport_width=960
 window/size/viewport_height=600
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true

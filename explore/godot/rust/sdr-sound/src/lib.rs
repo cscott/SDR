@@ -7,6 +7,7 @@ pub mod aec;
 pub mod asr;
 pub mod grammar;
 pub mod pipeline;
+pub mod recording;
 pub mod resample;
 pub mod sequencer;
 pub mod song;

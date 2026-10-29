@@ -11,6 +11,12 @@ extends Node2D
 ##
 ## Headless check: godot --headless --path . -- --wav FILE.wav [--seconds N]
 ## recognizes the file, prints the beat clock for N seconds, and quits.
+##
+## Recording: the Record button saves the microphone, the music it heard
+## and the echo canceller's output, with the calls asked for and heard, to
+## user://recordings (and, on the web, downloads them).  `-- --record N`
+## (on the web, `?record=N` in the URL) records N seconds at start, then
+## quits (except on the web).
 
 const DATA := "res://data/"
 const MODEL := "vosk-model-small-en-us-0.15"
@@ -26,6 +32,28 @@ var heard_label: Label
 var stats_label: Label
 var bpm_label: Label
 var heard_lines: Array[String] = []
+
+## What a recording was made with, for its metadata.
+const SETUPS := [
+	"desktop: built-in speakers + mic",
+	"desktop: wired headset",
+	"desktop: USB headset",
+	"desktop: bluetooth headset",
+	"desktop: external speakers + mic",
+	"mobile: speakerphone",
+	"mobile: wired headset",
+	"mobile: bluetooth headset",
+	"other (say in notes)",
+]
+var setup_option: OptionButton
+var notes_edit: LineEdit
+var record_button: Button
+var prompt_label: Label
+var prompt := ""
+var prompt_since := 0.0
+## Seconds until the next prompt.
+var prompt_left := 0.0
+var record_started := ""
 
 const BALL_X := 160.0
 const FLOOR_Y := 470.0
@@ -56,6 +84,7 @@ func _ready() -> void:
 	listener.status.connect(_on_status)
 	listener.partial.connect(func(t): partial_label.text = t)
 	listener.heard.connect(_on_heard)
+	listener.recorded.connect(_on_recorded)
 	add_child(listener)
 
 	_build_ui()
@@ -82,6 +111,26 @@ func _ready() -> void:
 	player.play()
 	mic.play()
 	listener.start()
+	var secs := _record_arg(args)
+	if secs > 0:
+		# Once the recognizer is loaded, or near enough.
+		await get_tree().create_timer(5.0).timeout
+		_toggle_recording()
+		await get_tree().create_timer(secs).timeout
+		_toggle_recording()
+		# The web page stays, to download it.
+		if not OS.has_feature("web"):
+			await listener.recorded
+			get_tree().quit()
+
+
+func _record_arg(args: PackedStringArray) -> float:
+	if args.has("--record"):
+		return float(args[args.find("--record") + 1])
+	if OS.has_feature("web"):
+		var q = JavaScriptBridge.eval("new URLSearchParams(location.search).get('record') || ''")
+		return float(q) if q != null and q != "" else 0.0
+	return 0.0
 
 
 func _on_permission(permission: String, granted: bool) -> void:
@@ -137,16 +186,43 @@ func _build_ui() -> void:
 	row = HBoxContainer.new()
 	panel.add_child(row)
 	_option(row, "Grammar", listener.grammar_modes(), listener.grammar_mode,
-		func(v): listener.grammar_mode = v; listener.start())
+		func(v): listener.grammar_mode = v; _restart())
 	_option(row, "Echo", listener.echo_cancellers(), listener.echo_canceller,
-		func(v): listener.echo_canceller = v; listener.start())
+		func(v): listener.echo_canceller = v; _restart())
 	_option(row, "Synth", PackedStringArray(["tsf", "rustysynth"]), music.synth,
 		func(v): _set_synth(v))
 	var early := CheckBox.new()
 	early.text = "End on complete call"
 	early.button_pressed = listener.early_commit
-	early.toggled.connect(func(on): listener.early_commit = on; listener.start())
+	early.toggled.connect(func(on): listener.early_commit = on; _restart())
 	panel.add_child(early)
+
+	row = HBoxContainer.new()
+	panel.add_child(row)
+	_option(row, "In", AudioServer.get_input_device_list(), AudioServer.input_device,
+		func(v): AudioServer.input_device = v)
+	_option(row, "Out", AudioServer.get_output_device_list(), AudioServer.output_device,
+		func(v): AudioServer.output_device = v)
+
+	row = HBoxContainer.new()
+	panel.add_child(row)
+	record_button = Button.new()
+	record_button.text = "● Record"
+	record_button.pressed.connect(_toggle_recording)
+	row.add_child(record_button)
+	setup_option = OptionButton.new()
+	for s in SETUPS:
+		setup_option.add_item(s)
+	setup_option.select(5 if OS.has_feature("mobile") else 0)
+	row.add_child(setup_option)
+	notes_edit = LineEdit.new()
+	notes_edit.placeholder_text = "notes: device, room, ..."
+	notes_edit.custom_minimum_size = Vector2(200, 0)
+	row.add_child(notes_edit)
+	prompt_label = Label.new()
+	prompt_label.add_theme_font_size_override("font_size", 28)
+	prompt_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3))
+	panel.add_child(prompt_label)
 
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -179,7 +255,71 @@ func _option(row: HBoxContainer, label: String, items: PackedStringArray, curren
 func _set_synth(name: String) -> void:
 	music.synth = name
 	player.play()
+	_restart()
+
+
+## A restart loses a recording, so save it first.
+func _restart() -> void:
+	if listener.is_recording():
+		_toggle_recording()
 	listener.start()
+
+
+func _toggle_recording() -> void:
+	if not listener.is_recording():
+		listener.start_recording()
+		if not listener.is_recording():
+			return
+		record_started = Time.get_datetime_string_from_system(false, true)
+		record_button.text = "■ Stop"
+		_next_prompt()
+		return
+	listener.label("stop")
+	var slug := "%s-%s-%s" % [
+		record_started.replace(":", "").replace(" ", "-"), OS.get_name().to_lower(),
+		SETUPS[setup_option.selected].get_slice(":", 1).strip_edges().replace(" ", "-").replace("+", "and")]
+	var meta := {
+		"setup": SETUPS[setup_option.selected],
+		"notes": notes_edit.text,
+		"started": record_started,
+		"os": OS.get_name(),
+		"os_version": OS.get_version(),
+		"device_model": OS.get_model_name(),
+		"processor": OS.get_processor_name(),
+		"godot": Engine.get_version_info().string,
+		"audio_driver": AudioServer.get_driver_name() if AudioServer.has_method("get_driver_name") else "",
+		"input_device": AudioServer.input_device,
+		"output_device": AudioServer.output_device,
+		"mix_rate": AudioServer.get_mix_rate(),
+		"output_latency_s": AudioServer.get_output_latency(),
+		"music": music.midi_path.get_file(),
+		"synth": music.synth,
+		"bpm": music.get_tempo(),
+		"music_volume_db": player.volume_db,
+	}
+	if OS.has_feature("web"):
+		meta["user_agent"] = JavaScriptBridge.eval("navigator.userAgent")
+	listener.stop_recording("user://recordings/" + slug, JSON.stringify(meta, "  "))
+	record_button.text = "● Record"
+	prompt_label.text = ""
+
+
+## Asks for a call, and labels the recording with it.
+func _next_prompt() -> void:
+	prompt = listener.random_call()
+	prompt_label.text = "Say: " + prompt
+	prompt_since = 0.0
+	prompt_left = 6.0
+	listener.label("prompt: " + prompt)
+
+
+func _on_recorded(wav: String) -> void:
+	_on_status("saved " + wav.get_basename() + ".{wav,txt,json}")
+	if OS.has_feature("web"):
+		for ext: String in ["wav", "txt", "json"]:
+			var path := wav.get_basename() + "." + ext
+			var mime: String = {"wav": "audio/wav", "txt": "text/plain", "json": "application/json"}[ext]
+			JavaScriptBridge.download_buffer(FileAccess.get_file_as_bytes(path), path.get_file(), mime)
 
 
 func _on_status(text: String) -> void:
@@ -195,9 +335,18 @@ func _on_heard(call: String, text: String, alternatives: PackedStringArray, lag_
 	heard_lines.resize(mini(heard_lines.size(), 8))
 	heard_label.text = "\n".join(heard_lines)
 	partial_label.text = ""
+	# (Not what was heard of the last prompt.)
+	if listener.is_recording() and prompt_since > 0.5:
+		prompt_left = minf(prompt_left, 1.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# A new call to say a second after the last was heard, or after 6 s.
+	if listener.is_recording():
+		prompt_since += delta
+		prompt_left -= delta
+		if prompt_left <= 0.0:
+			_next_prompt()
 	bpm_label.text = "%d BPM" % roundi(music.get_tempo())
 	var m := music.stats()
 	var l := listener.stats()
