@@ -30,9 +30,20 @@ Everything is built on Linux x86_64.
 - **Web**:
   - nightly Rust with `rust-src` and the target:
     `rustup toolchain install nightly --component rust-src --target wasm32-unknown-emscripten`.
-    Set `RUSTUP_TOOLCHAIN=nightly-...` when you build.
-  - emsdk 4.0.11: `./emsdk install 4.0.11 && ./emsdk activate 4.0.11`, then
-    `source emsdk_env.sh` in the shell that builds.
+    `rust/build.sh` uses the toolchain named `nightly` unless
+    `RUSTUP_TOOLCHAIN` says otherwise.  Tested with `nightly-2026-10-15`.
+    To pin that one, install it by name and set
+    `RUSTUP_TOOLCHAIN=nightly-2026-10-15` when you build.
+  - emsdk 4.0.11, from <https://github.com/emscripten-core/emsdk>.
+    That is the Emscripten version Godot 4.7's web templates are built
+    with.  emsdk installs into its own directory, anywhere:
+    ```sh
+    git clone https://github.com/emscripten-core/emsdk.git
+    cd emsdk && ./emsdk install 4.0.11 && ./emsdk activate 4.0.11
+    ```
+    Then `source <emsdk>/emsdk_env.sh` in the shell that builds.  It
+    puts `emcc` on the `PATH`, which the `cc` crate and rustc's linker
+    need.
 - **Android**:
   - `rustup target add aarch64-linux-android`.
   - Java 17 or later (tested with OpenJDK 21).
@@ -53,8 +64,11 @@ Everything is built on Linux x86_64.
 
 ```sh
 ./export.sh linux release      # build/linux/sdr-poc.x86_64 + libvosk.so
-./export.sh web release        # build/web/
-./export.sh android debug      # build/android/sdr-poc.apk
+
+source <emsdk>/emsdk_env.sh    # once per shell
+./export.sh web release        # build/web/ (RUSTUP_TOOLCHAIN=... to pin a nightly)
+
+ANDROID_NDK_HOME=<sdk>/ndk/29.0.14206865 ./export.sh android debug   # build/android/sdr-poc.apk
 ```
 
 `debug` or `release` picks both the Rust profile and Godot's template.
