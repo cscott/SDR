@@ -15,7 +15,7 @@ rewrite snapshots inside doctests, which stock Rust can't do
 | Patch | Against | What it does |
 |---|---|---|
 | `rustc-doctest-line-offset.patch` | rust-lang/rust master `92ffebecea` | `line!()` and panic / `#[track_caller]` locations apply `SourceMap::doctest_offset_line`, as compile errors already do, so in a standalone doctest they give the line in `src/lib.rs`. |
-| `rustdoc-extern-crate-line-offset.patch` | the above | rustdoc counted the `extern crate` it injects as 1 line, but it is 2 (`#[allow(unused_extern_crates)]` plus the item), so every doctest that names its own crate was one line off, compile errors included (stock Rust too).  Without it, expect-test looks for its `expect!` one line too far down. |
+| `rustdoc-doctest-line-offset.patch` | the above | rustdoc's own line offset was wrong for any doctest that names its crate (the injected `extern crate` is 2 lines, counted as 1), starts with `#![...]` or `//!`, or starts with a blank line.  Each puts compile errors, and `line!()` with the first patch, one or more lines too far down; stock Rust too.  Without it, expect-test looks for its `expect!` on the wrong line.  Updates rustdoc's tests to match. |
 | `insta-trust-doctest-lines.patch` | insta [#957] (branch `doctest-edition-2024`, `7f2e02b`) | With `INSTA_TRUST_DOCTEST_LINES=1`, inline snapshots in standalone doctests are written as pending snapshots instead of being refused. |
 
 [#957]: https://github.com/mitsuhiko/insta/pull/957
@@ -29,7 +29,7 @@ rustc (about 10 minutes on 4 cores; needs `g++`, `cmake`, `ninja-build`,
 git clone https://github.com/rust-lang/rust && cd rust
 git checkout 92ffebecea
 git am .../explore/personal/rustc-doctest-line-offset.patch \
-       .../explore/personal/rustdoc-extern-crate-line-offset.patch
+       .../explore/personal/rustdoc-doctest-line-offset.patch
 cat > bootstrap.toml <<'EOF'
 profile = "compiler"
 change-id = "ignore"
@@ -85,7 +85,9 @@ RESULTS
 - Standalone doctests only: edition 2021, or 2024 with
   `--merge-doctests=no` (an unstable flag, hence the nightly-style build) or
   `` ```standalone_crate ``.  Merged doctests have no per-doctest offset.
-- rustdoc moves some lines out of the doctest body: `#![...]` crate
-  attributes, `extern crate` and module-level attributes.  Lines after one
-  of these, if it was not at the top of the doctest, may still be off.
+- rustdoc moves `#![...]` attributes, `//!` comments and `extern crate`s
+  out of `main`.  Errors on those moved lines are still reported at the
+  wrong line: one offset per doctest cannot fit both them and the code.
+  An `extern crate` in the middle of a doctest also shifts every line after
+  it by one.
 - The insta patch builds on #957; if that changes before it merges, rebase.
