@@ -84,12 +84,12 @@ RUST_SRC=~/src/rust INSTA_SRC=~/src/insta ./poc-patched.sh
 |---|---|
 | insta, `#[test]` (control) | Restored. |
 | insta, doctest, `cargo test --doc` | Fails as it should, reporting the right line (`failed in line 212` for an assertion on line 212 of `src/lib.rs`), and writes `src/.lib.rs.pending-snap`. |
-| insta, doctest, `cargo insta test --accept` | **Not restored**: the doctests pass with empty snapshots and cargo-insta says "no snapshots to review".  Not yet investigated. |
+| insta, doctest, `cargo insta test --accept` | **Not restored**: the doctests pass with empty snapshots and cargo-insta says "no snapshots to review".  The test run writes `src/.lib.rs.pending-snap` with all four snapshots on the right lines.  But cargo-insta only keeps an entry if `syn` finds an `assert_snapshot!` call at that line (`Patcher::add_snapshot_macro`, `cargo-insta/src/inline.rs`).  Inside `///` it finds only a doc-comment string, so it treats every entry as stale and deletes the file (`cargo-insta/src/container.rs`, "if we don't actually have any new pending"). |
 | expect-test, doctest, `UPDATE_EXPECT=1` | Rewrites the right snapshot, but without the `/// ` prefixes, so the doc comment is broken.  expect-test doesn't know about doc comments. |
 
-So the line numbers are now right.  What's left is in the snapshot tools:
-insta under cargo-insta, and expect-test's (and maybe insta's) handling of
-`///`.
+So the line numbers are now right.  What's left is that neither tool can
+edit code inside a doc comment.  cargo-insta can't find the macro in one,
+and expect-test rewrites it without the `/// ` prefixes.
 
 ## Limitations
 
