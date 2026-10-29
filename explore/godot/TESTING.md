@@ -47,9 +47,24 @@ Everything is built on Linux x86_64.
 - **Android**:
   - `rustup target add aarch64-linux-android`.
   - Java 17 or later (tested with OpenJDK 21).
-  - The Android SDK, from Google's command-line tools:
-    `sdkmanager "platform-tools" "build-tools;35.0.1" "platforms;android-35" "ndk;29.0.14206865"`.
-    Set `ANDROID_NDK_HOME=<sdk>/ndk/29.0.14206865` when you build.
+  - The Android SDK.  No Android Studio is needed, only Google's
+    command-line tools, which contain `sdkmanager`.  Get the "Command
+    line tools only" zip for Linux from
+    <https://developer.android.com/studio#command-tools>.  Tested with
+    `commandlinetools-linux-16111833_latest.zip` (cmdline-tools 23.0),
+    from `https://dl.google.com/android/repository/`.  sdkmanager
+    insists on finding itself at `<sdk>/cmdline-tools/latest/`, so
+    unzip it there:
+    ```sh
+    sdk=~/android-sdk
+    mkdir -p $sdk/cmdline-tools && cd $sdk/cmdline-tools
+    unzip ~/Downloads/commandlinetools-linux-*_latest.zip && mv cmdline-tools latest
+    latest/bin/sdkmanager --sdk_root=$sdk --licenses     # accept them
+    latest/bin/sdkmanager --sdk_root=$sdk "platform-tools" "build-tools;35.0.1" \
+        "platforms;android-35" "ndk;29.0.14206865"
+    ```
+    `adb` is then in `$sdk/platform-tools`.  Set
+    `ANDROID_NDK_HOME=$sdk/ndk/29.0.14206865` when you build.
   - Godot's editor settings (`~/.config/godot/editor_settings-4.7.tres`):
     ```
     export/android/android_sdk_path = "<sdk>"
