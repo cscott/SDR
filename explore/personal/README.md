@@ -14,7 +14,8 @@ rewrite snapshots inside doctests, which stock Rust can't do
 
 | Patch | Against | What it does |
 |---|---|---|
-| `rustc-doctest-line-offset.patch` | rust-lang/rust master `92ffebecea` | (1) `line!()` and panic / `#[track_caller]` locations apply `SourceMap::doctest_offset_line`, as compile errors already do, so in a standalone doctest they give the line in `src/lib.rs`.  (2) rustdoc counted the `extern crate` it injects as 1 line, but it is 2 (`#[allow(unused_extern_crates)]` plus the `extern crate` itself), so every doctest that names its own crate was off by one, compile errors included. |
+| `rustc-doctest-line-offset.patch` | rust-lang/rust master `92ffebecea` | `line!()` and panic / `#[track_caller]` locations apply `SourceMap::doctest_offset_line`, as compile errors already do, so in a standalone doctest they give the line in `src/lib.rs`. |
+| `rustdoc-extern-crate-line-offset.patch` | the above | rustdoc counted the `extern crate` it injects as 1 line, but it is 2 (`#[allow(unused_extern_crates)]` plus the item), so every doctest that names its own crate was one line off, compile errors included (stock Rust too).  Without it, expect-test looks for its `expect!` one line too far down. |
 | `insta-trust-doctest-lines.patch` | insta [#957] (branch `doctest-edition-2024`, `7f2e02b`) | With `INSTA_TRUST_DOCTEST_LINES=1`, inline snapshots in standalone doctests are written as pending snapshots instead of being refused. |
 
 [#957]: https://github.com/mitsuhiko/insta/pull/957
@@ -27,7 +28,8 @@ rustc (about 10 minutes on 4 cores; needs `g++`, `cmake`, `ninja-build`,
 ```sh
 git clone https://github.com/rust-lang/rust && cd rust
 git checkout 92ffebecea
-git am .../explore/personal/rustc-doctest-line-offset.patch
+git am .../explore/personal/rustc-doctest-line-offset.patch \
+       .../explore/personal/rustdoc-extern-crate-line-offset.patch
 cat > bootstrap.toml <<'EOF'
 profile = "compiler"
 change-id = "ignore"

@@ -2,7 +2,7 @@
 # Run ../rust-doctest-snapshots/poc.sh with the personal rustc and insta
 # patches (see README.md).
 #
-#   RUST_SRC   rust-lang/rust checkout with rustc-doctest-line-offset.patch,
+#   RUST_SRC   rust-lang/rust checkout with both rust patches (README.md),
 #              built with ./x build --stage 1 library src/tools/rustdoc
 #   INSTA_SRC  insta checkout with the insta patches applied
 set -euo pipefail
