@@ -2,3 +2,6 @@
 /rust/target/
 /project/.godot/
 !/rust/sdr-sound/src/bin/
+/project/data/
+/project/bin/
+/build/

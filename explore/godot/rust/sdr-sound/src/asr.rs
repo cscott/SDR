@@ -6,6 +6,8 @@
 //!
 //! - [`vosk`]: Vosk (Kaldi), loaded at run time.  Four ways to give it the
 //!   grammar; see [`GrammarMode`].
+//! - [`bridge`]: a recognizer that runs somewhere else, such as
+//!   vosk-browser in a web page, reached through two queues.
 
 use std::fmt;
 
@@ -79,6 +81,121 @@ impl GrammarMode {
 
     pub fn from_name(name: &str) -> Option<GrammarMode> {
         GrammarMode::ALL.into_iter().find(|m| m.name() == name)
+    }
+}
+
+pub mod bridge {
+    //! A recognizer that runs elsewhere and answers asynchronously, such as
+    //! vosk-browser in a web worker.  The [`Bridge`] goes into the
+    //! pipeline; its [`Port`] goes to whoever talks to the real recognizer,
+    //! who takes the audio out and puts the results in.
+    //!
+    //! `finish` can't wait for its answer, so it returns `Update::None` and
+    //! the final result arrives with a later `accept`.  The pipeline is
+    //! ready for that.
+
+    use super::*;
+    use std::collections::VecDeque;
+    use std::sync::{Arc, Mutex};
+
+    pub enum Request {
+        Audio(Vec<f32>),
+        Finish,
+    }
+
+    #[derive(Default)]
+    struct Queues {
+        out: Vec<Request>,
+        back: VecDeque<Update>,
+    }
+
+    pub struct Bridge {
+        name: String,
+        q: Arc<Mutex<Queues>>,
+        last_partial: String,
+    }
+
+    #[derive(Clone)]
+    pub struct Port(Arc<Mutex<Queues>>);
+
+    pub fn new(name: String) -> (Bridge, Port) {
+        let q = Arc::new(Mutex::new(Queues::default()));
+        (
+            Bridge {
+                name,
+                q: q.clone(),
+                last_partial: String::new(),
+            },
+            Port(q),
+        )
+    }
+
+    impl Port {
+        /// What the pipeline has sent since last time.
+        pub fn take_requests(&self) -> Vec<Request> {
+            std::mem::take(&mut self.0.lock().unwrap().out)
+        }
+
+        pub fn partial(&self, text: &str) {
+            self.0.lock().unwrap().back.push_back(Update::Partial(text.to_owned()));
+        }
+
+        pub fn result(&self, text: &str) {
+            let alternatives = if text.trim().is_empty() {
+                vec![]
+            } else {
+                vec![Hypothesis {
+                    text: text.trim().to_owned(),
+                    confidence: 1.0,
+                }]
+            };
+            self.0.lock().unwrap().back.push_back(Update::Final(alternatives));
+        }
+    }
+
+    impl Recognizer for Bridge {
+        fn name(&self) -> String {
+            self.name.clone()
+        }
+
+        fn accept(&mut self, audio: &[f32]) -> Update {
+            let mut q = self.q.lock().unwrap();
+            q.out.push(Request::Audio(audio.to_vec()));
+            // One update per call, so none is lost; the rest wait.
+            while let Some(u) = q.back.pop_front() {
+                match u {
+                    Update::Partial(t) if t == self.last_partial => continue,
+                    Update::Partial(t) => {
+                        self.last_partial = t.clone();
+                        return Update::Partial(t);
+                    }
+                    other => {
+                        self.last_partial.clear();
+                        return other;
+                    }
+                }
+            }
+            Update::None
+        }
+
+        fn finish(&mut self) -> Update {
+            self.q.lock().unwrap().out.push(Request::Finish);
+            Update::None
+        }
+    }
+}
+
+impl GrammarMode {
+    /// The phrase list (with `[unk]`) to give a Vosk recognizer in this
+    /// mode, or `None` for no list (`Open`, and `Fst`, whose grammar is in
+    /// the model).
+    pub fn phrase_list(self, dfa: &crate::grammar::Dfa, phrases: &[Vec<String>]) -> Option<Vec<String>> {
+        let list = match self {
+            GrammarMode::Open | GrammarMode::Fst => return None,
+            GrammarMode::Phrases => phrases.iter().map(|w| w.join(" ")).collect::<Vec<_>>(),
+            GrammarMode::BigramCover => dfa.bigram_cover().iter().map(|w| w.join(" ")).collect(),
+        };
+        Some(list.into_iter().chain(["[unk]".to_owned()]).collect())
     }
 }
 

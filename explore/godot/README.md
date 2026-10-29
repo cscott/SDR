@@ -19,14 +19,16 @@ rust/sdr-sound/   the engine-independent library, and the sdr-bench binary
 rust/sdr-godot/   GDExtension: SdrMusic (AudioStream), SdrListener (Node)
 project/          the Godot project (the freestyle demo)
 calls.gram        a small call grammar (JSGF-like)
-setup.sh          fetches libvosk, the model and Godot into deps/
+web/sdr-vosk.js   the web page's side of the web recognizer
+setup.sh          fetches libvosk, the model, Godot and vosk-browser
+export.sh         builds and exports to build/linux, build/android, build/web
 ```
 
 ## Running it
 
 ```sh
 ./setup.sh                       # Linux x86_64; needs timgm6mb-soundfont
-(cd rust && cargo build -p sdr-godot)
+rust/build.sh linux              # into project/bin
 deps/Godot_v4.7.2-stable_linux.x86_64 --path project
 ```
 
@@ -62,6 +64,62 @@ cargo run --release --bin sdr-bench -- asr              # ~2 min
 mixes them with the music through a simulated room (40 ms delay plus
 reflections, some noise), and runs every grammar mode against every
 scene.
+
+## Exporting
+
+`./export.sh linux|android|web [debug|release]` builds the extension
+for the platform (`rust/build.sh`), then exports with Godot's headless
+editor into `build/<platform>/`.  It needs Godot 4.7.2's export
+templates in `~/.local/share/godot/export_templates/4.7.2.stable/`.
+
+- **Linux**: `build/linux/sdr-poc.x86_64`, with `libvosk.so` beside it.
+  The model is in the `.pck`; the first run copies it to `user://`.
+- **Web**: `build/web/`; serve it over HTTP (`python3 -m http.server`
+  in that directory) and open `index.html`.  It needs a nightly Rust
+  with `rust-src` and the `wasm32-unknown-emscripten` target, and
+  emsdk 4.0.11 activated (`source emsdk_env.sh`); `RUSTUP_TOOLCHAIN`
+  picks the nightly.  The model is downloaded by the page as
+  `vosk-model-small-en-us-0.15.tar.gz` (41 MB; vosk-browser keeps it in
+  IndexedDB after that), and `fst` mode's as `...-fst.tar.gz`.
+- **Android**: `build/android/sdr-poc.apk`, arm64 only.  Needs
+  `ANDROID_NDK_HOME` (NDK 29), the Android SDK with build-tools set as
+  Godot's `export/android/android_sdk_path` editor setting, a debug
+  keystore, and Java 17+.  The model is in the APK and is copied to
+  `user://` on first run; the app asks for the microphone at start.
+
+## The web build
+
+- **Single-threaded.**  The export uses Godot's no-threads templates, so
+  it needs no cross-origin isolation headers (any static server works).
+  `SdrListener` runs its pipeline in the main loop instead of a thread
+  there.
+- **Recognizer**: vosk-browser, a separate Emscripten build of Vosk that
+  runs in its own web worker.  `web.rs` sends it the cleaned audio (as
+  base64 16-bit PCM, one `JavaScriptBridge.eval` per frame) through
+  `web/sdr-vosk.js`, and polls for results.  The `Recognizer` is a
+  bridge (`asr::bridge`): the answer to `finish()` comes back a few
+  frames later, which the pipeline allows for.  vosk-browser gives no
+  n-best alternatives.  Load: 2.8-3.6 s to load the model in headless
+  Chrome.
+- **gdext quirks**: gdext 0.5 leaves `JavaScriptBridge` out of its
+  bindings on this target (its build script tests `cfg!(target_os)`,
+  which is the host's), so `web.rs` calls it by name through
+  `Engine.get_singleton`.  Panics must abort: Godot's templates are
+  built without exceptions, so Rust's unwinding (WebAssembly exceptions)
+  has no `__cpp_exception` tag to import and the module fails to link.
+  And nothing may start threads: midly's `parallel` feature (rayon) is
+  off for that reason.
+- **Audio**: `audio/general/default_playback_type.web` is Stream, so
+  `SdrMusic` goes through Godot's own mixer (the browser's sample
+  playback can only play recorded streams).
+- **Tested** in headless Chrome 156 with a fake microphone playing
+  espeak calls: everything loads and calls are recognized.
+  "heads square thru four" 8/8, "all eight circulate" 5/8.  The misses
+  are an early commit on a partial that guessed "circulate" before it
+  was said: the final result then says "all eight", and the rest of the
+  word becomes a separate utterance ("eight").  The same audio natively
+  gets 6/6.  Not yet understood; it may be the worker's lag (the
+  `finish()` arrives several frames after the partial that caused it).
 
 ## The music clock
 
@@ -161,18 +219,11 @@ non-calls rejected of 6, for quiet).  Linux x86_64, release build.
 ## Platform notes
 
 - **Linux**: done, as above.
-- **Android**: `vosk-android` ships `libvosk.so` for the ABIs; load it
-  the same way (`libloading`), the model goes in the APK's assets and is
-  copied out to `user://` on first run (Vosk wants real files).  The
-  gdext library builds for `aarch64-linux-android` with the NDK.  Godot
-  needs the RECORD_AUDIO permission in the export preset.
-- **Web**: Godot's web export with a GDExtension needs a
-  `wasm32-unknown-emscripten` build of the Rust library (gdext supports
-  it, with nightly and `-Zbuild-std`) and threads (SharedArrayBuffer, so
-  cross-origin isolation headers).  Vosk on the web is `vosk-browser`, a
-  separate WASM build with a JavaScript API, so the web `Recognizer`
-  would call out through `JavaScriptBridge`.  TinySoundFont and AEC3
-  compile for WASM.  Browsers have their own AEC, but it does not know
+- **Android**: `vosk-android`'s `libvosk.so` (arm64) is packaged as the
+  extension's dependency and loaded by name (`libloading`); the model is
+  in the APK and copied out to `user://` on first run (Vosk wants real
+  files).  The preset asks for RECORD_AUDIO.
+- **Web**: see above.  Browsers have their own AEC, but it does not know
   about audio we mix ourselves unless the music plays through a WebAudio
   output the browser can see.
 - **Windows / iOS**: `vosk-win64`; iOS has no prebuilt libvosk (build

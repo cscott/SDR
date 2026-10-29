@@ -2,13 +2,18 @@ extends Node2D
 ## The freestyle demo: music, a ball bouncing on the beat, and calls heard
 ## from the microphone.
 ##
-## Paths come from the environment, so the project needs nothing copied in:
-##   SDR_DEPS   the vosk library and model [res://../deps]
-##   SDR_SF2    SoundFont [/usr/share/sounds/sf2/TimGM6mb.sf2]
-##   SDR_MIDI   song [the repo's miss-sawyer.midi]
+## The song, SoundFont, grammar and Vosk model are in res://data, which
+## ../setup.sh fills.  SDR_SF2 and SDR_MIDI override the first two.
+##
+## Vosk reads its model from real files, so an exported build (where
+## res:// is a package) copies it out to user:// the first time.  On the
+## web, vosk-browser downloads it as a .tar.gz from next to the page.
 ##
 ## Headless check: godot --headless --path . -- --wav FILE.wav [--seconds N]
 ## recognizes the file, prints the beat clock for N seconds, and quits.
+
+const DATA := "res://data/"
+const MODEL := "vosk-model-small-en-us-0.15"
 
 var music: SdrMusic
 var player: AudioStreamPlayer
@@ -33,12 +38,9 @@ func _env(name: String, fallback: String) -> String:
 
 
 func _ready() -> void:
-	var deps := _env("SDR_DEPS", ProjectSettings.globalize_path("res://../deps"))
-	var repo := ProjectSettings.globalize_path("res://../../..")
-
 	music = SdrMusic.new()
-	music.midi_path = _env("SDR_MIDI", repo + "/resources/net/cscott/sdr/sound/miss-sawyer.midi")
-	music.soundfont_path = _env("SDR_SF2", "/usr/share/sounds/sf2/TimGM6mb.sf2")
+	music.midi_path = _env("SDR_MIDI", DATA + "miss-sawyer.midi")
+	music.soundfont_path = _env("SDR_SF2", DATA + "TimGM6mb.sf2")
 	player = AudioStreamPlayer.new()
 	player.stream = music
 	add_child(player)
@@ -50,9 +52,7 @@ func _ready() -> void:
 
 	listener = SdrListener.new()
 	listener.music = music
-	listener.vosk_library = deps + "/vosk-linux-x86_64-0.3.45/libvosk.so"
-	listener.model_path = deps + "/vosk-model-small-en-us-0.15"
-	listener.grammar_path = ProjectSettings.globalize_path("res://../calls.gram")
+	listener.grammar_path = DATA + "calls.gram"
 	listener.status.connect(_on_status)
 	listener.partial.connect(func(t): partial_label.text = t)
 	listener.heard.connect(_on_heard)
@@ -60,14 +60,53 @@ func _ready() -> void:
 
 	_build_ui()
 
+	if OS.has_feature("web"):
+		listener.model_path = MODEL + ".tar.gz"
+	elif OS.has_feature("editor"):
+		listener.model_path = DATA + MODEL
+		listener.vosk_library = "res://bin/linux/libvosk.so"
+	else:
+		listener.model_path = _extract(DATA + MODEL, "user://" + MODEL)
+		if OS.has_feature("linuxbsd"):
+			listener.vosk_library = OS.get_executable_path().get_base_dir() + "/libvosk.so"
+		# Android: libvosk.so is in the APK, found by name.
+
 	var args := OS.get_cmdline_user_args()
 	var wav := args.find("--wav")
 	if wav >= 0:
 		_headless_check(args[wav + 1], int(args[args.find("--seconds") + 1]) if args.has("--seconds") else 4)
 		return
+	if OS.has_feature("android") and not "android.permission.RECORD_AUDIO" in OS.get_granted_permissions():
+		get_tree().on_request_permissions_result.connect(_on_permission)
+		OS.request_permissions()
 	player.play()
 	mic.play()
 	listener.start()
+
+
+func _on_permission(permission: String, granted: bool) -> void:
+	if granted and permission.ends_with("RECORD_AUDIO"):
+		mic.play()
+
+
+## Copies the directory `from` (in the package) to `to` (on disk) unless
+## that was done already, and returns `to`.
+func _extract(from: String, to: String) -> String:
+	var done := to + "/.extracted"
+	if FileAccess.file_exists(done):
+		return to
+	_copy_dir(from, to)
+	FileAccess.open(done, FileAccess.WRITE).store_string(from)
+	return to
+
+
+func _copy_dir(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	for f in DirAccess.get_files_at(from):
+		var bytes := FileAccess.get_file_as_bytes(from + "/" + f)
+		FileAccess.open(to + "/" + f, FileAccess.WRITE).store_buffer(bytes)
+	for d in DirAccess.get_directories_at(from):
+		_copy_dir(from + "/" + d, to + "/" + d)
 
 
 func _build_ui() -> void:
