@@ -1,0 +1,323 @@
+From cae7708b54e019e4de5a122ad1a4863428b3fbb3 Mon Sep 17 00:00:00 2001
+From: "C. Scott Ananian" <cscott@cscott.net>
+Date: Thu, 29 Oct 2026 00:51:14 -0400
+Subject: [PATCH] PERSONAL: cargo-insta: update inline snapshots in
+ doctests
+
+Pending inline snapshots from doctests point at lines inside /// or //!
+comments, which syn sees only as doc strings, so cargo-insta found no
+macro there and deleted the pending file as stale.  When syn finds no
+macro at the line, look for a fenced code block of a doc comment around
+it, tokenize its code with the comment prefixes stripped, find the macro
+there, and write the new snapshot back with the prefixes.
+
+Personal use, LLM-generated (Claude); see the SDR repo's
+explore/personal/README.md.
+---
+ cargo-insta/src/inline.rs | 234 +++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 228 insertions(+), 6 deletions(-)
+
+diff --git a/cargo-insta/src/inline.rs b/cargo-insta/src/inline.rs
+index dc9397f..eaf8cf0 100644
+--- a/cargo-insta/src/inline.rs
++++ b/cargo-insta/src/inline.rs
+@@ -5,7 +5,7 @@ use std::io::Write;
+ use std::path::{Path, PathBuf};
+ 
+ use insta::_cargo_insta_support::TextSnapshotContents;
+-use proc_macro2::{LineColumn, TokenTree};
++use proc_macro2::{LineColumn, TokenStream, TokenTree};
+ 
+ use syn::__private::ToTokens;
+ use syn::spanned::Spanned;
+@@ -15,6 +15,44 @@ struct InlineSnapshot {
+     start: (usize, usize),
+     end: (usize, usize),
+     indentation: String,
++    /// For a snapshot in a doctest, the doc comment prefix (eg `    /// `) that
++    /// the lines after the first need.
++    line_prefix: String,
++}
++
++/// The code of a doctest in a `///` or `//!` comment, with the comment prefixes
++/// stripped.
++struct DoctestCode {
++    /// 0-based line in the file of the first line of `lines`.
++    first_line: usize,
++    /// The prefix stripped from each line.
++    prefixes: Vec<String>,
++    lines: Vec<String>,
++    tokens: TokenStream,
++}
++
++/// The length of the doc comment prefix of `line` (indentation, `///` or `//!`,
++/// and one space), if it is a doc comment line; the indentation and marker
++/// identify the comment it is part of.
++fn doc_comment_prefix(line: &str) -> Option<(usize, &str)> {
++    let rest = line.trim_start();
++    let marker = if rest.starts_with("///") && !rest.starts_with("////") {
++        "///"
++    } else if rest.starts_with("//!") {
++        "//!"
++    } else {
++        return None;
++    };
++    let mut len = line.len() - rest.len() + marker.len();
++    if line[len..].starts_with(' ') {
++        len += 1;
++    }
++    Some((len, &line[..line.len() - rest.len() + marker.len()]))
++}
++
++fn is_code_fence(text: &str) -> bool {
++    let text = text.trim_start();
++    text.starts_with("```") || text.starts_with("~~~")
+ }
+ 
+ #[derive(Clone)]
+@@ -66,7 +104,10 @@ impl FilePatcher {
+     }
+ 
+     pub(crate) fn add_snapshot_macro(&mut self, line: usize) -> bool {
+-        match self.find_snapshot_macro(line) {
++        match self
++            .find_snapshot_macro(line)
++            .or_else(|| self.find_doctest_snapshot_macro(line))
++        {
+             Some(snapshot) => {
+                 // this can happen if multiple snapshots were added in one
+                 // iteration of a loop.  In that case we want to ignore the
+@@ -106,8 +147,21 @@ impl FilePatcher {
+             .collect();
+ 
+         // replace lines
+-        let snapshot_line_contents =
++        let mut snapshot_line_contents =
+             [prefix, snapshot.to_inline(&inline.indentation), suffix].join("");
++        if !inline.line_prefix.is_empty() {
++            // in a doctest: the lines after the first are doc comment lines too
++            snapshot_line_contents = snapshot_line_contents
++                .lines()
++                .enumerate()
++                .map(|(i, line)| match (i, line) {
++                    (0, _) => line.to_string(),
++                    (_, "") => inline.line_prefix.trim_end().to_string(),
++                    _ => format!("{}{}", inline.line_prefix, line),
++                })
++                .collect::<Vec<_>>()
++                .join("\n");
++        }
+ 
+         self.lines.splice(
+             inline.start.0..=inline.end.0,
+@@ -124,7 +178,78 @@ impl FilePatcher {
+         }
+     }
+ 
++    /// Finds a snapshot macro in a doctest: `line` is inside a fenced code
++    /// block of a `///` or `//!` comment, which `syn` sees only as a string.
++    fn find_doctest_snapshot_macro(&self, line: usize) -> Option<InlineSnapshot> {
++        let code = self.doctest_code(line)?;
++        let snapshot = self.find_snapshot_macro_in(line - code.first_line, Some(&code))?;
++        let to_file =
++            |(l, c): (usize, usize)| (code.first_line + l, c + code.prefixes[l].chars().count());
++        Some(InlineSnapshot {
++            start: to_file(snapshot.start),
++            end: to_file(snapshot.end),
++            line_prefix: code.prefixes[snapshot.start.0].clone(),
++            indentation: snapshot.indentation,
++        })
++    }
++
++    /// The code of the doctest that 1-based `line` is in, if any.
++    fn doctest_code(&self, line: usize) -> Option<DoctestCode> {
++        let idx = line.checked_sub(1)?;
++        let (_, marker) = doc_comment_prefix(self.lines.get(idx)?)?;
++        let same_comment =
++            |i: usize| doc_comment_prefix(&self.lines[i]).map_or(false, |(_, m)| m == marker);
++        let mut first = idx;
++        while first > 0 && same_comment(first - 1) {
++            first -= 1;
++        }
++        let mut last = idx;
++        while last + 1 < self.lines.len() && same_comment(last + 1) {
++            last += 1;
++        }
++
++        let text = |i: usize| {
++            let (len, _) = doc_comment_prefix(&self.lines[i]).unwrap();
++            &self.lines[i][len..]
++        };
++        let mut open = None;
++        for i in first..=last {
++            if !is_code_fence(text(i)) {
++                continue;
++            }
++            match open {
++                None => open = Some(i),
++                Some(o) if o < idx && idx < i => {
++                    let lines: Vec<String> = (o + 1..i).map(|j| text(j).to_string()).collect();
++                    let tokens = lines.join("\n").parse().ok()?;
++                    return Some(DoctestCode {
++                        first_line: o + 1,
++                        prefixes: (o + 1..i)
++                            .map(|j| {
++                                let (len, _) = doc_comment_prefix(&self.lines[j]).unwrap();
++                                self.lines[j][..len].to_string()
++                            })
++                            .collect(),
++                        lines,
++                        tokens,
++                    });
++                }
++                Some(_) => open = None,
++            }
++        }
++        None
++    }
++
+     fn find_snapshot_macro(&self, line: usize) -> Option<InlineSnapshot> {
++        self.find_snapshot_macro_in(line, None)
++    }
++
++    /// Finds the snapshot macro at 1-based `line` of the file, or of `doctest`.
++    fn find_snapshot_macro_in(
++        &self,
++        line: usize,
++        doctest: Option<&DoctestCode>,
++    ) -> Option<InlineSnapshot> {
+         // Stores (macro_start_line, macro_end_line, snapshot) for all found snapshots
+         struct Visitor<'a>(usize, Vec<(usize, usize, InlineSnapshot)>, &'a [String]);
+ 
+@@ -238,6 +363,7 @@ impl FilePatcher {
+                         start,
+                         end,
+                         indentation,
++                        line_prefix: String::new(),
+                     },
+                 ));
+                 true
+@@ -300,8 +426,15 @@ impl FilePatcher {
+             }
+         }
+ 
+-        let mut visitor = Visitor(line, Vec::new(), &self.lines);
+-        syn::visit::visit_file(&mut visitor, &self.source);
++        let code_lines = doctest.map_or(&self.lines[..], |code| &code.lines[..]);
++        let mut visitor = Visitor(line, Vec::new(), code_lines);
++        match doctest {
++            None => syn::visit::visit_file(&mut visitor, &self.source),
++            Some(code) => {
++                let tokens: Vec<_> = code.tokens.clone().into_iter().collect();
++                visitor.scan_nested_macros(&tokens);
++            }
++        }
+ 
+         // Find the snapshot whose macro span contains the target line
+         visitor
+@@ -314,7 +447,7 @@ impl FilePatcher {
+ 
+ #[cfg(test)]
+ mod tests {
+-    use insta::assert_debug_snapshot;
++    use insta::{assert_debug_snapshot, assert_snapshot, TextSnapshotKind};
+ 
+     use super::*;
+     use std::path::PathBuf;
+@@ -724,4 +857,93 @@ fn test_function() {
+         assert_eq!(snapshot6.start.0, 5); // line 6 -> index 5
+         assert_eq!(snapshot7.start.0, 6); // line 7 -> index 6
+     }
++    fn doc_patcher(content: &str) -> FilePatcher {
++        FilePatcher {
++            filename: PathBuf::new(),
++            lines: content.lines().map(String::from).collect(),
++            source: syn::parse_file(content).unwrap(),
++            inline_snapshots: vec![],
++        }
++    }
++
++    const DOCTEST: &str = r######"
++/// Prose with `assert_snapshot!(x, @"...")` is not a doctest.
++///
++/// ```
++/// # use insta::assert_snapshot;
++/// let x = 1;
++/// assert_snapshot!(x, @"");
++/// ```
++pub fn f() {}
++
++mod m {
++    //! ```
++    //! insta::assert_snapshot!(
++    //!     "a\nb",
++    //!     @"old"
++    //! );
++    //! ```
++}
++"######;
++
++    #[test]
++    fn test_find_doctest_snapshot_macro() {
++        let file_patcher = doc_patcher(DOCTEST);
++        assert!(file_patcher.find_snapshot_macro(7).is_none());
++        let snapshot = file_patcher.find_doctest_snapshot_macro(7).unwrap();
++        assert_eq!(snapshot.start, (6, 25));
++        assert_eq!(snapshot.end, (6, 27));
++        assert_eq!(snapshot.line_prefix, "/// ");
++        assert_eq!(snapshot.indentation, "");
++
++        // the macro starts on line 13; its literal is on line 15
++        let snapshot = file_patcher.find_doctest_snapshot_macro(13).unwrap();
++        assert_eq!(snapshot.start, (14, 13));
++        assert_eq!(snapshot.line_prefix, "    //! ");
++
++        // prose, and lines outside doc comments
++        assert!(file_patcher.find_doctest_snapshot_macro(2).is_none());
++        assert!(file_patcher.find_doctest_snapshot_macro(9).is_none());
++    }
++
++    #[test]
++    fn test_set_doctest_snapshot_content() {
++        let mut file_patcher = doc_patcher(DOCTEST);
++        assert!(file_patcher.add_snapshot_macro(7));
++        assert!(file_patcher.add_snapshot_macro(13));
++        file_patcher.set_new_content(
++            0,
++            &TextSnapshotContents::new("one\n\ntwo".to_string(), TextSnapshotKind::Inline),
++        );
++        file_patcher.set_new_content(
++            1,
++            &TextSnapshotContents::new("a\nb".to_string(), TextSnapshotKind::Inline),
++        );
++        assert_snapshot!(file_patcher.lines[1..].join("\n"), @r#"
++        /// Prose with `assert_snapshot!(x, @"...")` is not a doctest.
++        ///
++        /// ```
++        /// # use insta::assert_snapshot;
++        /// let x = 1;
++        /// assert_snapshot!(x, @"
++        /// one
++        ///
++        /// two
++        /// ");
++        /// ```
++        pub fn f() {}
++
++        mod m {
++            //! ```
++            //! insta::assert_snapshot!(
++            //!     "a\nb",
++            //!     @"
++            //! a
++            //! b
++            //! "
++            //! );
++            //! ```
++        }
++        "#);
++    }
+ }
+-- 
+2.47.3
+
