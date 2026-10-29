@@ -359,4 +359,27 @@ mod tests {
         let ev = l.push_mic(&vec![0.0; 160 * 3]);
         assert_eq!(finals(&ev), [(Some("sides pass thru".into()), false, 0.02)]);
     }
+
+    #[test]
+    fn a_recognizer_may_answer_finish_later() {
+        let g = Grammar::parse("<call> = heads square thru [four] | sides pass thru ;").unwrap();
+        let config = Config {
+            aec: "none".into(),
+            asr_frames: 1,
+            ..Config::default()
+        };
+        let (bridge, port) = crate::asr::bridge::new("bridge".into());
+        let mut l = Listener::new(config, Box::new(bridge), Some(g.dfa().unwrap())).unwrap();
+        port.partial("sides pass thru");
+        assert_eq!(finals(&l.push_mic(&vec![0.0; 160])), []);
+        let asked: Vec<bool> = port
+            .take_requests()
+            .iter()
+            .map(|r| matches!(r, crate::asr::bridge::Request::Finish))
+            .collect();
+        assert_eq!(asked, [false, true]);
+        port.result("sides pass thru");
+        let ev = l.push_mic(&vec![0.0; 160]);
+        assert_eq!(finals(&ev), [(Some("sides pass thru".into()), true, 0.02)]);
+    }
 }

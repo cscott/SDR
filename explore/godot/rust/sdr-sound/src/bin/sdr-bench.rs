@@ -6,6 +6,10 @@
 //! sdr-bench asr [options]
 //!     Speaks calls with espeak-ng over the music, through a simulated
 //!     room, and runs every echo canceller and grammar mode on the result.
+//! sdr-bench fst-model [--model DIR] [--grammar PATH] --cache DIR
+//!     Makes the `fst` mode's model (the grammar as its Gr.fst) and prints
+//!     its directory, whose links a `tar -h` follows.  For the web, where
+//!     vosk-browser takes a model as a .tar.gz.
 //! ```
 //!
 //! `asr` options (defaults in brackets):
@@ -103,7 +107,8 @@ fn main() {
     let result = match args.positional.first().map(String::as_str) {
         Some("grammar") => grammar_stats(&args),
         Some("asr") => asr(&args),
-        _ => Err("usage: sdr-bench (grammar|asr) [options]; see the source".into()),
+        Some("fst-model") => fst_model(&args),
+        _ => Err("usage: sdr-bench (grammar|asr|fst-model) [options]; see the source".into()),
     };
     if let Err(e) = result {
         eprintln!("sdr-bench: {e}");
@@ -154,6 +159,16 @@ fn grammar_stats(args: &Args) -> R<()> {
             println!("  {}", p.join(" "));
         }
     }
+    Ok(())
+}
+
+fn fst_model(args: &Args) -> R<()> {
+    let g = Grammar::load(Path::new(&args.get("grammar", default_grammar())))?;
+    let model = PathBuf::from(args.get("model", default_model()));
+    let cache = PathBuf::from(args.map.get("cache").ok_or("--cache DIR is needed")?);
+    std::fs::create_dir_all(&cache)?;
+    let dir = sdr_sound::asr::vosk::fst_model(&model, &g.dfa()?, 8.0, &cache)?;
+    println!("{}", dir.display());
     Ok(())
 }
 

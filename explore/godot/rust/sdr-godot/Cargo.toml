@@ -8,7 +8,17 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-godot = { version = "0.5", features = ["experimental-threads", "api-4-7"] }
-sdr-sound = { path = "../sdr-sound" }
+sdr-sound = { path = "../sdr-sound", default-features = false, features = ["aec3"] }
 rtrb = "0.3"
 hound = "3.5"
+serde_json = "1"
+
+# Natively: Vosk, and the music mixed on Godot's audio thread.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+godot = { version = "0.5", features = ["experimental-threads", "api-4-7"] }
+sdr-sound = { path = "../sdr-sound", features = ["vosk"] }
+
+# The web: a build without threads (so it needs no cross-origin isolation),
+# and vosk-browser in the page.
+[target.'cfg(target_family = "wasm")'.dependencies]
+godot = { version = "0.5", features = ["experimental-wasm", "experimental-wasm-nothreads", "lazy-function-tables", "api-4-7"] }
