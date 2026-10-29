@@ -206,11 +206,17 @@ Where they go:
 - **Linux**: `~/.local/share/godot/app_userdata/SDR sound PoC/recordings/`.
 - **Web**: the browser downloads all three files when you press Stop.
   Allow the page's multiple downloads if the browser asks.
-- **Android**: the app's private storage.  The APK is a debug build, so
-  `run-as` can copy them off:
+- **Android**: the app's private storage
+  (`/data/data/net.cscott.sdr.poc/files/recordings`).  A plain
+  `adb pull` of that path fails, because adb's shell user cannot read
+  another app's files.  The APK is a debug build, so `run-as` can read
+  them as the app:
   ```sh
+  adb shell run-as net.cscott.sdr.poc ls -l files/recordings
   adb exec-out run-as net.cscott.sdr.poc tar -C files -c recordings | tar -xv
   ```
+  Use `exec-out`, not `shell`, so the tar stream arrives unaltered.  A
+  release export is not debuggable, and `run-as` refuses it.
 
 `-- --record N` on the command line (on the web, `?record=N` in the URL)
 starts a recording 5 s after launch and stops it N seconds later.  The
