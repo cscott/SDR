@@ -227,7 +227,8 @@ non-calls rejected of 6, for quiet).  Linux x86_64, release build.
 ## Platform notes
 
 - **Linux**: done, as above.
-- **Android**: `vosk-android`'s `libvosk.so` (arm64) is packaged as the
+- **Android**: `vosk-android`'s `libvosk.so` (0.3.75 from Maven Central,
+  arm64, built for 16 KB pages, which Android 15+ checks for) is packaged as the
   extension's dependency and loaded by name (`libloading`); the model is
   in the APK and copied out to `user://` on first run (Vosk wants real
   files).  The preset asks for RECORD_AUDIO.

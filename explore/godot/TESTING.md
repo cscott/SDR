@@ -345,7 +345,7 @@ the part a change of engine would rewrite.
 
 **Linux**: the reference build.
 - \+ Everything works as designed.  The pipeline runs on its own thread,
-  and Vosk is native (0.3.45).  The offline bench runs here.
+  and Vosk is native (0.3.45, the newest Linux build published).  The offline bench runs here.
   PulseAudio/PipeWire does no processing of its own on the mic, so our
   AEC is the only one in the path, and the recordings are clean data.
 - − Only tested headless so far.  Godot gives us the mic at its mix rate
@@ -355,8 +355,11 @@ the part a change of engine would rewrite.
   hot-plug notice.
 
 **Android**: the same app, untested.
-- \+ No code of its own.  The native Vosk is the same version as on
-  Linux.  Everything runs offline.
+- \+ No code of its own.  Everything runs offline.  The native Vosk is
+  0.3.75 from Maven Central (Linux has 0.3.45, the newest Linux build
+  published).  0.3.75 is the first build with 16 KB pages.  Without them,
+  Android 15+ warns about the app, and phones with 16 KB pages cannot
+  load it.
 - − **96 MB APK**, and the model is copied out of the APK on first run
   (Vosk wants real files), so it is stored twice (~70 MB more).
   `libgodot_android.so` alone is 76 MB uncompressed.  It is arm64 only.
