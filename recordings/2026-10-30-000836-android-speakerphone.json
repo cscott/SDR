@@ -1,0 +1,507 @@
+{
+  "audio": {
+    "channels": [
+      "cleaned",
+      "mic",
+      "reference"
+    ],
+    "dropped_seconds": 0.0,
+    "file": "2026-10-30-000836-android-speakerphone.wav",
+    "rate": 16000,
+    "seconds": 78.3
+  },
+  "labels": [
+    {
+      "label": "prompt: four ladies chain",
+      "t": 0.0
+    },
+    {
+      "label": "underrun: 498 ms in all",
+      "t": 0.97
+    },
+    {
+      "label": "heard: cloverleaf (early, 1.00)",
+      "t": 1.55
+    },
+    {
+      "label": "underrun: 511 ms in all",
+      "t": 1.58
+    },
+    {
+      "label": "prompt: heads lead right while the sides u turn back",
+      "t": 2.64
+    },
+    {
+      "label": "underrun: 519 ms in all",
+      "t": 4.04
+    },
+    {
+      "label": "heard: heads lead right while the sides u turn back (early, 1.00)",
+      "t": 5.57
+    },
+    {
+      "label": "underrun: 528 ms in all",
+      "t": 6.27
+    },
+    {
+      "label": "prompt: cloverleaf",
+      "t": 6.64
+    },
+    {
+      "label": "heard: cloverleaf (early, 1.00)",
+      "t": 7.91
+    },
+    {
+      "label": "underrun: 547 ms in all",
+      "t": 8.59
+    },
+    {
+      "label": "prompt: centers turn thru",
+      "t": 8.96
+    },
+    {
+      "label": "underrun: 558 ms in all",
+      "t": 9.66
+    },
+    {
+      "label": "underrun: 568 ms in all",
+      "t": 10.45
+    },
+    {
+      "label": "underrun: 577 ms in all",
+      "t": 10.82
+    },
+    {
+      "label": "heard: centers turn thru (1.00)",
+      "t": 10.97
+    },
+    {
+      "label": "underrun: 586 ms in all",
+      "t": 11.0
+    },
+    {
+      "label": "prompt: eight chain thru",
+      "t": 12.03
+    },
+    {
+      "label": "underrun: 594 ms in all",
+      "t": 12.72
+    },
+    {
+      "label": "heard: eight chain thru (early, 1.00)",
+      "t": 13.85
+    },
+    {
+      "label": "underrun: 602 ms in all",
+      "t": 14.35
+    },
+    {
+      "label": "prompt: eight chain four",
+      "t": 14.9
+    },
+    {
+      "label": "underrun: 611 ms in all",
+      "t": 14.9
+    },
+    {
+      "label": "underrun: 620 ms in all",
+      "t": 16.07
+    },
+    {
+      "label": "underrun: 628 ms in all",
+      "t": 16.9
+    },
+    {
+      "label": "heard: eight chain four (early, 1.00)",
+      "t": 16.91
+    },
+    {
+      "label": "underrun: 637 ms in all",
+      "t": 17.51
+    },
+    {
+      "label": "prompt: pass to the center",
+      "t": 17.97
+    },
+    {
+      "label": "heard: pass to the center (early, 1.00)",
+      "t": 19.49
+    },
+    {
+      "label": "underrun: 648 ms in all",
+      "t": 20.48
+    },
+    {
+      "label": "prompt: face right",
+      "t": 20.52
+    },
+    {
+      "label": "heard: face right (early, 0.88)",
+      "t": 21.83
+    },
+    {
+      "label": "underrun: 656 ms in all",
+      "t": 21.92
+    },
+    {
+      "label": "prompt: ends trade",
+      "t": 22.94
+    },
+    {
+      "label": "heard: trade (early, 1.00)",
+      "t": 24.41
+    },
+    {
+      "label": "prompt: couples hinge",
+      "t": 25.45
+    },
+    {
+      "label": "heard: couples hinge (early, 1.00)",
+      "t": 26.75
+    },
+    {
+      "label": "underrun: 666 ms in all",
+      "t": 26.98
+    },
+    {
+      "label": "prompt: girls run",
+      "t": 27.77
+    },
+    {
+      "label": "underrun: 675 ms in all",
+      "t": 27.77
+    },
+    {
+      "label": "heard: girls run (early, 1.00)",
+      "t": 29.33
+    },
+    {
+      "label": "underrun: 687 ms in all",
+      "t": 29.39
+    },
+    {
+      "label": "underrun: 696 ms in all",
+      "t": 29.72
+    },
+    {
+      "label": "underrun: 707 ms in all",
+      "t": 29.95
+    },
+    {
+      "label": "underrun: 716 ms in all",
+      "t": 30.32
+    },
+    {
+      "label": "prompt: hinge",
+      "t": 30.32
+    },
+    {
+      "label": "underrun: 724 ms in all",
+      "t": 31.39
+    },
+    {
+      "label": "underrun: 732 ms in all",
+      "t": 34.5
+    },
+    {
+      "label": "underrun: 744 ms in all",
+      "t": 34.69
+    },
+    {
+      "label": "prompt: center girls run",
+      "t": 36.36
+    },
+    {
+      "label": "underrun: 752 ms in all",
+      "t": 36.45
+    },
+    {
+      "label": "heard: center girls run (early, 1.00)",
+      "t": 38.15
+    },
+    {
+      "label": "underrun: 761 ms in all",
+      "t": 38.36
+    },
+    {
+      "label": "prompt: put centers in",
+      "t": 39.19
+    },
+    {
+      "label": "underrun: 770 ms in all",
+      "t": 39.52
+    },
+    {
+      "label": "heard: put centers in (early, 1.00)",
+      "t": 40.73
+    },
+    {
+      "label": "underrun: 778 ms in all",
+      "t": 41.47
+    },
+    {
+      "label": "prompt: cast off three quarters",
+      "t": 41.75
+    },
+    {
+      "label": "heard: cast off three quarters (early, 1.00)",
+      "t": 43.55
+    },
+    {
+      "label": "underrun: 796 ms in all",
+      "t": 43.88
+    },
+    {
+      "label": "underrun: 806 ms in all",
+      "t": 44.21
+    },
+    {
+      "label": "prompt: head gents u turn back",
+      "t": 44.63
+    },
+    {
+      "label": "underrun: 831 ms in all",
+      "t": 45.09
+    },
+    {
+      "label": "underrun: 840 ms in all",
+      "t": 45.93
+    },
+    {
+      "label": "heard: head gents u turn back (early, 1.00)",
+      "t": 46.61
+    },
+    {
+      "label": "prompt: spin the top",
+      "t": 47.65
+    },
+    {
+      "label": "underrun: 851 ms in all",
+      "t": 47.83
+    },
+    {
+      "label": "underrun: 862 ms in all",
+      "t": 48.67
+    },
+    {
+      "label": "underrun: 871 ms in all",
+      "t": 49.04
+    },
+    {
+      "label": "heard: spin the top (early, 1.00)",
+      "t": 49.25
+    },
+    {
+      "label": "underrun: 880 ms in all",
+      "t": 49.27
+    },
+    {
+      "label": "prompt: centers run",
+      "t": 50.25
+    },
+    {
+      "label": "underrun: 888 ms in all",
+      "t": 50.94
+    },
+    {
+      "label": "heard: centers run (early, 1.00)",
+      "t": 51.83
+    },
+    {
+      "label": "prompt: bend the line",
+      "t": 52.94
+    },
+    {
+      "label": "underrun: 897 ms in all",
+      "t": 54.01
+    },
+    {
+      "label": "heard: bend the line (early, 1.00)",
+      "t": 54.17
+    },
+    {
+      "label": "prompt: spin the top twice",
+      "t": 55.21
+    },
+    {
+      "label": "underrun: 907 ms in all",
+      "t": 55.68
+    },
+    {
+      "label": "heard: spin the top (early, 1.00)",
+      "t": 56.51
+    },
+    {
+      "label": "prompt: boys walk girls dodge",
+      "t": 57.54
+    },
+    {
+      "label": "underrun: 915 ms in all",
+      "t": 58.19
+    },
+    {
+      "label": "underrun: 925 ms in all",
+      "t": 58.47
+    },
+    {
+      "label": "heard: boys walk girls dodge (early, 1.00)",
+      "t": 59.57
+    },
+    {
+      "label": "underrun: 934 ms in all",
+      "t": 60.14
+    },
+    {
+      "label": "prompt: trade",
+      "t": 60.6
+    },
+    {
+      "label": "underrun: 947 ms in all",
+      "t": 60.69
+    },
+    {
+      "label": "heard: trade (early, 1.00)",
+      "t": 61.67
+    },
+    {
+      "label": "prompt: step to a wave",
+      "t": 62.78
+    },
+    {
+      "label": "underrun: 956 ms in all",
+      "t": 65.15
+    },
+    {
+      "label": "heard: dive thru (0.49, unsure)",
+      "t": 65.21
+    },
+    {
+      "label": "prompt: slide thru",
+      "t": 66.27
+    },
+    {
+      "label": "underrun: 976 ms in all",
+      "t": 66.78
+    },
+    {
+      "label": "heard: slide thru (early, 0.77)",
+      "t": 67.61
+    },
+    {
+      "label": "underrun: 985 ms in all",
+      "t": 68.13
+    },
+    {
+      "label": "underrun: 1004 ms in all",
+      "t": 68.31
+    },
+    {
+      "label": "prompt: veer left",
+      "t": 68.68
+    },
+    {
+      "label": "underrun: 1013 ms in all",
+      "t": 69.61
+    },
+    {
+      "label": "heard: veer left (early, 1.00)",
+      "t": 69.95
+    },
+    {
+      "label": "prompt: boys fold",
+      "t": 71.0
+    },
+    {
+      "label": "underrun: 1024 ms in all",
+      "t": 71.0
+    },
+    {
+      "label": "heard: boys fold (early, 1.00)",
+      "t": 72.29
+    },
+    {
+      "label": "underrun: 1034 ms in all",
+      "t": 72.3
+    },
+    {
+      "label": "underrun: 1042 ms in all",
+      "t": 72.68
+    },
+    {
+      "label": "underrun: 1052 ms in all",
+      "t": 72.95
+    },
+    {
+      "label": "prompt: right and left grand",
+      "t": 73.33
+    },
+    {
+      "label": "heard: right and left grand (early, 1.00)",
+      "t": 74.87
+    },
+    {
+      "label": "underrun: 1061 ms in all",
+      "t": 74.91
+    },
+    {
+      "label": "prompt: promenade home",
+      "t": 75.93
+    },
+    {
+      "label": "underrun: 1069 ms in all",
+      "t": 77.13
+    },
+    {
+      "label": "heard: promenade home (early, 0.71)",
+      "t": 77.27
+    },
+    {
+      "label": "underrun: 1083 ms in all",
+      "t": 77.41
+    },
+    {
+      "label": "underrun: 1101 ms in all",
+      "t": 77.51
+    },
+    {
+      "label": "stop",
+      "t": 78.3
+    }
+  ],
+  "metadata": {
+    "audio_driver": "Android",
+    "beats_per_step": 2,
+    "bpm": 240.0,
+    "calls": "mainstream-1",
+    "device_model": "Pixel 7",
+    "godot": "4.7.2-stable (official)",
+    "input_device": "Default",
+    "mix_rate": 44100.0,
+    "music": "miss-sawyer.midi",
+    "music_volume_db": 0.0,
+    "notes": "",
+    "os": "Android",
+    "os_version": "37.16269273",
+    "output_device": "Default",
+    "output_latency_s": 0.0,
+    "processor": "",
+    "setup": "mobile: speakerphone",
+    "started": "2026-10-30 00:08:36",
+    "synth": "tsf",
+    "underrun_ms": 1100.643451,
+    "underruns": 105
+  },
+  "pipeline": {
+    "aec_delay_ms": 460.0,
+    "aec_load": 0.06465234887320555,
+    "asr_load": 0.1298845941374609,
+    "early_commit": true,
+    "echo_canceller": "aec3-linear",
+    "grammar_mode": "fst",
+    "hold_ms": 300,
+    "mic_rate": 44100,
+    "min_word_confidence": 0.6000000238418579,
+    "recognizer": "vosk-fst",
+    "reference_rate": 44100
+  }
+}

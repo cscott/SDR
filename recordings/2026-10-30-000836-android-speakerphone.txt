@@ -1,0 +1,114 @@
+0.000	0.000	prompt: four ladies chain
+0.970	0.970	underrun: 498 ms in all
+1.550	1.550	heard: cloverleaf (early, 1.00)
+1.580	1.580	underrun: 511 ms in all
+2.640	2.640	prompt: heads lead right while the sides u turn back
+4.040	4.040	underrun: 519 ms in all
+5.570	5.570	heard: heads lead right while the sides u turn back (early, 1.00)
+6.270	6.270	underrun: 528 ms in all
+6.640	6.640	prompt: cloverleaf
+7.910	7.910	heard: cloverleaf (early, 1.00)
+8.590	8.590	underrun: 547 ms in all
+8.960	8.960	prompt: centers turn thru
+9.660	9.660	underrun: 558 ms in all
+10.450	10.450	underrun: 568 ms in all
+10.820	10.820	underrun: 577 ms in all
+10.970	10.970	heard: centers turn thru (1.00)
+11.000	11.000	underrun: 586 ms in all
+12.030	12.030	prompt: eight chain thru
+12.720	12.720	underrun: 594 ms in all
+13.850	13.850	heard: eight chain thru (early, 1.00)
+14.350	14.350	underrun: 602 ms in all
+14.900	14.900	prompt: eight chain four
+14.900	14.900	underrun: 611 ms in all
+16.070	16.070	underrun: 620 ms in all
+16.900	16.900	underrun: 628 ms in all
+16.910	16.910	heard: eight chain four (early, 1.00)
+17.510	17.510	underrun: 637 ms in all
+17.970	17.970	prompt: pass to the center
+19.490	19.490	heard: pass to the center (early, 1.00)
+20.480	20.480	underrun: 648 ms in all
+20.520	20.520	prompt: face right
+21.830	21.830	heard: face right (early, 0.88)
+21.920	21.920	underrun: 656 ms in all
+22.940	22.940	prompt: ends trade
+24.410	24.410	heard: trade (early, 1.00)
+25.450	25.450	prompt: couples hinge
+26.750	26.750	heard: couples hinge (early, 1.00)
+26.980	26.980	underrun: 666 ms in all
+27.770	27.770	prompt: girls run
+27.770	27.770	underrun: 675 ms in all
+29.330	29.330	heard: girls run (early, 1.00)
+29.390	29.390	underrun: 687 ms in all
+29.720	29.720	underrun: 696 ms in all
+29.950	29.950	underrun: 707 ms in all
+30.320	30.320	underrun: 716 ms in all
+30.320	30.320	prompt: hinge
+31.390	31.390	underrun: 724 ms in all
+34.500	34.500	underrun: 732 ms in all
+34.690	34.690	underrun: 744 ms in all
+36.360	36.360	prompt: center girls run
+36.450	36.450	underrun: 752 ms in all
+38.150	38.150	heard: center girls run (early, 1.00)
+38.360	38.360	underrun: 761 ms in all
+39.190	39.190	prompt: put centers in
+39.520	39.520	underrun: 770 ms in all
+40.730	40.730	heard: put centers in (early, 1.00)
+41.470	41.470	underrun: 778 ms in all
+41.750	41.750	prompt: cast off three quarters
+43.550	43.550	heard: cast off three quarters (early, 1.00)
+43.880	43.880	underrun: 796 ms in all
+44.210	44.210	underrun: 806 ms in all
+44.630	44.630	prompt: head gents u turn back
+45.090	45.090	underrun: 831 ms in all
+45.930	45.930	underrun: 840 ms in all
+46.610	46.610	heard: head gents u turn back (early, 1.00)
+47.650	47.650	prompt: spin the top
+47.830	47.830	underrun: 851 ms in all
+48.670	48.670	underrun: 862 ms in all
+49.040	49.040	underrun: 871 ms in all
+49.250	49.250	heard: spin the top (early, 1.00)
+49.270	49.270	underrun: 880 ms in all
+50.250	50.250	prompt: centers run
+50.940	50.940	underrun: 888 ms in all
+51.830	51.830	heard: centers run (early, 1.00)
+52.940	52.940	prompt: bend the line
+54.010	54.010	underrun: 897 ms in all
+54.170	54.170	heard: bend the line (early, 1.00)
+55.210	55.210	prompt: spin the top twice
+55.680	55.680	underrun: 907 ms in all
+56.510	56.510	heard: spin the top (early, 1.00)
+57.540	57.540	prompt: boys walk girls dodge
+58.190	58.190	underrun: 915 ms in all
+58.470	58.470	underrun: 925 ms in all
+59.570	59.570	heard: boys walk girls dodge (early, 1.00)
+60.140	60.140	underrun: 934 ms in all
+60.600	60.600	prompt: trade
+60.690	60.690	underrun: 947 ms in all
+61.670	61.670	heard: trade (early, 1.00)
+62.780	62.780	prompt: step to a wave
+65.150	65.150	underrun: 956 ms in all
+65.210	65.210	heard: dive thru (0.49, unsure)
+66.270	66.270	prompt: slide thru
+66.780	66.780	underrun: 976 ms in all
+67.610	67.610	heard: slide thru (early, 0.77)
+68.130	68.130	underrun: 985 ms in all
+68.310	68.310	underrun: 1004 ms in all
+68.680	68.680	prompt: veer left
+69.610	69.610	underrun: 1013 ms in all
+69.950	69.950	heard: veer left (early, 1.00)
+71.000	71.000	prompt: boys fold
+71.000	71.000	underrun: 1024 ms in all
+72.290	72.290	heard: boys fold (early, 1.00)
+72.300	72.300	underrun: 1034 ms in all
+72.680	72.680	underrun: 1042 ms in all
+72.950	72.950	underrun: 1052 ms in all
+73.330	73.330	prompt: right and left grand
+74.870	74.870	heard: right and left grand (early, 1.00)
+74.910	74.910	underrun: 1061 ms in all
+75.930	75.930	prompt: promenade home
+77.130	77.130	underrun: 1069 ms in all
+77.270	77.270	heard: promenade home (early, 0.71)
+77.410	77.410	underrun: 1083 ms in all
+77.510	77.510	underrun: 1101 ms in all
+78.300	78.300	stop

@@ -65,6 +65,19 @@ is not in the metadata: it is noted here, from what you told me.
     aec3-linear 23/6; the bench splits two calls at a pause that live
     did not.
 
+2026-10-30-000836-android-speakerphone   (78 s, calls: mainstream-1, 28)
+    As 235706 (tsf, fst), with the first underrun counter (ba8459c9).
+    Every hiccup you heard bumped the counter, but so did much else: 105
+    "underruns", 1100 ms, in 78 s (498 ms of it before the recording
+    started).  That counter added up steps of the lag and never took off
+    the falls; 8abfc93a reports the lag itself instead.  The labels
+    "underrun: N ms in all" are from that first counter.  Live: 23
+    right, 3 wrong, 1 unsure, "hinge" not heard.  The echo delay did
+    not hold this time: from 139 ms it fell to about 0 by 38 s (the
+    reference falling behind the echo), after which it cannot be
+    tracked and the canceller cannot work.  No zero-filled runs in
+    either channel.  Cause not known yet.
+
 Known flaw in every recording before 234842 (found 2026-10-29 from 232811 and
 233000, also present in 231403): Godot's microphone playback
 (AudioStreamMicrophone) pads the mic with ~8.7 ms of exact silence when
