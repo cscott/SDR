@@ -293,6 +293,17 @@ it, and drops what the microphone and the music queued while the model
 loaded, so that the two start together.  A phone recording with music
 and echo cancellation is still to come.
 
+The third (after that fix: the reference is there, and the canceller's
+delay estimate is 304 ms) was heard 15/16 live, one wrong ("ends swing
+thru" for "ends split circulate") and one rejected ("turn out", 0.53,
+for "boys turn out"); its room tone, replayed ×10, gave no calls.  But
+it has almost no music at the microphone: between calls the mic is at
+-50 dBFS (-53 with the music muted, -34 in the second recording), and
+correlates with the reference at 0.01.  So it doesn't test the
+canceller either.  Replayed, `aec3-linear` and no canceller got the
+same calls right (15/16); `aec3` and `aec3-ns`, whose non-linear stage
+distorts speech, got 13 and 12.
+
 ## Platform notes
 
 - **Linux**: done, as above.
