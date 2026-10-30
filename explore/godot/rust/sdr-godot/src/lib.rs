@@ -31,12 +31,17 @@ fn global_path(p: &GString) -> PathBuf {
     PathBuf::from(ProjectSettings::singleton().globalize_path(p).to_string())
 }
 
+/// The music as played.  Shared, not handed over, so that a listener
+/// that restarts (for a new grammar, say) still has it; only one reads it
+/// at a time.  The audio thread writes it without the lock.
+pub(crate) type Reference = Arc<Mutex<rtrb::Consumer<f32>>>;
+
 /// What a playing [`SdrMusic`] shares with the game.
 #[derive(Default)]
 struct MusicState {
     shared: Option<Arc<Shared>>,
-    /// The music as played, for the echo canceller; taken by a listener.
-    reference: Option<rtrb::Consumer<f32>>,
+    /// The music as played, for the echo canceller.
+    reference: Option<Reference>,
     mix_rate: f64,
     synth: String,
     error: String,
@@ -116,7 +121,7 @@ impl SdrMusic {
         let mut st = self.state.lock().unwrap();
         *st = MusicState {
             shared: Some(seq.shared()),
-            reference: Some(consumer),
+            reference: Some(Arc::new(Mutex::new(consumer))),
             mix_rate: rate as f64,
             synth: seq.synth_name().into(),
             error: String::new(),
@@ -128,10 +133,9 @@ impl SdrMusic {
         self.state.lock().unwrap().shared.clone()
     }
 
-    fn take_reference(&self) -> Option<(rtrb::Consumer<f32>, f64)> {
-        let mut st = self.state.lock().unwrap();
-        let rate = st.mix_rate;
-        st.reference.take().map(|c| (c, rate))
+    fn reference(&self) -> Option<(Reference, f64)> {
+        let st = self.state.lock().unwrap();
+        st.reference.clone().map(|c| (c, st.mix_rate))
     }
 }
 
