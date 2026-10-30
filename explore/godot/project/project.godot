@@ -14,7 +14,6 @@ config/features=PackedStringArray("4.7")
 driver/enable_input=true
 ; Godot's mixer, not the browser's samples: SdrMusic is generated as it plays.
 general/default_playback_type.web=0
-buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 
