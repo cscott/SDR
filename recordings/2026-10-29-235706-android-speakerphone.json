@@ -1,0 +1,281 @@
+{
+  "audio": {
+    "channels": [
+      "cleaned",
+      "mic",
+      "reference"
+    ],
+    "dropped_seconds": 0.0,
+    "file": "2026-10-29-235706-android-speakerphone.wav",
+    "rate": 16000,
+    "seconds": 76.3
+  },
+  "labels": [
+    {
+      "label": "prompt: four ladies chain",
+      "t": 0.0
+    },
+    {
+      "label": "heard: four ladies chain (early, 1.00)",
+      "t": 2.2
+    },
+    {
+      "label": "prompt: heads lead right while the sides u turn back",
+      "t": 3.25
+    },
+    {
+      "label": "heard: heads lead right while the sides u turn back (early, 1.00)",
+      "t": 6.22
+    },
+    {
+      "label": "prompt: cloverleaf",
+      "t": 7.24
+    },
+    {
+      "label": "heard: cloverleaf (early, 1.00)",
+      "t": 8.56
+    },
+    {
+      "label": "prompt: centers turn thru",
+      "t": 9.66
+    },
+    {
+      "label": "heard: centers turn thru (0.50, unsure)",
+      "t": 12.1
+    },
+    {
+      "label": "prompt: eight chain thru",
+      "t": 13.14
+    },
+    {
+      "label": "heard: eight chain four (0.45, unsure)",
+      "t": 15.46
+    },
+    {
+      "label": "prompt: eight chain four",
+      "t": 16.49
+    },
+    {
+      "label": "heard: eight chain four (early, 1.00)",
+      "t": 18.1
+    },
+    {
+      "label": "prompt: pass to the center",
+      "t": 19.18
+    },
+    {
+      "label": "heard: pass to the center (early, 1.00)",
+      "t": 20.68
+    },
+    {
+      "label": "prompt: face right",
+      "t": 21.78
+    },
+    {
+      "label": "heard: face right (early, 1.00)",
+      "t": 23.26
+    },
+    {
+      "label": "prompt: ends trade",
+      "t": 24.33
+    },
+    {
+      "label": "heard: ends trade (early, 1.00)",
+      "t": 26.14
+    },
+    {
+      "label": "prompt: couples hinge",
+      "t": 27.17
+    },
+    {
+      "label": "heard: couples hinge (early, 1.00)",
+      "t": 28.48
+    },
+    {
+      "label": "prompt: girls run",
+      "t": 29.58
+    },
+    {
+      "label": "heard: girls run (early, 1.00)",
+      "t": 31.3
+    },
+    {
+      "label": "prompt: hinge",
+      "t": 32.37
+    },
+    {
+      "label": "heard: hinge (1.00)",
+      "t": 34.12
+    },
+    {
+      "label": "prompt: center girls run",
+      "t": 35.16
+    },
+    {
+      "label": "heard: that's it (early, 1.00)",
+      "t": 36.28
+    },
+    {
+      "label": "prompt: put centers in",
+      "t": 37.38
+    },
+    {
+      "label": "heard: run (1.00)",
+      "t": 37.42
+    },
+    {
+      "label": "heard: put centers in (early, 1.00)",
+      "t": 39.1
+    },
+    {
+      "label": "prompt: cast off three quarters",
+      "t": 40.12
+    },
+    {
+      "label": "heard: cast off three quarters (early, 1.00)",
+      "t": 41.92
+    },
+    {
+      "label": "prompt: head gents u turn back",
+      "t": 43.0
+    },
+    {
+      "label": "heard: head gents u turn back (early, 1.00)",
+      "t": 44.98
+    },
+    {
+      "label": "prompt: spin the top",
+      "t": 46.02
+    },
+    {
+      "label": "heard: spin the top (early, 1.00)",
+      "t": 47.56
+    },
+    {
+      "label": "prompt: centers run",
+      "t": 48.67
+    },
+    {
+      "label": "heard: centers run (early, 1.00)",
+      "t": 50.14
+    },
+    {
+      "label": "prompt: bend the line",
+      "t": 51.22
+    },
+    {
+      "label": "heard: bend the line (early, 1.00)",
+      "t": 52.48
+    },
+    {
+      "label": "prompt: spin the top twice",
+      "t": 53.55
+    },
+    {
+      "label": "heard: spin the top twice (early, 1.00)",
+      "t": 55.3
+    },
+    {
+      "label": "prompt: boys walk girls dodge",
+      "t": 56.38
+    },
+    {
+      "label": "heard: boys walk girls dodge (early, 1.00)",
+      "t": 58.36
+    },
+    {
+      "label": "prompt: trade",
+      "t": 59.44
+    },
+    {
+      "label": "heard: trade (early, 1.00)",
+      "t": 60.46
+    },
+    {
+      "label": "prompt: step to a wave",
+      "t": 61.49
+    },
+    {
+      "label": "heard: step to a wave (early, 1.00)",
+      "t": 62.8
+    },
+    {
+      "label": "prompt: slide thru",
+      "t": 63.9
+    },
+    {
+      "label": "heard: slide thru (early, 0.58, unsure)",
+      "t": 65.14
+    },
+    {
+      "label": "prompt: veer left",
+      "t": 66.22
+    },
+    {
+      "label": "heard: veer left (early, 1.00)",
+      "t": 67.48
+    },
+    {
+      "label": "prompt: boys fold",
+      "t": 68.55
+    },
+    {
+      "label": "heard: boys fold (early, 1.00)",
+      "t": 70.06
+    },
+    {
+      "label": "prompt: right and left grand",
+      "t": 71.15
+    },
+    {
+      "label": "heard: right and left grand (early, 1.00)",
+      "t": 72.64
+    },
+    {
+      "label": "prompt: promenade home",
+      "t": 73.75
+    },
+    {
+      "label": "heard: promenade home (early, 1.00)",
+      "t": 75.22
+    },
+    {
+      "label": "stop",
+      "t": 76.3
+    }
+  ],
+  "metadata": {
+    "audio_driver": "Android",
+    "beats_per_step": 2,
+    "bpm": 240.0,
+    "calls": "mainstream-1",
+    "device_model": "Pixel 7",
+    "godot": "4.7.2-stable (official)",
+    "input_device": "Default",
+    "mix_rate": 44100.0,
+    "music": "miss-sawyer.midi",
+    "music_volume_db": 0.0,
+    "notes": "",
+    "os": "Android",
+    "os_version": "37.16269273",
+    "output_device": "Default",
+    "output_latency_s": 0.0,
+    "processor": "",
+    "setup": "mobile: speakerphone",
+    "started": "2026-10-29 23:57:06",
+    "synth": "tsf"
+  },
+  "pipeline": {
+    "aec_delay_ms": 184.0,
+    "aec_load": 0.07246589127789047,
+    "asr_load": 0.1651695359139058,
+    "early_commit": true,
+    "echo_canceller": "aec3-linear",
+    "grammar_mode": "fst",
+    "hold_ms": 300,
+    "mic_rate": 44100,
+    "min_word_confidence": 0.6000000238418579,
+    "recognizer": "vosk-fst",
+    "reference_rate": 44100
+  }
+}
