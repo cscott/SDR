@@ -306,6 +306,28 @@ So neither tests the canceller; a louder recording is to come.  Replayed, `aec3-
 same calls right (15/16); `aec3` and `aec3-ns`, whose non-linear stage
 distorts speech, got 13 and 12.
 
+The next three were loud (phone at about 3/4 volume; between calls the
+mic is at -18 to -20 dBFS, speech at -16), and the calls came from
+`sequences.txt`: mainstream-1 (28 calls: 20 right live, 3 wrong, 5
+with nothing heard), mainstream-2 (20: 12, 5, 3) and mainstream-2 again
+with rustysynth for tsf (20: 14, 3, 3).  The canceller took only about
+1 dB off.  The cause was not the canceller.  It was Godot's
+`AudioStreamMicrophone`.  That plays the driver's input buffer at the
+output's pace: when the input is late it pads with silence (on the
+Pixel 7, 8.7 ms of exact zeros about 0.4 times a second), and when it
+is far behind it skips ahead (about 165 ms every 45 s).  So the delay
+from the reference to the mic climbed 3.5-4 ms/s in 8.7 ms steps and
+then jumped back, and AEC3 never caught up.  The misses bunch up after
+the jumps.  Both synths do it, and so did the quieter third recording,
+where the echo was too faint to matter.  Following the measured delay
+by hand, a linear filter could have taken 4-5 dB off these recordings,
+not 1.  The listener now reads the input buffer itself, through
+`AudioServer.get_input_frames` (in Godot 4.7, marked
+experimental), at `get_input_mix_rate`, with no player or capture bus.
+That gives every sample the microphone delivered, in order, and
+nothing else.  It works headless on the web (Chrome's fake
+microphone).  It is not yet tested on a phone.
+
 ## Platform notes
 
 - **Linux**: done, as above.
@@ -330,4 +352,6 @@ distorts speech, got 13 and 12.
   platform recognizers (Android `SpeechRecognizer`, Web Speech API).
 - Set `fst` mode's confidence minimum from more real recordings, with
   the music on; partial-result endpointing tuned on real speech.
-- Why AEC3's linear filter converges to so little.
+- Why AEC3's linear filter converges to so little.  The recordings
+  before the microphone fix had a moving delay (above); record again
+  with the fix before looking further.

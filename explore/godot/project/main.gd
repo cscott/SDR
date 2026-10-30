@@ -39,7 +39,6 @@ const SONGS := {
 
 var music: SdrMusic
 var player: AudioStreamPlayer
-var mic: AudioStreamPlayer
 var listener: SdrListener
 
 var status_label: Label
@@ -99,11 +98,6 @@ func _ready() -> void:
 	player.stream = music
 	add_child(player)
 
-	mic = AudioStreamPlayer.new()
-	mic.stream = AudioStreamMicrophone.new()
-	mic.bus = &"Mic"
-	add_child(mic)
-
 	listener = SdrListener.new()
 	listener.music = music
 	listener.grammar_path = DATA + "calls.gram"
@@ -140,7 +134,6 @@ func _ready() -> void:
 		get_tree().on_request_permissions_result.connect(_on_permission)
 		OS.request_permissions()
 	player.play()
-	mic.play()
 	listener.start()
 	var secs := float(_user_arg(args, "record"))
 	if secs > 0:
@@ -188,7 +181,10 @@ func _read_sequences(path: String) -> Dictionary:
 
 func _on_permission(permission: String, granted: bool) -> void:
 	if granted and permission.ends_with("RECORD_AUDIO"):
-		mic.play()
+		# The listener reads the microphone from the AudioServer, which
+		# counts a start that failed (no permission) as started.
+		AudioServer.set_input_device_active(false)
+		AudioServer.set_input_device_active(true)
 
 
 ## Copies the directory `from` (in the package) to `to` (on disk) unless

@@ -6,7 +6,8 @@
 //! recognizer is a bridge to vosk-browser (see `web.rs`).
 
 use crate::{global_path, Reference, SdrMusic};
-use godot::classes::{AudioEffectCapture, AudioServer, FileAccess, INode, Node};
+use godot::classes::{AudioServer, FileAccess, INode, Node};
+use godot::global::Error;
 use godot::prelude::*;
 use sdr_sound::asr::{GrammarMode, Recognizer};
 use sdr_sound::grammar::Grammar;
@@ -284,10 +285,6 @@ pub struct SdrListener {
     /// Music to cancel from the microphone, if any.
     #[export]
     music: Option<Gd<SdrMusic>>,
-    /// The bus whose first effect is an AudioEffectCapture.
-    #[export]
-    #[init(val = "Mic".into())]
-    capture_bus: GString,
     /// Empty: look for libvosk on the library search path.
     #[export]
     vosk_library: GString,
@@ -497,10 +494,23 @@ impl SdrListener {
         if grammar.is_empty() {
             return Err(format!("could not read {}", self.grammar_path));
         }
-        let rate = AudioServer::singleton().get_mix_rate() as u32;
+        // Read from the driver's input buffer, not through an
+        // AudioStreamMicrophone on a bus: that one plays the input at the
+        // output's pace, and pads it with silence when the input comes in
+        // late (about 0.4 times a second on a Pixel 7, 8.7 ms each) and
+        // then skips ahead when it is behind, so the delay from the
+        // reference to the microphone keeps changing and the echo canceller
+        // never settles.  Without the microphone (no permission yet, say)
+        // the listener still starts; it hears nothing until there is one.
+        let mut audio = AudioServer::singleton();
+        let e = audio.set_input_device_active(true);
+        if e != Error::OK {
+            godot_warn!("SdrListener: no microphone yet: {e:?}");
+        }
+        let rate = audio.get_input_mix_rate() as u32;
         let (reference, reference_rate) = match self.music.as_ref().and_then(|m| m.bind().reference()) {
             Some((c, r)) => (Some(c), r as u32),
-            None => (None, rate),
+            None => (None, audio.get_mix_rate() as u32),
         };
         let pipeline = pipeline::Config {
             mic_rate: rate,
@@ -558,16 +568,11 @@ impl SdrListener {
     /// The microphone audio captured since last time, mono.
     fn capture(&self) -> Option<ToEngine> {
         let audio = AudioServer::singleton();
-        let bus = audio.get_bus_index(&StringName::from(&self.capture_bus));
-        let capture = (bus >= 0)
-            .then(|| audio.get_bus_effect(bus, 0))
-            .flatten()
-            .and_then(|e| e.try_cast::<AudioEffectCapture>().ok())?;
-        let n = capture.get_frames_available();
-        if n == 0 {
+        let n = audio.get_input_frames_available();
+        if n <= 0 {
             return None;
         }
-        let buf = capture.get_buffer(n);
+        let buf = audio.get_input_frames(n);
         let mono = buf.as_slice().iter().map(|v| 0.5 * (v.x + v.y)).collect();
         Some(ToEngine::Mic(mono, Instant::now()))
     }

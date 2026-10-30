@@ -290,8 +290,9 @@ deps/Godot_v4.7.2-stable_linux.x86_64 --headless --path project -- --wav /tmp/ca
 # ?grammar=fst):
 deps/Godot_v4.7.2-stable_linux.x86_64 --headless --path project -- --wav /tmp/call.wav --grammar fst
 
-# The exported build makes a recording, and quits.  With the dummy driver
-# the mic is silent, and the reference channel has the music:
+# The exported build makes a recording, and quits.  The dummy driver has
+# no microphone ("no microphone yet: FAILED"), so the recording is empty:
+# this checks only that one is saved.
 build/linux/sdr-poc.x86_64 --headless -- --record 3
 
 # The sound library's own tests, and the bench:
@@ -398,8 +399,10 @@ the part a change of engine would rewrite.
   and Vosk is native (0.3.45, the newest Linux build published).  The offline bench runs here.
   PulseAudio/PipeWire does no processing of its own on the mic, so our
   AEC is the only one in the path, and the recordings are clean data.
-- − Only tested headless so far.  Godot gives us the mic at its mix rate
-  (48 kHz, resampled by us to 16 kHz), with its own buffering.  We
+- − Only tested headless so far.  We read the driver's input buffer
+  (`AudioServer.get_input_frames`) at its input rate and resample it to
+  16 kHz.  Not through `AudioStreamMicrophone`, which pads and skips to
+  keep pace with the output (README, the loud recordings).  We
   cannot ask for a low-latency or a voice-tuned input.
 - − Device switching goes through Godot's device names; there is no
   hot-plug notice.
