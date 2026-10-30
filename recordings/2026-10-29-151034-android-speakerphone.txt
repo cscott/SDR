@@ -1,0 +1,35 @@
+0.000	0.000	prompt: ends spin the top
+2.210	2.210	heard: spin the top (early)
+3.280	3.280	prompt: separate around two
+5.570	5.570	heard: separate around two (early)
+6.580	6.580	prompt: head ladies cross run
+8.630	8.630	heard: head ladies cross run (early)
+9.730	9.730	prompt: side gents partner tag
+12.170	12.170	heard: side gents partner tag (early)
+13.240	13.240	prompt: heads square thru two
+14.990	14.990	heard: heads square thru two (early)
+16.110	16.110	prompt: side gents split circulate
+18.290	18.290	heard: side gents split circulate (early)
+19.370	19.370	prompt: ends turn in
+21.110	21.110	heard: ends turn in (early)
+22.200	22.200	prompt: bow to your partner
+23.690	23.690	heard: bow to your partner (early)
+24.710	24.710	prompt: head ladies face left
+26.510	26.510	heard: head ladies face left (early)
+27.590	27.590	prompt: heads box circulate
+29.330	29.330	heard: heads box circulate (early)
+30.400	30.400	prompt: everybody tag the line
+32.150	32.150	heard: everybody tag the line (early)
+33.230	33.230	prompt: head gents face in
+35.210	35.210	heard: head gents face in (early)
+36.250	36.250	prompt: ends walk and dodge
+38.030	38.030	heard: ends walk and dodge (early)
+39.150	39.150	prompt: ends ferris wheel
+40.850	40.850	heard: ends ferris wheel (early)
+41.870	41.870	prompt: side ladies half sashay
+43.670	43.670	heard: side ladies half sashay (early)
+44.770	44.770	prompt: side ladies eight chain one
+48.890	48.890	heard: side ladies eight chain one (early)
+49.950	49.950	prompt: side ladies square thru one
+52.190	52.190	heard: side ladies square thru one (early)
+53.170	53.170	stop

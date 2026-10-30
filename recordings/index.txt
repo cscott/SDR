@@ -1,0 +1,49 @@
+Recordings from the Godot demo's Record button (explore/godot, TESTING.md).
+Each NAME has NAME.wav (16 kHz; channels cleaned, mic, reference),
+NAME.txt (Audacity labels: prompts and what was heard) and NAME.json
+(metadata, pipeline settings, labels).
+
+All so far: Pixel 7, speakerphone, Godot 4.7.2, synth tsf, music
+miss-sawyer.midi at 240 bpm, in-game music volume 0 dB, echo canceller
+aec3-linear, recognizer vosk in fst mode.  The phone's own media volume
+is not in the metadata: it is noted here, from what you told me.
+
+2026-10-29-151034-android-speakerphone   (53 s, random calls, 17 prompts)
+    Phone volume ZERO: no echo.  Measures the recognizer alone, and
+    what fst mode hears in room tone between calls (it heard "zoom"):
+    the reason for word confidences (min_word_confidence, added after).
+    Notes field says "volume zero".
+
+2026-10-29-225605-android-speakerphone   (85 s, random calls, 28 prompts)
+    Phone volume MODERATE.  Meant to test the echo canceller, but the
+    listener had restarted and lost the echo reference (bug fixed in
+    a4833286): the reference channel is silent, so the canceller never
+    saw the music.  Useful as "music in the mic, no reference".
+
+2026-10-29-231403-android-speakerphone   (55 s, random calls, 18 prompts)
+    Phone volume MODERATE (same as 225605), after the reference fix.
+    The first with a working reference: 15 of 16 right live.  Echo is
+    quiet here (-45 to -53 dBFS in gaps vs speech near -24).
+
+2026-10-29-232811-android-speakerphone   (97 s, calls: mainstream-1, 28)
+2026-10-29-233000-android-speakerphone   (69 s, calls: mainstream-2, 20)
+    Phone volume HIGH (about 3/4 of maximum).  Echo nearly as loud as
+    speech (gaps -18 to -20 dBFS, speech -16).  Accuracy much lower.
+    The first recorded from sequences.txt: the calls dance in order, so
+    they can later test filtering by "what can be danced from here".
+    mainstream-2 is only its first 20 calls.
+
+2026-10-29-233518-android-speakerphone   (65 s, calls: mainstream-2, 20)
+    Phone volume HIGH, as 232811/233000, but synth RUSTYSYNTH instead of
+    tsf, to see whether the synth caused the drift.  It did not: the
+    same padding and jumps (below).  14 right, 3 wrong, 3 nothing live.
+
+Known flaw in every recording so far (found 2026-10-29 from 232811 and
+233000, also present in 231403): Godot's microphone playback
+(AudioStreamMicrophone) pads the mic with ~8.7 ms of exact silence when
+its input runs short (about 0.4 times a second) and later skips ~165 ms
+to catch up (every ~45 s).  So the mic/reference delay steps up by
+8.7 ms at a time and jumps back, and the echo canceller keeps losing
+it.  Fixed on branch engine-exploration: the listener reads
+AudioServer.get_input_frames instead.  Recordings made with that build
+are the first with a steady delay; mark them here as such.

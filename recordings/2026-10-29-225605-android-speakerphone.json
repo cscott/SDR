@@ -1,0 +1,280 @@
+{
+  "audio": {
+    "channels": [
+      "cleaned",
+      "mic",
+      "reference"
+    ],
+    "dropped_seconds": 0.0,
+    "file": "2026-10-29-225605-android-speakerphone.wav",
+    "rate": 16000,
+    "seconds": 85.45
+  },
+  "labels": [
+    {
+      "label": "prompt: centers touch a quarter",
+      "t": 0.0
+    },
+    {
+      "label": "heard: centers touch a quarter (early, 1.00)",
+      "t": 1.95
+    },
+    {
+      "label": "prompt: sides swing thru",
+      "t": 2.98
+    },
+    {
+      "label": "heard: sides swing thru (early, 1.00)",
+      "t": 4.77
+    },
+    {
+      "label": "prompt: girls square thru",
+      "t": 5.88
+    },
+    {
+      "label": "heard: girls square thru (early, 1.00)",
+      "t": 7.89
+    },
+    {
+      "label": "prompt: head ladies roll away",
+      "t": 8.92
+    },
+    {
+      "label": "heard: head ladies roll away (early, 1.00)",
+      "t": 11.25
+    },
+    {
+      "label": "prompt: head gents cast off three quarters",
+      "t": 12.29
+    },
+    {
+      "label": "heard: head gents cast off three quarters (early, 1.00)",
+      "t": 14.55
+    },
+    {
+      "label": "prompt: head ladies partner trade",
+      "t": 15.61
+    },
+    {
+      "label": "heard: [unk] (1.00)",
+      "t": 15.69
+    },
+    {
+      "label": "heard: head ladies partner trade (early, 1.00)",
+      "t": 17.61
+    },
+    {
+      "label": "prompt: all four ladies sweep a quarter",
+      "t": 18.63
+    },
+    {
+      "label": "heard: all four ladies sweep a quarter (early, 1.00)",
+      "t": 20.91
+    },
+    {
+      "label": "prompt: centers wheel and deal",
+      "t": 21.99
+    },
+    {
+      "label": "heard: centers wheel and deal (early, 1.00)",
+      "t": 23.73
+    },
+    {
+      "label": "prompt: sides turn right",
+      "t": 24.8
+    },
+    {
+      "label": "heard: sides turn right (early, 1.00)",
+      "t": 26.55
+    },
+    {
+      "label": "prompt: ends courtesy turn",
+      "t": 27.57
+    },
+    {
+      "label": "heard: ends courtesy turn (early, 1.00)",
+      "t": 29.37
+    },
+    {
+      "label": "prompt: centers split circulate",
+      "t": 30.45
+    },
+    {
+      "label": "heard: centers split circulate (early, 1.00)",
+      "t": 32.43
+    },
+    {
+      "label": "prompt: heads star thru",
+      "t": 33.49
+    },
+    {
+      "label": "heard: heads star thru (early, 1.00)",
+      "t": 35.25
+    },
+    {
+      "label": "prompt: everybody eight chain four",
+      "t": 36.27
+    },
+    {
+      "label": "heard: everybody eight chain four (early, 1.00)",
+      "t": 38.55
+    },
+    {
+      "label": "prompt: all four ladies fold",
+      "t": 39.59
+    },
+    {
+      "label": "heard: all four ladies fold (early, 1.00)",
+      "t": 41.37
+    },
+    {
+      "label": "prompt: head ladies fold",
+      "t": 42.43
+    },
+    {
+      "label": "heard: head ladies fold (early, 1.00)",
+      "t": 44.19
+    },
+    {
+      "label": "prompt: head ladies do sa do",
+      "t": 45.24
+    },
+    {
+      "label": "heard: head ladies do si do (early, 1.00)",
+      "t": 47.01
+    },
+    {
+      "label": "prompt: all four ladies lead left",
+      "t": 48.07
+    },
+    {
+      "label": "heard: all four ladies lead left (early, 1.00)",
+      "t": 50.31
+    },
+    {
+      "label": "prompt: head gents eight chain four",
+      "t": 51.41
+    },
+    {
+      "label": "heard: head gents eight chain four (early, 1.00)",
+      "t": 53.85
+    },
+    {
+      "label": "prompt: ends star left",
+      "t": 54.94
+    },
+    {
+      "label": "heard: ends star left (early, 1.00)",
+      "t": 56.67
+    },
+    {
+      "label": "prompt: centers flutter wheel",
+      "t": 57.75
+    },
+    {
+      "label": "heard: centers flutter wheel (early, 1.00)",
+      "t": 59.49
+    },
+    {
+      "label": "prompt: boys girls chain",
+      "t": 60.54
+    },
+    {
+      "label": "heard: boys girls chain (early, 1.00)",
+      "t": 62.55
+    },
+    {
+      "label": "prompt: everybody reverse flutter wheel",
+      "t": 63.58
+    },
+    {
+      "label": "heard: everybody reverse flutter wheel (early, 1.00)",
+      "t": 66.09
+    },
+    {
+      "label": "prompt: all four ladies veer right",
+      "t": 67.16
+    },
+    {
+      "label": "heard: all four ladies veer right (early, 1.00)",
+      "t": 69.39
+    },
+    {
+      "label": "prompt: sides first couple left next right",
+      "t": 70.45
+    },
+    {
+      "label": "heard: sides first couple left next right (early, 1.00)",
+      "t": 73.17
+    },
+    {
+      "label": "prompt: everybody zoom",
+      "t": 74.26
+    },
+    {
+      "label": "heard: everybody zoom (early, 1.00)",
+      "t": 75.75
+    },
+    {
+      "label": "prompt: centers bend the line",
+      "t": 76.79
+    },
+    {
+      "label": "heard: centers bend the line (early, 1.00)",
+      "t": 78.57
+    },
+    {
+      "label": "prompt: boys hinge",
+      "t": 79.6
+    },
+    {
+      "label": "heard: boys hinge (early, 1.00)",
+      "t": 81.39
+    },
+    {
+      "label": "prompt: head gents square thru five",
+      "t": 82.44
+    },
+    {
+      "label": "heard: heads square thru five (early, 0.56, unsure)",
+      "t": 84.69
+    },
+    {
+      "label": "stop",
+      "t": 85.45
+    }
+  ],
+  "metadata": {
+    "audio_driver": "Android",
+    "beats_per_step": 2,
+    "bpm": 240.0,
+    "device_model": "Pixel 7",
+    "godot": "4.7.2-stable (official)",
+    "input_device": "Default",
+    "mix_rate": 44100.0,
+    "music": "miss-sawyer.midi",
+    "music_volume_db": 0.0,
+    "notes": "",
+    "os": "Android",
+    "os_version": "37.16269273",
+    "output_device": "Default",
+    "output_latency_s": 0.0,
+    "processor": "",
+    "setup": "mobile: speakerphone",
+    "started": "2026-10-29 22:56:05",
+    "synth": "tsf"
+  },
+  "pipeline": {
+    "aec_delay_ms": 12.0,
+    "aec_load": 0.06152386813044883,
+    "asr_load": 0.1643221457378108,
+    "early_commit": true,
+    "echo_canceller": "aec3-linear",
+    "grammar_mode": "fst",
+    "hold_ms": 300,
+    "mic_rate": 44100,
+    "min_word_confidence": 0.6000000238418579,
+    "recognizer": "vosk-fst",
+    "reference_rate": 44100
+  }
+}

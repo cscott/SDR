@@ -1,0 +1,38 @@
+0.000	0.000	prompt: heads lead left
+2.630	2.630	heard: heads lead left (0.67)
+3.670	3.670	prompt: dixie style to a wave
+5.030	5.030	heard: that's it (early, 0.84)
+6.100	6.100	prompt: spin the top
+6.230	6.230	heard: roll away (early, 1.00)
+12.100	12.100	prompt: spin chain thru
+18.090	18.090	prompt: tag the line face right
+20.270	20.270	heard: face right (early, 0.72)
+21.390	21.390	prompt: half tag
+22.850	22.850	heard: half tag (early, 1.00)
+23.940	23.940	prompt: scoot back
+25.670	25.670	heard: u turn back (early, 0.55, unsure)
+26.730	26.730	prompt: recycle
+28.010	28.010	heard: recycle (early, 1.00)
+29.050	29.050	prompt: left touch a quarter
+30.830	30.830	heard: left touch a quarter (early, 1.00)
+31.930	31.930	prompt: half tag
+33.410	33.410	heard: half tag (early, 1.00)
+34.480	34.480	prompt: centers trade while the ends circulate
+36.950	36.950	heard: centers trade while the ends circulate (early, 1.00)
+38.010	38.010	prompt: swing thru once and a half
+39.530	39.530	heard: turn thru (early, 1.00)
+40.610	40.610	prompt: recycle
+42.110	42.110	heard: recycle (early, 1.00)
+43.190	43.190	prompt: square thru three
+44.930	44.930	heard: square thru three (early, 0.74)
+46.000	46.000	prompt: left aleman
+47.810	47.810	heard: left aleman (early, 1.00)
+48.860	48.860	prompt: right and left grand
+54.850	54.850	prompt: promenade home
+60.860	60.860	prompt: heads left square thru
+63.050	63.050	heard: heads left square thru (early, 1.00)
+64.110	64.110	prompt: left touch a quarter
+65.870	65.870	heard: left touch a quarter (early, 1.00)
+66.970	66.970	prompt: recycle
+68.210	68.210	heard: recycle (early, 1.00)
+69.270	69.270	stop

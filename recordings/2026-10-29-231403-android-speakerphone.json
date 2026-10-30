@@ -1,0 +1,192 @@
+{
+  "audio": {
+    "channels": [
+      "cleaned",
+      "mic",
+      "reference"
+    ],
+    "dropped_seconds": 0.0,
+    "file": "2026-10-29-231403-android-speakerphone.wav",
+    "rate": 16000,
+    "seconds": 55.21
+  },
+  "labels": [
+    {
+      "label": "prompt: circle to a line",
+      "t": 0.0
+    },
+    {
+      "label": "heard: circle to a line (early, 1.00)",
+      "t": 1.88
+    },
+    {
+      "label": "prompt: ends split circulate",
+      "t": 2.93
+    },
+    {
+      "label": "heard: ends swing thru (early, 0.81)",
+      "t": 4.7
+    },
+    {
+      "label": "prompt: head ladies separate around one to a line",
+      "t": 5.79
+    },
+    {
+      "label": "heard: head ladies separate around one to a line (early, 1.00)",
+      "t": 8.48
+    },
+    {
+      "label": "prompt: boys eight chain two",
+      "t": 9.5
+    },
+    {
+      "label": "heard: boys eight chain two (early, 1.00)",
+      "t": 11.54
+    },
+    {
+      "label": "prompt: head ladies face left",
+      "t": 12.66
+    },
+    {
+      "label": "heard: head ladies face left (early, 1.00)",
+      "t": 14.84
+    },
+    {
+      "label": "prompt: all four ladies slide thru",
+      "t": 15.89
+    },
+    {
+      "label": "heard: all four ladies slide thru (early, 1.00)",
+      "t": 18.14
+    },
+    {
+      "label": "prompt: boys veer left",
+      "t": 19.21
+    },
+    {
+      "label": "heard: boys veer left (early, 1.00)",
+      "t": 20.96
+    },
+    {
+      "label": "prompt: head gents star left",
+      "t": 21.99
+    },
+    {
+      "label": "heard: head gents star left (early, 1.00)",
+      "t": 24.26
+    },
+    {
+      "label": "prompt: boys turn out",
+      "t": 25.31
+    },
+    {
+      "label": "heard: turn out (0.53, unsure)",
+      "t": 29.48
+    },
+    {
+      "label": "prompt: everybody recycle",
+      "t": 30.52
+    },
+    {
+      "label": "heard: everybody recycle (early, 1.00)",
+      "t": 32.84
+    },
+    {
+      "label": "prompt: boys half sashay",
+      "t": 33.92
+    },
+    {
+      "label": "heard: boys half sashay (early, 1.00)",
+      "t": 35.66
+    },
+    {
+      "label": "prompt: ends sweep a quarter",
+      "t": 36.71
+    },
+    {
+      "label": "heard: ends sweep a quarter (early, 1.00)",
+      "t": 38.48
+    },
+    {
+      "label": "prompt: head ladies girls chain",
+      "t": 39.57
+    },
+    {
+      "label": "heard: head ladies girls chain (early, 1.00)",
+      "t": 42.02
+    },
+    {
+      "label": "prompt: face in",
+      "t": 43.1
+    },
+    {
+      "label": "heard: face in (early, 1.00)",
+      "t": 44.6
+    },
+    {
+      "label": "prompt: head ladies wheel and deal",
+      "t": 45.68
+    },
+    {
+      "label": "heard: head ladies wheel and deal (early, 1.00)",
+      "t": 47.66
+    },
+    {
+      "label": "prompt: sides all eight circulate",
+      "t": 48.72
+    },
+    {
+      "label": "heard: sides all eight circulate (early, 1.00)",
+      "t": 50.72
+    },
+    {
+      "label": "prompt: ends veer left",
+      "t": 51.78
+    },
+    {
+      "label": "heard: ends veer left (early, 1.00)",
+      "t": 53.54
+    },
+    {
+      "label": "prompt: ends eight chain one",
+      "t": 54.62
+    },
+    {
+      "label": "stop",
+      "t": 55.21
+    }
+  ],
+  "metadata": {
+    "audio_driver": "Android",
+    "beats_per_step": 2,
+    "bpm": 240.0,
+    "device_model": "Pixel 7",
+    "godot": "4.7.2-stable (official)",
+    "input_device": "Default",
+    "mix_rate": 44100.0,
+    "music": "miss-sawyer.midi",
+    "music_volume_db": 0.0,
+    "notes": "",
+    "os": "Android",
+    "os_version": "37.16269273",
+    "output_device": "Default",
+    "output_latency_s": 0.0,
+    "processor": "",
+    "setup": "mobile: speakerphone",
+    "started": "2026-10-29 23:14:03",
+    "synth": "tsf"
+  },
+  "pipeline": {
+    "aec_delay_ms": 304.0,
+    "aec_load": 0.0771526888408705,
+    "asr_load": 0.15705046965581107,
+    "early_commit": true,
+    "echo_canceller": "aec3-linear",
+    "grammar_mode": "fst",
+    "hold_ms": 300,
+    "mic_rate": 44100,
+    "min_word_confidence": 0.6000000238418579,
+    "recognizer": "vosk-fst",
+    "reference_rate": 44100
+  }
+}
