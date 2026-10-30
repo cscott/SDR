@@ -52,6 +52,19 @@ is not in the metadata: it is noted here, from what you told me.
 
 (2026-10-29-235018 was an aborted recording: not kept.)
 
+2026-10-29-235706-android-speakerphone   (76 s, calls: mainstream-1, 28)
+    After the microphone fix; synth tsf, grammar mode fst (as intended).
+    Phone volume as 234842.  Live: 26 right, 2 wrong ("eight chain
+    four" for "eight chain thru"; "that's it" then "run" for "center
+    girls run"), the best yet.  You heard hiccups in the music, as with
+    rustysynth in 234842.  The delay holds at 186-190 ms with brief
+    +23 ms jumps at about 5, 11, 15, 38, 42, 46, 51 and 66 s: probably
+    those hiccups (output underruns).  Builds after this one label each
+    underrun ("underrun: N ms in all") and put the count in the
+    metadata.  Replayed: the cleaned channel 22 right, 7 wrong;
+    aec3-linear 23/6; the bench splits two calls at a pause that live
+    did not.
+
 Known flaw in every recording before 234842 (found 2026-10-29 from 232811 and
 233000, also present in 231403): Godot's microphone playback
 (AudioStreamMicrophone) pads the mic with ~8.7 ms of exact silence when
