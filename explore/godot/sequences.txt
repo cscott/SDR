@@ -1,0 +1,62 @@
+# Sequences of calls for the demo's recordings: each call can be danced
+# from where the last one ends, starting from a squared set.  Each comes
+# from the SDR test of the same name (resources/net/cscott/sdr/tests/),
+# which checks the dancers' positions after every call.  They are spelled
+# as calls.gram spells them: numbers as words, "u turn back", "left
+# aleman", "touch a quarter".  Where the wording differs otherwise, the
+# test's is in a comment.
+#
+# "= NAME" starts a sequence.
+
+= mainstream-1
+four ladies chain
+heads lead right while the sides u turn back
+cloverleaf
+centers turn thru
+eight chain thru
+eight chain four
+pass to the center
+face right
+ends trade
+couples hinge
+girls run
+hinge
+center girls run  # centers girls run
+put centers in
+cast off three quarters
+head gents u turn back  # head boys u-turn back
+spin the top
+centers run
+bend the line
+spin the top twice
+boys walk girls dodge
+trade
+step to a wave
+slide thru
+veer left
+boys fold
+right and left grand
+promenade home
+
+# Its Mainstream part (to "verify parts of recycle").
+= mainstream-2
+heads lead left
+dixie style to a wave
+spin the top
+spin chain thru
+tag the line face right
+half tag
+scoot back
+recycle
+left touch a quarter
+half tag
+centers trade while the ends circulate
+swing thru once and a half
+recycle
+square thru three
+left aleman
+right and left grand
+promenade home
+heads left square thru
+left touch a quarter
+recycle

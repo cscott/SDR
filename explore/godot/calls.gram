@@ -5,7 +5,7 @@
 # the model has no "allemande", "dosado" or "rollaway", so those are
 # "aleman", "do sa do" and "roll away".
 
-<call> = <anyone> | [<who>] <move> | <everyone> ;
+<call> = <anyone> | [<who>] <move> | <everyone> | <while> ;
 
 # Calls with no dancers named.
 <anyone> = <aleman> [<partner_swing>]
@@ -20,9 +20,11 @@
          | bow to your (partner | corner)
          | grand square
          | square your set
+         | put centers in
+         | (boys | girls) walk (boys | girls) dodge
          ;
 
-<aleman> = aleman (left | right) [your corner] ;
+<aleman> = (aleman (left | right) | left aleman) [your corner] ;
 <partner_swing> = and swing your partner ;
 <circle> = circle (left | right | to a line | four [to the] (left | right)) ;
 <dosado> = do sa do | do si do ;
@@ -30,16 +32,21 @@
 <who> = heads | sides | boys | girls | centers | ends
       | head ladies | side ladies | all four ladies
       | head gents | side gents
+      | (center | end) (boys | girls)
       | everybody
       ;
 
 # Calls that take a "who".
-<move> = square thru [<number>]
+<move> = [left] square thru [<number>]
        | pass thru
-       | swing thru
+       | swing thru [twice | once and a half]
        | star thru
        | slide thru
-       | spin the top
+       | spin the top [twice]
+       | spin chain thru
+       | turn thru
+       | step to a wave
+       | dixie style to a wave
        | dive thru
        | california twirl
        | courtesy turn
@@ -54,13 +61,13 @@
        | recycle
        | scoot back
        | zoom
-       | touch a quarter
+       | [left] touch a quarter
        | (partner | couples) trade
        | trade
        | run
        | fold
        | cross run
-       | hinge
+       | [couples] hinge
        | <circulate>
        | (veer | lead) (left | right)
        | bend the line
@@ -70,7 +77,8 @@
        | (face | turn) (in | out | left | right)
        | <dosado>
        | u turn back
-       | tag the line
+       | tag the line [face (in | out | left | right)]
+       | half tag
        | partner tag
        | walk and dodge
        | cast off three quarters
@@ -78,12 +86,17 @@
        | first couple left next right
        | cloverleaf
        | sweep a quarter
-       | eight chain <number>
+       | eight chain (thru | <number>)
        ;
 
 <circulate> = [all eight | split | box | couples] circulate ;
 <star> = star (right | left) ;
 <number> = one | two | three | four | five | six | seven | eight ;
+
+# Two groups at once.
+<while> = (heads | sides) lead (left | right) while the (heads | sides) u turn back
+        | (centers | ends) trade while the (centers | ends) circulate
+        ;
 
 # Calls that are about everyone.
 <everyone> = all eight circulate

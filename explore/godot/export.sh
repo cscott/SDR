@@ -22,6 +22,8 @@ web) preset=Web out=build/web/index.html ;;
 esac
 
 rust/build.sh "$platform" "$profile"
+# (setup.sh copied these too, but they change.)
+cp calls.gram sequences.txt project/data/
 # The exporting editor loads the extension too (to parse main.gd).
 [ -f project/bin/libsdr_godot.linux.debug.x86_64.so ] || rust/build.sh linux debug
 mkdir -p "$(dirname "$out")"
