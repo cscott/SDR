@@ -278,6 +278,19 @@ Word durations would be another signal: the false "hinge"s spanned
 0.8-5 s, where real words take 0.2-0.5 s.  With the silence path there
 were none left to catch, so the pipeline doesn't use it yet.
 
+The second phone recording (same phone, music at moderate volume, 28
+calls, `aec3-linear`) was heard 26/28 live, with no false calls.  The
+first miss was "do si do" for "do sa do", which the grammar treats as
+the same call, but `replay` counts as wrong.  The second was "heads"
+for "head gents", rejected live at 0.56 (0.67 on replay, so a replay
+takes it).  But its reference channel is all zeros, as is the first
+recording's: the echo canceller never saw the music.  The listener
+used to take the music's reference for good, so after the first restart
+(any change in the drop-downs) it had none.  Now the listener shares
+it, and drops what the microphone and the music queued while the model
+loaded, so that the two start together.  A phone recording with music
+and echo cancellation is still to come.
+
 ## Platform notes
 
 - **Linux**: done, as above.

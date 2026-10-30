@@ -5,7 +5,7 @@
 //! web, where the build has no threads, it runs inside `_process`, and its
 //! recognizer is a bridge to vosk-browser (see `web.rs`).
 
-use crate::{global_path, SdrMusic};
+use crate::{global_path, Reference, SdrMusic};
 use godot::classes::{AudioEffectCapture, AudioServer, FileAccess, INode, Node};
 use godot::prelude::*;
 use sdr_sound::asr::{GrammarMode, Recognizer};
@@ -41,7 +41,7 @@ struct EngineConfig {
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
     mode: GrammarMode,
     pipeline: pipeline::Config,
-    reference: Option<rtrb::Consumer<f32>>,
+    reference: Option<Reference>,
     recognizer: RecognizerConfig,
 }
 
@@ -60,7 +60,9 @@ type MakeRecognizer = Box<dyn FnMut() -> Result<Box<dyn Recognizer>, String>>;
 
 struct Engine {
     listener: Listener,
-    reference: Option<rtrb::Consumer<f32>>,
+    reference: Option<Reference>,
+    /// When it was made; what the microphone heard before is dropped.
+    ready: Instant,
     scratch: Vec<f32>,
     /// For files; `None` where a second recognizer can't be made.
     make: Option<MakeRecognizer>,
@@ -101,9 +103,17 @@ impl Engine {
             phrases.len(),
             t.elapsed().as_secs_f64()
         );
+        // What the music played while the model loaded.
+        if let Some(r) = &c.reference {
+            let r = &mut *r.lock().unwrap();
+            if let Ok(chunk) = r.read_chunk(r.slots()) {
+                chunk.commit_all();
+            }
+        }
         let engine = Engine {
             listener,
             reference: c.reference,
+            ready: Instant::now(),
             scratch: Vec::new(),
             make,
             mic_config: c.pipeline,
@@ -117,13 +127,21 @@ impl Engine {
     fn step(&mut self, msg: ToEngine, out: &mut Vec<FromEngine>) -> Result<(), String> {
         match msg {
             ToEngine::Mic(audio, captured) => {
-                if let Some(r) = &mut self.reference {
+                if let Some(r) = &self.reference {
+                    let r = &mut *r.lock().unwrap();
                     self.scratch.clear();
                     if let Ok(chunk) = r.read_chunk(r.slots()) {
                         let (a, b) = chunk.as_slices();
                         self.scratch.extend_from_slice(a);
                         self.scratch.extend_from_slice(b);
                         chunk.commit_all();
+                    }
+                    // Both streams start once the engine is ready: the
+                    // pipeline keeps whatever offset they start with, and
+                    // while the model loaded, the microphone queued here
+                    // and the reference filled up (and stopped).
+                    if captured < self.ready {
+                        return Ok(());
                     }
                     self.listener.push_reference(&self.scratch);
                 }
@@ -390,8 +408,7 @@ impl SdrListener {
         }
     }
 
-    /// Stops listening.  The music's echo reference goes with the engine,
-    /// so after this the music must be restarted for echo cancellation.
+    /// Stops listening.
     #[func]
     fn stop(&mut self) {
         // The thread finishes what it was sent (a recording to save, say)
@@ -481,7 +498,7 @@ impl SdrListener {
             return Err(format!("could not read {}", self.grammar_path));
         }
         let rate = AudioServer::singleton().get_mix_rate() as u32;
-        let (reference, reference_rate) = match self.music.as_ref().and_then(|m| m.bind().take_reference()) {
+        let (reference, reference_rate) = match self.music.as_ref().and_then(|m| m.bind().reference()) {
             Some((c, r)) => (Some(c), r as u32),
             None => (None, rate),
         };
