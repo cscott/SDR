@@ -53,6 +53,10 @@ pub struct Shared {
     /// Render calls, and frames rendered by the last one.
     pub renders: AtomicU64,
     pub last_block_frames: AtomicU64,
+    /// Times the output fell behind (an underrun, heard as a hiccup), and
+    /// how far behind it is in all (ns).  See [`Sequencer::render`].
+    pub late_events: AtomicU64,
+    pub late_ns: AtomicU64,
 }
 
 impl Shared {
@@ -117,7 +121,22 @@ pub struct Sequencer {
     frame: u64,
     /// Mono copy of the output, for the echo canceller.
     reference: Option<rtrb::Producer<f32>>,
+    /// When the first block was rendered; the start of this window and
+    /// the least lag in it, and in the window before (ns).
+    started: Option<Instant>,
+    window_ns: i64,
+    window_lag_ns: i64,
+    last_lag_ns: Option<i64>,
+    late_ns: i64,
 }
+
+/// The lag is measured as its least over windows this long: a late call
+/// only adds to it, an underrun moves the least.
+const WINDOW_NS: i64 = 100_000_000;
+/// A step up between windows by this much is an underrun (an Android
+/// output buffer is 23 ms).  A clock that runs slow adds less: the
+/// headless dummy driver's, by about 2.5%, adds 2.5 ms a window.
+const LATE_NS: i64 = 8_000_000;
 
 impl Sequencer {
     pub fn new(song: Song, synth: Box<dyn Synth>, sample_rate: u32) -> Sequencer {
@@ -135,6 +154,11 @@ impl Sequencer {
             next: 0,
             frame: 0,
             reference: None,
+            started: None,
+            window_ns: 0,
+            window_lag_ns: i64::MAX,
+            last_lag_ns: None,
+            late_ns: 0,
         }
     }
 
@@ -162,10 +186,39 @@ impl Sequencer {
         self.seg_frames = 0;
     }
 
+    /// Notes an underrun: see [`Sequencer::render`].
+    fn watch_lag(&mut self, now: Instant) {
+        let started = *self.started.get_or_insert(now);
+        let elapsed = now.duration_since(started).as_nanos() as i64;
+        let lag = elapsed - (self.frame as f64 / self.sample_rate * 1e9) as i64;
+        if elapsed - self.window_ns >= WINDOW_NS {
+            if let Some(last) = self.last_lag_ns {
+                let step = self.window_lag_ns - last;
+                if step > LATE_NS {
+                    self.late_ns += step;
+                    self.shared.late_events.fetch_add(1, Relaxed);
+                    self.shared.late_ns.store(self.late_ns as u64, Relaxed);
+                }
+            }
+            self.last_lag_ns = Some(self.window_lag_ns);
+            self.window_ns = elapsed;
+            self.window_lag_ns = lag;
+        } else {
+            self.window_lag_ns = self.window_lag_ns.min(lag);
+        }
+    }
+
     /// Renders the next `out.len() / 2` frames (interleaved stereo).
     /// Real-time safe: no locks, no allocation.
+    ///
+    /// The output asks for frames at its sample rate.  When it asks later
+    /// than the frames so far account for, it fell behind: the speaker
+    /// played a gap (an underrun), and the echo now comes that much later
+    /// than the reference.  That is counted in `Shared::late_events`.  The
+    /// count assumes the output never pauses.
     pub fn render(&mut self, out: &mut [f32]) {
         let start = Instant::now();
+        self.watch_lag(start);
         if self.shared.restart.swap(false, Relaxed) {
             self.synth.all_sounds_off();
             self.loops_beats += self.song_beat();
@@ -309,5 +362,34 @@ mod tests {
         assert_eq!(seq.shared().snapshot().beat, 8.0);
         let frames: Vec<u64> = log.lock().unwrap().iter().map(|e| e.0).collect();
         assert_eq!(frames, [0, 96_000, 192_000]);
+    }
+
+    #[test]
+    fn an_underrun_counts_but_jitter_and_a_slow_clock_do_not() {
+        let song = Song {
+            events: vec![],
+            file_bpm: 120.0,
+            length_beats: 4.0,
+        };
+        let log = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let mut seq = Sequencer::new(song, Box::new(Probe { frame: 0, log }), 48_000);
+        let shared = seq.shared();
+        let t0 = Instant::now();
+        // Blocks of 1024 frames (21.3 ms) on a clock 3% slow, each
+        // called up to 4 ms late, and one gap of 23 ms after 5 s.
+        let block = 1024;
+        let mut at_ns = 0.0;
+        for i in 0..1000u64 {
+            let jitter = (i * 7 % 5) as f64 * 1e6;
+            seq.watch_lag(t0 + std::time::Duration::from_nanos((at_ns + jitter) as u64));
+            seq.frame += block;
+            at_ns += block as f64 / 48_000.0 * 1e9 * 1.03;
+            if i == 235 {
+                at_ns += 23e6;
+            }
+        }
+        assert_eq!(shared.late_events.load(Relaxed), 1);
+        let late_ms = shared.late_ns.load(Relaxed) as f64 / 1e6;
+        assert!((20.0..30.0).contains(&late_ms), "{late_ms} ms");
     }
 }
