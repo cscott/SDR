@@ -26,6 +26,9 @@
 //!                     without it, use the recording's cleaned channel
 //! --gaps N            instead, only the room tone between calls (from
 //!                     each result to just after the next prompt), N times
+//! --nbest N           ask for N alternatives, and give the prompt's rank
+//!                     among them (word confidences are then not known, so
+//!                     every call counts as sure)
 //! ```
 //!
 //! `asr` options (defaults in brackets):
@@ -707,7 +710,9 @@ fn replay(args: &Args) -> R<()> {
         deps().join("vosk-linux-x86_64-0.3.45/libvosk.so").to_string_lossy(),
     ))))?;
     let mut factory = factory(args, vosk, &cache)?;
-    factory.alternatives = 0;
+    let nbest: i32 = args.get("nbest", "0").parse()?;
+    factory.alternatives = nbest;
+    factory.fst_alternatives = nbest;
     factory.words = true;
     let mode = args.get("mode", "fst");
     let mode = GrammarMode::from_name(&mode).ok_or(format!("no mode {mode}"))?;
@@ -728,6 +733,9 @@ fn replay(args: &Args) -> R<()> {
 
     // Each result against the prompt before it.
     let (mut right, mut wrong, mut unsure_right, mut unsure_wrong) = (0, 0, 0, 0);
+    // How many utterances had the prompt at each rank (from 1), or not in
+    // the alternatives at all (the last).
+    let mut ranks = vec![0; nbest.max(1) as usize + 1];
     for e in &events {
         let Event::Final {
             alternatives,
@@ -750,6 +758,21 @@ fn replay(args: &Args) -> R<()> {
             .accepts(&best.text.split(' ').collect::<Vec<_>>())
             .then_some(best.text.as_str()));
         let ok = heard.is_some() && heard == prompt;
+        // The distinct alternatives, best first.
+        let mut texts: Vec<String> = Vec::new();
+        for h in alternatives {
+            let t = h.text.split_whitespace().collect::<Vec<_>>().join(" ");
+            if !texts.contains(&t) {
+                texts.push(t);
+            }
+        }
+        let rank = prompt.map(|p| texts.iter().position(|t| t == p).map_or(ranks.len(), |i| i + 1));
+        if nbest > 0
+            && let Some(r) = rank
+        {
+            let n = ranks.len();
+            ranks[r.min(n) - 1] += 1;
+        }
         match (heard.is_some(), call.is_some(), ok) {
             (false, ..) => {}
             (_, true, true) => right += 1,
@@ -778,9 +801,35 @@ fn replay(args: &Args) -> R<()> {
                 _ => "".into(),
             },
         );
+        if nbest > 0 && !ok {
+            let r = match rank {
+                Some(r) if r <= texts.len() => format!("prompt at {r}"),
+                Some(_) => "prompt not among them".into(),
+                None => "no prompt".into(),
+            };
+            println!("          {} alternatives, {r}: {}", texts.len(), texts.join(" | "));
+        }
     }
     eprintln!(
         "calls taken: {right} right, {wrong} wrong; unsure (not taken): {unsure_right} right, {unsure_wrong} wrong"
     );
+    if nbest > 0 {
+        let (shown, missing) = ranks.split_at(ranks.len() - 1);
+        let mut at = 0;
+        let cum: Vec<String> = shown
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                at += n;
+                format!("top {}: {at}", i + 1)
+            })
+            .collect();
+        eprintln!(
+            "utterances with a prompt: {}; prompt in {}; not among them: {}",
+            at + missing[0],
+            cum.join(", "),
+            missing[0]
+        );
+    }
     Ok(())
 }
