@@ -53,10 +53,10 @@ pub struct Shared {
     /// Render calls, and frames rendered by the last one.
     pub renders: AtomicU64,
     pub last_block_frames: AtomicU64,
-    /// Times the output fell behind (an underrun, heard as a hiccup), and
-    /// how far behind it is in all (ns).  See [`Sequencer::render`].
-    pub late_events: AtomicU64,
-    pub late_ns: AtomicU64,
+    /// Times the output asked for frames late, and how far behind it is
+    /// now (ns).  See [`Sequencer::render`].
+    pub late_renders: AtomicU64,
+    pub lag_ns: AtomicU64,
 }
 
 impl Shared {
@@ -122,20 +122,20 @@ pub struct Sequencer {
     /// Mono copy of the output, for the echo canceller.
     reference: Option<rtrb::Producer<f32>>,
     /// When the first block was rendered; the start of this window and
-    /// the least lag in it, and in the window before (ns).
+    /// the least lag in it, in the window before, and in any window (ns).
     started: Option<Instant>,
     window_ns: i64,
     window_lag_ns: i64,
     last_lag_ns: Option<i64>,
-    late_ns: i64,
+    least_lag_ns: i64,
 }
 
 /// The lag is measured as its least over windows this long: a late call
-/// only adds to it, an underrun moves the least.
+/// only adds to it.
 const WINDOW_NS: i64 = 100_000_000;
-/// A step up between windows by this much is an underrun (an Android
-/// output buffer is 23 ms).  A clock that runs slow adds less: the
-/// headless dummy driver's, by about 2.5%, adds 2.5 ms a window.
+/// A step up between windows by this much is a late render.  A clock
+/// that runs slow adds less: the headless dummy driver's, by about 2.5%,
+/// adds 2.5 ms a window.
 const LATE_NS: i64 = 8_000_000;
 
 impl Sequencer {
@@ -158,7 +158,7 @@ impl Sequencer {
             window_ns: 0,
             window_lag_ns: i64::MAX,
             last_lag_ns: None,
-            late_ns: 0,
+            least_lag_ns: i64::MAX,
         }
     }
 
@@ -186,20 +186,20 @@ impl Sequencer {
         self.seg_frames = 0;
     }
 
-    /// Notes an underrun: see [`Sequencer::render`].
+    /// Notes late renders and the lag: see [`Sequencer::render`].
     fn watch_lag(&mut self, now: Instant) {
         let started = *self.started.get_or_insert(now);
         let elapsed = now.duration_since(started).as_nanos() as i64;
         let lag = elapsed - (self.frame as f64 / self.sample_rate * 1e9) as i64;
         if elapsed - self.window_ns >= WINDOW_NS {
-            if let Some(last) = self.last_lag_ns {
-                let step = self.window_lag_ns - last;
-                if step > LATE_NS {
-                    self.late_ns += step;
-                    self.shared.late_events.fetch_add(1, Relaxed);
-                    self.shared.late_ns.store(self.late_ns as u64, Relaxed);
-                }
+            if let Some(last) = self.last_lag_ns
+                && self.window_lag_ns - last > LATE_NS
+            {
+                self.shared.late_renders.fetch_add(1, Relaxed);
             }
+            self.least_lag_ns = self.least_lag_ns.min(self.window_lag_ns);
+            let lag_ns = self.window_lag_ns - self.least_lag_ns;
+            self.shared.lag_ns.store(lag_ns as u64, Relaxed);
             self.last_lag_ns = Some(self.window_lag_ns);
             self.window_ns = elapsed;
             self.window_lag_ns = lag;
@@ -211,11 +211,13 @@ impl Sequencer {
     /// Renders the next `out.len() / 2` frames (interleaved stereo).
     /// Real-time safe: no locks, no allocation.
     ///
-    /// The output asks for frames at its sample rate.  When it asks later
-    /// than the frames so far account for, it fell behind: the speaker
-    /// played a gap (an underrun), and the echo now comes that much later
-    /// than the reference.  That is counted in `Shared::late_events`.  The
-    /// count assumes the output never pauses.
+    /// The output asks for frames at its sample rate, so wall time less
+    /// the frames rendered is a lag that holds while the output keeps up.
+    /// A late render raises it for a while (`Shared::late_renders`); if
+    /// the output's buffer covered the delay, the renders catch up and it
+    /// falls back.  If it stays up (`Shared::lag_ns`), the speaker played
+    /// a gap that long (an underrun), and the echo now comes that much
+    /// later than the reference.  This assumes the output never pauses.
     pub fn render(&mut self, out: &mut [f32]) {
         let start = Instant::now();
         self.watch_lag(start);
@@ -364,8 +366,11 @@ mod tests {
         assert_eq!(frames, [0, 96_000, 192_000]);
     }
 
-    #[test]
-    fn an_underrun_counts_but_jitter_and_a_slow_clock_do_not() {
+    /// Renders 1000 blocks of 1024 frames (21.3 ms at 48 kHz), each called
+    /// up to 4 ms late, on a clock `rate` times slow; after block 235,
+    /// the speaker plays a gap of `gap_ms`, or the next ten calls (213 ms)
+    /// come `late_ms` late and the rest on time.  Returns the late renders and the lag (ms) at the end.
+    fn lag_after(rate: f64, gap_ms: f64, late_ms: f64) -> (u64, f64) {
         let song = Song {
             events: vec![],
             file_bpm: 120.0,
@@ -375,21 +380,42 @@ mod tests {
         let mut seq = Sequencer::new(song, Box::new(Probe { frame: 0, log }), 48_000);
         let shared = seq.shared();
         let t0 = Instant::now();
-        // Blocks of 1024 frames (21.3 ms) on a clock 3% slow, each
-        // called up to 4 ms late, and one gap of 23 ms after 5 s.
         let block = 1024;
         let mut at_ns = 0.0;
         for i in 0..1000u64 {
-            let jitter = (i * 7 % 5) as f64 * 1e6;
+            let mut jitter = (i * 7 % 5) as f64 * 1e6;
+            if (236..246).contains(&i) {
+                jitter += late_ms * 1e6;
+            }
             seq.watch_lag(t0 + std::time::Duration::from_nanos((at_ns + jitter) as u64));
             seq.frame += block;
-            at_ns += block as f64 / 48_000.0 * 1e9 * 1.03;
+            at_ns += block as f64 / 48_000.0 * 1e9 * rate;
             if i == 235 {
-                at_ns += 23e6;
+                at_ns += gap_ms * 1e6;
             }
         }
-        assert_eq!(shared.late_events.load(Relaxed), 1);
-        let late_ms = shared.late_ns.load(Relaxed) as f64 / 1e6;
-        assert!((20.0..30.0).contains(&late_ms), "{late_ms} ms");
+        let lag_ms = shared.lag_ns.load(Relaxed) as f64 / 1e6;
+        (shared.late_renders.load(Relaxed), lag_ms)
+    }
+
+    #[test]
+    fn a_slow_clock_is_not_late_but_lags() {
+        let (late, lag_ms) = lag_after(1.03, 0.0, 0.0);
+        assert_eq!(late, 0);
+        assert!(lag_ms > 500.0, "{lag_ms} ms");
+    }
+
+    #[test]
+    fn an_underrun_is_late_and_lags() {
+        let (late, lag_ms) = lag_after(1.0, 23.0, 0.0);
+        assert_eq!(late, 1);
+        assert!((20.0..30.0).contains(&lag_ms), "{lag_ms} ms");
+    }
+
+    #[test]
+    fn a_late_render_that_catches_up_does_not_lag() {
+        let (late, lag_ms) = lag_after(1.0, 0.0, 30.0);
+        assert_eq!(late, 1);
+        assert!(lag_ms < 5.0, "{lag_ms} ms");
     }
 }

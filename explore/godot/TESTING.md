@@ -211,12 +211,13 @@ Each recording is three files, named `<date>-<time>-<os>-<setup>`:
 - `.txt`: labels, as an Audacity label track (File → Import → Labels):
   `prompt: <call>` when a call was asked for, `heard: <text>` (with
   `(early)` when the grammar ended the utterance) for each result, and
-  `underrun: <N> ms in all` each time the music output fell behind
-  (heard as a hiccup; see README, "The music clock").
+  `lag: <N> ms (<M> late)` each time the music output's lag moves by
+  8 ms or more (up when it fell behind; a lag that stays up is a gap,
+  heard as a hiccup; see README, "The music clock").
 - `.json`: the setup and notes; the calls (`random` or the sequence); the OS, device model, Godot version,
   audio driver, the input and output devices, the mix rate and reported
   output latency; the song, synth, tempo and music volume; the music's
-  underruns (`underruns`, `underrun_ms`); the pipeline
+  late renders and lag at the end (`late_renders`, `lag_ms`); the pipeline
   (recognizer, grammar mode, echo canceller, the canceller's delay
   estimate, loads); and the labels again.
 
