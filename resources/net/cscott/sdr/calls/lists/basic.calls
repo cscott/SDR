@@ -589,20 +589,21 @@ def: _promenade(n)
 // XXX odd bug here: we need to breathe after the _start promenade
 //     and before the 'as couples', otherwise we'll fail with 'No COUPLE
 //     dancers' (eg see first sequence in 'dixie-grand' test case)
-//     so we do a 'from: ANY' just to get the breathing done.
+//     so we do a 'from: breathed()' just to get the breathing done.
 def: _as couples single promenade(n)
-  from: ANY /* breath (HACK) */
+  from: breathed() /* breath (HACK) */
     call: as couples(_single promenade([n]))
 
 
 def: _maybe circle adjust(c, n=1)
   from: ANY
     call: [c]
-  from: O SPOTS
-    part: 0
-      call: _circle adjust
-    part: [n]
-      call: [c]
+  from: breathed()
+    from: O SPOTS
+      part: 0
+        call: _circle adjust
+      part: [n]
+        call: [c]
 
 def: _start promenade
   from: ANY
@@ -1682,18 +1683,21 @@ def: trade down the line(sel)
     call: _centers(trade)
 
 def: trade
-  from: THAR, WRONG WAY THAR
-    select: CENTER
-      prim: out 2, 1, out
-      prim: in 1, 0, roll
-    select: END
-      prim: 0, 1, in
-      prim: in 1, 2, roll
-  from: mixed(COUPLE, RH MINIWAVE, LH MINIWAVE)
-    from: COUPLE
-      call: partner trade
-    from: MINIWAVE
-      call: _miniwave trade
+  // eg couples on the sides of a column of miniwaves may be spread out
+  // (after an 'extend', say): breathe them in to find who to trade with
+  from: breathed()
+    from: THAR, WRONG WAY THAR
+      select: CENTER
+        prim: out 2, 1, out
+        prim: in 1, 0, roll
+      select: END
+        prim: 0, 1, in
+        prim: in 1, 2, roll
+    from: mixed(COUPLE, RH MINIWAVE, LH MINIWAVE)
+      from: COUPLE
+        call: partner trade
+      from: MINIWAVE
+        call: _miniwave trade
 
 def: couples trade
   in: 6

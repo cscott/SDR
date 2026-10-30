@@ -1056,6 +1056,35 @@ public class MatcherList {
         }
     };
     /**
+     * The {@link #_BREATHED} matcher takes no arguments.  It breathes the
+     * formation with {@link Breather#breathe(Formation)} and matches all
+     * of it, as {@link #ANY} does, so the rest of the call starts from the
+     * breathed formation.  A definition puts {@code from: breathed()}
+     * just above the {@code from:} that relies on the breathing.
+     * <p>This is a stopgap while {@code from:} moves to breathing the
+     * formation less before matching: it keeps the breathing for the
+     * calls that rely on it, and may be removed once they no longer do.
+     */
+    public static ExprFunc<Matcher> _BREATHED = new ExprFunc<Matcher>(){
+        @Override
+        public String getName() { return "breathed"; }
+        @Override
+        public Matcher evaluate(Class<? super Matcher> type, DanceState ds,
+                List<Expr> args) throws EvaluationException {
+            assert args.size() == 0;
+            final String name = getName() + "()";
+            return new Matcher() {
+                @Override
+                public String getName() { return name; }
+                @Override
+                public FormationMatch match(Formation f)
+                        throws NoMatchException {
+                    return ANY.match(Breather.breathe(f));
+                }
+             };
+        }
+    };
+    /**
      * The {@link #_USE_PHANTOMS} matcher works on a formation, matching to
      * spots.  We can recognize ends of a wave as O spots, for example.
      * @doc.test
@@ -1232,6 +1261,8 @@ public class MatcherList {
             return _CENTER;
         if (s == _ALLOW_UNMATCHED.getName())
             return _ALLOW_UNMATCHED;
+        if (s == _BREATHED.getName())
+            return _BREATHED;
         if (s == _USE_PHANTOMS.getName())
             return _USE_PHANTOMS;
         if (s == _NOT_GRAND.getName())

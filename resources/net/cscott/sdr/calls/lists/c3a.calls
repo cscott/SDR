@@ -120,6 +120,7 @@ def: explode the top(n=1/4)
     call: _from(CENTER 2, _with designated(CENTER, \
                 _from diamond(_explode the top unwrap)))
 def: _explode the top form stars
+ from: breathed() // resolve collisions
   from: RH TIDAL WAVE
     select: OUTSIDE 2 // original end beau
       prim: in 7, 3, in
