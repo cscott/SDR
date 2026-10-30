@@ -1,0 +1,57 @@
+0.000	0.000	prompt: four ladies chain
+2.060	2.060	heard: four ladies chain (early)
+3.110	3.110	prompt: heads lead right while the sides u turn back
+4.940	4.940	heard: heads lead right (early)
+5.990	5.990	prompt: cloverleaf
+6.080	6.080	heard: sides u turn back (early)
+12.030	12.030	prompt: centers turn thru
+14.180	14.180	heard: centers turn thru (early)
+15.230	15.230	prompt: eight chain thru
+17.000	17.000	heard: eight chain two (early)
+18.110	18.110	prompt: eight chain four
+19.580	19.580	heard: a chain four (early)
+20.710	20.710	prompt: pass to the center
+23.360	23.360	heard: half the center
+24.380	24.380	prompt: face right
+26.000	26.000	heard: face right (early)
+27.080	27.080	prompt: ends trade
+28.880	28.880	heard: ends trade (early)
+29.910	29.910	prompt: couples hinge
+31.220	31.220	heard: couples hinge (early)
+32.280	32.280	prompt: girls run
+33.800	33.800	heard: girls run (early)
+34.880	34.880	prompt: hinge
+36.860	36.860	heard: hinge
+37.900	37.900	prompt: center girls run
+39.740	39.740	heard: center girls run (early)
+40.780	40.780	prompt: put centers in
+43.040	43.040	heard: centers in
+44.070	44.070	prompt: cast off three quarters
+45.680	45.680	heard: cast off three quarters (early)
+46.720	46.720	prompt: head gents u turn back
+48.740	48.740	heard: head gents u turn back (early)
+49.830	49.830	prompt: spin the top
+51.620	51.620	heard: spin the top (early)
+52.660	52.660	prompt: centers run
+54.200	54.200	heard: centers run (early)
+55.220	55.220	prompt: bend the line
+56.540	56.540	heard: bend the line (early)
+57.630	57.630	prompt: spin the top twice
+59.360	59.360	heard: spin the top twice (early)
+60.470	60.470	prompt: boys walk girls dodge
+63.380	63.380	heard: boys walk girls dive
+64.410	64.410	prompt: trade
+65.540	65.540	heard: trade (early)
+66.600	66.600	prompt: step to a wave
+68.120	68.120	heard: step to a wave (early)
+69.200	69.200	prompt: slide thru
+71.180	71.180	heard: side thru
+72.220	72.220	prompt: veer left
+73.340	73.340	heard: veer left (early)
+74.440	74.440	prompt: boys fold
+75.920	75.920	heard: boys fold (early)
+76.950	76.950	prompt: right and left grand
+79.460	79.460	heard: right left grand
+80.480	80.480	prompt: promenade home
+81.860	81.860	heard: promenade home (early)
+82.900	82.900	stop

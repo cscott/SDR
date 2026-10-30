@@ -38,7 +38,21 @@ is not in the metadata: it is noted here, from what you told me.
     tsf, to see whether the synth caused the drift.  It did not: the
     same padding and jumps (below).  14 right, 3 wrong, 3 nothing live.
 
-Known flaw in every recording so far (found 2026-10-29 from 232811 and
+2026-10-29-234842-android-speakerphone   (83 s, calls: mainstream-1, 28)
+    The FIRST WITH THE MICROPHONE FIX (f740c956): no padding, no jumps,
+    no creep.  Synth rustysynth; grammar mode PHRASES (not fst, unlike
+    the loud ones before).  Phone volume not noted; echo between calls
+    -23 dBFS, speech -19 (a little below 232811).  Live: 19 right, 9
+    wrong.  Replayed: fst + aec3-linear 25 right, 1 wrong (232811, the
+    same calls before the fix: 20 right); phrases + aec3-linear 17
+    right, 1 wrong.  Where the delay holds, the echo is almost all
+    linear (coherence 0.9+), but AEC3 takes only 2-4 dB of a possible
+    10-14.  The delay still steps now and then, by about 23 ms (one
+    Android output buffer, 1024 frames).
+
+(2026-10-29-235018 was an aborted recording: not kept.)
+
+Known flaw in every recording before 234842 (found 2026-10-29 from 232811 and
 233000, also present in 231403): Godot's microphone playback
 (AudioStreamMicrophone) pads the mic with ~8.7 ms of exact silence when
 its input runs short (about 0.4 times a second) and later skips ~165 ms

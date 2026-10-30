@@ -326,7 +326,15 @@ not 1.  The listener now reads the input buffer itself, through
 experimental), at `get_input_mix_rate`, with no player or capture bus.
 That gives every sample the microphone delivered, in order, and
 nothing else.  It works headless on the web (Chrome's fake
-microphone).  It is not yet tested on a phone.
+microphone).  On the phone, the first recording with it (mainstream-1,
+loud) has no padding and no creep.  Replayed, `fst` with `aec3-linear`
+got 25 of 28 right, with 1 wrong.  The same calls before the fix got
+20.  That recording was made in `phrases` mode, which got 19 right live
+and 17 on replay.  Two things are left:
+the delay still steps now and then, by about 23 ms (one Android output
+buffer of 1024 frames), and, where it holds, the echo is almost all
+linear (mic and reference coherent at 0.9 and up: a linear filter could
+take 10-14 dB off) but AEC3 takes off only 2-4.
 
 ## Platform notes
 
@@ -352,6 +360,6 @@ microphone).  It is not yet tested on a phone.
   platform recognizers (Android `SpeechRecognizer`, Web Speech API).
 - Set `fst` mode's confidence minimum from more real recordings, with
   the music on; partial-result endpointing tuned on real speech.
-- Why AEC3's linear filter converges to so little.  The recordings
-  before the microphone fix had a moving delay (above); record again
-  with the fix before looking further.
+- Why AEC3's linear filter takes 2-4 dB off where 10-14 is there to
+  take (the first recording with the microphone fix, above), and where
+  the remaining 23 ms delay steps come from.
