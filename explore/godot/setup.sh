@@ -34,7 +34,7 @@ tar -xzf vosk-browser-0.0.8.tgz -C vosk-browser-0.0.8
 data=$top/project/data
 bin=$top/project/bin
 mkdir -p "$data" "$bin/linux" "$bin/android/arm64-v8a"
-cp "$top/calls.gram" "$data/"
+cp "$top/calls.gram" "$top/sequences.txt" "$data/"
 cp "$top/../../resources/net/cscott/sdr/sound/miss-sawyer.midi" "$data/"
 cp -L "${SDR_SF2:-/usr/share/sounds/sf2/TimGM6mb.sf2}" "$data/TimGM6mb.sf2"
 rm -rf "$data/vosk-model-small-en-us-0.15"

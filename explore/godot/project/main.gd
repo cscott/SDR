@@ -25,7 +25,10 @@ extends Node2D
 ## and the echo canceller's output, with the calls asked for and heard, to
 ## user://recordings (and, on the web, downloads them).  `-- --record N`
 ## (on the web, `?record=N` in the URL) records N seconds at start, then
-## quits (except on the web).
+## quits (except on the web).  The calls asked for are at random from the
+## grammar, or one of the sequences in sequences.txt (the "Calls"
+## drop-down, or `-- --calls NAME` / `?calls=NAME`), which ends the
+## recording at its last call.
 
 const DATA := "res://data/"
 const MODEL := "vosk-model-small-en-us-0.15"
@@ -69,6 +72,13 @@ var prompt_since := 0.0
 ## Seconds until the next prompt.
 var prompt_left := 0.0
 var record_started := ""
+## Call sequences to ask for, by name (from sequences.txt).
+var sequences := {}
+## "random", or the sequence being asked for.
+var calls := "random"
+## The next call of the sequence.
+var sequence_at := 0
+var recordings_saved := 0
 
 const BALL_X := 160.0
 const FLOOR_Y := 470.0
@@ -105,6 +115,9 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if _user_arg(args, "grammar") != "":
 		listener.grammar_mode = _user_arg(args, "grammar")
+	sequences = _read_sequences(DATA + "sequences.txt")
+	if _user_arg(args, "calls") in sequences:
+		calls = _user_arg(args, "calls")
 
 	_build_ui()
 
@@ -134,11 +147,17 @@ func _ready() -> void:
 		# Once the recognizer is loaded, or near enough.
 		await get_tree().create_timer(5.0).timeout
 		_toggle_recording()
-		await get_tree().create_timer(secs).timeout
-		_toggle_recording()
+		var saved := recordings_saved
+		var end := Time.get_ticks_msec() + secs * 1000
+		# (A sequence can end it first.)
+		while listener.is_recording() and Time.get_ticks_msec() < end:
+			await get_tree().create_timer(0.25).timeout
+		if listener.is_recording():
+			_toggle_recording()
 		# The web page stays, to download it.
 		if not OS.has_feature("web"):
-			await listener.recorded
+			while recordings_saved == saved:
+				await listener.recorded
 			get_tree().quit()
 
 
@@ -151,6 +170,20 @@ func _user_arg(args: PackedStringArray, name: String) -> String:
 		var q = JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s') || ''" % name)
 		return q if q != null else ""
 	return ""
+
+
+## "= NAME" starts a sequence; then a call a line.  "#" comments.
+func _read_sequences(path: String) -> Dictionary:
+	var out := {}
+	var name := ""
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		line = line.get_slice("#", 0).strip_edges()
+		if line.begins_with("="):
+			name = line.substr(1).strip_edges()
+			out[name] = PackedStringArray()
+		elif line != "" and name != "":
+			out[name].append(line)
+	return out
 
 
 func _on_permission(permission: String, granted: bool) -> void:
@@ -243,6 +276,8 @@ func _build_ui() -> void:
 		setup_option.add_item(s)
 	setup_option.select(5 if OS.has_feature("mobile") else 0)
 	row.add_child(setup_option)
+	_option(row, "Calls", PackedStringArray(["random"] + sequences.keys()), calls,
+		func(v): calls = v)
 	notes_edit = LineEdit.new()
 	notes_edit.placeholder_text = "notes: device, room, ..."
 	notes_edit.custom_minimum_size = Vector2(200, 0)
@@ -300,6 +335,7 @@ func _toggle_recording() -> void:
 			return
 		record_started = Time.get_datetime_string_from_system(false, true)
 		record_button.text = "■ Stop"
+		sequence_at = 0
 		_next_prompt()
 		return
 	listener.label("stop")
@@ -308,6 +344,7 @@ func _toggle_recording() -> void:
 		SETUPS[setup_option.selected].get_slice(":", 1).strip_edges().replace(" ", "-").replace("+", "and")]
 	var meta := {
 		"setup": SETUPS[setup_option.selected],
+		"calls": calls,
 		"notes": notes_edit.text,
 		"started": record_started,
 		"os": OS.get_name(),
@@ -333,9 +370,18 @@ func _toggle_recording() -> void:
 	prompt_label.text = ""
 
 
-## Asks for a call, and labels the recording with it.
+## Asks for a call, and labels the recording with it; at the end of a
+## sequence, stops recording.
 func _next_prompt() -> void:
-	prompt = listener.random_call()
+	if calls == "random":
+		prompt = listener.random_call()
+	elif sequence_at < sequences[calls].size():
+		prompt = sequences[calls][sequence_at]
+		sequence_at += 1
+	else:
+		_toggle_recording()
+		prompt_label.text = "Done: " + calls
+		return
 	prompt_label.text = "Say: " + prompt
 	prompt_since = 0.0
 	prompt_left = 6.0
@@ -343,6 +389,7 @@ func _next_prompt() -> void:
 
 
 func _on_recorded(wav: String) -> void:
+	recordings_saved += 1
 	_on_status("saved " + wav.get_basename() + ".{wav,txt,json}")
 	if OS.has_feature("web"):
 		for ext: String in ["wav", "txt", "json"]:

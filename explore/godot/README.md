@@ -19,6 +19,7 @@ rust/sdr-sound/   the engine-independent library, and the sdr-bench binary
 rust/sdr-godot/   GDExtension: SdrMusic (AudioStream), SdrListener (Node)
 project/          the Godot project (the freestyle demo)
 calls.gram        a small call grammar (JSGF-like)
+sequences.txt     call sequences that dance, to ask for when recording
 web/sdr-vosk.js   the web page's side of the web recognizer
 setup.sh          fetches libvosk, the model, Godot and vosk-browser
 export.sh         builds and exports to build/linux, build/android, build/web
@@ -166,15 +167,15 @@ model are dropped with a warning.
 That gives three ways to give it our grammar, plus none:
 
 - `open`: no grammar.  The full model.
-- `phrases`: every phrase the grammar generates (1100 for `calls.gram`).
+- `phrases`: every phrase the grammar generates (1857 for `calls.gram`).
   It is expanded in `grammar.rs`, with a cap.  A grammar with a big
   `<number>` rule or nesting soon gets too big for this.
 - `bigram-cover`: since Vosk only keeps bigrams anyway, send the smallest
   set of phrases that contains every bigram the grammar allows.  It is
   built from the minimal DFA of the grammar: each (in-word, out-word)
   pair at each state, plus sentence start and end, then one shortest
-  sentence through each uncovered pair.  For `calls.gram`, that is 543
-  phrases instead of 1100, with the same bigrams (their probabilities
+  sentence through each uncovered pair.  For `calls.gram`, that is 586
+  phrases instead of 1857, with the same bigrams (their probabilities
   differ).
 - `fst`: a *hard* constraint.  Vosk reads `graph/Gr.fst` as any OpenFst
   type, and takes word IDs from `graph/words.txt` when the FST has no
@@ -184,9 +185,10 @@ That gives three ways to give it our grammar, plus none:
   path for silence (see below).  We put it in a copy of the model
   directory (symlinks), in a cache.  Compiling takes 2 ms.
 
-`sdr-bench grammar` for `calls.gram`: 107 words, 1100 phrases (4309
-words), DFA 93 states / 342 arcs, 689 bigrams, cover 543 phrases; every
-word is in the small model.
+`sdr-bench grammar` for `calls.gram`: 116 words, 1857 phrases (8137
+words), DFA 125 states / 560 arcs, 764 bigrams, cover 586 phrases; every
+word is in the small model.  (It grew from 1100 phrases to take the
+calls of `sequences.txt`; the bench results below are from before.)
 
 **The grammar also ends utterances.**  Vosk waits for about half a
 second of silence before it gives a final result.  We check each partial

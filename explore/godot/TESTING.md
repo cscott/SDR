@@ -181,8 +181,20 @@ the distance from the mic).  The setups are:
 - mobile: wired headset
 - mobile: bluetooth headset
 
-While it records, the app shows **"Say: …"** with a random call from the
-grammar.  Say it, and the next one comes up one second after the call
+While it records, the app shows **"Say: …"** with a call to say.  The
+**Calls** drop-down picks where the calls come from:
+
+- **random**: any call from the grammar.
+- **mainstream-1**, **mainstream-2**: a sequence from `sequences.txt`,
+  in order, which ends the recording after its last call.  Each call
+  can be danced from where the one before ends (they are SDR's tests of
+  the same names, which check the dancers' positions after each call).
+  Later, with an n-best list, a recording of a sequence can test
+  filtering the recognitions by what can be danced from where the
+  dancers are.  Say each call as prompted, even when it was misheard,
+  and say the sequence from the start.
+
+Say it, and the next one comes up one second after the call
 is heard, or after 6 s if nothing is.  Saying something else now and
 then (a non-call, or nothing) is useful too.  Change the tempo, music
 volume, echo canceller or grammar mode as you like: a change of the
@@ -199,7 +211,7 @@ Each recording is three files, named `<date>-<time>-<os>-<setup>`:
 - `.txt`: labels, as an Audacity label track (File → Import → Labels):
   `prompt: <call>` when a call was asked for, `heard: <text>` (with
   `(early)` when the grammar ended the utterance) for each result.
-- `.json`: the setup and notes; the OS, device model, Godot version,
+- `.json`: the setup and notes; the calls (`random` or the sequence); the OS, device model, Godot version,
   audio driver, the input and output devices, the mix rate and reported
   output latency; the song, synth, tempo and music volume; the pipeline
   (recognizer, grammar mode, echo canceller, the canceller's delay
@@ -223,7 +235,8 @@ Where they go:
   release export is not debuggable, and `run-as` refuses it.
 
 `-- --record N` on the command line (on the web, `?record=N` in the URL)
-starts a recording 5 s after launch and stops it N seconds later.  The
+starts a recording 5 s after launch and stops it N seconds later, or
+at the end of the sequence given by `-- --calls NAME` (`?calls=NAME`).  The
 native builds then quit.  This is for scripted checks, not real data.
 
 ### A recording session
