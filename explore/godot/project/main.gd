@@ -78,8 +78,9 @@ var calls := "random"
 ## The next call of the sequence.
 var sequence_at := 0
 var recordings_saved := 0
-## The music's underruns so far (a new synth starts again from 0).
-var underruns := 0
+## The music's lag when last labeled in a recording (ms): see the README,
+## "The music clock".  A new synth starts again from 0.
+var labeled_lag_ms := 0.0
 
 const BALL_X := 160.0
 const FLOOR_Y := 470.0
@@ -360,8 +361,8 @@ func _toggle_recording() -> void:
 		"bpm": music.get_tempo(),
 		"beats_per_step": beats_per_step,
 		"music_volume_db": player.volume_db,
-		"underruns": music.stats().get("underruns", 0),
-		"underrun_ms": music.stats().get("underrun_ms", 0.0),
+		"late_renders": music.stats().get("late_renders", 0),
+		"lag_ms": music.stats().get("lag_ms", 0.0),
 	}
 	if OS.has_feature("web"):
 		meta["user_agent"] = JavaScriptBridge.eval("navigator.userAgent")
@@ -429,13 +430,14 @@ func _process(delta: float) -> void:
 	bpm_label.text = "%d BPM, %d steps/min" % [roundi(music.get_tempo()), roundi(music.get_tempo() / beats_per_step)]
 	var m := music.stats()
 	var l := listener.stats()
-	if m.get("underruns", 0) != underruns:
-		if m.underruns > underruns and listener.is_recording():
-			listener.label("underrun: %.0f ms in all" % m.underrun_ms)
-		underruns = m.underruns
-	stats_label.text = "synth %s @ %d Hz, block %d, render %.0f µs (max %.0f), %d underruns\n" % [
+	var lag: float = m.get("lag_ms", 0.0)
+	if absf(lag - labeled_lag_ms) >= 8.0:
+		if listener.is_recording():
+			listener.label("lag: %.0f ms (%d late)" % [lag, m.late_renders])
+		labeled_lag_ms = lag
+	stats_label.text = "synth %s @ %d Hz, block %d, render %.0f µs (max %.0f), %d late, lag %.0f ms\n" % [
 		m.get("synth", ""), m.get("mix_rate", 0), m.get("block_frames", 0),
-		m.get("render_us_last", 0.0), m.get("render_us_max", 0.0), m.get("underruns", 0)]
+		m.get("render_us_last", 0.0), m.get("render_us_max", 0.0), m.get("late_renders", 0), lag]
 	if l.has("audio_s"):
 		stats_label.text += "listener: %.0f s heard, AEC load %.1f%%, ASR load %.1f%% (worst %.0f ms), echo delay %d ms\n" % [
 			l.audio_s, 100 * l.aec_load, 100 * l.asr_load, l.asr_ms_max, l.aec_delay_ms]

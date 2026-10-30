@@ -157,11 +157,17 @@ to a lock-free ring that the listener reads.
 The sequencer also watches for underruns.  The output asks for frames
 at its sample rate, so wall time since the first block, less the frames
 rendered, is a lag that stays put while the output keeps up.  Late
-callbacks only add to it, so it is taken as its least over each 100 ms;
-when that steps up by more than 8 ms, the speaker played a gap (a
-hiccup), and the echo now comes that much later than the reference.
-The stats line counts them, and a recording labels each one.  The dummy
-driver's slow clock adds about 2.5 ms a window, below the step.
+callbacks only add to it, so it is taken as its least over each 100 ms.
+A step up of more than 8 ms is a late render.  If the output's buffer
+covered it, the renders catch up and the lag falls back; if the lag
+stays up, the speaker played a gap that long (a hiccup), and the echo
+now comes that much later than the reference.  The stats line shows the
+late renders and the lag, and a recording labels each move of the lag
+by 8 ms or more.  The dummy driver's slow clock adds about 2.5 ms a
+window: no late renders, but the lag grows.  (The first version of this
+added up the steps and never took off the falls: on the phone it
+counted 105 "underruns", 1100 ms, in 78 s, though only some were
+heard.)
 
 ## Constraining Vosk to the grammar
 
