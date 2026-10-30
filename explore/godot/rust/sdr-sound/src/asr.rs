@@ -463,6 +463,9 @@ pub mod vosk {
         /// N-best size, except in `Fst` mode, where every hypothesis is in
         /// the grammar anyway, and which gives word confidences instead.
         pub alternatives: i32,
+        /// N-best size in `Fst` mode [0]: with one, Vosk gives no word
+        /// confidences.  For studying how far down the right call is.
+        pub fst_alternatives: i32,
         /// Word timings (and confidences) in results; always in `Fst` mode.
         pub words: bool,
         /// Cost of the `[unk]` path in `Fst` mode.
@@ -482,6 +485,7 @@ pub mod vosk {
                 cache_dir: cache_dir.to_owned(),
                 models: Mutex::new(Vec::new()),
                 alternatives: 3,
+                fst_alternatives: 0,
                 words: false,
                 unk_cost: UNK_COST,
                 silence_cost: Some(SILENCE_COST),
@@ -514,7 +518,9 @@ pub mod vosk {
                     let cover = dfa.bigram_cover();
                     VoskRecognizer::new(self.model(&self.model_dir)?, Some(&cover), self.alternatives, self.words, name)
                 }
-                GrammarMode::Fst => VoskRecognizer::new(self.model(&self.fst_model(dfa)?)?, None, 0, true, name),
+                GrammarMode::Fst => {
+                    VoskRecognizer::new(self.model(&self.fst_model(dfa)?)?, None, self.fst_alternatives, true, name)
+                }
             }
         }
     }

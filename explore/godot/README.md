@@ -390,3 +390,30 @@ live listener differ somewhere in how they end utterances.
   the remaining 23 ms delay steps come from (underruns, now counted?).
 - Why the bench, replaying a recording's own cleaned channel, ends some
   utterances where the live listener did not.
+- Why the echo delay in 2026-10-30-000836 fell from 139 ms to below 0
+  over 38 s, where 235706's held.
+
+## How far down the right call is
+
+`sdr-bench replay --nbest N` asks Vosk for N alternatives (in `fst`
+mode too; it then gives no word confidences) and says where the
+prompted call is among them.  With the model's `--lattice-beam=2.0`
+there are hardly any: one or two.  With 10 (a copy of the model whose
+`conf/model.conf` says so, passed as `--model`), over the seven phone
+recordings' cleaned channels, 51 utterances had the wrong call (or
+none) on top.  Of those, the prompt was second in 8, in the top 3 in
+13, the top 5 in 16 and the top 10 in 18.  The other 33 do not have it:
+11 of them are a piece of the call, where the grammar ended the
+utterance at a pause after words that are a call already ("heads lead
+right" | "while the sides u turn back", "tag the line" | "face
+right"), and the rest are noise or a call the decoder never
+considered.  The three recordings made after the microphone fix
+(234842, 235706, 000836) had 18 such utterances: 3 in the top 2, 5 in the top 3, 7 in
+the top 5 or 10, 6 pieces of the call.
+
+So filtering by what can be danced from the formation could fix about a
+third of the misses, where the calls above the right one could not be
+danced there ("cloverleaf" for "four ladies chain" from a squared set).
+It cannot tell "eight chain four" from "eight chain thru", or "trade"
+from "ends trade".  The pieces of calls want a different fix: wait
+longer at a pause when the grammar can go on from the words so far.
