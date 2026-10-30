@@ -154,6 +154,15 @@ cards: that is part of what the app is for.
 The music is also the echo reference: the playback writes what it played
 to a lock-free ring that the listener reads.
 
+The sequencer also watches for underruns.  The output asks for frames
+at its sample rate, so wall time since the first block, less the frames
+rendered, is a lag that stays put while the output keeps up.  Late
+callbacks only add to it, so it is taken as its least over each 100 ms;
+when that steps up by more than 8 ms, the speaker played a gap (a
+hiccup), and the echo now comes that much later than the reference.
+The stats line counts them, and a recording labels each one.  The dummy
+driver's slow clock adds about 2.5 ms a window, below the step.
+
 ## Constraining Vosk to the grammar
 
 Vosk takes a grammar only as a JSON list of phrases, and only with models
@@ -336,6 +345,16 @@ buffer of 1024 frames), and, where it holds, the echo is almost all
 linear (mic and reference coherent at 0.9 and up: a linear filter could
 take 10-14 dB off) but AEC3 takes off only 2-4.
 
+The next (mainstream-1, `fst`, tsf) got 26 right and 2 wrong live: the
+best yet.  The delay holds at about 186-190 ms but jumps by about +23 ms
+for a moment eight times in 76 s, and hiccups could be heard in the
+music, with tsf as with rustysynth.  The two are probably the same
+thing: an output underrun (see "The music clock"), which the next build
+counts.  Replayed, its own cleaned channel got only 22 right: the bench
+splits "heads lead right while the sides u turn back" and "spin the top
+twice" at a pause, where live heard each whole, so the bench and the
+live listener differ somewhere in how they end utterances.
+
 ## Platform notes
 
 - **Linux**: done, as above.
@@ -362,4 +381,6 @@ take 10-14 dB off) but AEC3 takes off only 2-4.
   the music on; partial-result endpointing tuned on real speech.
 - Why AEC3's linear filter takes 2-4 dB off where 10-14 is there to
   take (the first recording with the microphone fix, above), and where
-  the remaining 23 ms delay steps come from.
+  the remaining 23 ms delay steps come from (underruns, now counted?).
+- Why the bench, replaying a recording's own cleaned channel, ends some
+  utterances where the live listener did not.

@@ -189,6 +189,8 @@ impl SdrMusic {
             d.set("render_us_max", s.render_ns_max.load(Relaxed) as f64 / 1000.0);
             d.set("renders", s.renders.load(Relaxed) as i64);
             d.set("block_frames", s.last_block_frames.load(Relaxed) as i64);
+            d.set("underruns", s.late_events.load(Relaxed) as i64);
+            d.set("underrun_ms", s.late_ns.load(Relaxed) as f64 / 1e6);
         }
         d.set("mix_rate", st.mix_rate);
         d.set("synth", st.synth.as_str());
