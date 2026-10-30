@@ -1,0 +1,36 @@
+0.000	0.000	prompt: circle to a line
+1.880	1.880	heard: circle to a line (early, 1.00)
+2.930	2.930	prompt: ends split circulate
+4.700	4.700	heard: ends swing thru (early, 0.81)
+5.790	5.790	prompt: head ladies separate around one to a line
+8.480	8.480	heard: head ladies separate around one to a line (early, 1.00)
+9.500	9.500	prompt: boys eight chain two
+11.540	11.540	heard: boys eight chain two (early, 1.00)
+12.660	12.660	prompt: head ladies face left
+14.840	14.840	heard: head ladies face left (early, 1.00)
+15.890	15.890	prompt: all four ladies slide thru
+18.140	18.140	heard: all four ladies slide thru (early, 1.00)
+19.210	19.210	prompt: boys veer left
+20.960	20.960	heard: boys veer left (early, 1.00)
+21.990	21.990	prompt: head gents star left
+24.260	24.260	heard: head gents star left (early, 1.00)
+25.310	25.310	prompt: boys turn out
+29.480	29.480	heard: turn out (0.53, unsure)
+30.520	30.520	prompt: everybody recycle
+32.840	32.840	heard: everybody recycle (early, 1.00)
+33.920	33.920	prompt: boys half sashay
+35.660	35.660	heard: boys half sashay (early, 1.00)
+36.710	36.710	prompt: ends sweep a quarter
+38.480	38.480	heard: ends sweep a quarter (early, 1.00)
+39.570	39.570	prompt: head ladies girls chain
+42.020	42.020	heard: head ladies girls chain (early, 1.00)
+43.100	43.100	prompt: face in
+44.600	44.600	heard: face in (early, 1.00)
+45.680	45.680	prompt: head ladies wheel and deal
+47.660	47.660	heard: head ladies wheel and deal (early, 1.00)
+48.720	48.720	prompt: sides all eight circulate
+50.720	50.720	heard: sides all eight circulate (early, 1.00)
+51.780	51.780	prompt: ends veer left
+53.540	53.540	heard: ends veer left (early, 1.00)
+54.620	54.620	prompt: ends eight chain one
+55.210	55.210	stop

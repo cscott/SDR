@@ -1,0 +1,205 @@
+{
+  "audio": {
+    "channels": [
+      "cleaned",
+      "mic",
+      "reference"
+    ],
+    "dropped_seconds": 0.0,
+    "file": "2026-10-29-233518-android-speakerphone.wav",
+    "rate": 16000,
+    "seconds": 65.34
+  },
+  "labels": [
+    {
+      "label": "prompt: heads lead left",
+      "t": 0.0
+    },
+    {
+      "label": "heard: heads scoot back (early, 0.76)",
+      "t": 2.15
+    },
+    {
+      "label": "prompt: dixie style to a wave",
+      "t": 3.22
+    },
+    {
+      "label": "heard: dixie style to a wave (early, 1.00)",
+      "t": 5.21
+    },
+    {
+      "label": "prompt: spin the top",
+      "t": 6.27
+    },
+    {
+      "label": "heard: spin the top (early, 1.00)",
+      "t": 8.09
+    },
+    {
+      "label": "prompt: spin chain thru",
+      "t": 9.11
+    },
+    {
+      "label": "heard: spin chain thru (early, 1.00)",
+      "t": 10.91
+    },
+    {
+      "label": "prompt: tag the line face right",
+      "t": 11.98
+    },
+    {
+      "label": "heard: tag the line (early, 1.00)",
+      "t": 13.79
+    },
+    {
+      "label": "prompt: half tag",
+      "t": 14.81
+    },
+    {
+      "label": "heard: lead right (0.72)",
+      "t": 15.17
+    },
+    {
+      "label": "heard: half tag (early, 1.00)",
+      "t": 16.37
+    },
+    {
+      "label": "prompt: scoot back",
+      "t": 17.41
+    },
+    {
+      "label": "prompt: recycle",
+      "t": 23.4
+    },
+    {
+      "label": "heard: recycle (early, 1.00)",
+      "t": 24.71
+    },
+    {
+      "label": "prompt: left touch a quarter",
+      "t": 25.85
+    },
+    {
+      "label": "prompt: half tag",
+      "t": 31.9
+    },
+    {
+      "label": "prompt: centers trade while the ends circulate",
+      "t": 37.91
+    },
+    {
+      "label": "heard: centers trade while the ends circulate (early, 1.00)",
+      "t": 40.19
+    },
+    {
+      "label": "prompt: swing thru once and a half",
+      "t": 41.21
+    },
+    {
+      "label": "heard: swing thru once and a half (early, 1.00)",
+      "t": 43.25
+    },
+    {
+      "label": "prompt: recycle",
+      "t": 44.35
+    },
+    {
+      "label": "heard: recycle (early, 1.00)",
+      "t": 45.59
+    },
+    {
+      "label": "prompt: square thru three",
+      "t": 46.62
+    },
+    {
+      "label": "heard: square thru three (early, 1.00)",
+      "t": 48.23
+    },
+    {
+      "label": "prompt: left aleman",
+      "t": 49.29
+    },
+    {
+      "label": "heard: left aleman (early, 1.00)",
+      "t": 51.11
+    },
+    {
+      "label": "prompt: right and left grand",
+      "t": 52.15
+    },
+    {
+      "label": "heard: right and left grand (early, 1.00)",
+      "t": 53.69
+    },
+    {
+      "label": "prompt: promenade home",
+      "t": 54.75
+    },
+    {
+      "label": "heard: promenade home (early, 1.00)",
+      "t": 56.27
+    },
+    {
+      "label": "prompt: heads left square thru",
+      "t": 57.4
+    },
+    {
+      "label": "heard: heads left square thru (early, 1.00)",
+      "t": 59.63
+    },
+    {
+      "label": "prompt: left touch a quarter",
+      "t": 60.69
+    },
+    {
+      "label": "heard: that's it (early, 1.00)",
+      "t": 61.97
+    },
+    {
+      "label": "prompt: recycle",
+      "t": 63.01
+    },
+    {
+      "label": "heard: recycle (early, 1.00)",
+      "t": 64.31
+    },
+    {
+      "label": "stop",
+      "t": 65.34
+    }
+  ],
+  "metadata": {
+    "audio_driver": "Android",
+    "beats_per_step": 2,
+    "bpm": 240.0,
+    "calls": "mainstream-2",
+    "device_model": "Pixel 7",
+    "godot": "4.7.2-stable (official)",
+    "input_device": "Default",
+    "mix_rate": 44100.0,
+    "music": "miss-sawyer.midi",
+    "music_volume_db": 0.0,
+    "notes": "",
+    "os": "Android",
+    "os_version": "37.16269273",
+    "output_device": "Default",
+    "output_latency_s": 0.0,
+    "processor": "",
+    "setup": "mobile: speakerphone",
+    "started": "2026-10-29 23:35:18",
+    "synth": "rustysynth"
+  },
+  "pipeline": {
+    "aec_delay_ms": 324.0,
+    "aec_load": 0.08122568359258758,
+    "asr_load": 0.18614469807926415,
+    "early_commit": true,
+    "echo_canceller": "aec3-linear",
+    "grammar_mode": "fst",
+    "hold_ms": 300,
+    "mic_rate": 44100,
+    "min_word_confidence": 0.6000000238418579,
+    "recognizer": "vosk-fst",
+    "reference_rate": 44100
+  }
+}

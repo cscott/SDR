@@ -1,0 +1,58 @@
+0.000	0.000	prompt: centers touch a quarter
+1.950	1.950	heard: centers touch a quarter (early, 1.00)
+2.980	2.980	prompt: sides swing thru
+4.770	4.770	heard: sides swing thru (early, 1.00)
+5.880	5.880	prompt: girls square thru
+7.890	7.890	heard: girls square thru (early, 1.00)
+8.920	8.920	prompt: head ladies roll away
+11.250	11.250	heard: head ladies roll away (early, 1.00)
+12.290	12.290	prompt: head gents cast off three quarters
+14.550	14.550	heard: head gents cast off three quarters (early, 1.00)
+15.610	15.610	prompt: head ladies partner trade
+15.690	15.690	heard: [unk] (1.00)
+17.610	17.610	heard: head ladies partner trade (early, 1.00)
+18.630	18.630	prompt: all four ladies sweep a quarter
+20.910	20.910	heard: all four ladies sweep a quarter (early, 1.00)
+21.990	21.990	prompt: centers wheel and deal
+23.730	23.730	heard: centers wheel and deal (early, 1.00)
+24.800	24.800	prompt: sides turn right
+26.550	26.550	heard: sides turn right (early, 1.00)
+27.570	27.570	prompt: ends courtesy turn
+29.370	29.370	heard: ends courtesy turn (early, 1.00)
+30.450	30.450	prompt: centers split circulate
+32.430	32.430	heard: centers split circulate (early, 1.00)
+33.490	33.490	prompt: heads star thru
+35.250	35.250	heard: heads star thru (early, 1.00)
+36.270	36.270	prompt: everybody eight chain four
+38.550	38.550	heard: everybody eight chain four (early, 1.00)
+39.590	39.590	prompt: all four ladies fold
+41.370	41.370	heard: all four ladies fold (early, 1.00)
+42.430	42.430	prompt: head ladies fold
+44.190	44.190	heard: head ladies fold (early, 1.00)
+45.240	45.240	prompt: head ladies do sa do
+47.010	47.010	heard: head ladies do si do (early, 1.00)
+48.070	48.070	prompt: all four ladies lead left
+50.310	50.310	heard: all four ladies lead left (early, 1.00)
+51.410	51.410	prompt: head gents eight chain four
+53.850	53.850	heard: head gents eight chain four (early, 1.00)
+54.940	54.940	prompt: ends star left
+56.670	56.670	heard: ends star left (early, 1.00)
+57.750	57.750	prompt: centers flutter wheel
+59.490	59.490	heard: centers flutter wheel (early, 1.00)
+60.540	60.540	prompt: boys girls chain
+62.550	62.550	heard: boys girls chain (early, 1.00)
+63.580	63.580	prompt: everybody reverse flutter wheel
+66.090	66.090	heard: everybody reverse flutter wheel (early, 1.00)
+67.160	67.160	prompt: all four ladies veer right
+69.390	69.390	heard: all four ladies veer right (early, 1.00)
+70.450	70.450	prompt: sides first couple left next right
+73.170	73.170	heard: sides first couple left next right (early, 1.00)
+74.260	74.260	prompt: everybody zoom
+75.750	75.750	heard: everybody zoom (early, 1.00)
+76.790	76.790	prompt: centers bend the line
+78.570	78.570	heard: centers bend the line (early, 1.00)
+79.600	79.600	prompt: boys hinge
+81.390	81.390	heard: boys hinge (early, 1.00)
+82.440	82.440	prompt: head gents square thru five
+84.690	84.690	heard: heads square thru five (early, 0.56, unsure)
+85.450	85.450	stop

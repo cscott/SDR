@@ -1,0 +1,187 @@
+{
+  "audio": {
+    "channels": [
+      "cleaned",
+      "mic",
+      "reference"
+    ],
+    "dropped_seconds": 0.0,
+    "file": "2026-10-29-151034-android-speakerphone.wav",
+    "rate": 16000,
+    "seconds": 53.17
+  },
+  "labels": [
+    {
+      "label": "prompt: ends spin the top",
+      "t": 0.0
+    },
+    {
+      "label": "heard: spin the top (early)",
+      "t": 2.21
+    },
+    {
+      "label": "prompt: separate around two",
+      "t": 3.28
+    },
+    {
+      "label": "heard: separate around two (early)",
+      "t": 5.57
+    },
+    {
+      "label": "prompt: head ladies cross run",
+      "t": 6.58
+    },
+    {
+      "label": "heard: head ladies cross run (early)",
+      "t": 8.63
+    },
+    {
+      "label": "prompt: side gents partner tag",
+      "t": 9.73
+    },
+    {
+      "label": "heard: side gents partner tag (early)",
+      "t": 12.17
+    },
+    {
+      "label": "prompt: heads square thru two",
+      "t": 13.24
+    },
+    {
+      "label": "heard: heads square thru two (early)",
+      "t": 14.99
+    },
+    {
+      "label": "prompt: side gents split circulate",
+      "t": 16.11
+    },
+    {
+      "label": "heard: side gents split circulate (early)",
+      "t": 18.29
+    },
+    {
+      "label": "prompt: ends turn in",
+      "t": 19.37
+    },
+    {
+      "label": "heard: ends turn in (early)",
+      "t": 21.11
+    },
+    {
+      "label": "prompt: bow to your partner",
+      "t": 22.2
+    },
+    {
+      "label": "heard: bow to your partner (early)",
+      "t": 23.69
+    },
+    {
+      "label": "prompt: head ladies face left",
+      "t": 24.71
+    },
+    {
+      "label": "heard: head ladies face left (early)",
+      "t": 26.51
+    },
+    {
+      "label": "prompt: heads box circulate",
+      "t": 27.59
+    },
+    {
+      "label": "heard: heads box circulate (early)",
+      "t": 29.33
+    },
+    {
+      "label": "prompt: everybody tag the line",
+      "t": 30.4
+    },
+    {
+      "label": "heard: everybody tag the line (early)",
+      "t": 32.15
+    },
+    {
+      "label": "prompt: head gents face in",
+      "t": 33.23
+    },
+    {
+      "label": "heard: head gents face in (early)",
+      "t": 35.21
+    },
+    {
+      "label": "prompt: ends walk and dodge",
+      "t": 36.25
+    },
+    {
+      "label": "heard: ends walk and dodge (early)",
+      "t": 38.03
+    },
+    {
+      "label": "prompt: ends ferris wheel",
+      "t": 39.15
+    },
+    {
+      "label": "heard: ends ferris wheel (early)",
+      "t": 40.85
+    },
+    {
+      "label": "prompt: side ladies half sashay",
+      "t": 41.87
+    },
+    {
+      "label": "heard: side ladies half sashay (early)",
+      "t": 43.67
+    },
+    {
+      "label": "prompt: side ladies eight chain one",
+      "t": 44.77
+    },
+    {
+      "label": "heard: side ladies eight chain one (early)",
+      "t": 48.89
+    },
+    {
+      "label": "prompt: side ladies square thru one",
+      "t": 49.95
+    },
+    {
+      "label": "heard: side ladies square thru one (early)",
+      "t": 52.19
+    },
+    {
+      "label": "stop",
+      "t": 53.17
+    }
+  ],
+  "metadata": {
+    "audio_driver": "Android",
+    "beats_per_step": 2,
+    "bpm": 240.0,
+    "device_model": "Pixel 7",
+    "godot": "4.7.2-stable (official)",
+    "input_device": "Default",
+    "mix_rate": 44100.0,
+    "music": "miss-sawyer.midi",
+    "music_volume_db": 0.0,
+    "notes": "volume zero",
+    "os": "Android",
+    "os_version": "37.16269273",
+    "output_device": "Default",
+    "output_latency_s": 0.0,
+    "processor": "",
+    "setup": "mobile: speakerphone",
+    "started": "2026-10-29 15:10:34",
+    "synth": "tsf"
+  },
+  "pipeline": {
+    "aec_delay_ms": 12.0,
+    "aec_load": 0.06146535400229358,
+    "asr_load": 0.18095817928899083,
+    "early_commit": true,
+    "echo_canceller": "aec3-linear",
+    "grammar_mode": "fst",
+    "hold_ms": 300,
+    "mic_rate": 44100,
+    "recognizer": "vosk-fst",
+    "reference_rate": 44100
+  }
+}
