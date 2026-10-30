@@ -1600,6 +1600,168 @@ abstract class FormationListFast {
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-3), Rotation.fromAbsoluteString("o"))),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-3), Rotation.fromAbsoluteString("o"))));
 
+    /** TWIN DIAMOND SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.TWIN_DIAMOND_SPOTS; tf.toStringDiagram('|');
+      *  |  +         +
+      *  |
+      *  |+    +    +    +
+      *  |
+      *  |  +         +
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [OUTSIDE_4]
+      *  [OUTSIDE_4]
+      *  [CENTER]
+      *  [CENTER]
+      *  [CENTER]
+      *  [CENTER]
+      *  [OUTSIDE_4]
+      *  [OUTSIDE_4]
+      */
+    public static final NamedTaggedFormation TWIN_DIAMOND_SPOTS =
+        new NamedTaggedFormation("TWIN DIAMOND SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-2), Fraction.valueOf(2), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(2), Fraction.valueOf(2), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-3), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(3), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-2), Fraction.valueOf(-2), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(2), Fraction.valueOf(-2), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4));
+
+    /** TWIN TALL DIAMOND SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.TWIN_TALL_DIAMOND_SPOTS; tf.toStringDiagram('|');
+      *  |  +         +
+      *  |
+      *  |
+      *  |+    +    +    +
+      *  |
+      *  |
+      *  |  +         +
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [OUTSIDE_4]
+      *  [OUTSIDE_4]
+      *  [CENTER]
+      *  [CENTER]
+      *  [CENTER]
+      *  [CENTER]
+      *  [OUTSIDE_4]
+      *  [OUTSIDE_4]
+      */
+    public static final NamedTaggedFormation TWIN_TALL_DIAMOND_SPOTS =
+        new NamedTaggedFormation("TWIN TALL DIAMOND SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-2), Fraction.valueOf(3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(2), Fraction.valueOf(3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-3), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(3), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-2), Fraction.valueOf(-3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(2), Fraction.valueOf(-3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4));
+
+    /** TALL 1/4 TAG SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.TALL_QUARTER_TAG_SPOTS; tf.toStringDiagram('|');
+      *  |     +    +
+      *  |
+      *  |
+      *  |+    +    +    +
+      *  |
+      *  |
+      *  |     +    +
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [OUTSIDE_4]
+      *  [OUTSIDE_4]
+      *  [CENTER]
+      *  [CENTER]
+      *  [CENTER]
+      *  [CENTER]
+      *  [OUTSIDE_4]
+      *  [OUTSIDE_4]
+      */
+    public static final NamedTaggedFormation TALL_QUARTER_TAG_SPOTS =
+        new NamedTaggedFormation("TALL 1/4 TAG SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-3), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(3), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-3), Rotation.fromAbsoluteString("+")), Tag.OUTSIDE_4));
+
+    /** DIAMOND SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.DIAMOND_SPOTS; tf.toStringDiagram('|');
+      *  |  +
+      *  |
+      *  |+    +
+      *  |
+      *  |  +
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [POINT]
+      *  [CENTER]
+      *  [CENTER]
+      *  [POINT]
+      */
+    public static final NamedTaggedFormation DIAMOND_SPOTS =
+        new NamedTaggedFormation("DIAMOND SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(2), Rotation.fromAbsoluteString("+")), Tag.POINT),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-2), Rotation.fromAbsoluteString("+")), Tag.POINT));
+
+    /** TALL DIAMOND SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.TALL_DIAMOND_SPOTS; tf.toStringDiagram('|');
+      *  |  +
+      *  |
+      *  |
+      *  |+    +
+      *  |
+      *  |
+      *  |  +
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [POINT]
+      *  [CENTER]
+      *  [CENTER]
+      *  [POINT]
+      */
+    public static final NamedTaggedFormation TALL_DIAMOND_SPOTS =
+        new NamedTaggedFormation("TALL DIAMOND SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(3), Rotation.fromAbsoluteString("+")), Tag.POINT),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), Rotation.fromAbsoluteString("+")), Tag.POINT));
+
+    /** ASYM DIAMOND SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.ASYM_DIAMOND_SPOTS; tf.toStringDiagram('|');
+      *  |     +
+      *  |
+      *  |+    +
+      *  |
+      *  |     +
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [POINT]
+      *  [CENTER]
+      *  [CENTER]
+      *  [POINT]
+      */
+    public static final NamedTaggedFormation ASYM_DIAMOND_SPOTS =
+        new NamedTaggedFormation("ASYM DIAMOND SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(2), Rotation.fromAbsoluteString("+")), Tag.POINT),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("+")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-2), Rotation.fromAbsoluteString("+")), Tag.POINT));
+
     /** PROMENADE formation.
       * @doc.test
       *  js> tf = FormationList.PROMENADE; tf.mapStd([]).toStringDiagram('|');
@@ -4308,6 +4470,12 @@ abstract class FormationListFast {
             FormationListFast.RH_ALAMO_RING,
             FormationListFast.LH_ALAMO_RING,
             FormationListFast.O_SPOTS,
+            FormationListFast.TWIN_DIAMOND_SPOTS,
+            FormationListFast.TWIN_TALL_DIAMOND_SPOTS,
+            FormationListFast.TALL_QUARTER_TAG_SPOTS,
+            FormationListFast.DIAMOND_SPOTS,
+            FormationListFast.TALL_DIAMOND_SPOTS,
+            FormationListFast.ASYM_DIAMOND_SPOTS,
             FormationListFast.PROMENADE,
             FormationListFast.WRONG_WAY_PROMENADE,
             FormationListFast.STAR_PROMENADE,

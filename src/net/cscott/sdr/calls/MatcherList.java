@@ -335,6 +335,18 @@ public class MatcherList {
         OR("ALAMO RING", RH_ALAMO_RING, LH_ALAMO_RING);
     public static final Matcher O_SPOTS =
         GeneralFormationMatcher.makeMatcher(FormationList.O_SPOTS);
+    public static final Matcher TWIN_DIAMOND_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.TWIN_DIAMOND_SPOTS);
+    public static final Matcher TWIN_TALL_DIAMOND_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.TWIN_TALL_DIAMOND_SPOTS);
+    public static final Matcher TALL_QUARTER_TAG_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.TALL_QUARTER_TAG_SPOTS);
+    public static final Matcher DIAMOND_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.DIAMOND_SPOTS);
+    public static final Matcher TALL_DIAMOND_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.TALL_DIAMOND_SPOTS);
+    public static final Matcher ASYM_DIAMOND_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.ASYM_DIAMOND_SPOTS);
     public static final Matcher PROMENADE =
         GeneralFormationMatcher.makeMatcher(FormationList.PROMENADE);
     public static final Matcher WRONG_WAY_PROMENADE =

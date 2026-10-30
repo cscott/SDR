@@ -418,6 +418,46 @@ abstract class FormationListSlow {
                   StandardDancer.COUPLE_3_BOY,
                   StandardDancer.COUPLE_4_BOY,
                   StandardDancer.COUPLE_2_GIRL));
+    // Locations only (no facing constraint) of twin diamonds/quarter tags
+    // on diamond spots and on "tall" diamond spots; see '_qtag adjust'
+    public static final NamedTaggedFormation TWIN_DIAMOND_SPOTS =
+        create("TWIN DIAMOND SPOTS",
+               d(-2, 2,"+",OUTSIDE_4),                      d(2, 2,"+",OUTSIDE_4),
+               d(-3, 0,"+",CENTER),d(-1, 0,"+",CENTER),d(1, 0,"+",CENTER),d(3, 0,"+",CENTER),
+               d(-2,-2,"+",OUTSIDE_4),                      d(2,-2,"+",OUTSIDE_4));
+    public static final NamedTaggedFormation TWIN_TALL_DIAMOND_SPOTS =
+        create("TWIN TALL DIAMOND SPOTS",
+               d(-2, 3,"+",OUTSIDE_4),                      d(2, 3,"+",OUTSIDE_4),
+               d(-3, 0,"+",CENTER),d(-1, 0,"+",CENTER),d(1, 0,"+",CENTER),d(3, 0,"+",CENTER),
+               d(-2,-3,"+",OUTSIDE_4),                      d(2,-3,"+",OUTSIDE_4));
+    // Locations only of a quarter tag whose outsides are one spot too far
+    // from the center line (as _o concentric leaves them); see '_qtag adjust'
+    public static final NamedTaggedFormation TALL_QUARTER_TAG_SPOTS =
+        create("TALL 1/4 TAG SPOTS",
+                         d(-1, 3,"+",OUTSIDE_4),d(1, 3,"+",OUTSIDE_4),
+               d(-3, 0,"+",CENTER),d(-1, 0,"+",CENTER),d(1, 0,"+",CENTER),d(3, 0,"+",CENTER),
+                         d(-1,-3,"+",OUTSIDE_4),d(1,-3,"+",OUTSIDE_4));
+    // Locations only (no facing constraint) of a single diamond on diamond
+    // spots, on "tall" diamond spots, and on quarter tag spots (an "asym"
+    // diamond); see '_diamond adjust'
+    public static final NamedTaggedFormation DIAMOND_SPOTS =
+        create("DIAMOND SPOTS",
+               d( 0, 2,"+",POINT),
+               d(-1, 0,"+",CENTER),
+               d(+1, 0,"+",CENTER),
+               d( 0,-2,"+",POINT));
+    public static final NamedTaggedFormation TALL_DIAMOND_SPOTS =
+        create("TALL DIAMOND SPOTS",
+               d( 0, 3,"+",POINT),
+               d(-1, 0,"+",CENTER),
+               d(+1, 0,"+",CENTER),
+               d( 0,-3,"+",POINT));
+    public static final NamedTaggedFormation ASYM_DIAMOND_SPOTS =
+        create("ASYM DIAMOND SPOTS",
+               d( 1, 2,"+",POINT),
+               d(-1, 0,"+",CENTER),
+               d(+1, 0,"+",CENTER),
+               d( 1,-2,"+",POINT));
     public static final NamedTaggedFormation PROMENADE = // callerlab #18
         xofy("PROMENADE", LH_SINGLE_PROMENADE, COUPLE,
              WhetherTagger.AUTO_TAGS,

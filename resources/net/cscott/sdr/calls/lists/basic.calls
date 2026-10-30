@@ -1686,6 +1686,9 @@ def: trade
   // eg couples on the sides of a column of miniwaves may be spread out
   // (after an 'extend', say): breathe them in to find who to trade with
   from: breathed()
+    from: ANY
+      // might have to adjust diamond spots to quarter tag spots
+      call: _blend first(_qtag adjust, trade)
     from: THAR, WRONG WAY THAR
       select: CENTER
         prim: out 2, 1, out
@@ -1859,30 +1862,41 @@ def: pass the ocean
 
 // callerlab #42: EXTEND
 def: extend
-    // at basic/mainstream, extend is from 1/4 tag only
-    from: QUARTER TAG
+  // don't allow the "step to a wave" or "step thru" cases
+  // (Bill gave me a hard time about this)
+  condition: not(formation(FACING DANCERS)), \
+             "Use 'step to a wave' from here"
+  condition: not(and(formation(MINIWAVE), not(formation(BOX)))), \
+             "Use 'step thru' from here"
+  // at basic/mainstream, extend is from 1/4 tag only, ending in waves
+  from: ANY
+    ends in: formation(PARALLEL GENERAL LINES)
       call: _extend
-    from: ANY
-      condition: PROGRAM AT LEAST(PLUS), "Not allowed below Plus"
-      // don't allow the "step to a wave" or "step thru" cases
-      // (Bill gave me a hard time about this)
-      condition: not(formation(FACING DANCERS)), \
-                 "Use 'step to a wave' from here"
-      condition: not(and(formation(MINIWAVE), not(formation(BOX)))), \
-                 "Use 'step thru' from here"
+  from: ANY
+    condition: PROGRAM AT LEAST(PLUS), "Not allowed below Plus"
       call: _extend
 
 def: left extend
-  // don't allow "left extend" from right-handed formations
-  from: SINGLE DOUBLE PASS THRU, LH BOX, \
-        LH SINGLE QUARTER TAG, LH SINGLE THREE QUARTER TAG
-    call: mirror(extend)
   from: ANY
-    call: _from single tag \
-            (_from(or(LH SINGLE QUARTER TAG, LH SINGLE THREE QUARTER TAG), \
-             mirror(extend)))
+    // don't allow "left extend" from right-handed formations
+    condition: formation(or(SINGLE DOUBLE PASS THRU, LH BOX, \
+               LH QUARTER TAG, LH THREE QUARTER TAG, \
+               LH SINGLE QUARTER TAG, LH SINGLE THREE QUARTER TAG)), \
+	"Not a left-handed formation"
+    call: mirror(extend)
 
-def: _extend // the general case
+def: _extend
+  // Prefer to end on quarter tag spots
+  from: ANY
+    call: _blend last(_extend no adjust, _qtag adjust)
+  // Adjust to start on quarter tag spots if you must
+  from: ANY
+    call: _blend first(_qtag adjust, _extend no adjust)
+  // Otherwise don't do any adjustment
+  from: ANY
+    call: _extend no adjust
+
+def: _extend no adjust // the general case
   in: 2
   from: SINGLE DOUBLE PASS THRU
     select: LEADER

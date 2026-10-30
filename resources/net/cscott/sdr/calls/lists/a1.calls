@@ -167,6 +167,8 @@ def: _chain reaction part 1
         call: pass thru
   from: GENERAL COLUMNS // this variant is used for 'make a pass but'
     call: those facing(pass thru)
+  from: TALL QUARTER TAG SPOTS // (eg) after counterpoint
+    call: _blend first(_qtag adjust then(_chain reaction part 1))
 def: _chain reaction part 2
   in: 2
   call: _center 6(_center 2(_in(2, nothing), _in(2, hinge)), \
