@@ -496,9 +496,16 @@ def: contour the line
   call: hinge, split circulate, split circulate, hinge
 
 def: counterpoint
-  call: _center 4(recycle, _counter rotate 1/4, _o concentric)
+  from: ANY
+    call: _from two diamonds(_center 4(recycle, _counter rotate 1/4, _concentric))
+  from: ANY
+    call: _center 4(recycle, _counter rotate 1/4, _o concentric)
+
 def: cross counterpoint
-  call: _center 4(cross cycle, _counter rotate 1/4, _o concentric)
+  from: ANY
+    call: _from two diamonds(_center 4(cross cycle, _counter rotate 1/4, _concentric))
+  from: ANY
+    call: _center 4(cross cycle, _counter rotate 1/4, _o concentric)
 
 def: connect the diamond
   from: RH DIAMOND, LH DIAMOND // cheat!
