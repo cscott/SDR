@@ -196,6 +196,9 @@ def: those facing(c)
   spoken: those facing <c=anything>
   from: allow unmatched(FACING DANCERS)
     call: [c]
+  from: ANY
+    condition: FALSE(), "No one is facing"
+    call: nothing
 def: those facing start(c)
   option: CONCEPT
   spoken: those facing start (a | an)? <c=anything>
@@ -1543,6 +1546,9 @@ def: star thru
   from: FACING DANCERS
     condition: not(or(ALL(BOY), ALL(GIRL))), "Same sex star thru!"
     call: slide thru // modulo styling
+  from: ANY
+    condition: FALSE(), "No opposite gender facing dancers"
+    call: nothing
 
 // callerlab #25: CIRCLE TO A LINE
 // XXX DEFINE ME

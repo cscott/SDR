@@ -427,7 +427,8 @@ def: _wave recycle
     ipart: 3 // CHEAT DEFINITION
       call: hinge, _box circulate, _recycle face in // CHEAT DEFINITION
   from: ANY // REAL DEFINITION
-    condition: PROGRAM AT LEAST(C1), "Fractional recycle not allowed below C1"
+    // (lower priority: this case accepts any formation)
+    condition: PROGRAM AT LEAST(C1), [1/2] "Fractional recycle not allowed below C1"
     call: _start wave recycle, _box counter rotate(1/4), roll
 
 def: _start wave recycle

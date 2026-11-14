@@ -246,7 +246,7 @@ sdr> heads square thru ; heads trade ; extend
 | 
 |      3B<
 sdr> left extend
-* Invalid formation
+* Not a left-handed formation
 sdr> extend
 | 4B>  1B>
 | 
@@ -256,7 +256,7 @@ sdr> extend
 | 
 | 3B<  2B<
 sdr> left extend
-* Invalid formation
+* Not a left-handed formation
 sdr> extend
 |      4B>
 | 
@@ -266,7 +266,7 @@ sdr> extend
 | 
 |      2B<
 sdr> left extend
-* Invalid formation
+* Not a left-handed formation
 sdr> extend
 | 1G<  2G<  4B>  1B>
 | 
@@ -312,19 +312,19 @@ sdr> extend
 | 4G>       1G<  3G>       2G<
 |      3B<            2B<
 sdr> left extend
-* Invalid formation
+* Not a left-handed formation
 sdr> extend
 | 4G>  4B>  3G>  1B>
 | 
 | 3B<  1G<  2B<  2G<
 sdr> left extend
-* Invalid formation
+* Not a left-handed formation
 sdr> extend
 |      4G>            3G>
 | 3B<       4B>  2B<       1B>
 |      1G<            2G<
 sdr> left extend
-* Invalid formation
+* Not a left-handed formation
 sdr> extend
 | 3B<  1G<  4G>  4B>  2B<  2G<  3G>  1B>
 sdr> u-turn back

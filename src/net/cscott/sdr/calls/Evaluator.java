@@ -321,15 +321,23 @@ public abstract class Evaluator {
             /** Try all the options, keeping the first one which works. */
             @Override
             public Evaluator visit(Opt opt, DanceState ds) {
-                List<String> reasons=new ArrayList<>(opt.children.size());
+                List<Reason> reasons=new ArrayList<>(opt.children.size());
                 for (OptCall oc: opt.children) {
                     try {
                         return oc.accept(this, ds);
                     } catch (NoMatchException bce) {
                         /* ignore; try the next one */
-                        reasons.add(bce.reason);
+                        reasons.add(new Reason(bce.reason, bce.priority,
+                                               bce.getCause() == null ? null :
+                                               bce.getCause().getMessage()));
                     }
                 }
+                List<Reason> top = mostImportant(reasons);
+                /* If the most important failures all have the same
+                 * message from a condition, report it by itself. */
+                String only = onlyMessage(top);
+                if (only != null)
+                    throw new BadCallException(only, top.get(0).priority());
                 /* Hmm, none of the options worked. */
                 // XXX: this only reports outermost formations
                 //  if requires OCEAN WAVES and then within that
@@ -340,8 +348,9 @@ public abstract class Evaluator {
                 //    couldn't evaluate from ocean waves (boys are not ends) or
                 //    from lines (not found)
                 String msg = "Invalid formation";
-                msg += " ("+ListUtils.join(reasons, ", ")+")";
-                throw new BadCallException(msg, Fraction.mONE);
+                msg += " ("+join(top)+")";
+                throw new BadCallException(msg, top.isEmpty() ? Fraction.mONE
+                                           : top.get(0).priority());
             }
             /** Try all the matchers. */
             @Override
@@ -350,7 +359,7 @@ public abstract class Evaluator {
                 Formation f = ds.currentFormation();
                 if (oc.matcher.atom!="use phantoms") // HACK
                     f = Breather.breathe(f);
-                List<String> reasons = new ArrayList<>();
+                List<Reason> reasons = new ArrayList<>();
                 // XXX bit of a hack here: we don't want BadCallExceptions to
                 // bail out of the entire top-level OR.  Eventually we'll want
                 // to introduce some other sort of combiner for this.
@@ -366,28 +375,71 @@ public abstract class Evaluator {
                         m = e.evaluate(Matcher.class, ds);
                     } catch (EvaluationException ee) {
                         assert false : "error in definition";
-                        reasons.add(e.toShortString()+" ("+ee.getMessage()+")");
+                        String r = e.toShortString()+" ("+ee.getMessage()+")";
+                        reasons.add(new Reason(r, Fraction.ZERO, null));
                         continue;
                     }
                     try {
                         fm = ds.tagDesignated(m.match(f));
                     } catch (NoMatchException nme) {
                         /* ignore; try the next matcher */
-                        reasons.add(nme.target+" ("+nme.reason+")");
+                        reasons.add(new Reason(nme.target+" ("+nme.reason+")",
+                                               nme.priority, null));
                         continue;
                     }
                     // we distinguish call errors from match errors:
                     try {
                         return new MetaEvaluator(fm, oc.child).evaluate(ds);
                     } catch (BadCallException bce) {
-                        reasons.add(m.toString()+" ("+bce.getMessage()+")");
+                        reasons.add(new Reason
+                                    (m.toString()+" ("+bce.getMessage()+")",
+                                     bce.priority, bce.getMessage()));
                         /* continue with the next matcher */
                     }
                 }
                 /* Hmm, none of the matchers matched. */
                 // this exception should only be seen internally
-                throw new NoMatchException(oc.matcher.toShortString(),
-                                           ListUtils.join(reasons, ", "));
+                List<Reason> top = mostImportant(reasons);
+                NoMatchException nme = new NoMatchException
+                    (oc.matcher.toShortString(), join(top),
+                     top.isEmpty() ? Fraction.ZERO : top.get(0).priority());
+                String only = onlyMessage(top);
+                if (only != null) nme.initCause(new BadCallException(only));
+                throw nme;
+            }
+            /** Why an option or matcher failed, and the message from the
+             *  failed condition (if any). */
+            private record Reason(String text, Fraction priority,
+                                  String message) { }
+            /** Keep only the reasons with the highest priority. */
+            private static List<Reason> mostImportant(List<Reason> reasons) {
+                Fraction max = null;
+                for (Reason r : reasons)
+                    if (max == null || r.priority().compareTo(max) > 0)
+                        max = r.priority();
+                List<Reason> top = new ArrayList<>();
+                for (Reason r : reasons)
+                    if (r.priority().compareTo(max) == 0)
+                        top.add(r);
+                return top;
+            }
+            /** If all the given reasons come from conditions with
+             *  messages, and the messages are all the same, return it. */
+            private static String onlyMessage(List<Reason> reasons) {
+                String only = null;
+                for (Reason r : reasons) {
+                    if (r.message() == null ||
+                        r.priority().compareTo(Fraction.ZERO) <= 0)
+                        return null;
+                    if (only == null) only = r.message();
+                    else if (!only.equals(r.message())) return null;
+                }
+                return only;
+            }
+            private static String join(List<Reason> reasons) {
+                List<String> l = new ArrayList<>(reasons.size());
+                for (Reason r : reasons) l.add(r.text());
+                return ListUtils.join(l, ", ");
             }
             /**
              * Evaluate multiple "do your parts" against particularly-tagged

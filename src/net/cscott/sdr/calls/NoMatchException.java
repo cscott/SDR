@@ -1,5 +1,7 @@
 package net.cscott.sdr.calls;
 
+import net.cscott.sdr.util.Fraction;
+
 /** <code>NoMatchException</code> is thrown when a necessary formation
  * can't be found in the given setup.
  * @author C. Scott Ananian
@@ -8,7 +10,11 @@ package net.cscott.sdr.calls;
 public class NoMatchException extends BadCallException {
     public final String target, reason;
     public NoMatchException(String target, String reason) {
-        super("No match for "+target+(reason.length()==0 ? "" : (": "+reason)));
+        this(target, reason, Fraction.ZERO);
+    }
+    public NoMatchException(String target, String reason, Fraction priority) {
+        super("No match for "+target+(reason.length()==0 ? "" : (": "+reason)),
+              priority);
         this.target=target;
         this.reason=reason;
     }
