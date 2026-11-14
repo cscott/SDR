@@ -110,13 +110,17 @@ sdr> centers touch
 sdr> acey deucey
 |      3B>  4B<
 | 
+| 
 | 1G^  4Gv  2G^  3Gv
+| 
 | 
 |      2B>  1B<
 sdr> acey deucey
 |      4B<  3B>
 | 
+| 
 | 4G^  1Gv  3G^  2Gv
+| 
 | 
 |      1B<  2B>
 sdr> /exit

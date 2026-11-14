@@ -139,9 +139,9 @@ import net.cscott.sdr.util.ListUtils;
  *  js> ds.currentFormation().toStringDiagram("|");
  *  |1B^  4Gv  3G^  4Bv  2B^  1Gv  2G^  3Bv
  *  js> ds.movements(StandardDancer.COUPLE_1_BOY)
- *  [DancerPath[from=-1,-3,w,to=-6,-4,nw,[ROLL_RIGHT, SWEEP_LEFT],time=2,pointOfRotation=FOUR_DANCERS], DancerPath[from=-6,-4,nw,[ROLL_RIGHT, SWEEP_LEFT],to=-7,0,n,[ROLL_RIGHT, SWEEP_LEFT],time=2,pointOfRotation=FOUR_DANCERS]]
+ *  [DancerPath[from=-1,-3,w,to=-7,-3,nw,[ROLL_RIGHT, SWEEP_LEFT],time=2,pointOfRotation=FOUR_DANCERS], DancerPath[from=-7,-3,nw,[ROLL_RIGHT, SWEEP_LEFT],to=-7,0,n,[ROLL_RIGHT, SWEEP_LEFT],time=2,pointOfRotation=FOUR_DANCERS]]
  *  js> ds.movements(StandardDancer.COUPLE_4_GIRL)
- *  [DancerPath[from=-1,-1,e,to=-1,0,n,[ROLL_LEFT, SWEEP_RIGHT],time=1 1/3,pointOfRotation=FOUR_DANCERS], DancerPath[from=-1,0,n,[ROLL_LEFT, SWEEP_RIGHT],to=-2,0,nw,[ROLL_LEFT, SWEEP_RIGHT],time=2/3,pointOfRotation=FOUR_DANCERS], DancerPath[from=-2,0,nw,[ROLL_LEFT, SWEEP_RIGHT],to=-3,1,w,[ROLL_LEFT, SWEEP_RIGHT],time=2/3,pointOfRotation=FOUR_DANCERS], DancerPath[from=-3,1,w,[ROLL_LEFT, SWEEP_RIGHT],to=-5,0,s,[ROLL_LEFT, SWEEP_RIGHT],time=1 1/3,pointOfRotation=FOUR_DANCERS]]
+ *  [DancerPath[from=-1,-1,e,to=-1,0,n,[ROLL_LEFT, SWEEP_RIGHT],time=1 1/3,pointOfRotation=FOUR_DANCERS], DancerPath[from=-1,0,n,[ROLL_LEFT, SWEEP_RIGHT],to=-3,1,nw,[ROLL_LEFT, SWEEP_RIGHT],time=2/3,pointOfRotation=FOUR_DANCERS], DancerPath[from=-3,1,nw,[ROLL_LEFT, SWEEP_RIGHT],to=-4,1,w,[ROLL_LEFT, SWEEP_RIGHT],time=2/3,pointOfRotation=FOUR_DANCERS], DancerPath[from=-4,1,w,[ROLL_LEFT, SWEEP_RIGHT],to=-5,0,s,[ROLL_LEFT, SWEEP_RIGHT],time=1 1/3,pointOfRotation=FOUR_DANCERS]]
  * @doc.test Four-person "pass thru":
  *  js> ds = new DanceState(new DanceProgram(Program.BASIC), Formation.FOUR_SQUARE); undefined;
  *  js> Evaluator.parseAndEval(ds, "pass thru")
@@ -202,9 +202,9 @@ public abstract class Evaluator {
     /** Create an evaluator which breathes each formation to resolve
      *  collisions.  Good to use as a top-level evaluator, but note
      *  that phantom concepts will have to return all the phantoms
-     *  up to this step in order for them not to be breathed away. */
-    // XXX: probably want a top-level breather which resolves collisions
-    //      but does *not* screw with absolute position if there aren't collisions?
+     *  up to this step in order for them not to be breathed away.
+     *  Formations without collisions are left where the call put them:
+     *  (eg) a quarter tag on diamond spots stays on diamond spots. */
     public static Evaluator breathedEval(Formation f, Comp c) {
         Formation meta = FormationList.SINGLE_DANCER;
         Dancer rep = meta.dancers().iterator().next();
@@ -218,6 +218,20 @@ public abstract class Evaluator {
             @Override
             protected boolean breatheParts() { return true; }
         };
+    }
+    /** Returns true if any two dancers in {@code f} are closer than
+     *  one spot (2 units) apart on both axes. */
+    private static boolean hasCollision(Formation f) {
+        Fraction TWO = Fraction.valueOf(2);
+        List<Dancer> ds = new ArrayList<>(f.dancers());
+        for (int i = 0; i < ds.size(); i++)
+            for (int j = i+1; j < ds.size(); j++) {
+                Position a = f.location(ds.get(i)), b = f.location(ds.get(j));
+                if (a.x.subtract(b.x).abs().compareTo(TWO) < 0 &&
+                    a.y.subtract(b.y).abs().compareTo(TWO) < 0)
+                    return true;
+            }
+        return false;
     }
 
     /**
@@ -356,10 +370,10 @@ public abstract class Evaluator {
             /** Try all the matchers. */
             @Override
             public Evaluator visit(OptCall oc, DanceState ds) {
-                // Match from the breathed version of the formation.
                 Formation f = ds.currentFormation();
-                if (oc.matcher.atom!="use phantoms") // HACK
-                    f = Breather.breathe(f);
+                // The matchers ignore unselected dancers, so ensure all
+                // dancers are selected.
+                f = f.select(f.dancers());
                 List<Reason> reasons = new ArrayList<>();
                 // XXX bit of a hack here: we don't want BadCallExceptions to
                 // bail out of the entire top-level OR.  Eventually we'll want
@@ -650,7 +664,8 @@ public abstract class Evaluator {
                     // XXX but note that these subformations do not account for
                     // dancers in motion.  So there may be collisions here
                     // because dancer A arrives where dancer B *used to* be.
-                    if (breatheParts())
+                    // (We only breathe here if there's a collision to resolve.)
+                    if (breatheParts() && hasCollision(subF))
                         subF = Breather.breathe(subF); // HACK!
                     components.put(metaDancer, subF);
                 }

@@ -65,13 +65,13 @@ sdr> centers square thru 3
 | 
 | 1B^  1G^
 sdr> swing your corner
-|           2G<
+|             2G<
+| 3Gv  4Bv
+|             3B<
 | 
-| 3Gv  4Bv  3B<
-| 
-|      1B>  2B^  1G^
-| 
-|      4G>
+|   1B>
+|           2B^  1G^
+|   4G>
 sdr> promenade home
 |      2Gv  3Bv
 | 

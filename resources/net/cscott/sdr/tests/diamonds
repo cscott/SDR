@@ -15,11 +15,11 @@ sdr> centers hinge
 | 
 |      3B<  2B<
 sdr> diamond circulate
-|      4G<  3G<
+|   4G<       3G<
 | 
 | 3B^  4Bv  2B^  1Bv
 | 
-|      1G>  2G>
+|   1G>       2G>
 sdr> flip the diamond
 | 3B>  2B>
 | 
@@ -31,11 +31,11 @@ sdr> flip the diamond
 sdr> /program = A2
 A2
 sdr> switch to a diamond
-|      4G<  3G<
+|   4G<       3G<
 | 
 | 4B^  3Bv  1B^  2Bv
 | 
-|      1G>  2G>
+|   1G>       2G>
 sdr> cut the diamond
 | 4B>  1B>
 | 

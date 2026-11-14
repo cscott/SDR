@@ -598,6 +598,48 @@ public class Breather {
             x.addBit(inBound.ll.x, inBound.ur.x, outBound.width());
             y.addBit(inBound.ll.y, inBound.ur.y, outBound.height());
         }
+        // two pieces which overlap on one axis and had some other piece
+        // between them on the other (as the points of twin diamonds do,
+        // with the centers gone) keep a piece's worth of space between them.
+        // (only for pieces which are just being moved, not resized)
+        for (int i=0; i<pieces.size(); i++) {
+            for (int j=0; j<pieces.size(); j++) {
+                if (i==j || !sameSize(pieces.get(i), inputBounds.get(i)) ||
+                    !sameSize(pieces.get(j), inputBounds.get(j))) continue;
+                Box a = inputBounds.get(i), b = inputBounds.get(j);
+                for (boolean alongX : new boolean[] { true, false }) {
+                    if (!overlaps(a, b, !alongX)) continue;
+                    Fraction aHi = alongX ? a.ur.x : a.ur.y;
+                    Fraction bLo = alongX ? b.ll.x : b.ll.y;
+                    if (aHi.compareTo(bLo) > 0) continue; // b isn't beyond a
+                    Fraction gap = Fraction.ZERO;
+                    boolean empty = true;
+                    for (int k=0; k<pieces.size(); k++) {
+                        if (k==i || k==j) continue;
+                        Box c = inputBounds.get(k);
+                        // (anyone right in between already keeps them apart)
+                        Box corridor = alongX ?
+                            new Box(new Point(aHi, a.ll.y),
+                                    new Point(bLo, a.ur.y)) :
+                            new Box(new Point(a.ll.x, aHi),
+                                    new Point(a.ur.x, bLo));
+                        if (overlaps(c, corridor, true) &&
+                            overlaps(c, corridor, false))
+                            empty = false;
+                        Fraction cMid = alongX ? c.center().x : c.center().y;
+                        if (cMid.compareTo(aHi) < 0 ||
+                            cMid.compareTo(bLo) > 0) continue;
+                        // (a space too small for c was never between them)
+                        Box out = pieces.get(k).output.bounds();
+                        Fraction size = alongX ? out.width() : out.height();
+                        if (size.compareTo(bLo.subtract(aHi)) > 0) continue;
+                        gap = Fraction.max(gap, size);
+                    }
+                    if (empty && gap.compareTo(Fraction.ZERO) > 0)
+                        (alongX ? x : y).addGap(aHi, bLo, gap);
+                }
+            }
+        }
         // make sure there's an entry for the centerline, even if no dancer
         // is adjacent.
         x.bounds.put(Fraction.ZERO, Fraction.ZERO);
@@ -632,6 +674,13 @@ public class Breather {
             // Constraint 2: Must fit formation (outer-inner >= size)
             //               (required constraint)
             for (Bit b : axis.bits) {
+                ClVariable lo = vars.get(b.start()), hi = vars.get(b.end());
+                solver.addConstraint(new ClLinearInequality
+                        (CL.Plus(lo, b.size()), CL.Op.LEQ, hi));
+            }
+            // Constraint 3: Keep space for pieces which used to be between
+            //               (required constraint)
+            for (Bit b : axis.gaps) {
                 ClVariable lo = vars.get(b.start()), hi = vars.get(b.end());
                 solver.addConstraint(new ClLinearInequality
                         (CL.Plus(lo, b.size()), CL.Op.LEQ, hi));
@@ -710,6 +759,9 @@ public class Breather {
             new TreeMap<>();
         final List<Bit> bits =
             new ArrayList<>();
+        /** Minimum space between boundaries (as Bits). */
+        final List<Bit> gaps =
+            new ArrayList<>();
         public Axis() {}
         void addBit(Fraction start, Fraction end, Fraction size) {
             // if this bit straddles zero, add two bits of half the size
@@ -722,12 +774,35 @@ public class Breather {
                 bits.add(new Bit(start, end, size));
             }
         }
+        void addGap(Fraction start, Fraction end, Fraction size) {
+            // split at zero, as for bits, to keep things symmetric
+            if (start.compareTo(Fraction.ZERO) < 0 &&
+                end.compareTo(Fraction.ZERO) > 0) {
+                addGap(start, Fraction.ZERO, size.divide(Fraction.TWO));
+                addGap(Fraction.ZERO, end, size.divide(Fraction.TWO));
+            } else
+                gaps.add(new Bit(start, end, size));
+        }
         public String toString() {
             return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("bounds", bounds)
                 .append("bits", bits)
                 .toString();
         }
+    }
+    /** Whether the output of the given piece is the same size as its
+     *  (trimmed) input bounds. */
+    private static boolean sameSize(FormationPiece fp, Box in) {
+        Box out = fp.output.bounds();
+        return out.width().equals(in.width()) &&
+               out.height().equals(in.height());
+    }
+    /** Whether the two boxes overlap (not just touch) along the x axis
+     *  (if <code>alongX</code>) or the y axis. */
+    private static boolean overlaps(Box a, Box b, boolean alongX) {
+        return alongX ?
+            a.ll.x.compareTo(b.ur.x) < 0 && b.ll.x.compareTo(a.ur.x) < 0 :
+            a.ll.y.compareTo(b.ur.y) < 0 && b.ll.y.compareTo(a.ur.y) < 0;
     }
     /** Locate collisions and resolve them to miniwaves. */
     private static List<FormationPiece> resolveCollisions(List<FormationPiece>

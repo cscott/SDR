@@ -39,18 +39,18 @@ sdr> extend
 |      4B>
 | 
 | 3B<  2G<  3G>
-| 
+|
 | 1G<  4G>  1B>
-| 
+|
 |      2B<
 sdr> acey deucey
-|      2G>
+|        2G>
 | 
-| 1G>  4B<  1B<
+| 1G>    4B<     1B<
 | 
-| 3B>  2B>  3G<
+| 3B>    2B>     3G<
 | 
-|      4G<
+|        4G<
 sdr> extend
 | 1G>  2G>
 | 

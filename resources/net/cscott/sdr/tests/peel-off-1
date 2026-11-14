@@ -43,7 +43,7 @@ sdr> peel off
 sdr> /program = C1
 C1
 sdr> peel off
-|      1G<            4G<
-| 2B^       1Bv  3B^       4Bv
-|      2G>            3G>
+|        1G<                 4G<
+| 2B^            1Bv  3B^            4Bv
+|        2G>                 3G>
 sdr> /exit

@@ -1,0 +1,29 @@
+Test breathing with offsets.
+
+sdr> /program=C1
+C1
+sdr> heads lead right ; swing thru ; triple box circulate
+|      2G<
+| 
+|      3G>
+| 
+| 2B<  1B<
+| 
+| 3B>  4B>
+| 
+| 1G<
+| 
+| 4G>
+sdr> /// We're 50% offset here
+sdr> do 1/4 of a swing thru
+|             2G<
+| 
+|   2B<     1B^  3Gv
+| 
+| 1G^  3Bv    4B>
+| 
+|   4G>
+sdr> /// Now we're 2/3rds offset.  In reality, the formations should probably
+sdr> /// be offset another half-a-spot (ie, 2B lined up between 1B/3G and 4B)
+sdr> /// but that's hard to do with our breather right now.
+sdr> /exit
