@@ -412,7 +412,10 @@ def: _outlet veer
 def: relocate
   call: _center 2(cast(3/4), _counter rotate 1/4)
 def: relocate the diamond
-  call: _from two diamonds(relocate)
+  call: _from two diamonds(_blend last(relocate, _diamond adjust))
+def: relocate the hourglass
+  from: GENERAL HOURGLASS
+    call: relocate
 
 def: reverse cut the diamond
   in: 6
@@ -556,10 +559,10 @@ def: trail to a diamond
       select: LEADER
         select: BEAU
           prim: in 1, 2, in, pass-left
-          prim: 3, 3, roll
+          prim: 3, 2, roll
         select: BELLE
           prim: in 1, 4, in, pass-left
-          prim: -5, 3, roll
+          prim: -5, 2, roll
       // right hinge and right shoulder passes for trailers
       select: TRAILER
         select: BEAU
@@ -595,7 +598,10 @@ def: _zee trail to a diamond
   from: SINGLE THREE QUARTER ZEE
     select: LEADER
       prim: in 1, 1, in
-      prim: in 3, 3, roll
+      prim: in 3, 2, roll
     select: TRAILER
       prim: in 1, 1, in
       prim: 0, 0, none
+
+def: peel to a diamond
+  call: 1/2(boomerang)

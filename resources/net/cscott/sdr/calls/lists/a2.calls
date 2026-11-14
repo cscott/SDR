@@ -504,7 +504,7 @@ def: switch to a diamond
   in: 4
   from: OCEAN WAVE, GENERAL LINE
     select: CENTER
-      prim: out 2, 0, out
+      prim: out 1, 0, out
       prim: 0, 0, roll
     select: END
       prim: in 3, 1, in
