@@ -22,4 +22,30 @@ sdr> hourglass circulate
 | 3B^            4Gv
 | 
 |        3G<
+sdr> /program = C2
+C2
+sdr> go home ; sides pass the ocean ; extend ; switch to a diamond
+|      2B>
+| 3G^       4Gv
+|      3B<
+|
+|      1B>
+| 2G^       1Gv
+|      4B<
+sdr> very centers shazam
+|        2B>
+| 3G^            4Gv
+|      3B^  1Bv
+| 2G^            1Gv
+|        4B<
+sdr> hourglass circulate
+|        3G>
+| 
+| 3B^            2Bv
+| 
+|      2G^  4Gv
+| 
+| 4B^            1Bv
+| 
+|        1G<
 sdr> /exit

@@ -8,17 +8,22 @@
  *  js> PMSD.runAllTests()
  *  FAILED TESTS:
  *   acey-deucey-3 at line 15
+ *   acey-deucey-6 at line 19
  *   breathing-2 at line 26
  *   buckle-and at line 38
  *   c4-calls-1 at line 64
+ *   c4-calls-1.3 at line 211
  *   c4-calls-5.2 at line 69
  *   c4-calls-5.3 at line 54
  *   c4-calls-5.4 at line 157
+ *   concentric-1 at line 110
  *   cross-concentric-1 at line 43
  *   cross-fold-1 at line 20
  *   cross-to-a-diamond at line 46
  *   dixie-grand-2 at line 100
  *   dopaso-1 at line 39
+ *   exchange-the-diamonds at line 7
+ *   hourglass at line 29
  *   parse-2 at line 7
  *   pass-to-the-center-2 at line 8
  *   pass-to-the-center-3 at line 26
