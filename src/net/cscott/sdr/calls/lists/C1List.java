@@ -265,12 +265,35 @@ public abstract class C1List {
                 throw new BadCallException("Everyone is a center!");
             Formation centerF = f.select(centerDancers).onlySelected();
             Formation endF = f.select(endDancers).onlySelected();
-            // xxx should look at whether "eventual ends" (ie, the centers when
-            //     doing CROSS concentric) think they are in lines or columns.
             boolean isWide = endF.bounds().width()
                                 .compareTo(endF.bounds().height()) > 0;
+            // an end beyond the centers on just one axis thinks it's the end
+            // of a line if it faces across that axis, and of a column if it
+            // faces along it.  (The points of twin diamonds are ends of
+            // lines: as if the centers of the diamonds were to hinge.)
+            Map<Dancer,Boolean> beyondX = beyondX(f, centerF, endDancers);
+            // other "eventual ends" go by the long axis of the setup.  (If it
+            // doesn't have one, use the eventual ends' own long axis.)  When
+            // doing CROSS concentric, the centers check their own long axis
+            // first, then the setup's, then the outsides'.
+            List<Formation> axisOrder =
+                (which == ConcentricType.CROSS) ? l(centerF, f, endF) :
+                l(f, endF);
+            boolean setupWide = false;
+            for (Formation af : axisOrder) {
+                int aspect = af.bounds().width().compareTo(af.bounds().height());
+                if (aspect != 0) { setupWide = aspect > 0; break; }
+            }
+            // for each eventual end, whether it ends up beside the centers
+            // (rather than above or below them).  Quasi concentric doesn't
+            // use the concentric rules: an end beyond the centers on just
+            // one axis slides in or out along it.
+            Map<Dancer,Boolean> slideX = (which == ConcentricType.QUASI) ?
+                beyondX : new HashMap<>();
             // do the call in each separate formation.
-            // (breathe to eliminate space left by centers in end formation)
+            // (breathe to eliminate space left by centers in end formation,
+            // and to close up the centers as well)
+            centerF = Breather.breathe(centerF);
             if (which != ConcentricType.O)
                 // XXX replace with expandO to preserve phantom spots?
                 endF = Breather.breathe(endF);
@@ -333,24 +356,24 @@ public abstract class C1List {
                 which != ConcentricType.O &&
                 matches(MatcherList._2_X2, axisEndF) /* ends in 2x2 */) {
                 if (matches(MatcherList._2_X2, axisStartF)/* starts in 2x2 */) {
-                    // XXX really need to evaluate individually for every
-                    //     dancer in T-boned formations.
-                    // should be: Map<Dancer,Boolean> isWide
-                    Position startP = axisStartF.location
-                        (axisStartF.sortedDancers().get(0));
-                    Position endP = axisEndF.location
-                        (axisEndF.sortedDancers().get(0));
-                    // isWide && facing n/s = lines
-                    // (!isWide) && facing e/w = lines
-                    boolean startLines = NORTHSOUTH.includes(startP.facing) ^
-                        !isWide;
-                    boolean endLines = NORTHSOUTH.includes(endP.facing) ^
-                        !isWide;
-                    if (startLines != endLines)
-                        isWide = !isWide;
+                    // evaluated individually for every dancer, since
+                    // the ends may be T-boned.
+                    // wide && facing n/s = lines
+                    // (!wide) && facing e/w = lines
+                    for (Dancer d : axisEndF.dancers()) {
+                        boolean startLines = NORTHSOUTH.includes
+                            (axisStartF.location(d).facing) ^
+                            !(which == ConcentricType.CROSS ? setupWide :
+                              beyondX.getOrDefault(d, setupWide));
+                        slideX.put(d, NORTHSOUTH.includes
+                                   (axisEndF.location(d).facing) ^
+                                   !startLines);
+                    }
+                    isWide = slideX.get(axisEndF.sortedDancers().get(0));
                 } else {
-                    // opposite elongation rule
-                    isWide = !isWide;
+                    // opposite elongation rule: the setup's long axis
+                    // changes by 90 degrees
+                    isWide = !setupWide;
                 }
             }
 
@@ -366,9 +389,14 @@ public abstract class C1List {
             for (Fraction t : moments) {
                 boolean isCross = (which==ConcentricType.CROSS &&
                                    t.compareTo(endsOffset) >=0);
+                // only close up the ends once everyone is done: while the
+                // centers are still moving, an end which leaves a gap now
+                // may be passing them later in its path
+                boolean fillGaps = t.equals(endTime);
                 Formation mergeF = merge(centerS.formationAt(t),
                                          endS.formationAt(t),
-                                         isWide, isCross, isO);
+                                         isWide, isCross, isO, fillGaps,
+                                         slideX);
                 merged.put(t, mergeF);
             }
             // okay, now go through the individual dancer paths, adjusting the
@@ -397,42 +425,56 @@ public abstract class C1List {
                     return false;
                 }
             }
-        private static Formation merge(Formation center, Formation end, boolean isWide, boolean isCross, boolean isO) {
+        /** For each of the given ends who lies beyond the centers'
+         *  positions on exactly one axis, whether that axis is x. */
+        private static Map<Dancer,Boolean> beyondX(Formation f,
+                                                   Formation centers,
+                                                   Set<Dancer> ends) {
+            // bounds() leaves room for the dancers themselves; take it off
+            Box b = centers.bounds();
+            Point ONE = new Point(Fraction.ONE, Fraction.ONE);
+            Point ll = b.ll.add(ONE), ur = b.ur.subtract(ONE);
+            Map<Dancer,Boolean> result = new HashMap<>();
+            for (Dancer d : ends) {
+                Position p = f.location(d);
+                boolean x = p.x.compareTo(ll.x) < 0 || p.x.compareTo(ur.x) > 0;
+                boolean y = p.y.compareTo(ll.y) < 0 || p.y.compareTo(ur.y) > 0;
+                if (x != y)
+                    result.put(d, x);
+            }
+            return result;
+        }
+        private static Formation merge(Formation center, Formation end, boolean isWide, boolean isCross, boolean isO, boolean fillGaps, Map<Dancer,Boolean> beyondX) {
             // recurse to deal with wide/cross flags.
             if (isCross)
-                return merge(end, center, isWide, !isCross, isO);
-            if (!isWide && !isO)
+                return merge(end, center, isWide, !isCross, isO, fillGaps,
+                             beyondX);
+            if (!isWide && !isO) {
+                Map<Dancer,Boolean> beyondY = new HashMap<>();
+                beyondX.forEach((d, x) -> beyondY.put(d, !x));
                 return merge(center.rotate(ExactRotation.ONE_QUARTER),
                              end.rotate(ExactRotation.ONE_QUARTER),
-                             !isWide, isCross, isO)
+                             !isWide, isCross, isO, fillGaps, beyondY)
                        .rotate(ExactRotation.mONE_QUARTER);
+            }
             // XXX do we need to breathe the center/end formations here?
-            return mergeWide(center, end, isO);
+            return mergeWide(center, end, isO, fillGaps, beyondX);
         }
         // nominal side of "centers" in o concentric
         private static final Box centerNominalBox =
             new Box(new Point(Fraction.mTWO, Fraction.mTWO),
                     new Point(Fraction.TWO, Fraction.TWO));
         private static Formation mergeWide(Formation center, Formation end,
-                                           boolean isO) {
+                                           boolean isO, boolean fillGaps,
+                                           Map<Dancer,Boolean> beyondX) {
             Map<Dancer,Position> location = new HashMap<>();
             for (Dancer d : center.dancers())
                 location.put(d, center.location(d));
             Box centerBounds = center.bounds();
             Box endInsideBox = insideBox(end);
-            // handle "star like" ends, like: (+/-2,0) (0,+/-2)
-            boolean starLike =
-                endInsideBox.width().compareTo(Fraction.TWO) >= 0 &&
-                endInsideBox.height().compareTo(Fraction.TWO) >= 0;
-            if (starLike && !isO) {
-                // shrink the center bounds to account for the empty spot
-                // in the middle of the end formation
-                Point ONE = new Point(Fraction.ONE, Fraction.ONE);
-                centerBounds = new Box(centerBounds.ll.add(ONE),
-                                       centerBounds.ur.subtract(ONE));
-            } else if (isO) {
+            Map<Dancer,Boolean> slid = new HashMap<>();
+            if (isO)
                 centerBounds = centerBounds.union(centerNominalBox);
-            }
             for (Dancer d : end.dancers()) {
                 Position p = end.location(d);
                 Fraction nx = p.x, ny = p.y;
@@ -451,16 +493,107 @@ public abstract class C1List {
                                             centerNominalBox, centerBounds));
                     continue;
                 }
-                if (p.x.compareTo(Fraction.ZERO) == 0) {
-                    ny = ny.add((p.y.compareTo(Fraction.ZERO) < 0 ?
-                                 centerBounds.ll : centerBounds.ur).y);
+                // (no sliding along an axis you're centered on)
+                boolean slideX = beyondX.getOrDefault
+                    (d, !p.x.equals(Fraction.ZERO));
+                if (slideX ? p.x.equals(Fraction.ZERO) :
+                             p.y.equals(Fraction.ZERO))
+                    slideX = !slideX;
+                // the centers go in the empty space between this end and
+                // the center of the end formation (as for the points of a
+                // diamond, or "star like" ends at (+/-2,0) (0,+/-2))
+                if (!slideX) {
+                    Fraction empty = fillGaps ?
+                        emptyToward(end, p.y, false) : Fraction.ZERO;
+                    ny = (p.y.compareTo(Fraction.ZERO) < 0) ?
+                        ny.add(centerBounds.ll.y).add(empty) :
+                        ny.add(centerBounds.ur.y).subtract(empty);
                 } else {
-                    nx = nx.add((p.x.compareTo(Fraction.ZERO) < 0 ?
-                                 centerBounds.ll : centerBounds.ur).x);
+                    Fraction empty = fillGaps ?
+                        emptyToward(end, p.x, true) : Fraction.ZERO;
+                    nx = (p.x.compareTo(Fraction.ZERO) < 0) ?
+                        nx.add(centerBounds.ll.x).add(empty) :
+                        nx.add(centerBounds.ur.x).subtract(empty);
                 }
                 location.put(d, p.relocatePreservingRot8(nx, ny));
+                slid.put(d, slideX);
             }
+            // the centers may also have grown along the other axis (as
+            // the very centers of twin diamonds do after a shazam): move
+            // the ends on that side out of their way.
+            for (boolean alongX : new boolean[] { true, false })
+                for (int side : new int[] { -1, 1 })
+                    clear(location, slid, centerBounds,
+                          alongX, side);
             return new Formation(location);
+        }
+        /** Moves the ends (the dancers in {@code slid}) on the given
+         *  side of the x (if {@code alongX}) or y axis out along it until
+         *  none of those which slid along the other axis overlaps
+         *  {@code centerBounds}. */
+        private static void clear(Map<Dancer,Position> location,
+                                  Map<Dancer,Boolean> slid,
+                                  Box centerBounds,
+                                  boolean alongX, int side) {
+            Fraction shift = Fraction.ZERO;
+            for (Dancer d : slid.keySet()) {
+                Position p = location.get(d);
+                Fraction along = alongX ? p.x : p.y, across = alongX ? p.y : p.x;
+                Fraction lo = alongX ? centerBounds.ll.y : centerBounds.ll.x;
+                Fraction hi = alongX ? centerBounds.ur.y : centerBounds.ur.x;
+                if (slid.get(d) == alongX || along.compareTo(Fraction.ZERO) != side ||
+                    across.subtract(Fraction.ONE).compareTo(hi) >= 0 ||
+                    across.add(Fraction.ONE).compareTo(lo) <= 0)
+                    continue; // not beside the centers on this side
+                Fraction edge = side > 0 ?
+                    (alongX ? centerBounds.ur.x : centerBounds.ur.y) :
+                    (alongX ? centerBounds.ll.x : centerBounds.ll.y).negate();
+                shift = Fraction.max(shift, edge.add(Fraction.ONE)
+                                                .subtract(along.abs()));
+            }
+            if (shift.compareTo(Fraction.ZERO) <= 0) return;
+            Fraction delta = side > 0 ? shift : shift.negate();
+            for (Dancer d : slid.keySet()) {
+                Position p = location.get(d);
+                if ((alongX ? p.x : p.y).compareTo(Fraction.ZERO) != side)
+                    continue;
+                location.put(d, alongX ?
+                             p.relocatePreservingRot8(p.x.add(delta), p.y) :
+                             p.relocatePreservingRot8(p.x, p.y.add(delta)));
+            }
+        }
+        /** How much empty space the given formation leaves between the
+         *  origin and its dancers on the x axis (if <code>alongX</code>)
+         *  or the y axis, on the side of the origin given by the sign of
+         *  <code>side</code>.  Zero if no dancer is on that half-axis.
+         * @doc.test Points of a diamond leave a spot empty, the centers don't:
+         *  js> importPackage(net.cscott.sdr.calls);
+         *  js> importPackage(net.cscott.sdr.util);
+         *  js> f = FormationList.RH_DIAMOND.mapStd([]);
+         *    > f.toStringDiagram("|");
+         *  |  1B>
+         *  |
+         *  |1G^  3Gv
+         *  |
+         *  |  3B<
+         *  js> e = C1List.ConcentricEvaluator.emptyToward;
+         *    > [e(f, Fraction.ONE, true), e(f, Fraction.ONE, false)].join(" ")
+         *  0/1 1/1
+         */
+        public static Fraction emptyToward(Formation f, Fraction side,
+                                           boolean alongX) {
+            Fraction empty = null;
+            for (Dancer d : f.dancers()) {
+                Position p = f.location(d);
+                Fraction along = alongX ? p.x : p.y, across = alongX ? p.y : p.x;
+                if (across.abs().compareTo(Fraction.ONE) > 0 ||
+                    along.compareTo(Fraction.ZERO) * side.compareTo(Fraction.ZERO) <= 0)
+                    continue; // not on this half-axis
+                Fraction gap = along.abs().subtract(Fraction.ONE);
+                empty = (empty == null) ? gap : Fraction.min(empty, gap);
+            }
+            return (empty == null) ? Fraction.ZERO :
+                Fraction.max(Fraction.ZERO, empty);
         }
         /** Move a {@link Position} which is supposed to be outside a
          *  <code>nominal</code> box so that it is outside an

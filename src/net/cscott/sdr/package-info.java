@@ -18,9 +18,9 @@
  *   c4-calls-5.4 at line 157
  *   cast-2 at line 32
  *   concentric-1 at line 110
- *   cross-concentric-1 at line 43
+ *   cross-concentric-1 at line 56
  *   cross-fold-1 at line 20
- *   cross-to-a-diamond at line 46
+ *   cross-to-a-diamond at line 44
  *   dixie-grand-2 at line 100
  *   dopaso-1 at line 39
  *   exchange-the-diamonds at line 7

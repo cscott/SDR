@@ -20,11 +20,9 @@ sdr> /setFormation(FormationList.PARALLEL_RH_WAVES)
 | 4G^  4Bv  3G^  3Bv
 sdr> cross to an hourglass
 |        1B>
-| 
 | 2Bv            3G^
 |      4G^  2Gv
 | 1Gv            4B^
-| 
 |        3B<
 sdr> /setFormation(FormationList.PARALLEL_RH_WAVES)
 | 1B^  1Gv  2B^  2Gv
