@@ -355,8 +355,14 @@ def: spin chain thru
 
 def: _tag(atc, n)
   ipart:
-    call: [atc], _finish_tag([n])
-def: _finish_tag(n)
+    call: [atc], _finish tag([n])
+def: _finish tag(n)
+  // End on quarter tag spots if you can.
+  from: ANY
+    call: _blend last(_finish tag no adjust([n]), _qtag adjust)
+  from: ANY
+    call: _finish tag no adjust([n])
+def: _finish tag no adjust(n)
   from: SINGLE DOUBLE PASS THRU
     from: condition(EQUAL NUM([n], 0))
       call: nothing
