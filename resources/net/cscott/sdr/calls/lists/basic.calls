@@ -31,7 +31,12 @@ def: anyone while others(sel, c1, c2=nothing)
   /* default to 'nothing' if the 'while...' isn't present */
   spoken: [-20] <sel=anyone> <c1=anything> \
                  (while the (others|<anyone>) <c2=anything>)?
-  call: _designator concept([sel], [c1], [c2])
+  from: ANY
+    call: _designator concept([sel], [c1], [c2])
+  // Try again after breathing to make a compact formation
+  // (this sometimes resolves ambiguities about who is the "center 4")
+  from: breathed()
+    call: _designator concept([sel], [c1], [c2])
 
 // meta-commands
 def: bow to your partner
