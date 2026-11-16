@@ -18,6 +18,8 @@ jline-0.9.94.jar:
  doesn't know jline 3+, and PMSD uses lib/jline-4.4.8.jar)
 antlr-complete-3.5.3.jar (and ../antlr-runtime-3.5.3.jar):
  from https://www.antlr3.org/ (Maven Central)
+checkstyle-14.4.0-all.jar:
+ from https://checkstyle.org/ (GitHub release); for 'ant check-style'
 jakarta.servlet-api-6.0.0.jar:
  from https://jakarta.ee/specifications/servlet/ (Maven Central); only to
  compile the web UI's servlet, as the servlet container provides it

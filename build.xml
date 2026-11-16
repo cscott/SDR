@@ -59,6 +59,20 @@ Square Dance Revolution build file.
           <include name="jdoctest/rhino*.jar" />
         </fileset>
       </path>
+      <!-- the sources check-style checks (not the generated ones) -->
+      <patternset id="style.patterns">
+        <include name="**/*.java" />
+        <exclude name="net/cscott/sdr/Version.java" />
+        <exclude name="**/package_info.java" />
+        <exclude name="net/cscott/sdr/calls/lists/*GrammarLexer.java" />
+        <exclude name="net/cscott/sdr/calls/lists/*GrammarParser.java" />
+        <exclude name="net/cscott/sdr/calls/lists/*Grm.java" />
+        <exclude name="net/cscott/sdr/calls/parser/AstLexer.java" />
+        <exclude name="net/cscott/sdr/calls/parser/AstParser.java" />
+        <exclude name="net/cscott/sdr/calls/parser/CallFileBuilder.java" />
+        <exclude name="net/cscott/sdr/calls/parser/CallFileLexer.java" />
+        <exclude name="net/cscott/sdr/calls/parser/CallFileParser.java" />
+      </patternset>
       <!-- GWT SDK, for the web UI (set gwt.sdk in build.properties) -->
       <property name="gwt.sdk" value="${basedir}/gwt-sdk-not-set"/>
       <property name="gwt.servlet.jar"
@@ -394,6 +408,30 @@ window['JAVADOC_BASE'] = '{@docRoot}';
     <!-- most ant scripts have a test target -->
     <target name="test" depends="quickdoc,run.junit"
             description="Run tests (alias for quickdoc,run.junit)"/>
+
+    <!-- minimal style rules: see checkstyle.xml -->
+    <target name="check-style" depends="init"
+            description="Check for tabs and trailing whitespace">
+      <taskdef resource="com/puppycrawl/tools/checkstyle/ant/antlib.xml"
+               classpath="lib/dev/checkstyle-14.4.0-all.jar" />
+      <checkstyle config="checkstyle.xml">
+        <fileset dir="${src_dir}"><patternset refid="style.patterns" /></fileset>
+      </checkstyle>
+    </target>
+    <target name="fix-style" depends="init"
+            description="Fix what check-style complains about">
+      <!-- tabs are every 8 columns, as Emacs left them -->
+      <fixcrlf srcdir="${src_dir}" tab="remove" tablength="8"
+               eol="lf" fixlast="true">
+        <patternset refid="style.patterns" />
+      </fixcrlf>
+      <!-- not on comment lines starting with '*': trailing space there
+           can be part of a doctest's expected output -->
+      <replaceregexp match="^(?!\s*\*)(.*?)[ \t]+$" replace="\1"
+                     flags="gm">
+        <fileset dir="${src_dir}"><patternset refid="style.patterns" /></fileset>
+      </replaceregexp>
+    </target>
     <!-- build classes and grammars -->
     <target name="compile" depends="compile.base,compile.index,compile.flf,compile.grm" />
 

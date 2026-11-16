@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+  "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!-- Minimal style rules, checked by 'ant check-style'; 'ant fix-style'
+     fixes them. -->
+<module name="Checker">
+  <property name="fileExtensions" value="java"/>
+  <module name="FileTabCharacter"/>
+  <module name="RegexpSingleline">
+    <!-- '*' comment lines may end in space: it can be part of a
+         doctest's expected output -->
+    <property name="format" value="^(?!\s*\*).*?\s+$"/>
+    <property name="message" value="Trailing whitespace"/>
+  </module>
+  <module name="NewlineAtEndOfFile">
+    <property name="lineSeparator" value="lf"/>
+  </module>
+</module>
