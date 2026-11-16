@@ -8,7 +8,7 @@
 // See ../LICENSE for legal details regarding this software
 //
 // ClSimplexSolver
-// 
+//
 
 package EDU.Washington.grad.gjb.cassowary;
 
@@ -705,7 +705,7 @@ public class ClSimplexSolver extends ClTableau {
     // (In this last case we have to add an artificial variable and use
     // that variable as the subject -- this is done outside this method
     // though.)
-    // 
+    //
     // Note: in checking for variables that are new to the solver, we
     // ignore whether a variable occurs in the objective function, since
     // new slack variables are added to the objective function by

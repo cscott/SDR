@@ -94,7 +94,7 @@ public abstract class Grm {
         return true;
     }
     /*--- end intern support --*/
-    
+
     /** Alternation: a|b. */
     public static class Alt extends Grm {
         public final List<Grm> alternates;
@@ -173,8 +173,8 @@ public abstract class Grm {
     }
     /** Multiplicity marker: a*, a+, or a?. */
     public static class Mult extends Grm {
-	/** Type of multiplicity marker: {@link Type#STAR}, {@link Type#PLUS},
-	 *  or {@link Type#QUESTION}. */
+        /** Type of multiplicity marker: {@link Type#STAR}, {@link Type#PLUS},
+         *  or {@link Type#QUESTION}. */
         public enum Type {
             STAR('*'), PLUS('+'), QUESTION('?');
             public final char value;
@@ -336,7 +336,7 @@ public abstract class Grm {
      */
     public static Grm parse(String rule) {
         try {
-	    return CallFileBuilder.parseGrm(rule);
+            return CallFileBuilder.parseGrm(rule);
         } catch (Exception e) {
             throw new IllegalArgumentException("bad grammar rule: "+rule);
         }

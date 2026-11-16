@@ -518,7 +518,7 @@ public class Fraction extends Number implements Serializable, Comparable<Fractio
         }
         int wholeNumber = (int) value;
         value -= wholeNumber;
-        
+
         int numer0 = 0;  // the pre-previous
         int denom0 = 1;  // the pre-previous
         int numer1 = 1;  // the previous
@@ -1037,7 +1037,7 @@ public class Fraction extends Number implements Serializable, Comparable<Fractio
         }
         if (fraction.numerator == 0) {
             return this;
-        }     
+        }
         // if denominators are randomly distributed, d1 will be 1 about 61%
         // of the time.
         int d1 = greatestCommonDivisor(denominator, fraction.denominator);
@@ -1298,18 +1298,18 @@ public class Fraction extends Number implements Serializable, Comparable<Fractio
     }
     /** Returns an executable representation of this Fraction. */
     public String repr() {
-	// integers
-	if (this.denominator == 1)
-	    return "Fraction.valueOf("+this.numerator+")";
-	// other values
-	return "Fraction.valueOf("+this.numerator+","+this.denominator+")";
+        // integers
+        if (this.denominator == 1)
+            return "Fraction.valueOf("+this.numerator+")";
+        // other values
+        return "Fraction.valueOf("+this.numerator+","+this.denominator+")";
     }
 
     /** Backwards-compatible extension of Fraction.  Makes it appear that
      *  fractions are stored unsimplified. */
     private static class BadFraction extends Fraction {
-		private static final long serialVersionUID = 4001349100163830901L;
-		/** The unreduced denominator to use for this backwards-compatible
+                private static final long serialVersionUID = 4001349100163830901L;
+                /** The unreduced denominator to use for this backwards-compatible
          *  fraction. */
         final int badDenom;
         /**

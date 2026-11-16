@@ -8,7 +8,7 @@
 // See ../LICENSE for legal details regarding this software
 //
 // ClEditInfo
-// 
+//
 
 package EDU.Washington.grad.gjb.cassowary;
 

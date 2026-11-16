@@ -31,7 +31,7 @@ public abstract class CallFileLoader {
      */
     public static void load(URL file, Map<String,Call> db) {
         try {
-	    Reader r = new InputStreamReader(file.openStream(), "utf-8");
+            Reader r = new InputStreamReader(file.openStream(), "utf-8");
             for (Call c : CallFileBuilder.parseCalllist(r, file.getFile())) {
                 assert !db.containsKey(c.getName()) :
                     "duplicate call: "+c.getName();
@@ -40,7 +40,7 @@ public abstract class CallFileLoader {
         }
         catch (Exception e) {
             System.err.println("parser exception loading "+file);
-            e.printStackTrace();   // so we can get stack trace             
+            e.printStackTrace();   // so we can get stack trace
         }
     }
 }

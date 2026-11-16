@@ -36,7 +36,7 @@ public class SilentBeatTimer implements BeatTimer {
 
     public Fraction getCurrentBeat() {
         float t = timer.getTimeInSeconds()-initialTime;
-        
+
         return Fraction.valueOf(t*BPM/60f);
     }
 }

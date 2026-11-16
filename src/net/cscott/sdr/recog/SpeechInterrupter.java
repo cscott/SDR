@@ -52,51 +52,51 @@ public class SpeechInterrupter extends BaseDataProcessor {
     }
 
     public Data getData() throws DataProcessingException {
-	while (true) {
-	    // pull from the pushbackQueue first, if it's not empty.
-	    Data data = pushbackQueue.poll();
-	    if (data != null) return data;
-	    // otherwise get the next bit of data and/or interruption.
-	    try {
-	        data = dataQueue.take();
-	    } catch (InterruptedException e) {
-	        continue; /* retry */
-	    }
-	    if (data instanceof Interruption) {
-	        if (!inData) continue; // we haven't gotten started yet
-	        if (padPacket==null) continue; // get at least 1 packet first
-	        if (interrupting) continue; // throw away runs
-	        interrupting = true;
-	        // work around bug in AbstractFeatureExtractor.getData/processFirstCepstrum
-	        // which throws an ArrayStoreException in Arrays.fill if a
-	        // SpeechStartSignal is immediately followed by a SpeechEndSignal.
-	        // So we pad with a frame of silence.
-	        if (inSpeech) {
+        while (true) {
+            // pull from the pushbackQueue first, if it's not empty.
+            Data data = pushbackQueue.poll();
+            if (data != null) return data;
+            // otherwise get the next bit of data and/or interruption.
+            try {
+                data = dataQueue.take();
+            } catch (InterruptedException e) {
+                continue; /* retry */
+            }
+            if (data instanceof Interruption) {
+                if (!inData) continue; // we haven't gotten started yet
+                if (padPacket==null) continue; // get at least 1 packet first
+                if (interrupting) continue; // throw away runs
+                interrupting = true;
+                // work around bug in AbstractFeatureExtractor.getData/processFirstCepstrum
+                // which throws an ArrayStoreException in Arrays.fill if a
+                // SpeechStartSignal is immediately followed by a SpeechEndSignal.
+                // So we pad with a frame of silence.
+                if (inSpeech) {
                     pushbackQueue.add(padPacket);
-	            pushbackQueue.add(new SpeechEndSignal());
-	            pushbackQueue.add(new SpeechStartSignal());
+                    pushbackQueue.add(new SpeechEndSignal());
+                    pushbackQueue.add(new SpeechStartSignal());
                     pushbackQueue.add(padPacket);
-	        } else {
-	            pushbackQueue.add(new SpeechStartSignal());
+                } else {
+                    pushbackQueue.add(new SpeechStartSignal());
                     pushbackQueue.add(padPacket);
-	            pushbackQueue.add(new SpeechEndSignal());
-	        }
-	        continue; // go back and pull from the pushbackQueue
-	    }
-	    interrupting = false;
-	    if (data instanceof Signal) {
-	        if (data instanceof DataStartSignal)
-	            inData = true;
-	        if (data instanceof DataEndSignal)
-	            inData = false;
-	        if (data instanceof SpeechStartSignal)
-	            inSpeech = true;
-	        if (data instanceof SpeechEndSignal)
-	            inSpeech = false;
-	    } else if (inData && padPacket == null)
-	        padPacket = data;
-	    return data;
-	}
+                    pushbackQueue.add(new SpeechEndSignal());
+                }
+                continue; // go back and pull from the pushbackQueue
+            }
+            interrupting = false;
+            if (data instanceof Signal) {
+                if (data instanceof DataStartSignal)
+                    inData = true;
+                if (data instanceof DataEndSignal)
+                    inData = false;
+                if (data instanceof SpeechStartSignal)
+                    inSpeech = true;
+                if (data instanceof SpeechEndSignal)
+                    inSpeech = false;
+            } else if (inData && padPacket == null)
+                padPacket = data;
+            return data;
+        }
     }
 
     @Override

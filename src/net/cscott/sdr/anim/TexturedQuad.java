@@ -28,7 +28,7 @@ public class TexturedQuad extends Quad {
     private SoftReference<BufferedImage> textureImageRef = null;
     /** The {@link Texture} we will ultimately generate. */
     public final Texture texture;
-    /** The {@link TextureState} (we need to invalidate this from time to 
+    /** The {@link TextureState} (we need to invalidate this from time to
      * time). */
     private TextureState textureState = null;
     /** The desired texture size -- for a 64x64 texture, specify '64' here. */
@@ -65,7 +65,7 @@ public class TexturedQuad extends Quad {
         textureState.setTexture(texture);
         textureState.setEnabled(true);
         setRenderState(textureState);
-        
+
         AlphaState as = display.getRenderer().createAlphaState();
         as.setBlendEnabled(true);
         as.setSrcFunction(AlphaState.SB_SRC_ALPHA);
@@ -73,7 +73,7 @@ public class TexturedQuad extends Quad {
         as.setTestEnabled(false);
         as.setEnabled(true);
         setRenderState(as);
-        
+
         updateRenderState();
     }
 

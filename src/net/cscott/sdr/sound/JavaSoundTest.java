@@ -78,11 +78,11 @@ public class JavaSoundTest {
         }
     }
     // for SourceLine ports, we can deal with Volume, Balance, and Select controls
-    
-    
+
+
     static class HwMixedInput {
         HwMixedInput(Mixer digital, Mixer portMixer, Port which) {
-            
+
         }
         Line open() {
             return null;
@@ -92,7 +92,7 @@ public class JavaSoundTest {
     }
     static class DedicatedInput {
         DedicatedInput(Mixer digital, Port which) {
-            
+
         }
     }
 

@@ -69,10 +69,10 @@ public class Formation {
      *  4G>            2B<
      */
     public Formation onlySelected() {
-	Map<Dancer,Position> nloc = new LinkedHashMap<>
-	    (this.location);
-	nloc.keySet().retainAll(this.selected);
-	return new Formation(nloc);
+        Map<Dancer,Position> nloc = new LinkedHashMap<>
+            (this.location);
+        nloc.keySet().retainAll(this.selected);
+        return new Formation(nloc);
     }
     /** Return true iff the given dancer is selected.
      * @doc.test
@@ -95,16 +95,16 @@ public class Formation {
      *  false,false,false,false
      */
     public boolean isSelected(Dancer d) {
-	return selected.contains(d);
+        return selected.contains(d);
     }
     public Set<Dancer> selectedDancers() {
-	return selected;
+        return selected;
     }
     public Set<Dancer> dancers() {
-	return location.keySet();
+        return location.keySet();
     }
     public Position location(Dancer d) {
-	return location.get(d);
+        return location.get(d);
     }
     /** Return the bounds of this formation, which is the bounding
      * box around all the dancers' bounding boxes.  This means that
@@ -292,28 +292,28 @@ public class Formation {
     // utility functions.
     @Override
     public boolean equals(Object o) {
-	if (!(o instanceof Formation f)) return false;
-	return Objects.equals(location, f.location) &&
-	    Objects.equals(selected, f.selected);
+        if (!(o instanceof Formation f)) return false;
+        return Objects.equals(location, f.location) &&
+            Objects.equals(selected, f.selected);
     }
     @Override
     public int hashCode() {
-	return Objects.hash(location, selected);
+        return Objects.hash(location, selected);
     }
     @Override
     public String toString() {
-	// order dancers by location so that string representation is
-	// consistent
-	SortedMap<Dancer,Position> location =
-	    new TreeMap<>(this.dancerComparator());
-	location.putAll(this.location);
-	List<Dancer> selected = new ArrayList<>(this.selected);
-	Collections.sort(selected, this.dancerComparator());
-	// build the result string
-	return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-	    .append("location", location)
-	    .append("selected", selected)
-	    .toString();
+        // order dancers by location so that string representation is
+        // consistent
+        SortedMap<Dancer,Position> location =
+            new TreeMap<>(this.dancerComparator());
+        location.putAll(this.location);
+        List<Dancer> selected = new ArrayList<>(this.selected);
+        Collections.sort(selected, this.dancerComparator());
+        // build the result string
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+            .append("location", location)
+            .append("selected", selected)
+            .toString();
     }
     /**
      * Return an ascii-art diagram of this formation.
@@ -336,8 +336,8 @@ public class Formation {
      *       1B^  1G^
      */
     public String toStringDiagram() {
-	/* invoke the full toStringDiagram() with default dancer names*/
-	return toStringDiagram("");
+        /* invoke the full toStringDiagram() with default dancer names*/
+        return toStringDiagram("");
     }
     /**
      * Return an ascii-art diagram of this formation with the specified
@@ -354,8 +354,8 @@ public class Formation {
      *  !     1B^  1G^
      */
     public String toStringDiagram(String prefix) {
-	/* invoke the full toStringDiagram() with default dancer names*/
-	return toStringDiagram(prefix, dancerNames);
+        /* invoke the full toStringDiagram() with default dancer names*/
+        return toStringDiagram(prefix, dancerNames);
     }
     /**
      * Return an ascii-art diagram of this formation, using a custom
@@ -394,13 +394,13 @@ public class Formation {
             int x = Math.round(p.x.add(xoffset)
                                .multiply(Fraction.valueOf(5,2)).floatValue());
             int y = Math.round(p.y.floatValue());
-	    char facing = p.facing.toDiagramChar();
+            char facing = p.facing.toDiagramChar();
             gs.set(x,y,facing);
-	    String name = dancerNames.get(d);
-	    if (name != null) {
-		assert name.length()==2;
-		gs.set(x-2,y,name.charAt(0));
-		gs.set(x-1,y,name.charAt(1));
+            String name = dancerNames.get(d);
+            if (name != null) {
+                assert name.length()==2;
+                gs.set(x-2,y,name.charAt(0));
+                gs.set(x-1,y,name.charAt(1));
             }
         }
     }
@@ -423,7 +423,7 @@ public class Formation {
         return gs.toString();
     }
     private static final Map<Dancer,String> _dancerNames =
-	new LinkedHashMap<>(8);
+        new LinkedHashMap<>(8);
     /**
      * Map from {@link StandardDancer}s to 2-character dancer representations.
      * @doc.test
@@ -433,16 +433,16 @@ public class Formation {
      *  4G
      */
     public static final Map<Dancer,String> dancerNames =
-	Collections.unmodifiableMap(_dancerNames);
+        Collections.unmodifiableMap(_dancerNames);
     static {
-	/* initialize the static _dancer_names map */
-	for (StandardDancer sd: StandardDancer.values()) {
-	    char a = (char) (sd.coupleNumber()+'0');
-	    char b = sd.isBoy()?'B':'G';
-	    _dancerNames.put(sd, new String(new char[] { a, b }).intern());
-	}
+        /* initialize the static _dancer_names map */
+        for (StandardDancer sd: StandardDancer.values()) {
+            char a = (char) (sd.coupleNumber()+'0');
+            char b = sd.isBoy()?'B':'G';
+            _dancerNames.put(sd, new String(new char[] { a, b }).intern());
+        }
     }
-    
+
     /**
      * A {@link GridString} lets you write ascii-art graphics to an
      * array of {@link StringBuilder}s, and then turn the results
@@ -453,7 +453,7 @@ public class Formation {
         private int minx=0, miny=0;
         private final List<StringBuilder> grid = new ArrayList<>();
         GridString(String prefix) { this.prefix=prefix; }
-	/** Set the character at position (x,y) to c.  */
+        /** Set the character at position (x,y) to c.  */
         void set(int x, int y, char c) {
             // insert left padding if we need it.
             while (x<minx) {
@@ -479,7 +479,7 @@ public class Formation {
             sb.setCharAt(x,c);
             // done!
         }
-	/**
+        /**
          * Return a newline-separated string.
          * The return value has no trailing \n.
          */
@@ -495,7 +495,7 @@ public class Formation {
             return sb.toString();
         }
     }
-    
+
     /**
      * Starting formation for 8-couple dancing.
      * @doc.test
@@ -510,23 +510,23 @@ public class Formation {
      *       1B^  1G^
      */
     public static final Formation SQUARED_SET = new Formation
-	(new DancerInfo(COUPLE_1_BOY,
-			Position.getGrid(-1,-3,ExactRotation.ZERO)),
-	 new DancerInfo(COUPLE_1_GIRL,
-			Position.getGrid(+1,-3,ExactRotation.ZERO)),
-	 new DancerInfo(COUPLE_2_BOY,
-			Position.getGrid(+3,-1,ExactRotation.THREE_QUARTERS)),
-	 new DancerInfo(COUPLE_2_GIRL,
-			Position.getGrid(+3,+1,ExactRotation.THREE_QUARTERS)),
-	 new DancerInfo(COUPLE_3_BOY,
-			Position.getGrid(+1,+3,ExactRotation.ONE_HALF)),
-	 new DancerInfo(COUPLE_3_GIRL,
-			Position.getGrid(-1,+3,ExactRotation.ONE_HALF)),
-	 new DancerInfo(COUPLE_4_BOY,
-			Position.getGrid(-3,+1,ExactRotation.ONE_QUARTER)),
-	 new DancerInfo(COUPLE_4_GIRL,
-			Position.getGrid(-3,-1,ExactRotation.ONE_QUARTER))
-	 );
+        (new DancerInfo(COUPLE_1_BOY,
+                        Position.getGrid(-1,-3,ExactRotation.ZERO)),
+         new DancerInfo(COUPLE_1_GIRL,
+                        Position.getGrid(+1,-3,ExactRotation.ZERO)),
+         new DancerInfo(COUPLE_2_BOY,
+                        Position.getGrid(+3,-1,ExactRotation.THREE_QUARTERS)),
+         new DancerInfo(COUPLE_2_GIRL,
+                        Position.getGrid(+3,+1,ExactRotation.THREE_QUARTERS)),
+         new DancerInfo(COUPLE_3_BOY,
+                        Position.getGrid(+1,+3,ExactRotation.ONE_HALF)),
+         new DancerInfo(COUPLE_3_GIRL,
+                        Position.getGrid(-1,+3,ExactRotation.ONE_HALF)),
+         new DancerInfo(COUPLE_4_BOY,
+                        Position.getGrid(-3,+1,ExactRotation.ONE_QUARTER)),
+         new DancerInfo(COUPLE_4_GIRL,
+                        Position.getGrid(-3,-1,ExactRotation.ONE_QUARTER))
+         );
     /**
      * Starting formation for 2-couple dancing.
      * @doc.test
@@ -595,27 +595,27 @@ public class Formation {
         }
         return this.map((Dancer[])dancers);
     }
-    
+
     Formation(DancerInfo... dis) {
-	Map<Dancer,Position> m = new LinkedHashMap<>();
-	Set<Dancer> s = new LinkedHashSet<>();
-	for (DancerInfo di : dis) {
-	    m.put(di.dancer, di.position);
+        Map<Dancer,Position> m = new LinkedHashMap<>();
+        Set<Dancer> s = new LinkedHashSet<>();
+        for (DancerInfo di : dis) {
+            m.put(di.dancer, di.position);
             if (di.isSelected)
-		s.add(di.dancer);
-	}
-	this.location = Collections.unmodifiableMap(m);
-	this.selected = Collections.unmodifiableSet(s);
+                s.add(di.dancer);
+        }
+        this.location = Collections.unmodifiableMap(m);
+        this.selected = Collections.unmodifiableSet(s);
     }
     static class DancerInfo {
-	final Dancer dancer;
-	final Position position;
+        final Dancer dancer;
+        final Position position;
         final boolean isSelected;
-	DancerInfo(Dancer d, Position p, boolean s) {
-	    this.dancer = d; this.position = p;
-	    this.isSelected = s;
-	}
-	DancerInfo(Dancer d, Position p) {
+        DancerInfo(Dancer d, Position p, boolean s) {
+            this.dancer = d; this.position = p;
+            this.isSelected = s;
+        }
+        DancerInfo(Dancer d, Position p) {
             this(d,p,true);
         }
     }
@@ -639,11 +639,11 @@ public class Formation {
      *  |          1G^
      */
     public Formation move(Dancer d, Position p) {
-	assert this.location.containsKey(d);
-	Map<Dancer,Position> nmap = new LinkedHashMap<>
-	    (this.location);
-	nmap.put(d, p);
-	return new Formation(nmap, this.selected);
+        assert this.location.containsKey(d);
+        Map<Dancer,Position> nmap = new LinkedHashMap<>
+            (this.location);
+        nmap.put(d, p);
+        return new Formation(nmap, this.selected);
     }
     /** Return a formation like this one, except with all positions mirrored.
      * @doc.test

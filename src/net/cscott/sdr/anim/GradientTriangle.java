@@ -36,7 +36,7 @@ public class GradientTriangle extends TriMesh {
         setTextureBuffer(0,tb);
         batch.setTriangleQuantity(3);
         batch.setIndexBuffer(BufferUtils.createIntBuffer(batch.getTriangleCount() * 3));
-        
+
         // Vertices
         // vertex 0 is the centroid of the triangle.
         // vertex 4 is vertex 1, repeated with new texture coordinates.
@@ -46,19 +46,19 @@ public class GradientTriangle extends TriMesh {
         vb.put(x2).put(y2).put(0);
         vb.put(x3).put(y3).put(0);
         vb.put(x1).put(y1).put(0);
-        
+
         // Normals
         FloatBuffer nb = batch.getNormalBuffer();
         for (int i=0; i<5; i++)
             nb.put(0).put(0).put(1);
-        
+
         // Texture Coords
         tb.put(0).put(0);
         tb.put(0).put(1);
         tb.put(1/3f).put(1);
         tb.put(2/3f).put(1);
         tb.put(1).put(1);
-        
+
         // Triangles
         IntBuffer ib = batch.getIndexBuffer();
         ib.put(0).put(1).put(2);

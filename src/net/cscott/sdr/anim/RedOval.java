@@ -34,7 +34,7 @@ public class RedOval extends TriMesh {
         setTextureBuffer(0,tb);
         batch.setTriangleQuantity(4);
         batch.setIndexBuffer(BufferUtils.createIntBuffer(batch.getTriangleCount() * 3));
-        
+
         // Vertices
         // 0    1    2
         // +----+----+
@@ -48,12 +48,12 @@ public class RedOval extends TriMesh {
         vb.put(-width/2).put(-height/2).put(0);
         vb.put(0).put(-height/2).put(0);
         vb.put(width/2).put(-height/2).put(0);
-        
+
         // Normals
         FloatBuffer nb = batch.getNormalBuffer();
         for (int i=0; i<6; i++)
             nb.put(0).put(0).put(1);
-        
+
         // Texture Coords
         tb.put(0).put(50/64f);
         tb.put((width/2)/64f).put(50/64f);
@@ -61,7 +61,7 @@ public class RedOval extends TriMesh {
         tb.put(0).put(0);
         tb.put((width/2)/64f).put(0);
         tb.put(0).put(0);
-        
+
         // Triangles
         IntBuffer ib = batch.getIndexBuffer();
         ib.put(0).put(1).put(3);
@@ -85,7 +85,7 @@ public class RedOval extends TriMesh {
                         "net/cscott/sdr/anim/menu-oval.png"),
                         Texture.MM_NONE,
                         Texture.FM_LINEAR);
-            
+
             TextureState ts = DisplaySystem.getDisplaySystem()
                 .getRenderer().createTextureState();
             ts.setEnabled(true);

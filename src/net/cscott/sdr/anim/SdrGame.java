@@ -44,7 +44,7 @@ public class SdrGame extends SdrBaseGame {
     private static final float SLEW_TIME = 2.0f; /* seconds */
 
     private float initialTime = 0;
-    
+
     public void onCamera() {
         oldCamLocation.set(cam.getLocation());
         oldCamDirection.fromAxes(cam.getLeft(), cam.getUp(), cam.getDirection());
@@ -53,12 +53,12 @@ public class SdrGame extends SdrBaseGame {
 
     public SdrGame() {
         LoggingSystem.getLogger().setLevel(java.util.logging.Level.OFF);
-        URL url = SdrGame.class.getClassLoader().getResource      
+        URL url = SdrGame.class.getClassLoader().getResource
             ("net/cscott/sdr/anim/splash.png");
         this.setDialogBehaviour
-	    (FIRSTRUN_OR_NOCONFIGFILE_SHOW_PROPS_DIALOG, url);
+            (FIRSTRUN_OR_NOCONFIGFILE_SHOW_PROPS_DIALOG, url);
     }
-  
+
     protected void sdrUpdate() {
         // check for camera movement commands.
         if (KeyBindingManager.getKeyBindingManager().isValidCommand
@@ -71,7 +71,7 @@ public class SdrGame extends SdrBaseGame {
             camTarget = camCeiling;
             onCamera();
         }
-    
+
         // move cam towards target /////////////
 
         // allow more time for the move if the target is far away.
@@ -81,19 +81,19 @@ public class SdrGame extends SdrBaseGame {
         float interp = Math.min((timer.getTimeInSeconds()-oldCamTime)/slew, 1);
         // now apply acceleration factor.
         interp = (interp<.5f)?(2*interp*interp):(interp*(4-2*interp)-1);
-        
+
         m_location.set(oldCamLocation);
         m_location.interpolate(camTarget,interp);
         cam.setLocation(m_location);
         // keep skybox with cam.
         skybox.setLocalTranslation(m_location);
-            
+
         // target direction is from current location towards 0,0,0
         // with upvector 0,0,1 (maybe should slew from current location?)
         m_rotation.lookAt(Vector3f.ZERO.subtract(camTarget), Vector3f.UNIT_Z);
         m_rotation.slerp(oldCamDirection,1-interp);
         cam.setAxes(m_rotation);
-        
+
         // update dancer locations.
         Fraction beats = Fraction.valueOf((timer.getTimeInSeconds()-initialTime)*2);
         for (AnimDancer ad : dancers)
@@ -113,9 +113,9 @@ public class SdrGame extends SdrBaseGame {
         cam.lookAt(new Vector3f(0,0,0), new Vector3f(0,0,1));
         onCamera(); // initialize camera tracking.
 
-	// pretty sky box
+        // pretty sky box
         skybox = new Skybox("skybox", 10, 10, 10);
- 
+
         Texture north = TextureManager.loadTexture(
             SdrGame.class.getClassLoader().getResource(
             "net/cscott/sdr/anim/north.jpg"),
@@ -146,7 +146,7 @@ public class SdrGame extends SdrBaseGame {
             "net/cscott/sdr/anim/bottom.jpg"),
             Texture.MM_LINEAR,
             Texture.FM_LINEAR);
- 
+
         skybox.setTexture(Skybox.NORTH, north); //up
         skybox.setTexture(Skybox.WEST, west); //east
         skybox.setTexture(Skybox.SOUTH, south);//down
@@ -154,10 +154,10 @@ public class SdrGame extends SdrBaseGame {
         skybox.setTexture(Skybox.UP, up);//north
         skybox.setTexture(Skybox.DOWN, down);
         skybox.preloadTextures();
-	Matrix3f skyRot = new Matrix3f();
+        Matrix3f skyRot = new Matrix3f();
         skyRot.fromAngleNormalAxis(FastMath.PI/2,new Vector3f(1,0,0));
         skybox.setLocalRotation(skyRot);
-	
+
         rootNode.attachChild(skybox);
 
         // create floor.
@@ -199,9 +199,9 @@ public class SdrGame extends SdrBaseGame {
         dancers.get(5).addPosition(Fraction.valueOf(i+8), new Position(Fraction.valueOf(-1), Fraction.valueOf(3), ExactRotation.ONE_HALF));
         }
         */
-        
+
         initialTime = timer.getTimeInSeconds();
-        
+
         // key bindings.
 
         // Assign F5 to the command "caller camera"

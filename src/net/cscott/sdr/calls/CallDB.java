@@ -64,7 +64,7 @@ public class CallDB {
             throw new IllegalArgumentException("Unknown call: "+name);
         return db.get(name);
     }
-    public final Collection<Call> allCalls = 
+    public final Collection<Call> allCalls =
         Collections.unmodifiableCollection(db.values());
 
     private CallDB() {
@@ -180,7 +180,7 @@ public class CallDB {
         String baseName = program.toTitleCase()+"Grammar";
         String parserName = baseName+"Parser";
         String lexerName = baseName+"Lexer";
-	Expr result=null;
+        Expr result=null;
 
         try {
             Lexer lexer = (Lexer) Class.forName(pkgName+lexerName)
@@ -198,6 +198,6 @@ public class CallDB {
         } catch (Exception e) {
             throw new BadCallException("Not on list: "+s);
         }
-	return new Apply(result);
+        return new Apply(result);
     }
 }

@@ -23,7 +23,7 @@ import net.cscott.sdr.util.Point;
  *  {@link TaggedFormation}s. */
 public abstract class Tagger {
     private Tagger() { /* no instances */ }
-    
+
     // XXX if we find 4-dancer formations, we should look inside those for
     //     2-person formations (ie, not allow 2-person matches which span
     //     multiple 4-person formations, like the very centers in

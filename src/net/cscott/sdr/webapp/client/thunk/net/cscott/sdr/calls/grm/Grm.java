@@ -37,7 +37,7 @@ public abstract class Grm {
         return sb.toString();
     }
     protected abstract void repr(StringBuilder sb);
-    
+
     /** Alternation: a|b. */
     public static class Alt extends Grm {
         public final List<Grm> alternates;
@@ -224,7 +224,7 @@ public abstract class Grm {
     /*
     public static Grm parse(String rule) {
         try {
-	    return CallFileBuilder.parseGrm(rule);
+            return CallFileBuilder.parseGrm(rule);
         } catch (Exception e) {
             throw new IllegalArgumentException("bad grammar rule: "+rule);
         }

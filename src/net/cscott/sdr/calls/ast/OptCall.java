@@ -26,7 +26,7 @@ public class OptCall extends AstNode {
     RESULT accept(ValueVisitor<RESULT,CLOSURE> v, CLOSURE cl) {
         return v.visit(this, cl);
     }
-    
+
     /** Factory: creates new OptCall only if it would differ from this. */
     public OptCall build(Expr matcher, Comp child) {
         if (this.matcher.equals(matcher) && this.child==child)

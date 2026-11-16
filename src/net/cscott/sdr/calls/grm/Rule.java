@@ -14,7 +14,7 @@ public class Rule {
     public final Grm rhs;
     public final Fraction prec; // precedence level
     public final Set<Option> options;
-    
+
     public Rule(String lhs, Grm rhs, Fraction prec,
                 Collection<Option> options) {
         this.lhs = lhs;
@@ -27,7 +27,7 @@ public class Rule {
     public Rule(String lhs, Grm rhs, Fraction prec, Option... options) {
         this(lhs, rhs, prec, Arrays.asList(options));
     }
-    
+
     public String toString() {
         return lhs+" -> "+rhs+(prec==null?"":" // prec "+prec.toProperString());
     }
@@ -45,12 +45,12 @@ public class Rule {
         SUPERCALL,
         /** Call is a metaconcept (rhs suffix should be <concept> <anything>) */
         METACONCEPT;
-	/**
-	 * Normalize an {@link Rule.Option} name: convert to uppercase, and
-	 * convert dashes to underscores.
-	 */
-	public static String canon(String s) {
-	    return s.toUpperCase().replace('-','_');
-	}
+        /**
+         * Normalize an {@link Rule.Option} name: convert to uppercase, and
+         * convert dashes to underscores.
+         */
+        public static String canon(String s) {
+            return s.toUpperCase().replace('-','_');
+        }
     }
 }

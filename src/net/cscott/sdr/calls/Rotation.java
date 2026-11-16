@@ -24,11 +24,11 @@ public class Rotation {
     /** The 'modulus' of the rotation: indicates the amount of uncertainty
      * in the direction.  The modulus cannot exceed 1. */
     public final Fraction modulus;
-    
+
     /** Private constructor from a <code>Fraction</code> object. */
     protected Rotation(Fraction amount, Fraction modulo) {
-	this.amount = amount;  this.modulus = modulo;
-	assert this.modulus.compareTo(Fraction.ONE)==0 ?
+        this.amount = amount;  this.modulus = modulo;
+        assert this.modulus.compareTo(Fraction.ONE)==0 ?
             this instanceof ExactRotation : true;
         assert this.modulus.compareTo(Fraction.ONE) <= 0;
         assert this.modulus.compareTo(Fraction.ZERO) >= 0;
@@ -92,7 +92,7 @@ public class Rotation {
     }
     /** Add the given amount to this rotation direction. */
     public Rotation add(Fraction f) {
-	return create(this.amount.add(f), this.modulus);
+        return create(this.amount.add(f), this.modulus);
     }
     /** Subtract the given amount from this rotation direction. */
     public Rotation subtract(Fraction f) {
@@ -113,7 +113,7 @@ public class Rotation {
         // make rotation positive.
         Fraction abs = this.amount;
         if (abs.compareTo(Fraction.ZERO) < 0)
-	    abs = abs.subtract(Fraction.valueOf(abs.floor()));
+            abs = abs.subtract(Fraction.valueOf(abs.floor()));
         assert abs.compareTo(Fraction.ZERO) >= 0;
         // quick out
         Fraction f = abs;
@@ -133,7 +133,7 @@ public class Rotation {
     @Override
     public boolean equals(Object o) {
         if (this==o) return true; // common case.
-	if (!(o instanceof Rotation r)) return false;
+        if (!(o instanceof Rotation r)) return false;
         if (!this.modulus.equals(r.modulus)) return false;
         return this.normalize().amount.equals(r.normalize().amount);
     }
@@ -141,7 +141,7 @@ public class Rotation {
     @Override
     public int hashCode() {
         Rotation r = this.normalize();
-	return 51 + r.amount.hashCode() + 7*r.modulus.hashCode();
+        return 51 + r.amount.hashCode() + 7*r.modulus.hashCode();
     }
     /** Returns true iff all the rotations possible with the given {@code r}
      * are included within the set of rotations possible with {@code this}.
@@ -396,13 +396,13 @@ public class Rotation {
             else if (this.amount.compareTo(Fraction.ONE_QUARTER)==0) return "-";
         } else if (this.modulus.compareTo(Fraction.ONE)==0)
             assert false: "we should have invoked an override in ExactRotation";
-	return null;
+        return null;
     }
 
     /** Returns a human-readable description of the rotation, similar to the
      *  input to <code>ExactRotation.fromAbsoluteString(String)</code>. */
     public String toAbsoluteString() {
-	String s = normalize()._toDiagramString();
+        String s = normalize()._toDiagramString();
         return s!=null ? s : toString();
     }
     /** Converts a string (one of n/s/e/w, ne/nw/se/sw) to the
@@ -437,12 +437,12 @@ public class Rotation {
      *  .
      */
     public char toDiagramChar() {
-	String s = normalize()._toDiagramString();
-	if (s!=null) {
-	    assert s.length()==1;
-	    return s.charAt(0);
-	}
-	return '.'; // unrepresentable.
+        String s = normalize()._toDiagramString();
+        if (s!=null) {
+            assert s.length()==1;
+            return s.charAt(0);
+        }
+        return '.'; // unrepresentable.
     }
     /** Return an executable representation of this {@link Rotation}. */
     public String repr() {

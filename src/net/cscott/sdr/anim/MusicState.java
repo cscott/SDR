@@ -57,7 +57,7 @@ public class MusicState extends BaseState {
     private void initHUD() {
         // background shading at bottom
         mkShade("Call Shade", x(320), y(32), x(640), y(64));
-        
+
         // scrolling notes.
         final Quad notes = new Quad("Scrolling notes",x(640),128);
         notes.setLocalTranslation(new Vector3f(x(320),y(64),0));
@@ -69,23 +69,23 @@ public class MusicState extends BaseState {
         texCoords.put(display.getWidth()/128).put(0); // bottom-right
         texCoords.put(display.getWidth()/128).put(1); // top-right
         notes.setTextureBuffer(0, texCoords);
-        
+
         // the textured quad for the microphone level monitor
         levelQuad = new TexturedQuad("microphone levels",128);
         levelQuad.setLocalTranslation(new Vector3f(64, y(64), 0));
         levelImage = levelQuad.getTextureImage();
-        
+
         // the "now" bar
         final Quad now = new Quad("now bar", 128, 128);
         now.setLocalTranslation(new Vector3f(64,y(64),0));
         now.setRenderState(mkAlpha());
-        
+
         // highlight the active note
         nowNote = new Quad("now note", 128, 128);
         nowNote.setLocalTranslation(new Vector3f(64,y(64),0));
         nowNote.setRenderState(mkAlpha());
         nowNote.setCullMode(Spatial.CULL_ALWAYS);
-        
+
         notesTex = TextureManager.loadTexture(
                 HUDState.class.getClassLoader().getResource(
                 "net/cscott/sdr/anim/measure.png"),
@@ -98,7 +98,7 @@ public class MusicState extends BaseState {
         notes.setRenderState(ts);
         rootNode.attachChild(notes);
         notes.updateRenderState();
-        
+
         nowNoteTex = TextureManager.loadTexture(
                 HUDState.class.getClassLoader().getResource(
                 "net/cscott/sdr/anim/measure-bang.png"),
@@ -111,9 +111,9 @@ public class MusicState extends BaseState {
         nowNote.setRenderState(ts);
         rootNode.attachChild(nowNote);
         nowNote.updateRenderState();
-        
+
         rootNode.attachChild(levelQuad);
-        
+
         Texture nowTex = TextureManager.loadTexture(
                 HUDState.class.getClassLoader().getResource(
                 "net/cscott/sdr/anim/measure-now.png"),
@@ -148,7 +148,7 @@ public class MusicState extends BaseState {
         float bpf = nowBeat-lastBeat;
         if (drawLevels(bpf/*beats per frame*/))
             lastBeat = nowBeat;
-        
+
         rootNode.updateGeometricState(tpf, true);
     }
     private final Vector3f noteTrans = new Vector3f();
@@ -210,7 +210,7 @@ public class MusicState extends BaseState {
     private Color levelColor(float val) {
         if (val < 0) val = 0;
         if (val > 1) val = 1;
-        float[] start = c1, end = c2; 
+        float[] start = c1, end = c2;
         if (val>.75f) { start=c2; end=c3; val-=.75f; val *= 4; }
         else val*=4/3.;
         return new Color(

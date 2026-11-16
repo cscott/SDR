@@ -27,7 +27,7 @@ import net.cscott.sdr.calls.ast.Part.Divisibility;
 import net.cscott.sdr.calls.ast.Prim.Direction;
 import net.cscott.sdr.calls.grm.Rule;
 import net.cscott.sdr.util.Fraction;
-/** 
+/**
  * The {@link BuilderHelper} class helps with the generation of parameterized
  * calls.  It supports an abstraction which lets us treat AST trees as
  * "AST tree generation functions", while optimizing the case where the
@@ -60,7 +60,7 @@ abstract class BuilderHelper {
      */
     static abstract class B<T> {
         public abstract T build(List<Expr> args);
-        /** 
+        /**
          * Returns true if the build operation will succeed given a zero-length
          * argument list.
          */
@@ -103,7 +103,7 @@ abstract class BuilderHelper {
         }, isConstant(args));
     }
     static B<If> mkIf(final If.When when,
-		      final B<Expr> cond, final Fraction priority,
+                      final B<Expr> cond, final Fraction priority,
                       final String msg, final B<? extends Comp> child) {
         return optimize(new B<>() {
             public If build(List<Expr> fargs) {
@@ -162,8 +162,8 @@ abstract class BuilderHelper {
                                    dirY.primDir(), dirY.setSign(y),
                                    dirRot.primDir(), dirRot.setSign(rot),
                                    Fraction.ONE,
-				   flags.toArray(new Prim.Flag[flags.size()])
-				   ));
+                                   flags.toArray(new Prim.Flag[flags.size()])
+                                   ));
     }
     static B<Seq> mkSeq(final List<B<? extends SeqCall>> children) {
         return optimize(new B<>() {

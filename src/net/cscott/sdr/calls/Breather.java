@@ -592,7 +592,7 @@ public class Breather {
         pieces = centerOutputPieces(pieces);
         // Trim boundaries to resolve overlaps
         List<Box> inputBounds = trimOverlap(pieces);
-	// Find and sort boundaries of component formations.
+        // Find and sort boundaries of component formations.
         Axis x = new Axis(), y = new Axis();
         for (int i=0; i<pieces.size(); i++) {
             FormationPiece fp = pieces.get(i);

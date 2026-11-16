@@ -75,7 +75,7 @@ public class TextureText extends Node {
         this.textureSize = textureSize;
         this.quad.setDefaultColor(this.color);
         attachChild(this.quad);
-        
+
         this.quad.texture.setFilter(Texture.FM_LINEAR);
         this.quad.texture.setMipmapState(Texture.MM_LINEAR/*LINEAR_LINEAR*/);
         this.quad.texture.setWrap(Texture.WM_WRAP_S_WRAP_T);
@@ -135,13 +135,13 @@ public class TextureText extends Node {
 
         Font f= this.font.deriveFont(maxHeight);
         g2.setFont(f);
-        
+
         // okay, let's do our stuff.
         TextLayout layout = new TextLayout(this.text, f, g2.getFontRenderContext());
         Rectangle2D bounds = layout.getBounds();
         double bHeight = layout.getAscent() + layout.getDescent();
         double bWidth = bounds.getWidth()*1.04;// 2% padding
-        
+
         int nStrips = (int) Math.ceil(Math.sqrt(bWidth / bHeight));
         int stripHeight = (int) Math.floor(textureSize/(double)nStrips);
         int stripWidth = nStrips*textureSize;
@@ -154,7 +154,7 @@ public class TextureText extends Node {
             this.height = (float) (bHeight * this.width / bWidth);
             this.baseline =(float)(layout.getDescent() * this.width / bWidth);
         }
-        
+
         float ox = (float)-bounds.getX() + 1/*padding*/, oy = layout.getAscent();
         double sx = stripWidth / bWidth;
         double sy = stripHeight / bHeight;
@@ -171,7 +171,7 @@ public class TextureText extends Node {
             g2.setTransform(oat);
         }
         g2.dispose();
-        
+
         // set texture coordinates. coordinates ccw from top-left
         final FloatBuffer texCoords = BufferUtils.createVector2Buffer(4);
         texCoords.put(0).put(0); // top-left
@@ -193,7 +193,7 @@ public class TextureText extends Node {
         // since we updated the texture, update the render state
         quad.updateRenderState();
     }
-    
+
     /** Private helper: just reset the local translation to reflect the
      * alignment settings. */
     private void recenter() {
@@ -209,10 +209,10 @@ public class TextureText extends Node {
         case BASELINE -> this.baseline-this.height/2f;
         case BOTTOM -> -this.height/2f;
         };
-        // 
+        //
         this.quad.setLocalTranslation(new Vector3f(-ox,-oy,0f));
     }
-    
+
     /**
      * Simple test harness to exercise the features of this class.
      * Note that the texture size used below (64x64) is intentionally a little
@@ -221,7 +221,7 @@ public class TextureText extends Node {
      * you increase the texture size to 128x128 in the TextureText constructor.
      */
     public static void main(String[] args) throws Exception {
-        URL url = TextureText.class.getClassLoader().getResource      
+        URL url = TextureText.class.getClassLoader().getResource
         ("net/cscott/sdr/fonts/bluebold.ttf");
         final Font font=Font.createFont(Font.TRUETYPE_FONT, url.openStream());
         SimpleGame game = new SimpleGame() {

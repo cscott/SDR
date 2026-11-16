@@ -55,7 +55,7 @@ public abstract class SdrBaseGame extends FixedFramerateGame {
     protected WireframeState wireState;
     /** A lightstate to turn on and off for the rootNode. */
     protected LightState lightState;
-      
+
     /** Updates the timer, input, and update queue.  Checks 'quit' key.
      * @param interpolation unused
      */
@@ -147,7 +147,7 @@ public abstract class SdrBaseGame extends FixedFramerateGame {
                 ( Level.INFO, "Running on: "+display.getAdapter()+"\n"+
                   "Driver version: "+display.getDriverVersion());
             /** Create a window with the startup box's information. */
-	    display.setTitle("SDR");
+            display.setTitle("SDR");
             display.createWindow(properties.getWidth(), properties.getHeight(),
                                  properties.getDepth(), properties.getFreq(),
                                  properties.getFullscreen() );
@@ -173,7 +173,7 @@ public abstract class SdrBaseGame extends FixedFramerateGame {
         Vector3f left = Vector3f.UNIT_X.negate();
         Vector3f up = new Vector3f(Vector3f.UNIT_Y);
         Vector3f dir = Vector3f.UNIT_Z.negate();
-        
+
         /** Move our camera to a correct place and orientation. */
         cam.setFrame( loc, left, up, dir );
         /** Signal that we've changed our camera's location/frustum. */

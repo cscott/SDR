@@ -78,20 +78,20 @@ public class VenueState extends CameraGameState {
         display = DisplaySystem.getDisplaySystem();
         /* Get a high resolution timer for FPS updates. */
         timer = Timer.getTimer();
-        
+
         /** Set up a basic, default light. */
         PointLight light = new PointLight();
         light.setDiffuse( new ColorRGBA( 0.75f, 0.75f, 0.75f, 0.75f ) );
         light.setAmbient( new ColorRGBA( 0.5f, 0.5f, 0.5f, 1.0f ) );
         light.setLocation( new Vector3f( 100, 100, 100 ) );
         light.setEnabled( true );
-        
+
         /** Attach the light to a lightState and the lightState to rootNode. */
         LightState lightState = display.getRenderer().createLightState();
         lightState.setEnabled( true );
         lightState.attach( light );
         rootNode.setRenderState( lightState );
-        
+
         // setup camera
         GameTaskQueueManager.getManager().update(() -> {
             cam.setFrustumPerspective( 45.0f, (float) display.getWidth()
@@ -102,10 +102,10 @@ public class VenueState extends CameraGameState {
             onCamera(); // initialize camera tracking.
             return null;
         });
-        
+
         // pretty sky box
         skybox = new Skybox("skybox", 10, 10, 10);
-        
+
         Texture north = TextureManager.loadTexture(
                 Game.class.getClassLoader().getResource(
                 "net/cscott/sdr/anim/north.jpg"),
@@ -136,7 +136,7 @@ public class VenueState extends CameraGameState {
                 "net/cscott/sdr/anim/bottom.jpg"),
                 Texture.MM_LINEAR,
                 Texture.FM_LINEAR);
-        
+
         skybox.setTexture(Skybox.NORTH, north); //up
         skybox.setTexture(Skybox.WEST, west); //east
         skybox.setTexture(Skybox.SOUTH, south);//down
@@ -144,22 +144,22 @@ public class VenueState extends CameraGameState {
         skybox.setTexture(Skybox.UP, up);//north
         skybox.setTexture(Skybox.DOWN, down);
         GameTaskQueueManager.getManager().update(() -> {
-		skybox.preloadTextures();
-		return null;
-	});
+                skybox.preloadTextures();
+                return null;
+        });
         Matrix3f skyRot = new Matrix3f();
         skyRot.fromAngleNormalAxis(FastMath.PI/2,new Vector3f(1,0,0));
         skybox.setLocalRotation(skyRot);
-        
+
         rootNode.attachChild(skybox);
-        
+
         // create floor.
         Quad q = new Quad("floor", 10, 10);
         q.setLocalTranslation(q.getCenter().negate());
         q.setModelBound(new BoundingBox());
         q.updateModelBound();
         rootNode.attachChild(q);
-        
+
         TextureState ts = display.getRenderer().createTextureState();
         ts.setEnabled(true);
         ts.setTexture
@@ -172,7 +172,7 @@ public class VenueState extends CameraGameState {
         MaterialState ms = display.getRenderer().createMaterialState();
         ms.setAmbient(new ColorRGBA(1,1,1,1));
         q.setRenderState(ms);
-        
+
         // create dancers
         Formation f = Formation.SQUARED_SET;
         //for (Dancer d : f.dancers()) {
@@ -186,7 +186,7 @@ public class VenueState extends CameraGameState {
     }
     public void initInput() {
         // key bindings.
-        
+
         // Assign F5 to the command "caller camera"
         KeyBindingManager.getKeyBindingManager().set
         ("camCaller", KeyInput.KEY_F5);
@@ -213,7 +213,7 @@ public class VenueState extends CameraGameState {
             camTarget = camCeiling;
             onCamera();
         }
-    
+
         // move cam towards target /////////////
 
         // allow more time for the move if the target is far away.
@@ -223,20 +223,20 @@ public class VenueState extends CameraGameState {
         float interp = Math.min((timer.getTimeInSeconds()-oldCamTime)/slew, 1);
         // now apply acceleration factor.
         interp = (interp<.5f)?(2*interp*interp):(interp*(4-2*interp)-1);
-        
+
         m_location.set(oldCamLocation);
         m_location.interpolate(camTarget,interp);
         cam.setLocation(m_location);
         //System.err.println("CAMERA: "+m_location);
         // keep skybox with cam.
         skybox.setLocalTranslation(m_location);
-            
+
         // target direction is from current location towards 0,0,0
         // with upvector 0,0,1 (maybe should slew from current location?)
         m_rotation.lookAt(Vector3f.ZERO.subtract(camTarget), Vector3f.UNIT_Z);
         m_rotation.slerp(oldCamDirection,1-interp);
         cam.setAxes(m_rotation);
-        
+
         // update dancer locations.
         Fraction beats = beatTimer.getCurrentBeat();
         danceFloor.notifyBeat(beats); // wake up the choreography thread

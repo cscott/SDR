@@ -7,7 +7,7 @@ import net.cscott.sdr.calls.Call;
 import net.cscott.sdr.calls.Program;
 import net.cscott.sdr.calls.ast.Expr;
 
-/** 
+/**
  * The <code>MainstreamList</code> class contains complex call
  * and concept definitions which are on the 'mainstream' program.
  * Note that "simple" calls and concepts are defined in

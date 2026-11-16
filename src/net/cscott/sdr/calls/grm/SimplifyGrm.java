@@ -16,7 +16,7 @@ public class SimplifyGrm extends GrmVisitor<Grm> {
     public static Grm simplify(Grm g) {
         return g.accept(new SimplifyGrm());
     }
-    
+
     @Override
     public Grm visit(Alt alt) {
         assert !alt.alternates.isEmpty();

@@ -47,7 +47,7 @@ import net.cscott.sdr.calls.transform.Fractional;
 import net.cscott.sdr.util.Fraction;
 import net.cscott.sdr.util.Point;
 
-/** 
+/**
  * The <code>BasicList</code> class contains complex call
  * and concept definitions which are on the 'basic' program.
  * Note that "simple" calls and concepts are defined in
@@ -77,7 +77,7 @@ public abstract class BasicList {
             return Collections.emptyList();
         }
     }
-    
+
     /** Simple combining concept. */
     public static final Call AND = new BasicCall("and") {
         @Override
@@ -92,7 +92,7 @@ public abstract class BasicList {
         public Rule getRule() {
             // this introduces ambiguities into the grammar; ban 'and'
             // as a simple connector.
-	    if (true) return null;
+            if (true) return null;
             Grm g = Grm.parse("<0=anything> and <1=anything>");
             return new Rule("anything", g, Fraction.valueOf(-30));
         }
@@ -164,11 +164,11 @@ public abstract class BasicList {
         @Override
         public Evaluator evaluate(DanceState ds) {
             boolean mirrorShoulderPass = (which == LRMType.MIRROR);
-	    // XXX NEED A LEFT MEANS MIRROR FLAG, which is does, generally;
-	    //     otherwise 'left pass thru' passes right shoulders (!)
-	    mirrorShoulderPass = true;
+            // XXX NEED A LEFT MEANS MIRROR FLAG, which is does, generally;
+            //     otherwise 'left pass thru' passes right shoulders (!)
+            mirrorShoulderPass = true;
             // Mirror the current formation.
-	    // (any existing collisions should resolve 'mirror')
+            // (any existing collisions should resolve 'mirror')
             DanceState nds =
                 ds.cloneAndClearWithTransform((f, undo) -> f.mirror(true));
             // do the call in the mirrored formation
@@ -318,7 +318,7 @@ public abstract class BasicList {
             // note this does not get wrapped in a PART:
             // we can't further fractionalize (say)
             // swing thru 1 1/2.
-	    n=n.subtract(Fraction.valueOf(whole));
+            n=n.subtract(Fraction.valueOf(whole));
             if (!Fraction.ZERO.equals(n)) {
                 l.add(fv.visit(a, n));
                 if (whole!=0)

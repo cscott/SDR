@@ -26,7 +26,7 @@ import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.calls.ast.Seq;
 import net.cscott.sdr.util.Fraction;
 
-/** 
+/**
  * {@link ChoreoEngine} specifies the interface through which the choreography
  * engine communicates with the rest of the SDR application.
  * @author C. Scott Ananian
@@ -111,7 +111,7 @@ public class ChoreoEngine {
         }).start();
         return done;
     }
-    
+
     /**
      * Given a {@link TimedFormation} representing the "current" dancer
      * formation, perform the given call.  The result will be a list of

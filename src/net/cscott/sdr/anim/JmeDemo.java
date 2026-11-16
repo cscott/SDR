@@ -35,7 +35,7 @@ public class JmeDemo extends SdrBaseGame {
     LoggingSystem.getLogger().setLevel(java.util.logging.Level.OFF);
     JmeDemo app = new JmeDemo();
     URL url = JmeDemo.class.getClassLoader().getResource
-	("net/cscott/sdr/anim/splash.png");
+        ("net/cscott/sdr/anim/splash.png");
     app.setDialogBehaviour(FIRSTRUN_OR_NOCONFIGFILE_SHOW_PROPS_DIALOG, url);
     app.start();
   }
@@ -43,12 +43,12 @@ public class JmeDemo extends SdrBaseGame {
   protected void sdrUpdate() {
     // check for camera movement commands.
     if (KeyBindingManager.getKeyBindingManager().isValidCommand
-	("camCaller",true))
+        ("camCaller",true))
       camTarget = camCaller;
     if (KeyBindingManager.getKeyBindingManager().isValidCommand
-	("camCeiling",true))
+        ("camCeiling",true))
       camTarget = camCeiling;
-    
+
     // move cam towards target /////////////
 
     // move towards desired cam location
@@ -95,11 +95,11 @@ public class JmeDemo extends SdrBaseGame {
     TextureState ts = display.getRenderer().createTextureState();
     ts.setEnabled(true);
     ts.setTexture
-	(TextureManager.loadTexture
-	 (JmeDemo.class.getClassLoader().getResource
-	  ("net/cscott/sdr/anim/floor.png"),
-	  Texture.MM_LINEAR_LINEAR,
-	  Texture.FM_LINEAR));
+        (TextureManager.loadTexture
+         (JmeDemo.class.getClassLoader().getResource
+          ("net/cscott/sdr/anim/floor.png"),
+          Texture.MM_LINEAR_LINEAR,
+          Texture.FM_LINEAR));
     q.setRenderState(ts);
     MaterialState ms = display.getRenderer().createMaterialState();
     ms.setAmbient(new ColorRGBA(1,1,1,1));
@@ -108,14 +108,14 @@ public class JmeDemo extends SdrBaseGame {
     // create materials for the couples
     MaterialState[] mats = new MaterialState[4];
     ColorRGBA[] colors = new ColorRGBA[] {
-	new ColorRGBA(1,10/255f,18/255f,1),
-	new ColorRGBA(0,135/255f,250/255f,1),
-	new ColorRGBA(240/255f,1,69/255f,1),
-	new ColorRGBA(151/255f,1,84/255f,1),
+        new ColorRGBA(1,10/255f,18/255f,1),
+        new ColorRGBA(0,135/255f,250/255f,1),
+        new ColorRGBA(240/255f,1,69/255f,1),
+        new ColorRGBA(151/255f,1,84/255f,1),
     };
     for (int i=0; i<mats.length; i++) {
-	mats[i] = display.getRenderer().createMaterialState();
-	mats[i].setAmbient(colors[i]);
+        mats[i] = display.getRenderer().createMaterialState();
+        mats[i].setAmbient(colors[i]);
     }
     // create nodes for the couples.
     int[] chx = new int[] { -1, 1, 3, 3, 1, -1, -3, -3 };
@@ -128,44 +128,44 @@ public class JmeDemo extends SdrBaseGame {
       checker[i].setTextureCombineMode(TextureState.COMBINE_FIRST);
       rootNode.attachChild(checker[i]);
     }
-      
+
     // now create boys.
     for (int i=0; i<checker.length/2; i++) {
-	Box b = new Box("boy"+i,
-			new Vector3f(-0.7f, -0.7f, 0f),
-			new Vector3f(0.7f, 0.7f, 0.26f));
-	b.setLocalTranslation(new Vector3f(0,0,.01f));
-	b.setModelBound(new BoundingBox());
-	b.updateModelBound();
-	b.setRenderState(mats[i]);
-	checker[i*2].attachChild(b);
+        Box b = new Box("boy"+i,
+                        new Vector3f(-0.7f, -0.7f, 0f),
+                        new Vector3f(0.7f, 0.7f, 0.26f));
+        b.setLocalTranslation(new Vector3f(0,0,.01f));
+        b.setModelBound(new BoundingBox());
+        b.updateModelBound();
+        b.setRenderState(mats[i]);
+        checker[i*2].attachChild(b);
     }
     // and girls
     for (int i=0; i<checker.length/2; i++) {
-	Cylinder c = new Cylinder("girl"+i, 16, 16, 0.7f, 0.26f, true);
-	c.setLocalTranslation(new Vector3f(0,0,0.14f));
-	c.setModelBound(new BoundingBox());
-	c.updateModelBound();
-	c.setRenderState(mats[i]);
-	checker[i*2+1].attachChild(c);
+        Cylinder c = new Cylinder("girl"+i, 16, 16, 0.7f, 0.26f, true);
+        c.setLocalTranslation(new Vector3f(0,0,0.14f));
+        c.setModelBound(new BoundingBox());
+        c.updateModelBound();
+        c.setRenderState(mats[i]);
+        checker[i*2+1].attachChild(c);
     }
     // and label them.
     TextureState arrowTS = display.getRenderer().createTextureState();
     arrowTS.setEnabled(true);
     arrowTS.setTexture(TextureManager.loadTexture
-		       (JmeDemo.class.getClassLoader().getResource
-			("net/cscott/sdr/anim/arrow.png"),
-			Texture.MM_LINEAR_LINEAR,
-			Texture.FM_LINEAR));
+                       (JmeDemo.class.getClassLoader().getResource
+                        ("net/cscott/sdr/anim/arrow.png"),
+                        Texture.MM_LINEAR_LINEAR,
+                        Texture.FM_LINEAR));
     TextureState[] numTS = new TextureState[4];
     for (int i=0; i<numTS.length; i++) {
       numTS[i] = display.getRenderer().createTextureState();
       numTS[i].setEnabled(true);
       numTS[i].setTexture(TextureManager.loadTexture
-			  (JmeDemo.class.getClassLoader().getResource
-			   ("net/cscott/sdr/anim/"+(i+1)+".png"),
-			   Texture.MM_LINEAR_LINEAR,
-			   Texture.FM_LINEAR));
+                          (JmeDemo.class.getClassLoader().getResource
+                           ("net/cscott/sdr/anim/"+(i+1)+".png"),
+                           Texture.MM_LINEAR_LINEAR,
+                           Texture.FM_LINEAR));
     }
     AlphaState as = display.getRenderer().createAlphaState();
     as.setBlendEnabled(true);
@@ -173,7 +173,7 @@ public class JmeDemo extends SdrBaseGame {
     as.setDstFunction(AlphaState.SB_ONE_MINUS_SRC_ALPHA);
     as.setTestEnabled(true);
     as.setTestFunction(AlphaState.TF_GREATER);
-    
+
     for (int i=0; i<8; i++) {
       boolean isBoy = (0==(i%2));
       // arrow

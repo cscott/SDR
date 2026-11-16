@@ -132,7 +132,7 @@ public class Game extends FixedFramerateGame {
         }
     }
     public final String getName() { return "Square Dance Revolution"; }
- 
+
 
     @Override
     protected void initGame() {
@@ -148,7 +148,7 @@ public class Game extends FixedFramerateGame {
         ("net/cscott/sdr/anim/loading.png");
         final TransitionGameState loading = new TransitionGameState(10, url);
         loading.setActive(true);
-	loading.setProgress(0,"Loading..."); // center the progress bar.
+        loading.setProgress(0,"Loading..."); // center the progress bar.
         GameStateManager.getInstance().attachChild(loading);
         MouseInput.get().setCursorVisible(true); // show the mouse during loading
 
@@ -169,7 +169,7 @@ public class Game extends FixedFramerateGame {
                     display.setIcon(new Image[]{ icon128, icon32, icon16});
                     return null;
                 });
- 
+
                 inc("Loading formations...");
                 // load formations
                 try { Class.forName(FormationList.class.getName());
@@ -202,14 +202,14 @@ public class Game extends FixedFramerateGame {
                         break;
                     } catch (InterruptedException e) { /* try again */ }
                 settings.finishInit(control);
-                
+
                 inc("Loading scrolling notes...");
                 musicState = new MusicState(beatTimer, control.levelMonitor);
-                
+
                 inc("Creating HUD...");
                 hudState = new HUDState(hud);
                 attach(hudState,false);
-                
+
                 inc("Loading menus...");
                 menuState = new MenuState(Game.this);
                 queueMan.update(() -> {
@@ -277,7 +277,7 @@ public class Game extends FixedFramerateGame {
         // global printscreen
         if (KeyBindingManager.getKeyBindingManager()
                 .isValidCommand( "screen_shot", false ) ) {
-	    // XXX: we don't get all the game states in the screen shot =(
+            // XXX: we don't get all the game states in the screen shot =(
             display.getRenderer().takeScreenShot("SDRScreenShot");
         }
         // global quit.
@@ -289,7 +289,7 @@ public class Game extends FixedFramerateGame {
                 mode.switchToMenu();
         }
     }
-    
+
     public BeatTimer getBeatTimer() {
         if (beatTimer==null)
             synchronized(this) {
@@ -303,12 +303,12 @@ public class Game extends FixedFramerateGame {
         assert beatTimer != null;
         return beatTimer;
     }
-    
-    
+
+
     @Override
     protected void cleanup() {
         LoggingSystem.getLogger().log(Level.INFO, "Cleaning up resources.");
-        
+
         // Performs cleanup on all loaded game states.
         GameStateManager.getInstance().cleanup();
 

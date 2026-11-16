@@ -6,7 +6,7 @@
 // http://www.cs.washington.edu/homes/gjb
 // (C) 1998, 1999 Greg J. Badros and Alan Borning
 // See ../LICENSE for legal details regarding this software
-// 
+//
 // ClTests.java
 
 package EDU.Washington.grad.gjb.cassowary;

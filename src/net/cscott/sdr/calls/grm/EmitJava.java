@@ -128,9 +128,9 @@ public class EmitJava extends AbstractEmit {
     };
     public String emit() {
         // emit all the grammars
-	Collection<Program> pp = grmTable.keySet();
-	if (DevSettings.ONLY_C4_GRAMMAR)
-	    pp = Arrays.asList(Program.values());
+        Collection<Program> pp = grmTable.keySet();
+        if (DevSettings.ONLY_C4_GRAMMAR)
+            pp = Arrays.asList(Program.values());
 
         for (Program p: pp) {
             sb.append("    /** Map from nonterminal names to grammar ");
@@ -172,15 +172,15 @@ public class EmitJava extends AbstractEmit {
             sb.append(");");
             sb.append(NL);
         }
-	if (DevSettings.ONLY_C4_GRAMMAR) {
-	    for (Program p : Program.values()) {
-		if (p==Program.C4) continue;
-		sb.append(INDENT);
-		sb.append(p.name());
-		sb.append(" = _C4;");
-		sb.append(NL);
-	    }
-	}
+        if (DevSettings.ONLY_C4_GRAMMAR) {
+            for (Program p : Program.values()) {
+                if (p==Program.C4) continue;
+                sb.append(INDENT);
+                sb.append(p.name());
+                sb.append(" = _C4;");
+                sb.append(NL);
+            }
+        }
         sb.append("    }"+NL);
 
         // create the _build function, broken up into subfunctions to avoid

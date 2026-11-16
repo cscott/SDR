@@ -42,13 +42,13 @@ public class AddDoctestRunner {
         w.close();
     }
     private static String readFully(Reader r) throws IOException {
-	StringBuilder sb = new StringBuilder();
-	char buf[] = new char[4096];
-	int n;
-	while (true) {
-	    n = r.read(buf);
-	    if (n < 0) return sb.toString(); // done
-	    sb.append(buf, 0, n);
-	}
+        StringBuilder sb = new StringBuilder();
+        char buf[] = new char[4096];
+        int n;
+        while (true) {
+            n = r.read(buf);
+            if (n < 0) return sb.toString(); // done
+            sb.append(buf, 0, n);
+        }
     }
 }

@@ -28,15 +28,15 @@ public class QTest {
                 -0.26489657f,0.7831659f,0.56719583f,
                 -0.059759382f,0.56984055f,-0.8168988f);
     }
-    
+
     static void test(float m00, float m01, float m02,
                      float m10, float m11, float m12,
                      float m20, float m21, float m22) {
         Quaternion q = new Quaternion();
         q.fromRotationMatrix(m00, m01, m02, m10, m11, m12, m20, m21, m22);
-        
+
         q.normalize();
-        
+
         Matrix3f m = q.toRotationMatrix();
         // compare
         float diff =

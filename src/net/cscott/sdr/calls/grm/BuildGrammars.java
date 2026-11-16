@@ -76,9 +76,9 @@ public class BuildGrammars {
         for (RuleAndAction ra : rules) {
             int prec = precLevel.get(ra.rule.prec);
             if (ra.rule.prec.compareTo(Fraction.ZERO)==0 &&
-		!hasNontermRefs(ra.rule.rhs))
-		prec = highestPrec;
-            ra.rule = rewriteForPrec(ra.rule, prec); 
+                !hasNontermRefs(ra.rule.rhs))
+                prec = highestPrec;
+            ra.rule = rewriteForPrec(ra.rule, prec);
         }
         // remove left recursion, step 1:
         // pull out left recursive rules; rewrite them as 'suffix' rules
@@ -160,7 +160,7 @@ public class BuildGrammars {
         // emit trimmed pronunciation dictionary
         EmitDictionary.INSTANCE.collect(program, rules);
     }
-    
+
     private static List<RuleAndAction> mkAction(Call c)
         throws EvaluationException {
         List<RuleAndAction> l = new ArrayList<>(2);
@@ -338,7 +338,7 @@ public class BuildGrammars {
               * should both be false, because it *may not* as well. */
             private boolean isLeftmost=true;
             private boolean isRightmost=true;
-            
+
             @Override
             public Grm visit(Alt alt) {
                 List<Grm> l = new ArrayList<>(alt.alternates.size());
@@ -394,7 +394,7 @@ public class BuildGrammars {
             public Grm visit(Terminal term) {
                 return term;
             }
-            
+
         });
     }
     private static Grm substNonterm(Grm g,
@@ -426,36 +426,36 @@ public class BuildGrammars {
         });
     }
     private static String readFully(Reader r) throws IOException {
-	StringBuilder sb = new StringBuilder();
-	char buf[] = new char[4096];
-	int n;
-	while (true) {
-	    n = r.read(buf);
-	    if (n < 0) return sb.toString(); // done
-	    sb.append(buf, 0, n);
-	}
+        StringBuilder sb = new StringBuilder();
+        char buf[] = new char[4096];
+        int n;
+        while (true) {
+            n = r.read(buf);
+            if (n < 0) return sb.toString(); // done
+            sb.append(buf, 0, n);
+        }
     }
 
     public static void writeFile(String filename, String contents)
     throws IOException {
-	File f = new File(filename);
-	// only rewrite file if the contents would be different.
-	try {
-	    if (f.exists() && f.length() == contents.length()) {
-		// compare existing contents
-		Reader r=new InputStreamReader(new FileInputStream(f), "UTF-8");
-		try {
-		    if (readFully(r).equals(contents)) {
-			System.err.println("Already up to date: "+filename);
-			return;
-		    }
-		} finally { r.close(); }
-	    }
-	} catch (Throwable t) {
-	    /* ignore error during comparison; just write! */
-	}
+        File f = new File(filename);
+        // only rewrite file if the contents would be different.
+        try {
+            if (f.exists() && f.length() == contents.length()) {
+                // compare existing contents
+                Reader r=new InputStreamReader(new FileInputStream(f), "UTF-8");
+                try {
+                    if (readFully(r).equals(contents)) {
+                        System.err.println("Already up to date: "+filename);
+                        return;
+                    }
+                } finally { r.close(); }
+            }
+        } catch (Throwable t) {
+            /* ignore error during comparison; just write! */
+        }
         System.err.println("Writing: "+filename);
-	Writer fw = new OutputStreamWriter(new FileOutputStream(f), "UTF-8");
+        Writer fw = new OutputStreamWriter(new FileOutputStream(f), "UTF-8");
         fw.write(contents);
         fw.close();
     }

@@ -158,29 +158,29 @@ abstract class FormationListSlow {
     public static final NamedTaggedFormation INVERTED_BOX =
         create("INVERTED BOX", f("sn","ns"), WhetherTagger.AUTO_TAGS);
     public static final NamedTaggedFormation RH_IN_PINWHEEL =
-	create("RH IN PINWHEEL",
-	       d(-1, +1, "e", BEAU, TRAILER),
-	       d(+1, +1, "s", BEAU, TRAILER),
-	       d(-1, -1, "n", BEAU, TRAILER),
-	       d(+1, -1, "w", BEAU, TRAILER));
+        create("RH IN PINWHEEL",
+               d(-1, +1, "e", BEAU, TRAILER),
+               d(+1, +1, "s", BEAU, TRAILER),
+               d(-1, -1, "n", BEAU, TRAILER),
+               d(+1, -1, "w", BEAU, TRAILER));
     public static final NamedTaggedFormation LH_IN_PINWHEEL =
-	create("LH IN PINWHEEL",
-	       d(-1, +1, "s", BELLE, TRAILER),
-	       d(+1, +1, "w", BELLE, TRAILER),
-	       d(-1, -1, "e", BELLE, TRAILER),
-	       d(+1, -1, "n", BELLE, TRAILER));
+        create("LH IN PINWHEEL",
+               d(-1, +1, "s", BELLE, TRAILER),
+               d(+1, +1, "w", BELLE, TRAILER),
+               d(-1, -1, "e", BELLE, TRAILER),
+               d(+1, -1, "n", BELLE, TRAILER));
     public static final NamedTaggedFormation RH_OUT_PINWHEEL =
-	create("RH OUT PINWHEEL",
-	       d(-1, +1, "n", BEAU, LEADER),
-	       d(+1, +1, "e", BEAU, LEADER),
-	       d(-1, -1, "w", BEAU, LEADER),
-	       d(+1, -1, "s", BEAU, LEADER));
+        create("RH OUT PINWHEEL",
+               d(-1, +1, "n", BEAU, LEADER),
+               d(+1, +1, "e", BEAU, LEADER),
+               d(-1, -1, "w", BEAU, LEADER),
+               d(+1, -1, "s", BEAU, LEADER));
     public static final NamedTaggedFormation LH_OUT_PINWHEEL =
-	create("LH OUT PINWHEEL",
-	       d(-1, +1, "w", BELLE, LEADER),
-	       d(+1, +1, "n", BELLE, LEADER),
-	       d(-1, -1, "s", BELLE, LEADER),
-	       d(+1, -1, "e", BELLE, LEADER));
+        create("LH OUT PINWHEEL",
+               d(-1, +1, "w", BELLE, LEADER),
+               d(+1, +1, "n", BELLE, LEADER),
+               d(-1, -1, "s", BELLE, LEADER),
+               d(+1, -1, "e", BELLE, LEADER));
     public static final NamedTaggedFormation RH_SINGLE_QUARTER_ZEE =
         create("RH SINGLE 1/4 ZEE",
                 d(+1, 2, "s", BEAU, TRAILER),
@@ -915,31 +915,31 @@ abstract class FormationListSlow {
                                   TaggedFormation.mkTags(tags));
     }
     private static NamedTaggedFormation create(final String name, PositionAndTag... ptl) {
-	List<TaggedDancerInfo> dil = new ArrayList<>(ptl.length);
-	for (PositionAndTag pt: ptl)
-	    dil.add(new TaggedDancerInfo(new PhantomDancer(), pt.position(), pt.tags(), true));
-	return new NamedTaggedFormation(name, null, dil.toArray(new TaggedDancerInfo[dil.size()]));
+        List<TaggedDancerInfo> dil = new ArrayList<>(ptl.length);
+        for (PositionAndTag pt: ptl)
+            dil.add(new TaggedDancerInfo(new PhantomDancer(), pt.position(), pt.tags(), true));
+        return new NamedTaggedFormation(name, null, dil.toArray(new TaggedDancerInfo[dil.size()]));
     }
     // first string is 'top' of diagram (closest to caller)
     // dancers are numbered left to right, top to bottom. (reading order)
     private static NamedTaggedFormation create(String name, String[] sa, WhetherTagger wt, StandardDancer[] normalCouples, NumAndTags... tags) {
         Map<Dancer,Position> m = new LinkedHashMap<>();
-	// check validity
-	assert sa.length>0;
-	for (int i=0; i<sa.length-1; i++)
-	    assert sa[i].length()==sa[i+1].length();
-	// okay, create formation w/ phantoms.
-	for (int y=0; y<sa.length; y++)
-	    for (int x=0; x<sa[y].length(); x++) {
-		if (sa[y].charAt(x)==' ') continue;
-		Rotation r =
-		    Rotation.fromAbsoluteString(sa[y].substring(x,x+1));
-		m.put(new PhantomDancer(),
-		        new Position(Fraction.valueOf(x*2),
-		                Fraction.valueOf(y*2).negate(),
-		                r));
-	    }
-	Formation f = new Formation(m).recenter();
+        // check validity
+        assert sa.length>0;
+        for (int i=0; i<sa.length-1; i++)
+            assert sa[i].length()==sa[i+1].length();
+        // okay, create formation w/ phantoms.
+        for (int y=0; y<sa.length; y++)
+            for (int x=0; x<sa[y].length(); x++) {
+                if (sa[y].charAt(x)==' ') continue;
+                Rotation r =
+                    Rotation.fromAbsoluteString(sa[y].substring(x,x+1));
+                m.put(new PhantomDancer(),
+                        new Position(Fraction.valueOf(x*2),
+                                Fraction.valueOf(y*2).negate(),
+                                r));
+            }
+        Formation f = new Formation(m).recenter();
         return addTags(name, f, wt, normalCouples, tags);
     }
     // "normalCouples" argument is optional
@@ -1014,19 +1014,19 @@ abstract class FormationListSlow {
     // tweak ends of a quarter tag or diamond on "diamond spots" in.
     private static NamedTaggedFormation _ends_in(NamedTaggedFormation tf) {
         String name = tf.getName();
-	Rotation ew = Rotation.fromAbsoluteString("|");
-	TaggedFormation result=tf;
-	for (Dancer d: tf.tagged(END)) {
-	    Position p = tf.location(d);
-	    // step "in" in east/west direction towards center line.
-	    if (ew.includes(p.facing))
-		p = p.sideStep(Fraction.ONE, true);
-	    else
-		p = p.forwardStep(Fraction.ONE, true);
-	    result = result.move(d, p);
-	}
-	// transfer name
-	return new NamedTaggedFormation(name, result);
+        Rotation ew = Rotation.fromAbsoluteString("|");
+        TaggedFormation result=tf;
+        for (Dancer d: tf.tagged(END)) {
+            Position p = tf.location(d);
+            // step "in" in east/west direction towards center line.
+            if (ew.includes(p.facing))
+                p = p.sideStep(Fraction.ONE, true);
+            else
+                p = p.forwardStep(Fraction.ONE, true);
+            result = result.move(d, p);
+        }
+        // transfer name
+        return new NamedTaggedFormation(name, result);
     }
     /** Do any of the dancers have inexact rotations? */
     private static boolean isGeneral(Formation f) {

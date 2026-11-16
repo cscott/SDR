@@ -68,16 +68,16 @@ public class RecogThread extends Thread {
     private void startSpeech()
     throws IOException, PropertyException, InstantiationException {
         URL configUrl = RecogThread.class.getResource("sdr.config.xml");
-        
+
         ConfigurationManager cm = new ConfigurationManager(configUrl);
-        
+
         Recognizer recognizer = (Recognizer) cm.lookup("recognizer");
         Microphone microphone = (Microphone) cm.lookup("microphone");
-        
+
         /* allocate the resources necessary for the recognizer */
         /* this also compiles the grammars, etc. */
         recognizer.allocate();
-        
+
         // send the level monitor over on the rendezvous queue.
         LevelMonitor levelMonitor = (LevelMonitor) cm.lookup("levelMonitor");
         rendezvous.offer(new Control(levelMonitor, microphone));
@@ -104,7 +104,7 @@ public class RecogThread extends Thread {
         JSGFGrammar jsgfGrammar =
             (JSGFGrammar) cm.lookup("jsgfGrammar");
         //jsgfGrammar.dumpRandomSentences(10);
-        
+
         /* the microphone will keep recording until the thread exits */
         InputMode mode = new InputMode() {
             @Override
@@ -138,7 +138,7 @@ public class RecogThread extends Thread {
                 input.addCommand(errorCmd(mode));
                 continue;
             }
-            
+
             /* Get all final result tokens. */
             List<Token> tokens = new ArrayList<>();
             for (Object t : result.getResultTokens())

@@ -23,7 +23,7 @@ public class TaggedFormation {
         DESIGNATED,
         // more interesting tags.
         BEAU, BELLE, LEADER, TRAILER,
-	POINT, CENTER, VERY_CENTER, END,
+        POINT, CENTER, VERY_CENTER, END,
         OUTSIDE_2, OUTSIDE_4, CENTER_6, OUTSIDE_6,
         NUMBER_1, NUMBER_2, NUMBER_3, NUMBER_4;
         public boolean isPrimitive() {

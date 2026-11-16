@@ -21,7 +21,7 @@ abstract class BaseState extends CameraGameStateDefaultCamera {
     /** Default font for our app. */
     static Font font;
     static { // initialize the font.
-        URL url = TextureText.class.getClassLoader().getResource      
+        URL url = TextureText.class.getClassLoader().getResource
         ("net/cscott/sdr/fonts/bluebold.ttf");
         try {
             font=Font.createFont(Font.TRUETYPE_FONT, url.openStream());
@@ -47,7 +47,7 @@ abstract class BaseState extends CameraGameStateDefaultCamera {
         return sharedAlpha;
     }
     private static AlphaState sharedAlpha = null;
-    
+
     Quad mkShade(String nodeName, float x, float y, float width, float height) {
         Quad q = new Quad(nodeName, width, height);
         q.setDefaultColor(new ColorRGBA(0,0,0,.55f));

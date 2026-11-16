@@ -20,26 +20,26 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
     /** Add the given amount to this rotation direction. */
     @Override
     public ExactRotation add(Fraction f) {
-	return (ExactRotation) super.add(f);
+        return (ExactRotation) super.add(f);
     }
     /** Subtract the given amount from this rotation direction. */
     @Override
     public ExactRotation subtract(Fraction f) {
-	return (ExactRotation) super.subtract(f);
+        return (ExactRotation) super.subtract(f);
     }
     /** Negate this rotation (mirror image). */
     @Override
     public ExactRotation negate() {
-	return (ExactRotation) super.negate();
+        return (ExactRotation) super.negate();
     }
     /** Normalize rotation to the range [0, 1). */
     @Override
     public ExactRotation normalize() {
-	return (ExactRotation) super.normalize();
+        return (ExactRotation) super.normalize();
     }
     /** Compare unnormalized rotation amounts. */
     public int compareTo(ExactRotation r) {
-	return this.amount.compareTo(r.amount);
+        return this.amount.compareTo(r.amount);
     }
     /** Compute the minimum angle (in absolute value) between {@code this}
      *  heading and the given heading {@code er}.  The result is positive or
@@ -81,10 +81,10 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
     /** Converts a string (one of n/s/e/w, ne/nw/se/sw) to the
      * appropriate rotation object. 'n' is facing away from the caller. */
     public static ExactRotation fromAbsoluteString(String s) {
-	for (int i=0; i<eighthNames.length; i++)
-	    if (eighthNames[i].equalsIgnoreCase(s))
-		return eighths[i];
-	return new ExactRotation(Fraction.valueOf(s));
+        for (int i=0; i<eighthNames.length; i++)
+            if (eighthNames[i].equalsIgnoreCase(s))
+                return eighths[i];
+        return new ExactRotation(Fraction.valueOf(s));
     }
     public String repr() {
         if (this.equals(ExactRotation.NORTH))
@@ -124,25 +124,25 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
     public static final ExactRotation
         mONE_QUARTER = new ExactRotation(Fraction.valueOf(-1,4)),
         ZERO = new ExactRotation(Fraction.valueOf(0,8)),
-	ONE_EIGHTH = new ExactRotation(Fraction.valueOf(1,8)),
-	ONE_QUARTER = new ExactRotation(Fraction.valueOf(2,8)),
-	THREE_EIGHTHS = new ExactRotation(Fraction.valueOf(3,8)),
-	ONE_HALF = new ExactRotation(Fraction.valueOf(4,8)),
-	FIVE_EIGHTHS = new ExactRotation(Fraction.valueOf(5,8)),
-	THREE_QUARTERS = new ExactRotation(Fraction.valueOf(6,8)),
-	SEVEN_EIGHTHS = new ExactRotation(Fraction.valueOf(7,8)),
-	ONE = new ExactRotation(Fraction.valueOf(8,8));
+        ONE_EIGHTH = new ExactRotation(Fraction.valueOf(1,8)),
+        ONE_QUARTER = new ExactRotation(Fraction.valueOf(2,8)),
+        THREE_EIGHTHS = new ExactRotation(Fraction.valueOf(3,8)),
+        ONE_HALF = new ExactRotation(Fraction.valueOf(4,8)),
+        FIVE_EIGHTHS = new ExactRotation(Fraction.valueOf(5,8)),
+        THREE_QUARTERS = new ExactRotation(Fraction.valueOf(6,8)),
+        SEVEN_EIGHTHS = new ExactRotation(Fraction.valueOf(7,8)),
+        ONE = new ExactRotation(Fraction.valueOf(8,8));
     /** Common absolute rotations. */
     public static final ExactRotation
         NORTH=ZERO, EAST=ONE_QUARTER, SOUTH=ONE_HALF, WEST=THREE_QUARTERS;
     /** A list of rotations in 1/8 turn increments. */
     private static ExactRotation[] eighths = new ExactRotation[]
-	{ ZERO, ONE_EIGHTH, ONE_QUARTER, THREE_EIGHTHS,
-	  ONE_HALF, FIVE_EIGHTHS, THREE_QUARTERS, SEVEN_EIGHTHS };
+        { ZERO, ONE_EIGHTH, ONE_QUARTER, THREE_EIGHTHS,
+          ONE_HALF, FIVE_EIGHTHS, THREE_QUARTERS, SEVEN_EIGHTHS };
     /** Names for the rotations in the <code>eighths</code> list. */
     private static String[] eighthNames = new String[]
-	{ "n", "ne", "e", "se", "s", "sw", "w", "nw" };
-    
+        { "n", "ne", "e", "se", "s", "sw", "w", "nw" };
+
     /** Return the X offset of a one-unit step in the rotation direction.
      *  Zero indicates north (towards positive y).  Use a 'squared off'
      *  circle to avoid irrational numbers.  This is roughly equivalent to
@@ -184,22 +184,22 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
      *  toX(1 3/16)=1
      */
     public Fraction toX() {
-	Fraction EIGHT = Fraction.valueOf(8,1);
-	ExactRotation r = normalize();
-	// 7/8 to 1/8 range from -1 to 1
-	// 1/8 to 3/8 x=1
-	// 3/8 to 5/8 range from 1 to -1
-	// 5/8 to 7/8 x=-1
-	if (r.compareTo(ONE_EIGHTH) < 0)
-	    return r.amount.multiply(EIGHT);
-	if (r.compareTo(THREE_EIGHTHS) < 0)
-	    return Fraction.ONE;
-	if (r.compareTo(FIVE_EIGHTHS) < 0)
-	    return Fraction.ONE_HALF.subtract(r.amount).multiply(EIGHT);
-	if (r.compareTo(SEVEN_EIGHTHS) < 0)
-	    return Fraction.ONE.negate();
-	else
-	    return r.amount.subtract(Fraction.ONE).multiply(EIGHT);
+        Fraction EIGHT = Fraction.valueOf(8,1);
+        ExactRotation r = normalize();
+        // 7/8 to 1/8 range from -1 to 1
+        // 1/8 to 3/8 x=1
+        // 3/8 to 5/8 range from 1 to -1
+        // 5/8 to 7/8 x=-1
+        if (r.compareTo(ONE_EIGHTH) < 0)
+            return r.amount.multiply(EIGHT);
+        if (r.compareTo(THREE_EIGHTHS) < 0)
+            return Fraction.ONE;
+        if (r.compareTo(FIVE_EIGHTHS) < 0)
+            return Fraction.ONE_HALF.subtract(r.amount).multiply(EIGHT);
+        if (r.compareTo(SEVEN_EIGHTHS) < 0)
+            return Fraction.ONE.negate();
+        else
+            return r.amount.subtract(Fraction.ONE).multiply(EIGHT);
     }
     /** Return the Y offset of a one-unit step in the rotation direction.
      *  Zero indicates north (towards positive y).  Use a 'squared off'
@@ -242,22 +242,22 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
      *  toY(1 3/16)=1/2
      */
     public Fraction toY() {
-	Fraction EIGHT = Fraction.valueOf(8,1);
-	ExactRotation r = normalize();
-	// 7/8 to 1/8 y=1
-	// 1/8 to 3/8 range from 1 to -1
-	// 3/8 to 5/8 y=-1
-	// 5/8 to 7/8 range from -1 to 1
-	if (r.compareTo(ONE_EIGHTH) < 0)
-	    return Fraction.ONE;
-	if (r.compareTo(THREE_EIGHTHS) < 0)
-	    return Fraction.ONE_QUARTER.subtract(r.amount).multiply(EIGHT);
-	if (r.compareTo(FIVE_EIGHTHS) < 0)
-	    return Fraction.ONE.negate();
-	if (r.compareTo(SEVEN_EIGHTHS) < 0)
-	    return r.amount.subtract(Fraction.THREE_QUARTERS).multiply(EIGHT);
-	else
-	    return Fraction.ONE;
+        Fraction EIGHT = Fraction.valueOf(8,1);
+        ExactRotation r = normalize();
+        // 7/8 to 1/8 y=1
+        // 1/8 to 3/8 range from 1 to -1
+        // 3/8 to 5/8 y=-1
+        // 5/8 to 7/8 range from -1 to 1
+        if (r.compareTo(ONE_EIGHTH) < 0)
+            return Fraction.ONE;
+        if (r.compareTo(THREE_EIGHTHS) < 0)
+            return Fraction.ONE_QUARTER.subtract(r.amount).multiply(EIGHT);
+        if (r.compareTo(FIVE_EIGHTHS) < 0)
+            return Fraction.ONE.negate();
+        if (r.compareTo(SEVEN_EIGHTHS) < 0)
+            return r.amount.subtract(Fraction.THREE_QUARTERS).multiply(EIGHT);
+        else
+            return Fraction.ONE;
     }
     /** Convert an x/y displacement to a rotation, using our 'squared off'
      * circle.  Roughly equivalent to atan2().
@@ -289,7 +289,7 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
     // XXX careful: doesn't really work on normalized rotations
     @Deprecated
     static boolean isCW(ExactRotation from, ExactRotation to) {
-	return from.compareTo(to) < 0;
+        return from.compareTo(to) < 0;
     }
     /** Return true if rotating from <code>from</code> to <code>to</code>
      *  is a counter-clockwise movement.
@@ -297,7 +297,7 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
     // XXX careful: doesn't really work on normalized rotations
     @Deprecated
     static boolean isCCW(ExactRotation from, ExactRotation to) {
-	return from.compareTo(to) > 0;
+        return from.compareTo(to) > 0;
     }
     @Override
     public String toString() {
@@ -322,20 +322,20 @@ public class ExactRotation extends Rotation implements Comparable<ExactRotation>
      */
     @Override
     public char toDiagramChar() {
-	// we have special character for exact rotations aligned to eighths
-	Fraction f = normalize().amount.multiply(Fraction.valueOf(8));
-	if (f.getProperNumerator() == 0)
-	    switch (f.floor()) {
-	    case 0: return '^'; // north
-	    case 1: return '7'; // northeast
-	    case 2: return '>'; // east
-	    case 3: return 'Q'; // southeast
-	    case 4: return 'v'; // south
-	    case 5: return 'L'; // southwest
-	    case 6: return '<'; // west
-	    case 7: return '`'; // northwest
-	    default: assert false : "impossible!";
-	    }
-	return '.'; // unrepresentable
+        // we have special character for exact rotations aligned to eighths
+        Fraction f = normalize().amount.multiply(Fraction.valueOf(8));
+        if (f.getProperNumerator() == 0)
+            switch (f.floor()) {
+            case 0: return '^'; // north
+            case 1: return '7'; // northeast
+            case 2: return '>'; // east
+            case 3: return 'Q'; // southeast
+            case 4: return 'v'; // south
+            case 5: return 'L'; // southwest
+            case 6: return '<'; // west
+            case 7: return '`'; // northwest
+            default: assert false : "impossible!";
+            }
+        return '.'; // unrepresentable
     }
 }

@@ -52,7 +52,7 @@ public class MenuState extends BaseState {
         rootNode.updateRenderState();
         rootNode.updateGeometricState(0, true);
     }
-        
+
     private final Game game;
     /** The cursor node which holds the mouse gotten from input. */
     private Node cursor;
@@ -75,7 +75,7 @@ public class MenuState extends BaseState {
         display.setTitle(Version.PACKAGE_STRING+" Main Menu");
         MouseInput.get().setCursorVisible(!CUSTOM_CURSOR);
     }
-        
+
     /**
      * Inits the input handler we will use for navigation of the menu.
      */
@@ -139,14 +139,14 @@ public class MenuState extends BaseState {
         starAngle = 0;
         starRot.fromAngleAxis(starAngle,Vector3f.UNIT_Z);
         star.setLocalRotation(starRot);
-        
+
         Texture texture =
             TextureManager.loadTexture(
                     MenuState.class.getClassLoader().getResource(
                     "net/cscott/sdr/anim/star-grad.png"),
                     Texture.MM_NONE,
                     Texture.FM_LINEAR);
-        
+
         TextureState ts = display.getRenderer().createTextureState();
         ts.setEnabled(true);
         ts.setTexture(texture);
@@ -156,7 +156,7 @@ public class MenuState extends BaseState {
 
         rootNode.attachChild(star);
     }
-    
+
     /**
      * Creates a pretty cursor.
      */
@@ -169,11 +169,11 @@ public class MenuState extends BaseState {
                     "net/cscott/sdr/anim/cursor1.png"),
                     Texture.MM_LINEAR_LINEAR,
                     Texture.FM_LINEAR);
-        
+
         TextureState ts = display.getRenderer().createTextureState();
         ts.setEnabled(true);
         ts.setTexture(texture);
-        
+
         mouse.setRenderState(ts);
         mouse.setRenderState(mkAlpha());
         mouse.setLocalScale(new Vector3f(1, 1, 1));
@@ -183,7 +183,7 @@ public class MenuState extends BaseState {
 
         rootNode.attachChild(cursor);
     }
-    
+
     /**
      * Inits the button placed at the center of the screen.
      */
@@ -191,7 +191,7 @@ public class MenuState extends BaseState {
         mkText("menu/bottom:",
                 "Say \"Square Up\" or press Enter to start, Esc to quit.",
                 128, JustifyX.CENTER, JustifyY.BOTTOM, x(320), y(3), x(620), y(36));
-        
+
         // top one at y center 446
         // bottom one y center 127
         // 6 ovals.  64 pixels between. bottom at 127
@@ -211,9 +211,9 @@ public class MenuState extends BaseState {
             rootNode.attachChild(ro);
             // XXX lock red ovals in update thread.
         }
-        
+
         selectShade=mkShade("menu/selected", x(320), y(127+5*64), x(640), y(50));
-        
+
         for (int i=0; i<menu.length; i++) {
             float y = y(127+64*i);
             // menu label
@@ -226,7 +226,7 @@ public class MenuState extends BaseState {
         selectTarget = menu.length-1;
         menu[selectTarget].setEnabled(true);
     }
-    
+
     /**
      * Updates input and button.
      * 
@@ -240,7 +240,7 @@ public class MenuState extends BaseState {
         star.setLocalRotation(starRot);
         // select appropriate menu item
         // XXX accept keyboard input to alter selectTarget as well.
-        
+
         // update the input handler
         input.update(tpf);
         // Check if the button has been pressed.

@@ -336,11 +336,11 @@ public class SDRweb implements EntryPoint, SequenceChangeHandler, PlayStatusChan
                     rf.addStyleName(newRow, "last-valid");
             }});
 
-	currentCall.setStyleName("currentCall");
-	errorMsg.setStyleName("errorMsg");
-	canvasPanel.setStyleName("canvasPanel");
-	VerticalPanel topMsgs = new VerticalPanel();
-	topMsgs.add(errorMsg);
+        currentCall.setStyleName("currentCall");
+        errorMsg.setStyleName("errorMsg");
+        canvasPanel.setStyleName("canvasPanel");
+        VerticalPanel topMsgs = new VerticalPanel();
+        topMsgs.add(errorMsg);
         topMsgs.add(currentCall);
         topMsgs.setStyleName("messagePanel");
 

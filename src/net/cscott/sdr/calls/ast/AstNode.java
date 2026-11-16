@@ -54,14 +54,14 @@ public abstract class AstNode {
      * @see net.cscott.sdr.calls.parser.AstParser for examples and doc tests.
      */
     public static AstNode valueOf(String s) throws IllegalArgumentException {
-	AstNode result = null;
-	try {
-	    result = new AstParser(s).start();
-	} catch (org.antlr.runtime.RecognitionException e) {
-	    throw new IllegalArgumentException("Bad AST: "+e);
-	}
-	if (result==null)
-	    throw new IllegalArgumentException("Bad AST: "+s);
-	return result;
+        AstNode result = null;
+        try {
+            result = new AstParser(s).start();
+        } catch (org.antlr.runtime.RecognitionException e) {
+            throw new IllegalArgumentException("Bad AST: "+e);
+        }
+        if (result==null)
+            throw new IllegalArgumentException("Bad AST: "+s);
+        return result;
     }
 }

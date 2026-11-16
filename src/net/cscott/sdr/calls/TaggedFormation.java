@@ -116,11 +116,11 @@ public class TaggedFormation extends Formation {
     }
     @Override
     public TaggedFormation move(Dancer d, Position p) {
-	assert this.location.containsKey(d);
-	Map<Dancer,Position> nmap = new LinkedHashMap<>
-	    (this.location);
-	nmap.put(d, p);
-	return new TaggedFormation(nmap, this.selected, this.tags);
+        assert this.location.containsKey(d);
+        Map<Dancer,Position> nmap = new LinkedHashMap<>
+            (this.location);
+        nmap.put(d, p);
+        return new TaggedFormation(nmap, this.selected, this.tags);
     }
     /** Add additional tags to the given formation. */
     public TaggedFormation addTags(MultiMap<Dancer,Tag> newTags) {
@@ -133,8 +133,8 @@ public class TaggedFormation extends Formation {
 
     // utility functions.
     public boolean equals(Object o) {
-	if (!(o instanceof TaggedFormation f)) return false;
-	return super.equals(o) && Objects.equals(tags, f.tags);
+        if (!(o instanceof TaggedFormation f)) return false;
+        return super.equals(o) && Objects.equals(tags, f.tags);
     }
     private transient int hashCode = 0;
     public int hashCode() {
@@ -143,23 +143,23 @@ public class TaggedFormation extends Formation {
         return this.hashCode;
     }
     public String toString() {
-	// convert tags map to string in order by dancer
-	StringBuilder sb = new StringBuilder("{");
-	for (Dancer d: this.sortedDancers()) {
-	    Collection<Tag> t = tags.getValues(d);
-	    if (t.size()==0) continue;
-	    if (sb.length() > 1) sb.append(", ");
-	    sb.append(d);
-	    sb.append('=');
-	    if (t.size()==1)
-		sb.append(t.iterator().next());
-	    else
-		sb.append(tags.getValues(d));
-	}
-	sb.append("}");
-	return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-	    .appendSuper(super.toString())
-	    .append("tags", sb.toString())
+        // convert tags map to string in order by dancer
+        StringBuilder sb = new StringBuilder("{");
+        for (Dancer d: this.sortedDancers()) {
+            Collection<Tag> t = tags.getValues(d);
+            if (t.size()==0) continue;
+            if (sb.length() > 1) sb.append(", ");
+            sb.append(d);
+            sb.append('=');
+            if (t.size()==1)
+                sb.append(t.iterator().next());
+            else
+                sb.append(tags.getValues(d));
+        }
+        sb.append("}");
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+            .appendSuper(super.toString())
+            .append("tags", sb.toString())
             .toString();
     }
 
@@ -239,24 +239,24 @@ public class TaggedFormation extends Formation {
             return tf;
         return new TaggedFormation(f, Tools.<Dancer,Tag>mml());
     }
-    
+
     TaggedFormation(TaggedDancerInfo... dis) {
         super((Formation.DancerInfo[])dis);
         MultiMap<Dancer,Tag> t = new GenericMultiMap<>
         (Factories.enumSetFactory(Tag.class));
-	for (TaggedDancerInfo di : dis) {
-	    t.addAll(di.dancer, di.tags);
-	}
+        for (TaggedDancerInfo di : dis) {
+            t.addAll(di.dancer, di.tags);
+        }
         this.tags = UnmodifiableMultiMap.proxy(t);
     }
     static class TaggedDancerInfo extends DancerInfo {
-	final Set<Tag> tags;
-	TaggedDancerInfo(Dancer d, Position p, Set<Tag> tags, boolean s)
+        final Set<Tag> tags;
+        TaggedDancerInfo(Dancer d, Position p, Set<Tag> tags, boolean s)
         {
-	    super(d, p, s);
-	    this.tags = tags;
-	}
-	TaggedDancerInfo(Dancer d, Position p, Tag... tags) {
+            super(d, p, s);
+            this.tags = tags;
+        }
+        TaggedDancerInfo(Dancer d, Position p, Tag... tags) {
             this(d,p,mkTags(tags),true);
         }
     }

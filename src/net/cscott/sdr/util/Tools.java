@@ -38,7 +38,7 @@ public abstract class Tools {
      *  4.0
      */
     public static <A,B> PairMapEntry<A,B> p(A a, B b) {
-	return new PairMapEntry<>(a, b);
+        return new PairMapEntry<>(a, b);
     }
     /**
      * Convenience constructor for maps, specified as a list of pairs.
@@ -215,10 +215,10 @@ public abstract class Tools {
      */
     @SafeVarargs
     public static <K,V> SetMultiMap<K,V> mms(Map.Entry<K,V>... items) {
-	SetMultiMap<K,V> result = new GSMM<>();
-	for (Map.Entry<K,V> me : items)
-	    result.add(me.getKey(), me.getValue());
-	return result;
+        SetMultiMap<K,V> result = new GSMM<>();
+        for (Map.Entry<K,V> me : items)
+            result.add(me.getKey(), me.getValue());
+        return result;
     }
     // suppress harmless "unchecked cast in varargs" for common uses
     /** @see #mml(java.util.Map.Entry[]) */
@@ -258,10 +258,10 @@ public abstract class Tools {
      */
     @SafeVarargs
     public static <K,V> ListMultiMap<K,V> mml(Map.Entry<K,V>... items) {
-	ListMultiMap<K,V> result = new GLMM<>();
-	for (Map.Entry<K,V> me : items)
-	    result.add(me.getKey(), me.getValue());
-	return result;
+        ListMultiMap<K,V> result = new GLMM<>();
+        for (Map.Entry<K,V> me : items)
+            result.add(me.getKey(), me.getValue());
+        return result;
     }
     // suppress harmless "unchecked cast in varargs" for common uses
     /** @see #mml(java.util.Map.Entry[]) */

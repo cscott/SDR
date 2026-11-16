@@ -263,7 +263,7 @@ public class GeneralFormationMatcher {
     // NOTE THAT result will include 1-dancer formations if
     // allowUnmatchedDancers is true; see the contract of FormationMatch.
     public static FormationMatch doMatch(
-            final Formation input, 
+            final Formation input,
             final TaggedFormation goal,
             boolean allowUnmatchedDancers,
             boolean usePhantoms)
@@ -449,7 +449,7 @@ public class GeneralFormationMatcher {
         tryOne(mi, 0, initialAssignment, inputEmpty, allowUnmatchedDancers);
         if (mi.matches.isEmpty())
             throw new NoMatchException(target, "no matches");
-        
+
         // Filter out the max
         int max = 0;
         for (PersistentSet<OneMatch> match: mi.matches)
@@ -469,7 +469,7 @@ public class GeneralFormationMatcher {
         // track the input dancers who aren't involved in matches
         Set<Dancer> unmappedInputDancers = new LinkedHashSet<>(input.dancers());
         // Create a FormationMatch object from FormationPieces.
-	List<FormationPiece> pieces = new ArrayList<>(max);
+        List<FormationPiece> pieces = new ArrayList<>(max);
         Map<Dancer,TaggedFormation> canonical=new LinkedHashMap<>();
         for (OneMatch om : bestMatch) {
             Dancer id0 = om.dancer();//input dancer who's #1 in the goal formation
@@ -496,8 +496,8 @@ public class GeneralFormationMatcher {
             }
             TaggedFormation tf =
                 new TaggedFormation(new Formation(subPos), subTag);
-	    Dancer dd = new PhantomDancer();
-	    canonical.put(dd, tf);
+            Dancer dd = new PhantomDancer();
+            canonical.put(dd, tf);
 
             Formation pieceI = input.select(tf.dancers()).onlySelected();
             ExactRotation rr = goal2input.rotate;
@@ -507,15 +507,15 @@ public class GeneralFormationMatcher {
         // add pieces for unmapped dancers (see spec for FormationMatch.meta)
         Set<Dancer> unmatchedMetaDancers = new LinkedHashSet<>();
         for (Dancer d : unmappedInputDancers) {
-	    // these clauses are parallel to the ones above for matched dancers
+            // these clauses are parallel to the ones above for matched dancers
             Position inP = input.location(d);
             Position goP = Position.getGrid(0,0,"n").setFlags(inP.flags);
             ExactRotation rr = (ExactRotation) // i know this is a no-op.
-		inP.facing.subtract(goP.facing.amount).normalize();
+                inP.facing.subtract(goP.facing.amount).normalize();
 
             Dancer dd = new PhantomDancer();
             TaggedFormation tf = new TaggedFormation
-		(new TaggedDancerInfo(d, goP));
+                (new TaggedDancerInfo(d, goP));
             canonical.put(dd, tf);
             unmatchedMetaDancers.add(dd);
 
@@ -687,7 +687,7 @@ public class GeneralFormationMatcher {
         mi.inFormation = inFormation;
         return true; // this is a valid match.
     }
-        
+
     private static void tryOne(MatchInfo mi, int dancerNum,
             PersistentSet<OneMatch> currentAssignment,
             PersistentSet<Dancer> inFormation,

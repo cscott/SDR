@@ -357,7 +357,7 @@ public abstract class EvalPrim {
     /** "Dance" the given primitive from the given position (in a
      * formation of the given size) to yield a {@link DancerPath}. */
     public static DancerPath apply(Prim prim, Position from, int formationSize) {
-	// use the center of the formation as the center point for
+        // use the center of the formation as the center point for
         // in/out/etc.  We deal with 'pass in' (which explicitly wants
         // to reference the flagpole center of the set) by
         // re-evaluating to an 8-person formation before the quarter in.
@@ -379,9 +379,9 @@ public abstract class EvalPrim {
         Fraction turnAmt =
             computeRollSweep(prim.rot.amount, prim.dirRot, from, null, null);
         // apply 'in/out' modifier to x/y/rotation
-	Position to = from
-	    .forwardStep(fwdAmt, prim.dirY==Direction.IN)
-	    .sideStep(sideAmt, prim.dirX==Direction.IN)
+        Position to = from
+            .forwardStep(fwdAmt, prim.dirY==Direction.IN)
+            .sideStep(sideAmt, prim.dirX==Direction.IN)
             .turn(turnAmt, prim.dirRot==Direction.IN, from);
         // set the point of rotation based on the size of the formation
         // XXX: we may need to do something smarter here eventually.
@@ -448,28 +448,28 @@ public abstract class EvalPrim {
         // observer standing at the origin
         sweepDir = sweepDir.negate();
 
-	// preserve roll/sweep flags if this is a "stand still" prim.
+        // preserve roll/sweep flags if this is a "stand still" prim.
         if (prim.flags.contains(Prim.Flag.PRESERVE_ROLL))
-	    rollDir = new ExactRotation(from.roll());
+            rollDir = new ExactRotation(from.roll());
         if (prim.flags.contains(Prim.Flag.PRESERVE_SWEEP))
-	    sweepDir = new ExactRotation(from.sweep());
-	// force-roll from Prim.Flags
-	if (prim.flags.contains(Prim.Flag.FORCE_ROLL_RIGHT)) {
-	    assert !prim.flags.contains(Prim.Flag.FORCE_ROLL_LEFT);
-	    rollDir = ExactRotation.ONE_QUARTER;
-	} else if (prim.flags.contains(Prim.Flag.FORCE_ROLL_LEFT)) {
-	    rollDir = ExactRotation.mONE_QUARTER;
+            sweepDir = new ExactRotation(from.sweep());
+        // force-roll from Prim.Flags
+        if (prim.flags.contains(Prim.Flag.FORCE_ROLL_RIGHT)) {
+            assert !prim.flags.contains(Prim.Flag.FORCE_ROLL_LEFT);
+            rollDir = ExactRotation.ONE_QUARTER;
+        } else if (prim.flags.contains(Prim.Flag.FORCE_ROLL_LEFT)) {
+            rollDir = ExactRotation.mONE_QUARTER;
         } else if (prim.flags.contains(Prim.Flag.FORCE_ROLL_NONE)) {
             rollDir = ExactRotation.ZERO;
         }
 
-	// set position flags
-	to = addFlag(to, rollDir,
-		     Position.Flag.ROLL_RIGHT, Position.Flag.ROLL_LEFT);
-	to = addFlag(to, sweepDir,
-		     Position.Flag.SWEEP_RIGHT, Position.Flag.SWEEP_LEFT);
-	if (prim.flags.contains(Prim.Flag.PASS_LEFT))
-	    to = to.addFlags(Position.Flag.PASS_LEFT);
+        // set position flags
+        to = addFlag(to, rollDir,
+                     Position.Flag.ROLL_RIGHT, Position.Flag.ROLL_LEFT);
+        to = addFlag(to, sweepDir,
+                     Position.Flag.SWEEP_RIGHT, Position.Flag.SWEEP_LEFT);
+        if (prim.flags.contains(Prim.Flag.PASS_LEFT))
+            to = to.addFlags(Position.Flag.PASS_LEFT);
 
         // set dancerpath flags
         List<DancerPath.Flag> flags = new ArrayList<>();
@@ -495,7 +495,7 @@ public abstract class EvalPrim {
      * {@link net.cscott.sdr.calls.Position.Flag}s to a given {@link Position} as appropriate.
      */
     private static Position addFlag(Position p, ExactRotation r,
-				    Position.Flag right, Position.Flag left) {
+                                    Position.Flag right, Position.Flag left) {
         int c = r.amount.compareTo(Fraction.ZERO);
         if (c>0) return p.addFlags(right);
         else if (c<0) return p.addFlags(left);

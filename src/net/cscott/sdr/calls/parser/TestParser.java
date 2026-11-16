@@ -62,16 +62,16 @@ public abstract class TestParser {
       Reader r = new InputStreamReader(s, "utf-8");
       try {
         // Create a scanner that reads from the input stream passed to us
-	  CallFileLexer lexer = new CallFileLexer(new ANTLRReaderStream(r));
+          CallFileLexer lexer = new CallFileLexer(new ANTLRReaderStream(r));
         if (true) {
         // Create a parser that reads from the scanner
-	    CallFileParser parser = new CallFileParser(new CommonTokenStream(lexer));
+            CallFileParser parser = new CallFileParser(new CommonTokenStream(lexer));
 
         // start parsing at the calllist rule
         parser.calllist();
-	Tree t = (Tree) parser.calllist().getTree();
+        Tree t = (Tree) parser.calllist().getTree();
         System.out.println(t.toStringTree());
-        
+
         // now build a proper AST.
         CallFileBuilder builder = new CallFileBuilder(new CommonTreeNodeStream(t));
         builder.calllist();
@@ -82,17 +82,17 @@ public abstract class TestParser {
                   System.out.println(call.getRule());
           }
         }else {
-	    lexer.indentProcessor.disabled = true; // false.
+            lexer.indentProcessor.disabled = true; // false.
                 Token t;
                 do {
-		    t = lexer.nextToken();
-		    System.out.println(t);
+                    t = lexer.nextToken();
+                    System.out.println(t);
                 } while(t.getType()!=Token.EOF);
         }
       }
       catch (Exception e) {
         System.err.println("parser exception: "+e);
-        e.printStackTrace();   // so we can get stack trace             
+        e.printStackTrace();   // so we can get stack trace
       }
     }
 }

@@ -28,16 +28,16 @@ public class NamedTaggedFormation extends TaggedFormation {
     private final StandardDancer[] normalCouples;
     public NamedTaggedFormation(String name, StandardDancer[] normalCouples,
                                 TaggedDancerInfo... tdi) {
-	super(tdi);
-	this.name = name;
-	this.normalCouples = clone(normalCouples);
+        super(tdi);
+        this.name = name;
+        this.normalCouples = clone(normalCouples);
     }
     public NamedTaggedFormation(String name, Formation f,
-				MultiMap<Dancer,Tag> tags,
-				StandardDancer... normalCouples) {
-	super(f, tags);
-	this.name = name;
-	this.normalCouples = clone(normalCouples);
+                                MultiMap<Dancer,Tag> tags,
+                                StandardDancer... normalCouples) {
+        super(f, tags);
+        this.name = name;
+        this.normalCouples = clone(normalCouples);
     }
     public NamedTaggedFormation(String name, TaggedFormation tf,
                                 StandardDancer... normalCouples) {
@@ -57,12 +57,12 @@ public class NamedTaggedFormation extends TaggedFormation {
     public String toString() {
         ToStringBuilder tsb =
             new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-	    .append("name", getName());
+            .append("name", getName());
         if (this.normalCouples != null)
             tsb = tsb.append("normalCouples", this.normalCouples);
         return tsb
-	    .appendSuper(super.toString())
-	    .toString();
+            .appendSuper(super.toString())
+            .toString();
     }
     private StandardDancer[] clone(StandardDancer[] normalCouples) {
         if (normalCouples == null || normalCouples.length == 0)

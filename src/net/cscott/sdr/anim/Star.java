@@ -48,7 +48,7 @@ public class Star extends TriMesh {
         setTextureBuffer(0,tb);
         batch.setTriangleQuantity(2*pts);
         batch.setIndexBuffer(BufferUtils.createIntBuffer(batch.getTriangleCount() * 3));
-        
+
         FloatBuffer vb = batch.getVertexBuffer();
         FloatBuffer nb = batch.getNormalBuffer();
         IntBuffer ib = batch.getIndexBuffer();
@@ -86,7 +86,7 @@ public class Star extends TriMesh {
 
         setDefaultColor(ColorRGBA.white);
     }
-    
+
     /**
      * <code>getCenter</code> returns the center of the {@link Star}.
      * 

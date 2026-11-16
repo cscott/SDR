@@ -15,7 +15,7 @@ public class BadCallException extends RuntimeException {
     //public BadCallException() { super(); }
     public BadCallException(String s) { this(s, Fraction.ZERO); }
     public BadCallException(String s, Fraction priority) {
-	super(s);
-	this.priority = priority;
+        super(s);
+        this.priority = priority;
     }
 }

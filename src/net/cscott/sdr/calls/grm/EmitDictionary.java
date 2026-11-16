@@ -37,8 +37,8 @@ public class EmitDictionary extends AbstractEmit {
                 "tandem", "as", "couples", "siamese", "twice", "initially",
                 "finally", "oddly", "evenly", "echo", "reverse",
                 "concentric", "cross",
-		// from the "menu" command grammar
-		"square","up","quit","exit"
+                // from the "menu" command grammar
+                "square","up","quit","exit"
                 ));
     }
     public void collect(Program program, List<RuleAndAction> l) {

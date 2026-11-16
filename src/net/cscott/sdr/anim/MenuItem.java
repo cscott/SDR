@@ -88,7 +88,7 @@ public class MenuItem extends Node {
     /** Subclasses can override this method to get notification of hover
      *  events. */
     protected void onHoverChange(boolean isEnabled) { }
-    
+
     /////////// InputActions
     public MouseInputAction getMouseInputAction() {
         return new MouseInputAction() {
@@ -120,5 +120,5 @@ public class MenuItem extends Node {
             private final Vector3f relativeLoc = new Vector3f();
         };
     }
-    
+
 }

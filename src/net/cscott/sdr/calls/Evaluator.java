@@ -331,16 +331,16 @@ public abstract class Evaluator {
                     }
                 }
                 /* Hmm, none of the options worked. */
-		// XXX: this only reports outermost formations
-		//  if requires OCEAN WAVES and then within that
-		//    requires BOYS ARE ENDS (or whatever) will only
-		//  report that OCEAN WAVES is invalid.  We need to
-		//  percolate information out from inner matches.
-		//  Something like:
-		//    couldn't evaluate from ocean waves (boys are not ends) or
-		//    from lines (not found)
-		String msg = "Invalid formation";
-		msg += " ("+ListUtils.join(reasons, ", ")+")";
+                // XXX: this only reports outermost formations
+                //  if requires OCEAN WAVES and then within that
+                //    requires BOYS ARE ENDS (or whatever) will only
+                //  report that OCEAN WAVES is invalid.  We need to
+                //  percolate information out from inner matches.
+                //  Something like:
+                //    couldn't evaluate from ocean waves (boys are not ends) or
+                //    from lines (not found)
+                String msg = "Invalid formation";
+                msg += " ("+ListUtils.join(reasons, ", ")+")";
                 throw new BadCallException(msg, Fraction.mONE);
             }
             /** Try all the matchers. */

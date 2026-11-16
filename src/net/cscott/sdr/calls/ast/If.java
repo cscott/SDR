@@ -38,7 +38,7 @@ public class If extends Comp {
      * The default priority is 1 if a message is specified, or else 0.
      * Negative priorities can be used to specify nonfatal warnings.*/
     public final Fraction priority;
-    
+
     public If(When when, Expr condition, Comp child) {
         this(when, condition, child, null);
     }
@@ -53,7 +53,7 @@ public class If extends Comp {
         this.child = child;
         this.message = msg;
         this.priority = priority;
-	assert this.when != null;
+        assert this.when != null;
         // we don't print out correctly if msg==null and priority is nonzero
         assert this.message!=null || priority.compareTo(Fraction.ZERO)==0;
     }

@@ -9,7 +9,7 @@ import net.cscott.sdr.util.Fraction;
 public class MidiTimer implements BeatTimer {
     private final Sequencer sequencer;
     public MidiTimer(Sequencer sequencer) {
-	this.sequencer = sequencer;
+        this.sequencer = sequencer;
     }
     private long lastTime = 0;
     private long offset = 0;
@@ -17,7 +17,7 @@ public class MidiTimer implements BeatTimer {
     private boolean first = true;
     public Fraction getCurrentBeat() {
         // a quarter note is a beat, so this is getTicks()/getResolution()
-	return Fraction.valueOf((int)getTicks(), getResolution());
+        return Fraction.valueOf((int)getTicks(), getResolution());
     }
     private synchronized long getTicks() {
         // check for roll-over.
@@ -32,12 +32,12 @@ public class MidiTimer implements BeatTimer {
         return now;
     }
     public void reset() {
-	sequencer.setTickPosition(0);
+        sequencer.setTickPosition(0);
     }
     private long getLoopEnd() {
-	long end = sequencer.getLoopEndPoint();
-	if (end!=-1) return end;
-	return sequencer.getTickLength();
+        long end = sequencer.getLoopEndPoint();
+        if (end!=-1) return end;
+        return sequencer.getTickLength();
     }
     private int resolution = 0;
     public int getResolution() {

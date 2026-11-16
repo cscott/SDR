@@ -33,16 +33,16 @@ import net.cscott.sdr.util.ToStringStyle;
 public class Position implements Comparable<Position> {
     /** Various flags describing boolean properties of a {@link Position}. */
     public enum Flag {
-	/** A left-shoulder pass/collide to lefts is indicated. */
-	PASS_LEFT,
-	/** Roll direction was to the dancer's left. */
-	ROLL_LEFT,
-	/** Roll direction was to the dancer's right. */
-	ROLL_RIGHT,
-	/** Sweep direction was to the dancer's left. */
-	SWEEP_LEFT,
-	/** Sweep direction was to the dancer's right. */
-	SWEEP_RIGHT,
+        /** A left-shoulder pass/collide to lefts is indicated. */
+        PASS_LEFT,
+        /** Roll direction was to the dancer's left. */
+        ROLL_LEFT,
+        /** Roll direction was to the dancer's right. */
+        ROLL_RIGHT,
+        /** Sweep direction was to the dancer's left. */
+        SWEEP_LEFT,
+        /** Sweep direction was to the dancer's right. */
+        SWEEP_RIGHT,
     };
     /** Location. Always non-null. */
     public final Fraction x, y;
@@ -58,19 +58,19 @@ public class Position implements Comparable<Position> {
      * Create a Position object from the given x and y coordinates,
      * facing {@link Rotation}, and {@link Flag}s. */
     public Position(Fraction x, Fraction y, Rotation facing, Flag... flags) {
-	assert x!=null; assert y!=null; assert facing!=null;
-	this.x = x; this.y = y; this.facing = facing;
-	// somewhat awkward creation/encapsulation of an EnumSet
-	this._flags = EnumSet.noneOf(Flag.class);
-	this._flags.addAll(Arrays.asList(flags));
-	this.flags = Collections.unmodifiableSet(this._flags);
-	// ROLL_RIGHT and ROL
-	assert !(this._flags.contains(Flag.ROLL_RIGHT) &&
-		 this._flags.contains(Flag.ROLL_LEFT)) :
-	       "ROLL_RIGHT and ROLL_LEFT are exclusive.";
-	assert !(this._flags.contains(Flag.SWEEP_RIGHT) &&
-		 this._flags.contains(Flag.SWEEP_LEFT)):
-	       "SWEEP_RIGHT and SWEEP_LEFT are exclusive.";
+        assert x!=null; assert y!=null; assert facing!=null;
+        this.x = x; this.y = y; this.facing = facing;
+        // somewhat awkward creation/encapsulation of an EnumSet
+        this._flags = EnumSet.noneOf(Flag.class);
+        this._flags.addAll(Arrays.asList(flags));
+        this.flags = Collections.unmodifiableSet(this._flags);
+        // ROLL_RIGHT and ROL
+        assert !(this._flags.contains(Flag.ROLL_RIGHT) &&
+                 this._flags.contains(Flag.ROLL_LEFT)) :
+               "ROLL_RIGHT and ROLL_LEFT are exclusive.";
+        assert !(this._flags.contains(Flag.SWEEP_RIGHT) &&
+                 this._flags.contains(Flag.SWEEP_LEFT)):
+               "SWEEP_RIGHT and SWEEP_LEFT are exclusive.";
     }
     /**
      * Create a Position object with integer-valued x and y coordinates,
@@ -82,14 +82,14 @@ public class Position implements Comparable<Position> {
      * Create a Position object from the given x and y coordinates,
      * facing {@link Rotation}, and the given {@link Set} of {@link Flag}s. */
     protected Position(Fraction x,Fraction y,Rotation facing, Set<Flag> flags){
-	this(x, y, facing);
-	assert !(flags.contains(Flag.ROLL_RIGHT) &&
-		 flags.contains(Flag.ROLL_LEFT)) :
-	       "ROLL_RIGHT and ROLL_LEFT are exclusive.";
-	assert !(flags.contains(Flag.SWEEP_RIGHT) &&
-		 flags.contains(Flag.SWEEP_LEFT)):
-	       "SWEEP_RIGHT and SWEEP_LEFT are exclusive.";
-	this._flags.addAll(flags); // efficient if both are EnumSets.
+        this(x, y, facing);
+        assert !(flags.contains(Flag.ROLL_RIGHT) &&
+                 flags.contains(Flag.ROLL_LEFT)) :
+               "ROLL_RIGHT and ROLL_LEFT are exclusive.";
+        assert !(flags.contains(Flag.SWEEP_RIGHT) &&
+                 flags.contains(Flag.SWEEP_LEFT)):
+               "SWEEP_RIGHT and SWEEP_LEFT are exclusive.";
+        this._flags.addAll(flags); // efficient if both are EnumSets.
     }
     /**
      * Move the given distance in the facing direction, clearing any
@@ -149,10 +149,10 @@ public class Position implements Comparable<Position> {
      */
     public Position forwardStep(Fraction distance, boolean stepIn) {
         if (distance.equals(Fraction.ZERO) && this.flags.isEmpty())
-	    return this; // no op.
-	assert facing!=null : "rotation unspecified!";
-	Fraction dx = ((ExactRotation)facing).toX().multiply(distance);
-	Fraction dy = ((ExactRotation)facing).toY().multiply(distance);
+            return this; // no op.
+        assert facing!=null : "rotation unspecified!";
+        Fraction dx = ((ExactRotation)facing).toX().multiply(distance);
+        Fraction dy = ((ExactRotation)facing).toY().multiply(distance);
         Position p1 = new Position(x.add(dx), y.add(dy), facing);
         if (!stepIn) return p1; // simple case!
         Position p2 = new Position(x.subtract(dx), y.subtract(dy), facing);
@@ -211,7 +211,7 @@ public class Position implements Comparable<Position> {
      */
     public Position sideStep(Fraction distance, boolean stepIn) {
         if (distance.equals(Fraction.ZERO) && this.flags.isEmpty())
-	    return this; // no op.
+            return this; // no op.
         assert facing!=null : "rotation unspecified!";
         ExactRotation f = (ExactRotation) facing.add(Fraction.ONE_QUARTER);
         Fraction dx = f.toX().multiply(distance);
@@ -292,7 +292,7 @@ public class Position implements Comparable<Position> {
      *  1,0,e
      */
     public Position turn(Fraction amount, boolean faceIn) {
-	return this.turn(amount, faceIn, this);
+        return this.turn(amount, faceIn, this);
     }
     /**
      * Turn in place the given amount, clearing any {@link Flag}s.  If
@@ -304,8 +304,8 @@ public class Position implements Comparable<Position> {
      */
     public Position turn(Fraction amount, boolean faceIn, Position reference) {
         if (amount.equals(Fraction.ZERO) && this.flags.isEmpty()) return this;
-	assert facing!=null : "rotation unspecified!";
-	Position p1 = new Position(x, y, facing.add(amount));
+        assert facing!=null : "rotation unspecified!";
+        Position p1 = new Position(x, y, facing.add(amount));
         if (!faceIn) return p1; // simple case!
         if (!facing.isExact()) {
             if (facing.modulus.compareTo(Fraction.ZERO)==0)
@@ -322,7 +322,7 @@ public class Position implements Comparable<Position> {
         // don't allow in/out if facing direction toward the center
         // direction from dancer to center point
         ExactRotation awayCenter =
-	    ExactRotation.fromXY(reference.x, reference.y);
+            ExactRotation.fromXY(reference.x, reference.y);
         Fraction f = facing.subtract(awayCenter.amount).normalize().amount;
         int czero = f.compareTo(Fraction.ZERO);
         int chalf = f.compareTo(Fraction.ONE_HALF);
@@ -348,7 +348,7 @@ public class Position implements Comparable<Position> {
      */
     public Position setFlags(Flag... flags) {
         if (flags.length == 0 && this.flags.isEmpty()) return this;
-	return new Position(this.x, this.y, this.facing, flags);
+        return new Position(this.x, this.y, this.facing, flags);
     }
     /**
      * Return a new {@link Position} identical to this one, except
@@ -374,10 +374,10 @@ public class Position implements Comparable<Position> {
      *  0,0,n,[PASS_LEFT, ROLL_RIGHT, SWEEP_LEFT]
      */
     public Position addFlags(Flag... flags) {
-	EnumSet<Flag> es = EnumSet.copyOf(this._flags);
-	es.addAll(Arrays.asList(flags));
-	if (es.equals(this._flags)) return this; // optimization
-	return new Position(this.x, this.y, this.facing, es);
+        EnumSet<Flag> es = EnumSet.copyOf(this._flags);
+        es.addAll(Arrays.asList(flags));
+        if (es.equals(this._flags)) return this; // optimization
+        return new Position(this.x, this.y, this.facing, es);
     }
     /**
      * Move a {@link Position}, preserving its flags.
@@ -391,7 +391,7 @@ public class Position implements Comparable<Position> {
      *  1,2,e,[PASS_LEFT, ROLL_RIGHT]
      */
     public Position relocate(Fraction x, Fraction y, Rotation facing) {
-	return new Position(x, y, facing, this._flags);
+        return new Position(x, y, facing, this._flags);
     }
     public Position relocate(Rotation facing) {
         return relocate(this.x, this.y, facing);
@@ -415,14 +415,14 @@ public class Position implements Comparable<Position> {
      *  -1/4
      */
     public Fraction roll() {
-	if (this._flags.contains(Flag.ROLL_RIGHT)) {
-	    assert !this._flags.contains(Flag.ROLL_LEFT);
-	    return ExactRotation.ONE_QUARTER.amount;
-	}
-	if (this._flags.contains(Flag.ROLL_LEFT)) {
-	    return ExactRotation.mONE_QUARTER.amount;
-	}
-	return ExactRotation.ZERO.amount;
+        if (this._flags.contains(Flag.ROLL_RIGHT)) {
+            assert !this._flags.contains(Flag.ROLL_LEFT);
+            return ExactRotation.ONE_QUARTER.amount;
+        }
+        if (this._flags.contains(Flag.ROLL_LEFT)) {
+            return ExactRotation.mONE_QUARTER.amount;
+        }
+        return ExactRotation.ZERO.amount;
     }
     /**
      * Return a sweep amount from the {@link Flag#SWEEP_LEFT} and
@@ -443,14 +443,14 @@ public class Position implements Comparable<Position> {
      *  1/4
      */
     public Fraction sweep() {
-	if (this._flags.contains(Flag.SWEEP_RIGHT)) {
-	    assert !this._flags.contains(Flag.SWEEP_LEFT);
-	    return ExactRotation.ONE_QUARTER.amount;
-	}
-	if (this._flags.contains(Flag.SWEEP_LEFT)) {
-	    return ExactRotation.mONE_QUARTER.amount;
-	}
-	return ExactRotation.ZERO.amount;
+        if (this._flags.contains(Flag.SWEEP_RIGHT)) {
+            assert !this._flags.contains(Flag.SWEEP_LEFT);
+            return ExactRotation.ONE_QUARTER.amount;
+        }
+        if (this._flags.contains(Flag.SWEEP_LEFT)) {
+            return ExactRotation.mONE_QUARTER.amount;
+        }
+        return ExactRotation.ZERO.amount;
     }
     /**
      * Rotate this position around the origin by the given amount,
@@ -536,10 +536,10 @@ public class Position implements Comparable<Position> {
      *  -3,3,w
      */
     public static Position getGrid(int x, int y, Rotation r,
-				   Flag... flags) {
+                                   Flag... flags) {
         assert r != null;
-	return new Position
-	    (Fraction.valueOf(x), Fraction.valueOf(y), r, flags);
+        return new Position
+            (Fraction.valueOf(x), Fraction.valueOf(y), r, flags);
     }
     /** Returns a position corresponding to the standard square
      *  dance grid.  0,0 is the center of the set, and odd coordinates
@@ -553,15 +553,15 @@ public class Position implements Comparable<Position> {
      *  1,2,e
      */
     public static Position getGrid(int x, int y, String direction,
-				   Flag... flags) {
-	return getGrid(x,y,Rotation.fromAbsoluteString(direction), flags);
+                                   Flag... flags) {
+        return getGrid(x,y,Rotation.fromAbsoluteString(direction), flags);
     }
 
     // utility functions.
     @Override
     public boolean equals(Object o) {
-	if (!(o instanceof Position p)) return false;
-	return equalsIgnoringFlags(p) && Objects.equals(_flags, p._flags);
+        if (!(o instanceof Position p)) return false;
+        return equalsIgnoringFlags(p) && Objects.equals(_flags, p._flags);
     }
     public boolean equalsIgnoringFlags(Position p) {
         return Objects.equals(x, p.x) && Objects.equals(y, p.y) &&
@@ -576,14 +576,14 @@ public class Position implements Comparable<Position> {
     private transient int hashCode = 0;
     @Override
     public String toString() {
-	ToStringBuilder tsb = new ToStringBuilder
-	    (this, ToStringStyle.SIMPLE_STYLE)
-	    .append("x", x.toProperString())
-	    .append("y", y.toProperString())
-	    .append("facing", facing.toAbsoluteString());
-	if (!flags.isEmpty())
-	    tsb = tsb.append("flags", flags);
-	return tsb.toString();
+        ToStringBuilder tsb = new ToStringBuilder
+            (this, ToStringStyle.SIMPLE_STYLE)
+            .append("x", x.toProperString())
+            .append("y", y.toProperString())
+            .append("facing", facing.toAbsoluteString());
+        if (!flags.isEmpty())
+            tsb = tsb.append("flags", flags);
+        return tsb.toString();
     }
     /** Return a short string describing the flags on this position.
      * @doc.test
@@ -684,12 +684,12 @@ public class Position implements Comparable<Position> {
         c = this.facing.normalize().amount.compareTo
             (p.facing.normalize().amount);
         if (c!=0) return c;
-	for (Flag f: Flag.values()) {
-	    c = Boolean.valueOf(this.flags.contains(f))
-		.compareTo(Boolean.valueOf(p.flags.contains(f)));
-	    if (c!=0) return c;
-	}
-	return c;
+        for (Flag f: Flag.values()) {
+            c = Boolean.valueOf(this.flags.contains(f))
+                .compareTo(Boolean.valueOf(p.flags.contains(f)));
+            if (c!=0) return c;
+        }
+        return c;
     }
     /**
      * Returns the non-rotation component of a position.

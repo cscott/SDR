@@ -3,7 +3,7 @@ package net.cscott.sdr.calls;
 import java.util.*;
 
 import net.cscott.sdr.calls.TaggedFormation.Tag;
-/** 
+/**
  * A successful attempt to match one or more instances of a given formation
  * against the current setup yields a <code>FormationMatch</code>
  * object.  The <code>FormationMatch</code> contains a list of

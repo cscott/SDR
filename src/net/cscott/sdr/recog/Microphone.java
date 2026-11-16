@@ -86,9 +86,9 @@ public class Microphone extends BaseDataProcessor {
     /** A {@link TargetDataLine} for audio capture, along with a
      *  human-friendly name for this source. */
     public static class NameAndLine {
-	/** Human-readable name for this input source. */
+        /** Human-readable name for this input source. */
         public final String name;
-	/** AudioSystem representation of input source. */
+        /** AudioSystem representation of input source. */
         public final TargetDataLine line;
         NameAndLine(String name, TargetDataLine line) {
             this.name = name;

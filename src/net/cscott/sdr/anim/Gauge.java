@@ -48,13 +48,13 @@ public class Gauge extends Node {
         this.quad = new TexturedQuad(nodeName+"/internal quad", 128);
         quad.setLocalTranslation(new Vector3f(64,-64,0));
         attachChild(quad);
-        
+
         // add in 0 and 1 to interpolation array.
         float[] npoints = new float[points.length+2];
         System.arraycopy(points, 0, npoints, 1, points.length);
         npoints[0]=0; npoints[npoints.length-1]=1;
         points = npoints;
-        
+
         Paint p;
         try {
             Class<?> c = Class.forName("java.awt.LinearGradientPaint");

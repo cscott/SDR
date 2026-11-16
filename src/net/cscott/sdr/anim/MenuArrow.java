@@ -26,7 +26,7 @@ public class MenuArrow extends GradientTriangle {
         textureState.setTexture(getTexture(isSelected));
         this.updateRenderState();
     }
-    
+
     private static Texture[] texture = new Texture[2];
     private static Texture getTexture(boolean isSelected) {
         int which = isSelected ? 1 : 0;

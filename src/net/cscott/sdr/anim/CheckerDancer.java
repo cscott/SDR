@@ -69,7 +69,7 @@ public class CheckerDancer extends AnimDancer {
             n.attachChild(c);
         }
         // label the checker.
-    
+
         // arrow
         Quad qq = new Quad("arrow"+dancer.ordinal(), 1.2f, 1.2f);
         qq.setLocalTranslation(new Vector3f(0,dancer.isBoy()?0f:.1f,.3f));
@@ -124,7 +124,7 @@ public class CheckerDancer extends AnimDancer {
         }
         return alpha;
     }
-    
+
     @Override
     public void update(Fraction time, float x, float y, float rot) {
         this.node.setActiveChild(0);

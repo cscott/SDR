@@ -342,8 +342,8 @@ public class DanceState {
      */
     public void add(Dancer d, DancerPath dp) {
         // add to list of dancer paths
-	NavigableMap<Fraction,DancerPath> dmove = this.movements.get(d);
-	Fraction last = dmove.isEmpty() ? Fraction.ZERO : dmove.lastKey();
+        NavigableMap<Fraction,DancerPath> dmove = this.movements.get(d);
+        Fraction last = dmove.isEmpty() ? Fraction.ZERO : dmove.lastKey();
         Fraction next = last.add(dp.time);
         dmove.put(next, dp);
         // get formation with time == next, or "just before"

@@ -53,7 +53,7 @@ public class LevelMonitor extends BaseDataProcessor {
     public void getLevels(List<LevelMeasurement> l) {
         levels.drainTo(l);
     }
-    
+
     /* (non-Javadoc)
      * @see edu.cmu.sphinx.frontend.BaseDataProcessor#getData()
      */

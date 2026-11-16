@@ -1,6 +1,6 @@
 package net.cscott.sdr.sound;
 /*
- *	Derived from LoopingMidiPlayer15.java, from jsresources.org
+ *      Derived from LoopingMidiPlayer15.java, from jsresources.org
  *      Requires JDK1.5 or later.
  */
 
@@ -43,44 +43,44 @@ public class MidiThread extends Thread
         // send the beat timer to the rest of the system.
         rendezvousBT.add(beatTimer);
     }
-    public BeatTimer playMidi() 
+    public BeatTimer playMidi()
     throws MidiUnavailableException, InvalidMidiDataException, IOException
     {
         final Sequencer sequencer;
         final Synthesizer synthesizer;
-        
+
         /* Use high-quality soundbank. */
         Soundbank soundbank = MidiSystem.getSoundbank
         (MidiThread.class.getClassLoader().getResource
                 ("net/cscott/sdr/sound/soundbank-deluxe.gm"));
         //soundbank=null;
-        
+
         /* We read in the MIDI file to a Sequence object.  This object
          * is set at the Sequencer later.
          */
         Sequence sequence = MidiSystem.getSequence
         (MidiThread.class.getClassLoader().getResource
                 ("net/cscott/sdr/sound/saturday-night.midi"));
-        
+
         // print out some info about timing resolution.
         System.out.println("Division type: "+sequence.getDivisionType());
         System.out.println("Resolution: "+sequence.getResolution());
         assert sequence.getDivisionType()==Sequence.PPQ :
             "don't know how to sync non-PPQ tracks";
         @SuppressWarnings("unused") int ticksPerBeat = sequence.getResolution();
-        
+
         /* Now, we need a Sequencer to play the sequence.  Here, we
          * simply request the default sequencer without an implicitly
          * connected synthesizer
          */
         sequencer = MidiSystem.getSequencer(false);
-        
+
         /* The Sequencer is still a dead object.  We have to open() it
          * to become live.  This is necessary to allocate some
          * ressources in the native part.
          */
         sequencer.open();
-        
+
         /* Next step is to tell the Sequencer which Sequence it has to
          * play. In this case, we set it as the Sequence object
          * created above.
@@ -91,7 +91,7 @@ public class MidiThread extends Thread
         // Mississippi Sawyer is *half note*=120; Java doesn't seem to grok
         // this.  Something like the following is needed for these cases:
         // sequencer.setTempoFactor(2f);
-        
+
         /* We try to get the default synthesizer, open() it and chain
          * it to the sequencer with a Transmitter-Receiver pair.
          */
@@ -101,10 +101,10 @@ public class MidiThread extends Thread
         if (soundbank!=null)
             loaded = synthesizer.loadAllInstruments(soundbank);
         System.out.println("Instruments "+(loaded?"":"not ")+"loaded.");
-        Receiver	synthReceiver = synthesizer.getReceiver();
-        Transmitter	seqTransmitter = sequencer.getTransmitter();
+        Receiver        synthReceiver = synthesizer.getReceiver();
+        Transmitter     seqTransmitter = sequencer.getTransmitter();
         seqTransmitter.setReceiver(synthReceiver);
-        
+
         /* To free system resources, it is recommended to close the
          * synthesizer and sequencer properly.
          *
@@ -125,7 +125,7 @@ public class MidiThread extends Thread
                 //System.exit(0);
             }
         });
-        
+
         /* Here, we set the loop points to loop over the whole
          * sequence. Setting the loop end point to -1 means using the
          * last tick of the sequence as end point of the loop.
@@ -135,7 +135,7 @@ public class MidiThread extends Thread
         sequencer.setLoopStartPoint(0);
         sequencer.setLoopEndPoint(-1);
         sequencer.setLoopCount(Sequencer.LOOP_CONTINUOUSLY);
-        
+
         /* WORKAROUND for BUG in jdk 1.6 (at least): loop control has an
          * off-by-one error and doesn't play the (usually note off) messages
          * in the last tick of the song; it just jumps to tick 0 and plays
@@ -151,11 +151,11 @@ public class MidiThread extends Thread
                 t.add(new javax.sound.midi.MidiEvent(notesOff, end));
             }
         }
-        
+
         /* Ok, play the music!
          */
         sequencer.start();
-        
+
         return new MidiTimer(sequencer);
     }
 }

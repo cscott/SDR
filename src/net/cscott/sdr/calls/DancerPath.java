@@ -412,10 +412,10 @@ public class DancerPath {
     public String toString() {
         ToStringBuilder tsb =
             new ToStringBuilder(this, ToStringStyle.SHORT_PREFIX_STYLE)
-	    .append("from", from)
-	    .append("to", to)
-	    .append("time", time.toProperString())
-	    .append("pointOfRotation", pointOfRotation);
+            .append("from", from)
+            .append("to", to)
+            .append("time", time.toProperString())
+            .append("pointOfRotation", pointOfRotation);
         if (!flags.isEmpty())
             tsb = tsb.append("flags", flags);
         return tsb.toString();

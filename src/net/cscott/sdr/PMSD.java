@@ -227,11 +227,11 @@ public class PMSD {
          *  set {@code /errorDetails=true} and then run the test to get more
          *  information about the failure.
          */
-	public String jsFunction_runTest(String testName) throws IOException {
+        public String jsFunction_runTest(String testName) throws IOException {
             List<String> testCase =
                 readLines(PMSD.class.getResourceAsStream("tests/"+testName));
             if (testCase==null)
-		return "* " + testName + " not found";
+                return "* " + testName + " not found";
             // execute it!  (reusing current state)
             // (but reset formation and program, since tests expect that)
             this.reset();
@@ -243,7 +243,7 @@ public class PMSD {
                 testResult += "\n* failed at "+(mismatch+1);
             }
             return testResult;
-	}
+        }
 
         // special helper to list test cases
         public String jsFunction_listTests(String basedir) {

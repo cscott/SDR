@@ -26,7 +26,7 @@ public class CommandInput {
     /** Create a CommandInput object to synchronize communication between
      * input routines and the choreography engine. */
     public CommandInput() { }
-    
+
     /** This is the actual cmdQueue we'll use for synchronization. */
     private final BlockingQueue<PossibleCommand> cmdQueue =
         new LinkedBlockingQueue<>();

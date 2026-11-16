@@ -59,7 +59,7 @@ public abstract class TransformVisitor<T> {
             ("No formation options left: "+bce.getMessage());
         return opt.build(l);
     }
-    public OptCall visit(OptCall oc, T t) { 
+    public OptCall visit(OptCall oc, T t) {
         return oc.build(oc.matcher.accept(this, t), oc.child.accept(this, t));
     }
     public Comp visit(Par p, T t) {

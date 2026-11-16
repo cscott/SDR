@@ -406,8 +406,8 @@ window['JAVADOC_BASE'] = '{@docRoot}';
     <!-- most ant scripts have a build target -->
     <target name="build" depends="jar" description="Alias for jar target"/>
     <!-- most ant scripts have a test target -->
-    <target name="test" depends="quickdoc,run.junit"
-            description="Run tests (alias for quickdoc,run.junit)"/>
+    <target name="test" depends="check-style,quickdoc,run.junit"
+            description="Run tests (alias for check-style,quickdoc,run.junit)"/>
 
     <!-- minimal style rules: see checkstyle.xml -->
     <target name="check-style" depends="init"

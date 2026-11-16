@@ -13,7 +13,7 @@ import net.cscott.sdr.util.Fraction;
 public class In extends Comp {
     public final Expr count;
     public final Comp child;
-    
+
     public In(Expr count, Comp child) {
         super(IN);
         this.count = count;

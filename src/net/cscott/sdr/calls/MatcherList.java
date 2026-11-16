@@ -125,10 +125,10 @@ public class MatcherList {
         public FormationMatch match(Formation f) throws NoMatchException {
             TaggedFormation tf = TaggedFormation.coerce(f);
             Formation meta = FormationList.SINGLE_DANCER;
-	    Dancer metaDancer = meta.dancers().iterator().next();
-	    return new FormationMatch(meta, m(p(metaDancer, tf)),
-				      Collections.<Dancer>emptySet(),
-				      Collections.<Dancer>emptySet());
+            Dancer metaDancer = meta.dancers().iterator().next();
+            return new FormationMatch(meta, m(p(metaDancer, tf)),
+                                      Collections.<Dancer>emptySet(),
+                                      Collections.<Dancer>emptySet());
         }
         public String getName() { return "ANY"; }
     };
@@ -402,7 +402,7 @@ public class MatcherList {
     public static final Matcher ENDS_OUT_INVERTED_LINES =
         GeneralFormationMatcher.makeMatcher(FormationList.ENDS_OUT_INVERTED_LINES);
     public static final Matcher INVERTED_LINES =
-	OR("INVERTED LINES", ENDS_IN_INVERTED_LINES, ENDS_OUT_INVERTED_LINES);
+        OR("INVERTED LINES", ENDS_IN_INVERTED_LINES, ENDS_OUT_INVERTED_LINES);
     public static final Matcher GENERAL_QUARTER_TAG =
         GeneralFormationMatcher.makeMatcher(FormationList.GENERAL_QUARTER_TAG);
     public static final Matcher RH_QUARTER_TAG =

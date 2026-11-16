@@ -384,35 +384,35 @@ public class CompletionEngine {
         }
         @Override
         public Boolean visit(Mult mult) {
-	    // desugar '+' into Concat(x, Mult(x, STAR))
-	    if (mult.type == Mult.Type.PLUS)
-	        return new Concat(Tools.l
-	                (mult.operand, new Mult(mult.operand, Mult.Type.STAR)))
-	                .accept(this);
-	    // desugar '?' into Alt(<NULL>, x)
-	    // also, make * into ? if partialInput.isEmpty()
-	    if (mult.type == Mult.Type.QUESTION || cs.partialInput.isEmpty())
-	        return new Alt(Tools.l(new Nonterminal("<NULL>", -1),
-	                               mult.operand)).accept(this);
-	    // otherwise, '*' desugars to Alt(<NULL>, Mult(x, PLUS))
-	    return new Alt(Tools.l(new Nonterminal("<NULL>", -1),
-	                           new Mult(mult.operand, Mult.Type.PLUS)))
-	                .accept(this);
+            // desugar '+' into Concat(x, Mult(x, STAR))
+            if (mult.type == Mult.Type.PLUS)
+                return new Concat(Tools.l
+                        (mult.operand, new Mult(mult.operand, Mult.Type.STAR)))
+                        .accept(this);
+            // desugar '?' into Alt(<NULL>, x)
+            // also, make * into ? if partialInput.isEmpty()
+            if (mult.type == Mult.Type.QUESTION || cs.partialInput.isEmpty())
+                return new Alt(Tools.l(new Nonterminal("<NULL>", -1),
+                                       mult.operand)).accept(this);
+            // otherwise, '*' desugars to Alt(<NULL>, Mult(x, PLUS))
+            return new Alt(Tools.l(new Nonterminal("<NULL>", -1),
+                                   new Mult(mult.operand, Mult.Type.PLUS)))
+                        .accept(this);
         }
         @Override
         public Boolean visit(Nonterminal nonterm) {
             // for <NUMBER> look also for <digit> (<digit> / <digit>)?
-	    // note that we don't try to match <number> or <fraction> or
-	    // <digit_greater_than_two> here; <NUMBER> is the only thing
-	    // which can match a TokenType.FRACTION
-	    if ((!cs.partialInput.isEmpty()) &&
+            // note that we don't try to match <number> or <fraction> or
+            // <digit_greater_than_two> here; <NUMBER> is the only thing
+            // which can match a TokenType.FRACTION
+            if ((!cs.partialInput.isEmpty()) &&
                 cs.partialInput.head.type==Token.TokenType.FRACTION &&
-		nonterm.ruleName.equals("NUMBER")) {
-		matchterm(cs.partialInput.head.text);
-		return true;
+                nonterm.ruleName.equals("NUMBER")) {
+                matchterm(cs.partialInput.head.text);
+                return true;
             }
             // special match for <digit>, <EOF> (others?)
-	    // these are 'pseudo-terminals'
+            // these are 'pseudo-terminals'
             if (nonterm.ruleName.equals("EOF"))
                 // <EOF> matches iff we've grabbed all the partial input.
                 return cs.partialInput.isEmpty();
@@ -421,7 +421,7 @@ public class CompletionEngine {
             if (nonterm.ruleName.equals("<NULL>"))
                 return true; // trivial match
             if (nonterm.ruleName.equals("NUMBER"))
-		// we would have matched it against FRACTION token above.
+                // we would have matched it against FRACTION token above.
                 return false;
             // if "no terminals past partialInput yet" then we'll grab the
             // nt from the GrmDB and recurse; otherwise we'll return
