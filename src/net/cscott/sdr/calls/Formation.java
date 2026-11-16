@@ -339,6 +339,7 @@ public class Formation {
      * "3B^  3Gv  "
      * </pre>
      * Note that the return value has no trailing \n.
+     * @doc.test
      *  js> Formation.SQUARED_SET.toStringDiagram()
      *       3Gv  3Bv
      *  
@@ -727,6 +728,7 @@ public class Formation {
     }
     /** Return a formation like this one, except that the given dancer is
      *  moved to the specified position.
+     * @doc.test
      *  js> f = Formation.SQUARED_SET; f.toStringDiagram("|")
      *  |     3Gv  3Bv
      *  |
