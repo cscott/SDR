@@ -33,5 +33,5 @@ sdr> /setFormation(FormationList.EIGHT_CHAIN_THRU)
 | 
 | 3B^  3G^
 sdr> centers star thru
-* Invalid formation
+* No opposite gender facing dancers
 sdr> /exit

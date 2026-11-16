@@ -486,6 +486,38 @@ public abstract class PredicateList {
         }
     };
 
+    /** Check that the formation of the current dance state has no crashes;
+     *  that is, any dancers occupying the same spot must be facing opposite
+     *  directions (to resolve to miniwaves).
+     * @doc.test
+     *  js> ds = new DanceState(new DanceProgram(Program.PLUS), Formation.SQUARED_SET); undefined;
+     *  js> c = net.cscott.sdr.calls.ast.AstNode.valueOf('(Expr no crashes)');
+     *  (Expr no crashes)
+     *  js> PredicateList.valueOf(c.atom).evaluate(ds, c.args)
+     *  true
+     *  js> f = Formation.SQUARED_SET; undefined;
+     *  js> f = f.move(StandardDancer.COUPLE_1_BOY,
+     *    >            f.location(StandardDancer.COUPLE_1_GIRL)); undefined;
+     *  js> ds = new DanceState(new DanceProgram(Program.PLUS), f); undefined;
+     *  js> PredicateList.valueOf(c.atom).evaluate(ds, c.args)
+     *  false
+     */
+    public final static Predicate NO_CRASHES = new _Predicate("no crashes") {
+        @Override
+        public boolean evaluate(DanceState ds, List<Expr> args)
+        throws EvaluationException {
+            assert args.size()==0;
+            try {
+                // lazy: let the breather complain about the crashes instead
+                // of checking myself.
+                Breather.breathe(ds.currentFormation());
+                return true;
+            } catch (BadCallException bce) {
+                return false;
+            }
+        }
+    };
+
     /** Return the {@link Predicate} function with the given (case-insensitive)
      *  name.
      * @throws IllegalArgumentException if no predicate with the given name is
