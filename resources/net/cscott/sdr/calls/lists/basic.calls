@@ -325,13 +325,13 @@ def: forward and back
   spoken: (forward and back) | (up to the middle and back)
   in: 8
   from: FACING COUPLES, STATIC SQUARE // XXX: SUPPRESS BREATHING
-    call: _forward 1, _pause, _back 1, _pause
-def: _forward 1
+    call: _forward 1/2, _pause, _back 1/2, _pause
+def: _forward 1/2
   in: 3
-  prim: 0, 1, none
-def: _back 1
+  prim: 0, 1/2, none
+def: _back 1/2
   in: 3
-  prim: 0,-1, none
+  prim: 0, -1/2, none
 def: _pause
   in: 1
   prim: 0, 0, none
