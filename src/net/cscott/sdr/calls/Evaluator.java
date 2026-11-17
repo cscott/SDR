@@ -614,6 +614,7 @@ public abstract class Evaluator {
             // have different #s of parts (for the same call) and we
             // don't want to get them out of sync.
             //  xxx: is this really a problem?
+            Formation start = ds.currentFormation();
             Fraction endTime = Fraction.ZERO;
             for (Dancer metaDancer : metaDancers) {
                 Formation sub = this.parts.get(metaDancer);
@@ -653,8 +654,9 @@ public abstract class Evaluator {
                         subF = Breather.breathe(subF); // HACK!
                     components.put(metaDancer, subF);
                 }
-                // insert the results into a new formation, breathing as necessary
-                breathed.put(t, Breather.insert(this.meta, components));
+                // insert the results into the original formation, breathing
+                // as necessary
+                breathed.put(t, insert(start, components));
             }
             // okay, now go through the individual dancer paths, adjusting the
             // 'to' and 'from' positions to match breathed.
@@ -684,6 +686,32 @@ public abstract class Evaluator {
             }
             // dancers should all be in sync at this point.
             return null;
+        }
+        /** Like {@link Breather#insert}, but each part goes back where its
+         *  dancers stood in {@code start}, not where the meta formation
+         *  put them.  Phantoms not in {@code start} are dropped. */
+        private Formation insert(Formation start,
+                                 Map<Dancer,Formation> components) {
+            List<Breather.FormationPiece> pieces = new ArrayList<>();
+            for (Dancer metaDancer : this.meta.dancers()) {
+                Formation subF = components.get(metaDancer);
+                Set<Dancer> real = new LinkedHashSet<>(subF.dancers());
+                real.retainAll(start.dancers());
+                if (real.isEmpty()) continue;
+                assert meta.location(metaDancer).facing.isExact();
+                // Instead of using the metaDancer (effectively a point) as
+                // the insert location, we're going to use the bounding box
+                // of these dancers in the original formation.
+                pieces.add(new Breather.FormationPiece
+                           /* The bounding box of the subformation dancers
+                            * in the original formation */
+                           (start.select(real).onlySelected(),
+                            /* The new formation to insert in that box... */
+                            subF.select(real).onlySelected(),
+                            /* ...appropriately rotated. */
+                            (ExactRotation) meta.location(metaDancer).facing));
+            }
+            return Breather.breathe(pieces);
         }
     }
     /**
