@@ -130,7 +130,7 @@ def: _acey circulate
 // (anything) & roll
 def: roll
   spoken: [-10] roll
-  from: ANY // make sure we've breathed before we roll
+  from: ANY
     call: _roll
 def: and roll(c)
   spoken: [-10] <c=anything> and roll

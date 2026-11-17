@@ -516,9 +516,7 @@ public abstract class PredicateList {
         throws EvaluationException {
             assert args.size()==0;
             try {
-                // lazy: let the breather complain about the crashes instead
-                // of checking myself.
-                Breather.breathe(ds.currentFormation());
+                Breather.resolveCollisions(ds.currentFormation());
                 return true;
             } catch (BadCallException bce) {
                 return false;

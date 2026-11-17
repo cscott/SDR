@@ -2,9 +2,11 @@ package net.cscott.sdr.calls;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import net.cscott.jdoctest.Doctests;
@@ -161,7 +163,83 @@ public class Breather {
                                      components.get(d),
                                      (ExactRotation) meta.location(d).facing));
         }
-        return breathe(l);
+        return insert(l);
+    }
+    /**
+     * Like {@link #breathe(List)}, but inserts the pieces into their
+     * input formation rather than making a compact formation.
+     *
+     * XXX: we still actually make a compact formation since _isInsert
+     * is currently ignored in Breather._breathe().
+     */
+    public static Formation insert(List<FormationPiece> pieces) {
+        // a single piece is just rotated into place: leave it as it is,
+        // so that a piece rotated by an odd multiple of 1/8 keeps its
+        // (rot8) positions
+        if (pieces.size() == 1) {
+            FormationPiece fp = pieces.get(0);
+            if (fp.input.isCentered() && fp.output.isCentered() &&
+                !hasCollision(fp.output))
+                return fp.output;
+        }
+        // special case for 1/8-off formations, as in breathe(Formation)
+        if (pieces.stream().allMatch(fp -> fp.input.isOneEighthRotated())) {
+            List<FormationPiece> rotated = new ArrayList<>(pieces.size());
+            for (FormationPiece fp : pieces)
+                rotated.add(new FormationPiece
+                            (fp.input.rotate(ExactRotation.ONE_EIGHTH),
+                             fp.output.rotate(ExactRotation.ONE_EIGHTH)));
+            return insert(rotated).rotate(ExactRotation.ONE_EIGHTH.negate());
+        }
+        try {
+            return _breathe(pieces, true);
+        } catch (ExCLError e) {
+            throw new BadCallException("Can't insert");
+        }
+    }
+
+    /** Returns true if two dancers in {@code f} occupy the same spot. */
+    private static boolean hasCollision(Formation f) {
+        Set<Point> spots = new HashSet<>();
+        for (Dancer d : f.dancers()) {
+            Position p = f.location(d);
+            if (!spots.add(new Point(p.x, p.y)))
+                return true;
+        }
+        return false;
+    }
+
+    /** Resolve collisions in {@code f} by inserting a miniwave for each
+     *  pair of dancers occupying the same spot.  Returns {@code f}
+     *  unchanged if it has no collisions.
+     * @throws BadCallException if the collisions can't be resolved to
+     *  miniwaves.
+     * @doc.test
+     *  js> f = Formation.SQUARED_SET; undefined;
+     *  js> Breather.resolveCollisions(f) === f
+     *  true
+     *  js> f = f.move(StandardDancer.COUPLE_1_BOY,
+     *    >            f.location(StandardDancer.COUPLE_3_GIRL).relocatePreservingRot8
+     *    >              (f.location(StandardDancer.COUPLE_1_BOY).facing)); undefined;
+     *  js> f = f.move(StandardDancer.COUPLE_3_BOY,
+     *    >            f.location(StandardDancer.COUPLE_1_GIRL).relocatePreservingRot8
+     *    >              (f.location(StandardDancer.COUPLE_3_BOY).facing)); undefined;
+     *  js> Breather.resolveCollisions(f).toStringDiagram()
+     *       1B^  3Gv
+     *
+     *  4B>                      2G<
+     *
+     *  4G>                      2B<
+     *
+     *                 1G^  3Bv
+     */
+    public static Formation resolveCollisions(Formation f) {
+        if (!hasCollision(f)) return f;
+        Map<Dancer,Formation> components = new LinkedHashMap<>();
+        for (Dancer d : f.dancers())
+            components.put(d, new Formation
+                           (m(p(d, Position.getGrid(0, 0, ExactRotation.ZERO)))));
+        return insert(f, components);
     }
 
     /*-----------------------------------------------------------------------*/
@@ -573,12 +651,17 @@ public class Breather {
     // to assign tags).
     public static Formation breathe(List<FormationPiece> pieces) {
         try {
-            return _breathe(pieces);
+            return _breathe(pieces, false);
         } catch (ExCLError e) {
             throw new BadCallException("Can't breathe");
         }
     }
-    private static Formation _breathe(List<FormationPiece> pieces) throws ExCLError {
+    // XXX insertion (isInsert) should only move dancers outward to make
+    //     room for the inserted pieces, not compact the rest of the
+    //     formation; for now isInsert is ignored, and insertion uses the
+    //     same (compacting) solver as breathing.
+    private static Formation _breathe(List<FormationPiece> pieces,
+                                      boolean isInsert) throws ExCLError {
         // Locate collisions and resolve them to miniwaves.
         pieces = resolveCollisions(pieces);
         // center all output formations
@@ -725,9 +808,8 @@ public class Breather {
             // the ROT8 flag of each output dancer
             for (Dancer d: fp.output.dancers()) {
                 Position oldPos = fp.output.location(d);
-                nf.put(d, oldPos.relocate(oldPos.x.add(newCenter.x),
-                                          oldPos.y.add(newCenter.y),
-                                          oldPos.facing));
+                nf.put(d, oldPos.relocatePreservingRot8
+                       (oldPos.x.add(newCenter.x), oldPos.y.add(newCenter.y)));
             }
         }
         return new Formation(nf);

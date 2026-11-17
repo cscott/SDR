@@ -362,6 +362,22 @@ public class DanceState {
     }
 
     /**
+     * Change the given dancer's last movement so that it ends at
+     * ({@code x}, {@code y}), keeping its facing direction and flags.
+     */
+    public void moveLast(Dancer d, Fraction x, Fraction y) {
+        NavigableMap<Fraction,DancerPath> dmove = this.movements.get(d);
+        Map.Entry<Fraction,DancerPath> last = dmove.lastEntry();
+        DancerPath dp = last.getValue();
+        Position to = dp.to.relocatePreservingRot8(x, y);
+        dmove.put(last.getKey(), dp.translate(dp.from, to));
+        for (Map.Entry<Fraction, Formation> me:
+             this.formations.tailMap(last.getKey()).entrySet()) {
+            me.setValue(me.getValue().move(d, to));
+        }
+    }
+
+    /**
      * Add "do nothing" actions as necessary so that every dancer's next
      * action will occur at the same time.
      */

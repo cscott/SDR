@@ -33,11 +33,11 @@ sdr> pass thru
 | 
 | 4Bv  3Bv
 sdr> centers do half of a left pass thru
-|   1B^       2B^
+|      1B^  2B^
 | 
 | 3Gv  2G^  4Gv  1G^
 | 
-|   4Bv       3Bv
+|      4Bv  3Bv
 sdr> left trade by
 | 2Bv  1Bv
 | 

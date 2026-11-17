@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -199,12 +199,11 @@ public abstract class Evaluator {
         Comp c = new Seq(l.toArray(new SeqCall[l.size()]));
         breathedEval(ds.currentFormation(), c).evaluateAll(ds);
     }
-    /** Create an evaluator which breathes each formation to resolve
-     *  collisions.  Good to use as a top-level evaluator, but note
-     *  that phantom concepts will have to return all the phantoms
-     *  up to this step in order for them not to be breathed away.
-     *  Formations without collisions are left where the call put them:
-     *  (eg) a quarter tag on diamond spots stays on diamond spots. */
+    /** Create a top-level evaluator.  Note that phantom concepts will
+     *  have to return all the phantoms up to this step in order for them
+     *  not to be breathed away.  Formations are left where the call put
+     *  them: (eg) a quarter tag on diamond spots stays on diamond spots.
+     *  Collisions are resolved after each part of a {@link Seq}. */
     public static Evaluator breathedEval(Formation f, Comp c) {
         Formation meta = FormationList.SINGLE_DANCER;
         Dancer rep = meta.dancers().iterator().next();
@@ -213,25 +212,7 @@ public abstract class Evaluator {
             (meta, Collections.singletonMap(rep, tf),
              Collections.<Dancer>emptySet(),
              Collections.<Dancer>emptySet());
-        return new MetaEvaluator(fm, c) {
-            // crazy hack to reuse code -- I'm so lazy!
-            @Override
-            protected boolean breatheParts() { return true; }
-        };
-    }
-    /** Returns true if any two dancers in {@code f} are closer than
-     *  one spot (2 units) apart on both axes. */
-    private static boolean hasCollision(Formation f) {
-        Fraction TWO = Fraction.valueOf(2);
-        List<Dancer> ds = new ArrayList<>(f.dancers());
-        for (int i = 0; i < ds.size(); i++)
-            for (int j = i+1; j < ds.size(); j++) {
-                Position a = f.location(ds.get(i)), b = f.location(ds.get(j));
-                if (a.x.subtract(b.x).abs().compareTo(TWO) < 0 &&
-                    a.y.subtract(b.y).abs().compareTo(TWO) < 0)
-                    return true;
-            }
-        return false;
+        return new MetaEvaluator(fm, c);
     }
 
     /**
@@ -511,16 +492,27 @@ public abstract class Evaluator {
             }
             /**
              * Evaluate the first part, and return the rest as a continuation.
-             * Each child is a part boundary.
+             * Each child is a part boundary.  Collisions left by each child
+             * are resolved to miniwaves.
              */
             @Override
             public Evaluator visit(Seq s, DanceState ds) {
-                // make an evaluator chain out of s's children.
-                ListIterator<SeqCall> it = s.children.listIterator(s.children.size());
-                Evaluator e = new Standard(it.previous());
-                while (it.hasPrevious()) {
-                    e = new EvaluatorChain(new Standard(it.previous()), e);
+                // make an evaluator chain out of s's children, with
+                // adjacent prims together.
+                List<Evaluator> evals = new ArrayList<>();
+                List<Prim> prims = new ArrayList<>();
+                for (SeqCall sc : s.children) {
+                    if (sc instanceof Prim p) {
+                        prims.add(p);
+                        continue;
+                    }
+                    if (!prims.isEmpty()) evals.add(new PrimSeq(prims));
+                    prims = new ArrayList<>();
+                    evals.add(new ResolveCollisions(new Standard(sc)));
                 }
+                if (!prims.isEmpty()) evals.add(new PrimSeq(prims));
+                Evaluator e = (evals.size() == 1) ? evals.get(0) :
+                    new EvaluatorChain(evals);
                 // okay, do one step of this evaluation.
                 return e.evaluate(ds);
             }
@@ -582,6 +574,83 @@ public abstract class Evaluator {
                                     next.simpleExpansion()));
         }
     }
+    /** Resolve collisions in {@code f} by inserting miniwaves. */
+    private static Formation resolveCollisions(Formation f) {
+        // in a "do your part" substate, the unselected dancers haven't
+        // moved yet: leave collisions to the parent's Seq.
+        if (f.selectedDancers().size() != f.dancers().size()) return f;
+        return Breather.resolveCollisions(f);
+    }
+    /** Evaluates a sequence of prims, one per step.  Each prim starts
+     *  where the last one left the dancers, but their paths go through
+     *  miniwaves wherever dancers would collide. */
+    private static class PrimSeq extends Evaluator {
+        final List<Prim> prims;
+        /** Where the last prim left the dancers, or null for the first. */
+        final Formation raw;
+        PrimSeq(List<Prim> prims) { this(prims, null); }
+        private PrimSeq(List<Prim> prims, Formation raw) {
+            this.prims = prims;
+            this.raw = raw;
+        }
+        @Override
+        public Evaluator evaluate(DanceState ds) {
+            Formation cur = ds.currentFormation();
+            Formation start = (raw == null) ? cur : raw, end = start;
+            Map<Dancer,DancerPath> paths = new LinkedHashMap<>();
+            for (Dancer d : start.selectedDancers()) {
+                DancerPath dp = EvalPrim.apply(d, start, prims.get(0));
+                paths.put(d, dp);
+                end = end.move(d, dp.to);
+            }
+            Formation resolved = resolveCollisions(end);
+            for (Map.Entry<Dancer,DancerPath> me : paths.entrySet()) {
+                DancerPath dp = me.getValue();
+                Position from = cur.location(me.getKey());
+                Position to = resolved.location(me.getKey());
+                // keep the ROT8 flag a prim may have set
+                ds.add(me.getKey(), dp.translate
+                       (dp.from.relocatePreservingRot8(from.x, from.y),
+                        dp.to.relocatePreservingRot8(to.x, to.y)));
+            }
+            return (prims.size() == 1) ? null :
+                new PrimSeq(prims.subList(1, prims.size()), end);
+        }
+        @Override
+        public boolean hasSimpleExpansion() { return true; }
+        @Override
+        public Comp simpleExpansion() {
+            return new Seq(prims.toArray(new SeqCall[prims.size()]));
+        }
+    }
+    /** Evaluates its child, then resolves any collisions it left by
+     *  inserting miniwaves, moving dancers at the end of their last
+     *  movement. */
+    private static class ResolveCollisions extends Evaluator {
+        final Evaluator child;
+        ResolveCollisions(Evaluator child) { this.child = child; }
+        @Override
+        public Evaluator evaluate(DanceState ds) {
+            Evaluator e = child.evaluate(ds);
+            if (e != null) return new ResolveCollisions(e);
+            Formation f = ds.currentFormation();
+            Formation resolved = resolveCollisions(f);
+            if (resolved == f) return null;
+            ds.syncDancers();
+            for (Dancer d : f.dancers()) {
+                Position p = resolved.location(d), q = f.location(d);
+                if (!(p.x.equals(q.x) && p.y.equals(q.y)))
+                    ds.moveLast(d, p.x, p.y);
+            }
+            return null;
+        }
+        @Override
+        public boolean hasSimpleExpansion() {
+            return child.hasSimpleExpansion();
+        }
+        @Override
+        public Comp simpleExpansion() { return child.simpleExpansion(); }
+    }
     /** Implements {@link Opt}: evaluates a call in a meta formation. */
     private static class MetaEvaluator extends Evaluator {
         private final int metaSize;
@@ -615,7 +684,6 @@ public abstract class Evaluator {
             assert matchedOne;
             return emap;
         }
-        protected boolean breatheParts() { return false; }
         @Override
         public Evaluator evaluate(DanceState ds) {
             List<Dancer> metaDancers=new ArrayList<>(this.meta.dancers());
@@ -654,19 +722,10 @@ public abstract class Evaluator {
                     new HashMap<>();
                 for (Dancer metaDancer : metaDancers) {
                     Formation subF = substates.get(metaDancer).formationAt(t);
-                    // in general, don't breathe subformations here!
+                    // don't breathe subformations here!
                     // this would screw things up if (eg) this is a one-match
                     // 'from' intended only to tag dancers, and the subcall is
                     // a space-invader.
-                    // But I'm lazy, and the top-level breathedEval can share
-                    // 99% of this code if only I allow it to breathe here.
-                    // So this is a HACK!
-                    // XXX but note that these subformations do not account for
-                    // dancers in motion.  So there may be collisions here
-                    // because dancer A arrives where dancer B *used to* be.
-                    // (We only breathe here if there's a collision to resolve.)
-                    if (breatheParts() && hasCollision(subF))
-                        subF = Breather.breathe(subF); // HACK!
                     components.put(metaDancer, subF);
                 }
                 // insert the results into the original formation, breathing
@@ -726,7 +785,7 @@ public abstract class Evaluator {
                             /* ...appropriately rotated. */
                             (ExactRotation) meta.location(metaDancer).facing));
             }
-            return Breather.breathe(pieces);
+            return Breather.insert(pieces);
         }
     }
     /**
