@@ -807,13 +807,25 @@ def: allemande left
 // primitive so the half-step isn't breathed away
 def: _step to a thar
   in: 2
-  ends in: formation(THAR), "Didn't end in a thar"
+  // From a "compact" pinwheel where the center four dancers are in a
+  // t-boned box.
   from: ANY
+    ends in: formation(THAR), "Didn't end in a thar"
     select: BOY
       prim: 0, 0, left
       prim: 0, 1, none
     select: GIRL
       prim: 0, 0, none
+      prim: 0, 1, none
+  // From an "as couples" pinwheel where each couple is lined
+  // up with the center of a t-boned couple.
+  from: ANY
+    ends in: formation(THAR), "Didn't end in a thar"
+    select: BOY
+      prim: 0, 1, left
+      prim: 0, 1, none
+    select: GIRL
+      prim: 0, 1, none
       prim: 0, 1, none
 
 // callerlab #7: ARM TURNS
