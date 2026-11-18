@@ -255,14 +255,19 @@ public abstract class C1List {
         @Override
         public Evaluator evaluate(DanceState ds) {
             // step 1: pull out the centers/ends
-            TaggedFormation f = TaggedFormation.coerce(ds.currentFormation());
-            Set<Dancer> centerDancers = who.select(f);
-            Set<Dancer> endDancers = new HashSet<>(f.dancers());
+            TaggedFormation tagged = TaggedFormation.coerce(ds.currentFormation());
+            Set<Dancer> centerDancers = who.select(tagged);
+            Set<Dancer> endDancers = new HashSet<>(tagged.dancers());
             endDancers.removeAll(centerDancers); // all those who aren't CENTERs
             if (centerDancers.isEmpty())
                 throw new BadCallException("No centers!");
             if (endDancers.isEmpty())
                 throw new BadCallException("Everyone is a center!");
+            // unrotate a 1/8-off formation so that its axes make sense;
+            // rotate the merged result back at the end.
+            ExactRotation rot = tagged.isOneEighthRotated() ?
+                ExactRotation.ONE_EIGHTH : ExactRotation.ZERO;
+            Formation f = tagged.rotate(rot);
             Formation centerF = f.select(centerDancers).onlySelected();
             Formation endF = f.select(endDancers).onlySelected();
             boolean isWide = endF.bounds().width()
@@ -397,7 +402,7 @@ public abstract class C1List {
                                          endS.formationAt(t),
                                          isWide, isCross, isO, fillGaps,
                                          slideX);
-                merged.put(t, mergeF);
+                merged.put(t, mergeF.rotate(rot.negate()));
             }
             // okay, now go through the individual dancer paths, adjusting the
             // 'to' and 'from' positions to match breathed.
