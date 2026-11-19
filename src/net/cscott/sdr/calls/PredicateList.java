@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import net.cscott.jdoctest.Doctests;
 import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.util.Fraction;
+import static net.cscott.sdr.util.Tools.foreach;
 
 /** This class contains all the predicates known to the system. */
 @Doctests
@@ -70,7 +71,14 @@ public abstract class PredicateList {
     public final static Predicate PRINT = new _Predicate("print") {
         @Override
         public boolean evaluate(DanceState ds, List<Expr> args) {
-            System.err.println("PRINT "+args);
+            List<String> a = foreach(args, e -> {
+                try {
+                    return e.evaluate(String.class, ds);
+                } catch (EvaluationException ex) {
+                    return e + " (" + ex.getMessage() + ")";
+                }
+            });
+            System.err.println("PRINT "+a);
             System.err.println(ds);
             System.err.println(ds.currentFormation().toStringDiagramWithDetails());
             return true;
