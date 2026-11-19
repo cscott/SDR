@@ -446,6 +446,38 @@ def: triple wave(c)
     from: RH OCEAN WAVE, LH OCEAN WAVE // 1x4
       call: [c]
 
+def: twist and(c)
+  spoken: twist and <c=anything>
+  ipart:
+    call: _with designated(formation(GENERAL LINE, END), and(\
+      _first part twist, press ahead, _last part twist([c])))
+
+// see "step and slide" (A1), "step and flip" (C1)
+def: _first part twist
+  in: 2
+  from: GENERAL LINE
+    select: CENTER
+      prim: 0, 0, none
+    select: END
+      prim: 0, 0, in
+def: _last part twist(c)
+  from: breathed()
+    from: ANY
+      call: _designator concept(DESIGNATED, [c], trade)
+    // Special case to allow unusual formations, like triple lines
+    from: mixed(FACING COUPLES, FACING DANCERS, COUPLE)
+      // The former centers will always be a COUPLE doing a PARTNER TRADE
+      from: COUPLE
+        condition: ARE(not(DESIGNATED), ALL)
+        call: partner trade
+      // The former ends do the call in their formation, whatever it is
+      from: ANY
+        condition: ARE(DESIGNATED, ALL)
+        call: [c]
+
+def: twist the line
+  call: twist and(star thru)
+
 /// xxx vertical tag -- starts with 'single shuffle' (C4) from FACING COUPLES
 
 def: zing

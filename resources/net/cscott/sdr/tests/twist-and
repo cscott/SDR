@@ -1,0 +1,83 @@
+Tests for twist and (C1)
+
+sdr> /program=C1
+C1
+sdr> heads lead right ; veer left ; sides trade
+| 4G<  1B>
+| 
+| 4B<  1G>
+| 
+| 3G<  2B>
+| 
+| 3B<  2G>
+sdr> twist and nothing
+| 3G>  4Gv  1Bv  2B<
+| 
+| 4B>  3B^  2G^  1G<
+sdr> ends partner tag ; acey deucey
+| 1Gv  1B^  4G^  4Bv
+| 
+| 2B^  2Gv  3Bv  3G^
+sdr> twist and pass the ocean
+|      4Gv  1Bv
+| 
+| 3G^  4Bv  2B^  1Gv
+| 
+|      3B^  2G^
+sdr> extend
+| 3G^  4Gv  2B^  1Bv
+| 
+| 3B^  4Bv  2G^  1Gv
+sdr> swing thru ; boys run
+| 1B^  4G^  2B^  3G^
+| 
+| 1Gv  4Bv  2Gv  3Bv
+sdr> twist the line
+| 2Bv  4Gv
+| 
+| 3Gv  1Bv
+| 
+| 3B^  1G^
+| 
+| 2G^  4B^
+sdr> centers pass thru ; spin the top
+| 2B>
+| 
+| 3B<
+| 
+| 4G>
+| 
+| 1G<
+| 
+| 3G>
+| 
+| 2G<
+| 
+| 1B>
+| 
+| 4B<
+sdr> girls roll twice
+| 2B>
+| 
+| 3B<
+| 
+| 4G<
+| 
+| 1G>
+| 
+| 3G<
+| 
+| 2G>
+| 
+| 1B>
+| 
+| 4B<
+sdr> twist the line
+| 4G>  1G<
+| 
+| 3B>  2B<
+| 
+|      4B>  1B<
+| 
+|      3G>  2G<
+sdr> /exit

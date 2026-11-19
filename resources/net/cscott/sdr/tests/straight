@@ -57,10 +57,22 @@ sdr> touch 1/4 ; dodge circulate
 |
 | 2B^  2Gv  3Bv  1Gv
 sdr> straight twist and pass out
-sdr> dixie grand ; allemande left ; promenade home
-sdr> you're home
-sdr> go home
-sdr> heads pass the ocean ; sides face left
+| 4Gv  1Bv
+| 
+| 2B^  3G^
+| 
+| 1Gv  4Bv
+| 
+| 3B^  2G^
+sdr> dixie grand ; allemande left ; promenade home ; you're home
+|      3Gv  3Bv
+| 
+| 4B>            2G<
+| 
+| 4G>            2B<
+| 
+|      1B^  1G^
+sdr> go home ; heads pass the ocean ; sides face left
 |      1B>
 | 
 | 4B^  1G<  2Gv
@@ -125,5 +137,5 @@ sdr> courtesy turn
 | 3B>  2G<  2B>  1G<
 |
 | 3G>  4B<  4G>  1B<
-sdr> allemande left ; promenade home
+sdr> allemande left ; promenade home ; you're home
 sdr> /exit

@@ -1470,3 +1470,7 @@ Snap the Diamond
 Shuttle dir | call
 Spin Chain & Circulate In
 */
+
+// Other calls:
+def: dodge circulate
+  call: _center 4(_in(4, walk and dodge), _acey circulate, _o concentric)
