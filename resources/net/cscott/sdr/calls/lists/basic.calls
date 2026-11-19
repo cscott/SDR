@@ -305,7 +305,14 @@ def: _centers back out
     condition: match(_facing pattern(), ">vv<>\\^\\^<")
     ends in: formation(STATIC SQUARE)
     select: CENTER
-      prim: 0, -2, none // "press back"
+      prim: 0, out 2, none // "press back"
+    select: OTHERS
+      prim: 0, 0, none // stay where they are
+  from: 2x4
+    condition: match(_facing pattern(), "v<<\\^v>>\\^")
+    ends in: formation(SINGLE FILE PROMENADE)
+    select: CENTER
+      prim: out 2, 0, none // "press out"
     select: OTHERS
       prim: 0, 0, none // stay where they are
 
@@ -556,6 +563,8 @@ def: _single file promenade 1/8
       prim:  0, 2, left, sashay-finish
     select: NUMBER 3, NUMBER 4
       prim:  2, 2, none, force-roll-left
+  from: ANY
+    call: _blend first(_centers back out, _single file promenade 1/8)
 
 // promenade some number of 1/4s, plus an extra 1/8 at the end if needed.
 def: _single promenade(n)
@@ -728,6 +737,7 @@ def: _finish single file promenade home(pattern)
   // we're going to the head *boys'* home, since beau/belle is meaningless
   // for single file promenade
   ends in: MATCH(_SELECTION PATTERN(DANCER 1), [pattern])
+  ends in: MATCH(_FACING PATTERN(DANCER 1), "\\^")
   call: and roll(_fractional(2, _single file promenade 1/8))
 
 def: _single file promenade home(pattern)
@@ -735,6 +745,9 @@ def: _single file promenade home(pattern)
     from: ANY // use ANY to guarantee no rotation
       in: 4
       call: _finish single file promenade home([pattern])
+    from: ANY // use ANY to guarantee no rotation
+      in: 4
+      call: _blend first(_circle adjust, _finish single file promenade home([pattern]))
     from: ANY
       call: _single file promenade 1/8, _single file promenade home([pattern])
 
