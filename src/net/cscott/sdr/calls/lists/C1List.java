@@ -410,9 +410,14 @@ public abstract class C1List {
                 for (Dancer d : nds.dancers()) {
                     Fraction t = Fraction.ZERO;
                     for (DancerPath dp : nds.movements(d)) {
-                        Position nfrom = merged.get(t).location(d);
+                        // a "do nothing" may end at a time which isn't one
+                        // of our moments (a trailing "do nothing", or the ends
+                        // waiting in CROSS): use the latest moment.
+                        Position nfrom = merged.floorEntry(t).getValue()
+                            .location(d);
                         t = t.add(dp.time);
-                        Position nto = merged.get(t).location(d);
+                        Position nto = merged.floorEntry(t).getValue()
+                            .location(d);
                         DancerPath ndp = dp.translate(nfrom, nto);
                         ds.add(d, ndp);
                     }

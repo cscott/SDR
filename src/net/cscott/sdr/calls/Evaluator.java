@@ -669,12 +669,14 @@ public abstract class Evaluator {
                     if (inserted.contains(d)) continue; // skip inserted phantoms
                     Fraction t = Fraction.ZERO;
                     for (DancerPath dp : nds.movements(d)) {
-                        Position nfrom = breathed.get(t).location(d);
+                        // a trailing "do nothing" may end at a time which
+                        // isn't one of our moments: use the latest moment.
+                        Position nfrom = breathed.floorEntry(t).getValue()
+                            .location(d);
                         assert dp.time.compareTo(Fraction.ZERO) > 0;
                         t = t.add(dp.time);
-                        assert breathed.get(t) != null :
-                            "No formation at "+t+": "+breathed;
-                        Position nto = breathed.get(t).location(d);
+                        Position nto = breathed.floorEntry(t).getValue()
+                            .location(d);
                         DancerPath ndp = dp.translate(nfrom, nto);
                         ds.add(d, ndp);
                     }
