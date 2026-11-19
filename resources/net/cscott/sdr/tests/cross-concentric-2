@@ -1,0 +1,55 @@
+Tests for cross concentric where the centers' part ends with "do nothing"s,
+so the ends wait until a time after the centers' last movement.
+
+sdr> /program=C4
+C4
+sdr> heads right and left thru while the sides partner tag
+| 4G^  1Gv  1Bv  2B^
+| 
+| 4Bv  3B^  3G^  2Gv
+sdr> /// centers short cut, then the ends mini chase
+sdr> cross concentric short and sweet
+| 3B>  1G>
+| 
+| 4B>  4G>
+| 
+| 2G<  2B<
+| 
+| 3G<  1B<
+sdr> short and sweet
+| 4B^  3Bv
+| 
+| 4G^  1Gv
+| 
+| 3G^  2Gv
+| 
+| 1B^  2Bv
+sdr> short and sweet ; like a swing thru
+| 4G>  4B>
+| 
+| 1B<  3G<
+| 
+| 1G>  3B>
+| 
+| 2B<  2G<
+sdr> cross concentric short and sweet
+| 1G^  2B^  4Gv  1Bv
+| 
+| 3B^  2G^  4Bv  3Gv
+sdr> cross concentric short and sweet ; like a couple up
+| 2G>  2B<
+| 
+| 3B>  1G<
+| 
+| 3G>  1B<
+| 
+| 4B>  4G<
+sdr> sides face in ; circle left 1/4 ; you're home
+|      3Gv  3Bv
+| 
+| 4B>            2G<
+| 
+| 4G>            2B<
+| 
+|      1B^  1G^
+sdr> /exit

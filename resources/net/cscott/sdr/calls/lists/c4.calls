@@ -879,9 +879,10 @@ Square the Barge
 
 // 4.3
 def: short and sweet
+ ipart:
   in: 2
   from: 2x2
-    select: LEADER
+    select: LEADER // mini-chase
       select: BEAU
         prim: 2, 0, right, sashay-start force-roll-none // partner tag
         prim: 0,  0, none
