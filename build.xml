@@ -498,7 +498,10 @@ window['JAVADOC_BASE'] = '{@docRoot}';
     <target name="compile.index"
 	    description="Assemble the index of tests."
 	    depends="compile.base">
-      <java classname="net.cscott.sdr.PMSD" fork="true" failonerror="true"
+      <!-- PMSD exits 1 when the generated index differs from the old
+           one, which is exactly the case we handle below; so no
+           failonerror here. -->
+      <java classname="net.cscott.sdr.PMSD" fork="true"
 	    output="resources/net/cscott/sdr/tests/index~" >
 	<!-- see FEATURE_ENHANCED_JAVA_ACCESS in PMSD.java -->
 	<jvmarg value="--add-opens=java.base/java.lang=ALL-UNNAMED" />
