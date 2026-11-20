@@ -153,8 +153,12 @@ def: _very centers sashay
       prim: in 2, 0, none, sashay-start sashay-finish
     select: OTHERS
       prim: 0, 0, none
-  from: TALL QUARTER TAG SPOTS // (eg) after counterpoint
+  from: ANY // (eg) after counterpoint
+    ends in: formation(GENERAL QUARTER TAG)
     call: _blend first(_qtag adjust then(_very centers sashay))
+  from: ANY // (eg) after cross to a diamond
+    ends in: formation(TWIN GENERAL DIAMONDS)
+    call: _blend first(_diamond adjust then(_very centers sashay))
 
 def: explode the top(n=1/4)
   spoken: explode the top (but turn the star <n=fraction>)?
