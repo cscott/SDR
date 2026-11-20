@@ -2,8 +2,10 @@ package net.cscott.sdr.calls;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -211,7 +213,9 @@ public class Breather {
 
     /** Resolve collisions in {@code f} by inserting a miniwave for each
      *  pair of dancers occupying the same spot.  Returns {@code f}
-     *  unchanged if it has no collisions.
+     *  unchanged if it has no collisions.  Phantoms are noncorporeal: they
+     *  never collide, and a phantom which shares a spot with another
+     *  dancer stays with that dancer.
      * @throws BadCallException if the collisions can't be resolved to
      *  miniwaves.
      * @doc.test
@@ -232,14 +236,69 @@ public class Breather {
      *  4G>                      2B<
      *
      *                 1G^  3Bv
+     *  js> // phantoms don't collide; one which shares a spot with another
+     *  js> // dancer stays with that dancer
+     *  js> f = Formation.FOUR_SQUARE; undefined;
+     *  js> m = new java.util.LinkedHashMap(); undefined;
+     *  js> for (d in Iterator(f.dancers())) { m.put(d, f.location(d)); }; undefined;
+     *  js> ph = new PhantomDancer(); undefined;
+     *  js> m.put(ph, f.location(StandardDancer.COUPLE_1_GIRL)
+     *    >              .relocatePreservingRot8(Rotation.fromAbsoluteString("|"))); undefined;
+     *  js> f = new Formation(m); undefined;
+     *  js> Breather.resolveCollisions(f) === f
+     *  true
+     *  js> f = f.move(StandardDancer.COUPLE_3_BOY,
+     *    >            f.location(StandardDancer.COUPLE_1_GIRL).relocatePreservingRot8
+     *    >              (f.location(StandardDancer.COUPLE_3_BOY).facing)); undefined;
+     *  js> f = Breather.resolveCollisions(f); f.toStringDiagram()
+     *  3Gv
+     *
+     *  1B^  1G|  3Bv
+     *  js> f.location(ph).toPoint().equals
+     *    >   (f.location(StandardDancer.COUPLE_1_GIRL).toPoint())
+     *  true
+     *  js> f.location(ph).facing.toAbsoluteString()
+     *  |
      */
     public static Formation resolveCollisions(Formation f) {
-        if (!hasCollision(f)) return f;
-        Map<Dancer,Formation> components = new LinkedHashMap<>();
+        Set<Dancer> real = new LinkedHashSet<>();
         for (Dancer d : f.dancers())
+            if (!(d instanceof PhantomDancer))
+                real.add(d);
+        if (!hasCollision(f.select(real).onlySelected())) return f;
+        // a phantom on a spot which another dancer occupies rides along
+        // with that dancer; the other phantoms are inserted with an exact
+        // facing, which is restored afterwards.
+        Map<Point,Dancer> occupant = new HashMap<>();
+        for (Dancer d : real)
+            occupant.putIfAbsent(f.location(d).toPoint(), d);
+        Map<Dancer,Dancer> riders = new LinkedHashMap<>();
+        Map<Dancer,Position> metaPos = new LinkedHashMap<>();
+        Map<Dancer,Formation> components = new LinkedHashMap<>();
+        for (Dancer d : f.dancers()) {
+            Position p = f.location(d);
+            if (!real.contains(d)) {
+                Dancer host = occupant.putIfAbsent(p.toPoint(), d);
+                if (host != null) {
+                    riders.put(d, host);
+                    continue;
+                }
+                p = p.relocatePreservingRot8(new ExactRotation(p.facing.amount));
+            }
+            metaPos.put(d, p);
             components.put(d, new Formation
                            (m(p(d, Position.getGrid(0, 0, ExactRotation.ZERO)))));
-        return insert(f, components);
+        }
+        Formation result = insert(new Formation(metaPos), components);
+        if (real.size() == f.dancers().size()) return result;
+        Map<Dancer,Position> nPos = new LinkedHashMap<>();
+        for (Dancer d : f.dancers()) {
+            Position p = result.location(riders.getOrDefault(d, d));
+            if (!real.contains(d))
+                p = p.relocatePreservingRot8(f.location(d).facing);
+            nPos.put(d, p);
+        }
+        return new Formation(nPos);
     }
 
     /*-----------------------------------------------------------------------*/
