@@ -66,6 +66,16 @@ heads_or_sides returns [Expr r]
         : 'heads' { r = Expr.literal("HEAD"); }
         | 'sides' { r = Expr.literal("SIDE"); }
         ;
+box_select returns [Expr r]
+        : 'leads' { r = Expr.literal("LEADER"); }
+        | 'leaders' { r = Expr.literal("LEADER"); }
+        | 'trailers' { r = Expr.literal("TRAILER"); }
+        | 'beaus' { r = Expr.literal("BEAU"); }
+        | 'belles' { r = Expr.literal("BELLE"); }
+        ;
+diamond_select returns [Expr r]
+        : 'points' { r = Expr.literal("POINT"); }
+        ;
 two_select returns [Expr r]
         : a=head_or_side b=genders { r = new Expr("and", a, b); }
         | a=center_or_end b=genders { r = new Expr("and", a, b); }
@@ -106,7 +116,9 @@ wave_select returns [Expr a]
 	;
 anyone returns [Expr r]
 	: a=people {r=a;} | a=wave_select {r=a;}
-	| a=two_select {r=a;} | a=six_select {r=a;} ;
+	| a=two_select {r=a;} | a=six_select {r=a;}
+	| a=box_select {r=a;} | a=diamond_select {r=a;}
+	;
 number returns [Expr a]
 	: f=a_number { a = Expr.literal(f); }
 	// hacks for typing (not spoken)

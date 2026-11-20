@@ -13,6 +13,8 @@ grammar @CLASSNAME@;
 
 <people> = <genders> | <heads_or_sides> | <all> | <none> ;
 <heads_or_sides> = heads | sides ;
+<box_select> = leads | leaders | trailers | beaus | belles ;
+<diamond_select> = points ;
 <two_select> = (head|side) <genders> | (center|end) <genders>
              | very centers | (center|outside) two ;
 <six_select> = (center|outside) six ;
@@ -22,7 +24,7 @@ grammar @CLASSNAME@;
 <all> = all | every (one|body) {all};
 <none> = none | no (one|body) {none};
 <wave_select> = centers | ends;
-<anyone> = <people> | <wave_select> | <two_select> | <six_select> ;
+<anyone> = <people> | <wave_select> | <two_select> | <six_select> | <box_select> | <diamond_select> ;
 <number> = <digit> and <fraction>
 	| <digit>
 	| <fraction>
