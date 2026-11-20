@@ -27,6 +27,7 @@ public class AntlrPostProcessor {
         String contents = readAll(r);
         // ok, look for the big initializers and break them up
         String nContents = replaceBigInitializers(contents);
+        nContents = moveFollowSets(nContents);
         // javac doesn't know "all"; ANTLR 3.4 used to add "unchecked" too
         nContents = nContents.replace("@SuppressWarnings(\"all\")",
                                       "@SuppressWarnings({\"all\", \"unchecked\"})");
@@ -37,6 +38,7 @@ public class AntlrPostProcessor {
             fw.close();
         }
     }
+
     /* this size limit is an underestimate, since each piece is string-escaped
      * and each element contains leading whitespace.  still, this is a
      * reasonable limit. */
@@ -89,6 +91,48 @@ public class AntlrPostProcessor {
          Pattern.MULTILINE | Pattern.DOTALL);
     private static Pattern elemSep = Pattern.compile
         ("(?<=\"),$", Pattern.MULTILINE);
+
+    /* each FOLLOW set is a few dozen bytes of static initializer; this
+     * many of them keeps each holder class well under the 64k limit. */
+    private static final int FOLLOW_SETS_PER_CLASS = 500;
+    private static String moveFollowSets(String contents) {
+        Matcher m = followDecl.matcher(contents);
+        StringBuffer sb = new StringBuffer();
+        StringBuilder classes = new StringBuilder();
+        java.util.Map<String,String> owner = new java.util.HashMap<>();
+        String marker = "/* FOLLOW SETS */";
+        String ind = "";
+        int n = 0;
+        while (m.find()) {
+            ind = m.group(1);
+            String cls = "FollowSets"+(n / FOLLOW_SETS_PER_CLASS);
+            if (n % FOLLOW_SETS_PER_CLASS == 0) {
+                if (n > 0) classes.append(ind+"}\n");
+                classes.append(ind+"private static final class "+cls+" {\n");
+            }
+            classes.append(ind+"    "+m.group(2)+"\n");
+            owner.put(m.group(3), cls);
+            m.appendReplacement(sb, n == 0 ? marker : "");
+            n++;
+        }
+        if (n == 0) return contents;
+        m.appendTail(sb);
+        classes.append(ind+"}\n");
+        /* now point the references at the holder classes */
+        Matcher r = followRef.matcher(sb.toString());
+        StringBuffer sb2 = new StringBuffer();
+        while (r.find()) {
+            String cls = owner.get(r.group());
+            r.appendReplacement(sb2, cls == null ? r.group() : cls+"."+r.group());
+        }
+        r.appendTail(sb2);
+        return sb2.toString().replace(marker, classes.toString());
+    }
+    private static Pattern followDecl = Pattern.compile
+        ("^(\\s*)public (static final BitSet (FOLLOW_\\w+) = .*;)\n",
+         Pattern.MULTILINE);
+    private static Pattern followRef = Pattern.compile
+        ("(?<![\\w.])FOLLOW_\\w+");
 
     private static String readAll(Reader r) throws IOException {
         StringBuilder sb = new StringBuilder();
