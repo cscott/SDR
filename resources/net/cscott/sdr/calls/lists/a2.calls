@@ -179,6 +179,37 @@ def: swing and mix // 3 part call
   part: 2
     call: mix
 
+// Vic notes this can be done from more exotic formations as well,
+// including asymmetric inverted lines, two-faced lines of 3, and
+// t-boned couples
+def: trade circulate
+  in: 6
+  from: PARALLEL LH WAVES
+    select: and(LEADER, END)
+      prim: in 2,1,left
+      prim: in 1,2,roll
+    select: and(LEADER, CENTER)
+      prim: in 2,1,right
+      prim: in 1,2,roll
+    select: and(TRAILER, END)
+      prim: in 2,1,none
+      prim: 0,1,none
+    select: and(TRAILER, CENTER)
+      prim: 0,1,none
+      prim: out 2,1,none
+  from: PARALLEL RH TWO FACED LINES
+    select: and(LEADER, END)
+      prim: 1,1,right
+      prim: 1,1,roll
+    select: and(LEADER, CENTER)
+      prim: -1,1,left
+      prim: -1,1,roll
+    select: TRAILER
+      prim: 2,1,none
+      prim: 2,1,none
+  from: PARALLEL RH WAVES, PARALLEL LH TWO FACED LINES
+    call: left(trade circulate, "not mirror")
+
 def: transfer and(c)
   spoken: transfer and <c=anything>
   call: _transfer([c], _start trans trail and trail, \

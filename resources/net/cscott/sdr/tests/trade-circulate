@@ -1,0 +1,85 @@
+Tests for trade circulate (A2). Note that all passing is right shoulder!
+
+sdr> /program=A2
+A2
+sdr> sides lead right ; step to a wave
+| 2B^  3Gv  2G^  3Bv
+| 
+| 1B^  4Gv  1G^  4Bv
+sdr> /// full, from RH PARALLEL WAVES
+sdr> trade circulate
+| 2Gv  1B^  2Bv  1G^
+| 
+| 3Gv  4B^  3Bv  4G^
+sdr> /// full, from LH PARALLEL WAVES
+sdr> trade circulate
+| 4B^  1Gv  4G^  1Bv
+| 
+| 3B^  2Gv  3G^  2Bv
+sdr> /// half, from RH PARALLEL WAVES
+sdr> do 1/2 of trade circulate
+|   4B>
+| 
+|   4G<
+| 
+| 3B^  1Gv  3G^  1Bv
+| 
+|             2G>
+| 
+|             2B<
+sdr> go home ; sides lead right ; step to a left hand wave
+| 3Gv  2B^  3Bv  2G^
+| 
+| 4Gv  1B^  4Bv  1G^
+sdr> /// half, from LH PARALLEL WAVES
+sdr> do 1/2 of trade circulate
+|             2B>
+| 
+|             2G<
+| 
+| 1B^  3Gv  1G^  3Bv
+| 
+|   4G>
+| 
+|   4B<
+sdr> go home ; sides lead right ; veer left
+| 2B^  2G^  3Gv  3Bv
+| 
+| 1B^  1G^  4Gv  4Bv
+sdr> /// full, from RH TWO FACED LINE
+sdr> trade circulate
+| 2Gv  2Bv  1B^  1G^
+| 
+| 3Gv  3Bv  4B^  4G^
+sdr> /// full, from LH TWO FACED LINE
+sdr> trade circulate
+| 4B^  4G^  1Gv  1Bv
+| 
+| 3B^  3G^  2Gv  2Bv
+sdr> /// half, from RH TWO FACED LINE
+sdr> do 1/2 of trade circulate
+|   4B>
+| 
+|   4G<
+| 
+| 3B^  1Gv  3G^  1Bv
+| 
+|             2G>
+| 
+|             2B<
+sdr> go home ; sides lead right ; veer right
+| 3Gv  3Bv  2B^  2G^
+| 
+| 4Gv  4Bv  1B^  1G^
+sdr> /// half, from LH TWO FACED LINE
+sdr> do 1/2 of trade circulate
+|             2B>
+| 
+|             2G<
+| 
+| 1B^  3Gv  1G^  3Bv
+| 
+|   4G>
+| 
+|   4B<
+sdr> /exit
