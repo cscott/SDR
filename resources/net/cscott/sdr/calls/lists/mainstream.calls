@@ -255,17 +255,26 @@ def: walk others dodge(sel)
   spoken: <sel=anyone> walk (others|<anyone>) dodge
   in: 4
   from: BOX, 2x2
+    // First the smooth "one part" definition
+    condition: ARE([sel], TRAILER), "Named dancers can't walk!"
+    select: [sel]
+      prim: 0,2,none
+    select: OTHERS
+      prim: in 2,0,none,sashay-start sashay-finish
+  // If someone insists on "half a walk and dodge" then the dodgers need
+  // to back up slightly to make room for the miniwave of walkers in the center
+  from: BOX, 2x2
     condition: ARE([sel], TRAILER), "Named dancers can't walk!"
     select: [sel]
       prim: 0,1,none
       prim: 0,1,none
     select: OTHERS
       select: BEAU
-        prim: 1,0,none,sashay-start sashay-finish
-        prim: 1,0,none,sashay-start sashay-finish
+        prim: 1,-1,none,sashay-start sashay-finish
+        prim: 1,1,none,sashay-start sashay-finish
       select: BELLE
-        prim: -1,0,none,sashay-start sashay-finish
-        prim: -1,0,none,sashay-start sashay-finish
+        prim: -1,-1,none,sashay-start sashay-finish
+        prim: -1,1,none,sashay-start sashay-finish
 
 // callerlab #61: SLIDE THRU
 
