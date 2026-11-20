@@ -60,8 +60,7 @@ sdr> do 3/4 of a three quarter wheel the ocean
 | 2B^  1Bv  3B^  4Bv
 |
 | 3G^       2G^
-sdr> /// XXX should be "extend" but we don't adjust to quarter tag yet
-sdr> do 1/2 of a press ahead
+sdr> extend
 | 2B^  4Gv  3B^  1Gv
 |
 | 3G^  1Bv  2G^  4Bv

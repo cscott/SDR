@@ -205,6 +205,18 @@ abstract class FormationListSlow {
                 d(-1, 0, "s", BELLE, CENTER, TRAILER),
                 d(+1, 0, "n", BELLE, CENTER, TRAILER),
                 d(-1,-2, "s", BELLE, LEADER));
+    public static final NamedTaggedFormation RH_SINGLE_ZEE_SPOTS =
+        create("RH SINGLE ZEE SPOTS",
+                d(+1, 2, "|"),
+                d(-1, 0, "|", CENTER),
+                d(+1, 0, "|", CENTER),
+                d(-1,-2, "|"));
+    public static final NamedTaggedFormation LH_SINGLE_ZEE_SPOTS =
+        create("LH SINGLE ZEE SPOTS",
+                d(-1, 2, "|"),
+                d(-1, 0, "|", CENTER),
+                d(+1, 0, "|", CENTER),
+                d(+1,-2, "|"));
     public static final NamedTaggedFormation ONE_FACED_LINE =
         xofy("ONE-FACED LINE", COUPLE, COUPLE,
              t(0, END), t(1, CENTER), t(2, CENTER), t(3, END));

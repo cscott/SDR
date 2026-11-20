@@ -646,6 +646,50 @@ abstract class FormationListFast {
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), ExactRotation.NORTH), Tag.BELLE, Tag.TRAILER, Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-2), ExactRotation.SOUTH), Tag.BELLE, Tag.LEADER));
 
+    /** RH SINGLE ZEE SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.RH_SINGLE_ZEE_SPOTS; tf.toStringDiagram('|');
+      *  |     |
+      *  |
+      *  ||    |
+      *  |
+      *  ||
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  []
+      *  [CENTER]
+      *  [CENTER]
+      *  []
+      */
+    public static final NamedTaggedFormation RH_SINGLE_ZEE_SPOTS =
+        new NamedTaggedFormation("RH SINGLE ZEE SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(2), Rotation.fromAbsoluteString("|"))),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-2), Rotation.fromAbsoluteString("|"))));
+
+    /** LH SINGLE ZEE SPOTS formation.
+      * @doc.test
+      *  js> tf = FormationList.LH_SINGLE_ZEE_SPOTS; tf.toStringDiagram('|');
+      *  ||
+      *  |
+      *  ||    |
+      *  |
+      *  |     |
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  []
+      *  [CENTER]
+      *  [CENTER]
+      *  []
+      */
+    public static final NamedTaggedFormation LH_SINGLE_ZEE_SPOTS =
+        new NamedTaggedFormation("LH SINGLE ZEE SPOTS",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(2), Rotation.fromAbsoluteString("|"))),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-2), Rotation.fromAbsoluteString("|"))));
+
     /** ONE-FACED LINE formation.
       * @doc.test
       *  js> tf = FormationList.ONE_FACED_LINE; tf.mapStd([]).toStringDiagram('|');
@@ -4414,6 +4458,8 @@ abstract class FormationListFast {
             FormationListFast.LH_SINGLE_QUARTER_ZEE,
             FormationListFast.RH_SINGLE_THREE_QUARTER_ZEE,
             FormationListFast.LH_SINGLE_THREE_QUARTER_ZEE,
+            FormationListFast.RH_SINGLE_ZEE_SPOTS,
+            FormationListFast.LH_SINGLE_ZEE_SPOTS,
             FormationListFast.ONE_FACED_LINE,
             FormationListFast.RH_TWO_FACED_LINE,
             FormationListFast.LH_TWO_FACED_LINE,

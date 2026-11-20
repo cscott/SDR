@@ -57,6 +57,28 @@ def: _qtag adjust
       prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
     select: OTHERS
       prim: 0, 0, none, preserve-roll preserve-sweep
+  from: ANY
+    call: _blend first(_single qtag adjust to twin diamond spots, _qtag adjust)
+
+def: _single qtag adjust to twin diamond spots
+  ends in: formation(TWIN DIAMOND SPOTS)
+  call: _single qtag adjust
+
+def: _single qtag adjust
+  from: mixed(RH SINGLE ZEE SPOTS, LH SINGLE ZEE SPOTS,\
+	      DIAMOND SPOTS, TALL DIAMOND SPOTS)
+    from: RH SINGLE ZEE SPOTS, LH SINGLE ZEE SPOTS
+      select: CENTER
+        prim: 0, 0, none, preserve-roll preserve-sweep
+      select: OTHERS
+        prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
+    from: TALL DIAMOND SPOTS
+      select: CENTER
+        prim: 0, 0, none, preserve-roll preserve-sweep
+      select: OTHERS
+        prim: 0, in 1, none, preserve-roll preserve-sweep
+    from: DIAMOND SPOTS
+      prim: 0, 0, none, preserve-roll preserve-sweep
 
 def: _qtag adjust then(c, n=1)
   part: 0

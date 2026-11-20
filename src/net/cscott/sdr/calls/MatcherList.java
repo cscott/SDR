@@ -234,6 +234,10 @@ public class MatcherList {
         GeneralFormationMatcher.makeMatcher(FormationList.LH_SINGLE_THREE_QUARTER_ZEE);
     public static final Matcher SINGLE_THREE_QUARTER_ZEE =
         OR("SINGLE 3/4 ZEE", RH_SINGLE_THREE_QUARTER_ZEE, LH_SINGLE_THREE_QUARTER_ZEE);
+    public static final Matcher RH_SINGLE_ZEE_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.RH_SINGLE_ZEE_SPOTS);
+    public static final Matcher LH_SINGLE_ZEE_SPOTS =
+        GeneralFormationMatcher.makeMatcher(FormationList.LH_SINGLE_ZEE_SPOTS);
     public static final Matcher ONE_FACED_LINE =
         GeneralFormationMatcher.makeMatcher(FormationList.ONE_FACED_LINE);
     public static final Matcher RH_TWO_FACED_LINE =
