@@ -64,6 +64,12 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
                     (new Expr(apply.call.atom,
                               applyConcept(t, apply.call.args.get(0)),
                               applyConcept(t, apply.call.args.get(1))));
+            if (apply.call.atom.equals("left") && apply.call.args.size()>1)
+                // second arg is optional and just a placeholder
+                return new Apply
+                    (new Expr(apply.call.atom,
+                              applyConcept(t, apply.call.args.get(0)),
+                              apply.call.args.get(1)));
             assert apply.call.args.size()==1;
             return new Apply(new Expr(apply.call.atom,
                                       applyConcept(t, apply.call.args.get(0))));

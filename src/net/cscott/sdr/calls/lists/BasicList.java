@@ -126,13 +126,19 @@ public abstract class BasicList {
         public int getMinNumberOfArguments() { return 1; }
         @Override
         public Rule getRule() {
+            // Left generally means mirror!
             Grm g = Grm.parse("left <0=leftable_anything>");
             return new Rule("anything", g, Fraction.TWO); // bind tight
         }
         @Override
         public Evaluator getEvaluator(DanceState ds, List<Expr> args) {
-            assert args.size()==1;
-            return new LRMEvaluator(LRMType.LEFT, args.get(0));
+            // Generally left means mirror, not left!
+            // Otherwise 'left pass thru' passes right shoulders (!)
+            // Pass an additional argument if you "really" want left.
+            assert args.size()==1 || args.size() == 2;
+            return new LRMEvaluator(
+                args.size()==1 ? LRMType.MIRROR : LRMType.LEFT, args.get(0)
+            );
         }
     };
 
@@ -164,9 +170,6 @@ public abstract class BasicList {
         @Override
         public Evaluator evaluate(DanceState ds) {
             boolean mirrorShoulderPass = (which == LRMType.MIRROR);
-            // XXX NEED A LEFT MEANS MIRROR FLAG, which is does, generally;
-            //     otherwise 'left pass thru' passes right shoulders (!)
-            mirrorShoulderPass = true;
             // Mirror the current formation.
             // (any existing collisions should resolve 'mirror')
             DanceState nds =
