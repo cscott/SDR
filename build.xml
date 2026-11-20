@@ -565,6 +565,17 @@ window['JAVADOC_BASE'] = '{@docRoot}';
 		    <path refid="classpath.path"/>
 		  </classpath>
 		</java>
+		<!-- compile.base compiled the old parser; drop its inner
+		     classes (DFAs), or the stale ones would stay in
+		     ${classes_dir} for junitlauncher to choke on. -->
+		<local name="grammar.name" />
+		<basename property="grammar.name" file="@{grammar.file}"
+			  suffix=".g" />
+		<delete>
+		  <fileset dir="${classes_dir}/net/cscott/sdr/calls/lists"
+			   includes="${grammar.name}Parser*.class
+				     ${grammar.name}Lexer*.class" />
+		</delete>
 	      </sequential>
 	    </for>
 	    <!-- build newly-generated grammars -->
