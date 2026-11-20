@@ -1474,3 +1474,43 @@ Spin Chain & Circulate In
 // Other calls:
 def: dodge circulate
   call: _center 4(_in(4, walk and dodge), _acey circulate, _o concentric)
+
+def: _relay the top(i,j,k,l)
+  spoken: <i=fraction> <j=fraction> <k=fraction> <l=fraction> relay the top
+  call: _maybe touch(cast([i]))
+  call: _center 4(cast([j]), _half(_acey circulate), _o concentric)
+  call: _relay the top part 3([k])
+  call: _relay the top part 4([l])
+
+def: _relay the top part 3(k)
+  from: breathed()
+    call: _with designated(\
+      formation(allow unmatched(GENERAL LINE OF 6), OUTSIDE 4),\
+      _quasi concentric(_turn the star([k]), trade, not(DESIGNATED))\
+    )
+
+def: _relay the top part 4(l)
+  ipart: 1
+    call: _with designated(\
+      formation(allow unmatched(GENERAL LINE OF 6),CENTER),\
+      _o concentric(cast([l]), nothing, DESIGNATED)\
+    )
+    call: _phantom hourglass circulate
+
+def: _phantom hourglass circulate
+  from: breathed()
+    from: GENERAL GALAXY
+      select: and(POINT, OUTSIDE 2)
+        prim: in 2, 3, in
+      select: and(POINT, not(OUTSIDE 2))
+        prim: 0, 1, none
+      select: OTHERS
+        prim: 0, 0, none, preserve-roll preserve-sweep
+    from: ANY
+      ends in: formation(TWIN GENERAL DIAMONDS)
+      select: formation(allow unmatched(GENERAL DIAMOND),POINT)
+        prim: 0, 2, none
+      select: formation(allow unmatched(GENERAL LINE OF 6), OUTSIDE 2)
+        prim: in 3, 2, in
+      select: OTHERS
+        prim: 0, 0, none, preserve-roll preserve-sweep

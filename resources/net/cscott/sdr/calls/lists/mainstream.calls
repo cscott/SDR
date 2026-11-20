@@ -352,13 +352,13 @@ def: _dixie style
     call: left(_touch(1/4))
 
 // callerlab #64: SPIN CHAIN THRU
-def: spin chain thru
+def: spin chain thru(n=3/4)
   in: 16
   // "native" timing: 3+6+3+6=18.  Reduce to 16 by shortening swing/slip.
   part:
     call: _in(2, _maybe touch(_wave swing))
   part: 3
-    call: _in(14, _centers(and(cast(3/4), _in(2, slip), cast(3/4))))
+    call: _centers(and(cast([n]), _in(2, slip), cast([n])))
 
 // callerlab #65: TAG THE LINE
 

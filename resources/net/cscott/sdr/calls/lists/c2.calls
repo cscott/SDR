@@ -504,6 +504,14 @@ def: _swap the wave adjust
     select: END
       prim: in 2, -1, none
 
+def: the k
+  call: _center 4(trade, and(quarter out, roll))
+
+def: _anything the k(c)
+  spoken: <c=anything> the k
+  call: [c]
+  call: the k
+
 def: truck
   select: BOY
     prim: -2, 0, none, sashay-start sashay-finish

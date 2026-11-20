@@ -1271,6 +1271,28 @@ abstract class FormationListFast {
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-1), ExactRotation.NORTH), Tag.LEADER, Tag.CENTER, Tag.NUMBER_3),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), ExactRotation.SOUTH), Tag.LEADER, Tag.END, Tag.NUMBER_1));
 
+    /** GENERAL LINE OF 6 formation.
+      * @doc.test
+      *  js> tf = FormationList.GENERAL_LINE_OF_6; tf.toStringDiagram('|');
+      *  ||    |    |    |    |    |
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  [OUTSIDE_2, OUTSIDE_4]
+      *  [CENTER, OUTSIDE_4]
+      *  [CENTER, VERY_CENTER]
+      *  [CENTER, VERY_CENTER]
+      *  [CENTER, OUTSIDE_4]
+      *  [OUTSIDE_2, OUTSIDE_4]
+      */
+    public static final NamedTaggedFormation GENERAL_LINE_OF_6 =
+        new NamedTaggedFormation("GENERAL LINE OF 6",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-5), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.OUTSIDE_2, Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-3), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER, Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER, Tag.VERY_CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER, Tag.VERY_CENTER),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(3), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.CENTER, Tag.OUTSIDE_4),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(5), Fraction.valueOf(0), Rotation.fromAbsoluteString("|")), Tag.OUTSIDE_2, Tag.OUTSIDE_4));
+
     /** 1x8 formation.
       * @doc.test
       *  js> tf = FormationList._1x8; tf.toStringDiagram('|');
@@ -4487,6 +4509,7 @@ abstract class FormationListFast {
             FormationListFast.COMPLETED_SINGLE_DOUBLE_PASS_THRU,
             FormationListFast.SINGLE_EIGHT_CHAIN_THRU,
             FormationListFast.SINGLE_TRADE_BY,
+            FormationListFast.GENERAL_LINE_OF_6,
             FormationListFast._1x8,
             FormationListFast._2x4,
             FormationListFast.PARALLEL_GENERAL_LINES,

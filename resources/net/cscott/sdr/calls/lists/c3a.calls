@@ -294,6 +294,9 @@ def: spin chain the line
   call: _center 6(_center 2(trade, cast(3/4)))
   call: _from diamond(and(_smash diamond, _center 2(cast(3/4))))
 
+def: swing chain thru
+  call: spin chain thru(1/4)
+
 def: swing the gamut but(c=cut the diamond)
   spoken: swing the gamut (but <c=anything>)?
   part:

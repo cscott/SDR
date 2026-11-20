@@ -308,6 +308,12 @@ def: by golly
 
 /* .... */
 
+def: _cast and relay(n)
+  spoken: <n=fraction> cast and relay
+  call: _relay the top([n], 3/4, [n], 3/4)
+
+/* .... */
+
 def: change lanes
   call: _blend last(retain your lane, spread)
 

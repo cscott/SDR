@@ -87,6 +87,14 @@ def: box recycle
       "For clarity, use 'split recycle' or 'centers box recycle'"
     call: split recycle
 
+// No spoken form, due to ambiguities.  This is also different from
+// <atc> chain thru!
+def: _chain thru(c)
+  from: ANY
+    call: [c]
+    call: _center 2(_in(2, trade))
+    call: _center 4(cast(3/4))
+
 def: circle by(n,m)
   spoken: circle by <n=fraction> by <m=fraction>
   call: circle by but([n], cast([m]))
@@ -255,6 +263,9 @@ def: interlocked diamond chain thru
 def: switch to an interlocked diamond
   call: _blend last(switch to a diamond, _very centers sashay)
 
+
+def: relay the top
+  call: _relay the top(1/2, 3/4, 1/4, 3/4)
 
 // see definition of 'explode' (plus)
 def: reverse explode

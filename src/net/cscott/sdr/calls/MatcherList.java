@@ -305,6 +305,11 @@ public class MatcherList {
     public static final Matcher SINGLE_THREE_QUARTER_TAG =
         OR("SINGLE 3/4 TAG", RH_SINGLE_THREE_QUARTER_TAG, LH_SINGLE_THREE_QUARTER_TAG);
 
+    // 6-person matchers
+
+    public static final Matcher GENERAL_LINE_OF_6 =
+        GeneralFormationMatcher.makeMatcher(FormationList.GENERAL_LINE_OF_6);
+
     // 8-person matchers
 
     // this matcher has an extra underscore because the parser treats it

@@ -360,6 +360,12 @@ abstract class FormationListSlow {
     public static final NamedTaggedFormation SINGLE_TRADE_BY =
         xofy("SINGLE TRADE BY", FACING_DANCERS, BACK_TO_BACK_DANCERS,
                 t(0,END),t(1,CENTER),t(2,CENTER),t(3,END));
+    // 6-person formations
+    public static final NamedTaggedFormation GENERAL_LINE_OF_6 =
+        create("GENERAL LINE OF 6", f("||||||"), WhetherTagger.NO_AUTO_TAGS,
+               t(0, OUTSIDE_2, OUTSIDE_4), t(1, CENTER, OUTSIDE_4),
+               t(2, CENTER, VERY_CENTER), t(3, CENTER, VERY_CENTER),
+               t(4, CENTER, OUTSIDE_4), t(5, OUTSIDE_2, OUTSIDE_4));
     // 8-person formations. ///////////////////////////////
     public static final NamedTaggedFormation _1x8 =
         create("1x8", f("++++++++"), WhetherTagger.AUTO_TAGS,

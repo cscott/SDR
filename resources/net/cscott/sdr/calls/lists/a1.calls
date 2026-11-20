@@ -180,9 +180,9 @@ def: _chain reaction part 3(n)
 // an alternative for non-t-bones, doesn't do "those who meet"
 def: _chain reaction part 3 simple(n)
   call: _center 4(_turn the diamond([n]), _in(2, trade))
-def: _finish chain reaction
+def: _finish chain reaction(n=3/4)
   in: 6 // same as "cast 3/4"
-  call: _blend last(_center 2(nothing, _center 4(cast(3/4), nothing)),\
+  call: _blend last(_center 2(nothing, _center 4(cast([n]), nothing)),\
                     _like a coordinate)
 
 // results in a diamond w/ the same orientation as originally, even if
