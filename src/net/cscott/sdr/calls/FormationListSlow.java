@@ -699,34 +699,34 @@ abstract class FormationListSlow {
              t(7, END,    OUTSIDE_2, OUTSIDE_6));
     public static final NamedTaggedFormation RH_HOURGLASS =
         create("RH HOURGLASS",
-               d( 0, 4, "e", CENTER, POINT),
-               d(-3, 2, "n", END),
-               d(+3, 2, "s", END),
+               d( 0, 2, "e", CENTER, POINT),
+               d(-3, 1, "n", END),
+               d(+3, 1, "s", END),
                d(-1, 0, "n", BEAU, CENTER, VERY_CENTER),
                d(+1, 0, "s", BEAU, CENTER, VERY_CENTER),
-               d(-3,-2, "n", END),
-               d(+3,-2, "s", END),
-               d( 0,-4, "w", CENTER, POINT)); // callerlab #45(a)
+               d(-3,-1, "n", END),
+               d(+3,-1, "s", END),
+               d( 0,-2, "w", CENTER, POINT)); // callerlab #45(a)
     public static final NamedTaggedFormation LH_HOURGLASS =
         create("LH HOURGLASS",
-               d( 0, 4, "w", CENTER, POINT),
-               d(-3, 2, "s", END),
-               d(+3, 2, "n", END),
+               d( 0, 2, "w", CENTER, POINT),
+               d(-3, 1, "s", END),
+               d(+3, 1, "n", END),
                d(-1, 0, "s", BELLE, CENTER, VERY_CENTER),
                d(+1, 0, "n", BELLE, CENTER, VERY_CENTER),
-               d(-3,-2, "s", END),
-               d(+3,-2, "n", END),
-               d( 0,-4, "e", CENTER, POINT)); // callerlab #45(b)
+               d(-3,-1, "s", END),
+               d(+3,-1, "n", END),
+               d( 0,-2, "e", CENTER, POINT)); // callerlab #45(b)
     public static final NamedTaggedFormation GENERAL_HOURGLASS =
         create("GENERAL HOURGLASS",
-               d( 0, 4, "-", CENTER, POINT),
-               d(-3, 2, "|", END),
-               d(+3, 2, "|", END),
+               d( 0, 2, "-", CENTER, POINT),
+               d(-3, 1, "|", END),
+               d(+3, 1, "|", END),
                d(-1, 0, "|", CENTER, VERY_CENTER),
                d(+1, 0, "|", CENTER, VERY_CENTER),
-               d(-3,-2, "|", END),
-               d(+3,-2, "|", END),
-               d( 0,-4, "-", CENTER, POINT));
+               d(-3,-1, "|", END),
+               d(+3,-1, "|", END),
+               d( 0,-2, "-", CENTER, POINT));
     // XXX left hand Z, callerlab #46
     // XXX right hand Z, callerlab #47
     // XXX right hand stars, callerlab #48

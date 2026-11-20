@@ -24,7 +24,7 @@
  *   dixie-grand-2 at line 100
  *   dopaso-1 at line 39
  *   exchange-the-diamonds at line 7
- *   hourglass at line 29
+ *   hourglass at line 21
  *   parse-2 at line 7
  *   partner-swing at line 80
  *   pass-to-the-center-2 at line 8

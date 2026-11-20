@@ -4,23 +4,15 @@ sdr> /program = C1
 C1
 sdr> /setFormation(FormationList.RH_HOURGLASS)
 |        1B>
-| 
 | 1G^            2Bv
-| 
 |      2G^  4Gv
-| 
 | 4B^            3Gv
-| 
 |        3B<
 sdr> hourglass circulate
 |        1G>
-| 
 | 2G^            1Bv
-| 
 |      4B^  2Bv
-| 
 | 3B^            4Gv
-| 
 |        3G<
 sdr> /program = C2
 C2
@@ -40,12 +32,8 @@ sdr> very centers shazam
 |        4B<
 sdr> hourglass circulate
 |        3G>
-| 
 | 3B^            2Bv
-| 
 |      2G^  4Gv
-| 
 | 4B^            1Bv
-| 
 |        1G<
 sdr> /exit

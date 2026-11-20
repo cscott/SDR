@@ -426,13 +426,13 @@ def: hourglass circulate
   in: 4
   from: GENERAL HOURGLASS
     select: and(CENTER, POINT)
-      prim: in 2, 3, in
+      prim: in 1, 3, in
     select: and(END, MATCH(_INOUT PATTERN(), "o")) // LEADERS
-      prim: in 3, 2, in
+      prim: in 3, 1, in
     select: and(CENTER, VERY CENTER)
-      prim: out 2, 2, none, sashay-start sashay-finish
+      prim: out 2, 1, none, sashay-start sashay-finish
     select: and(END, MATCH(_INOUT PATTERN(), "i")) // TRAILERS
-      prim: in 2, 2, none, sashay-start sashay-finish
+      prim: in 2, 1, none, sashay-start sashay-finish
 
 def: spin the windmill in(n=2)
   spoken: spin the windmill in (but ends circulate <n=number>)?
@@ -510,7 +510,6 @@ def: switch to a diamond
       prim: in 3, 1, in
       prim: 0, 0, none
 
-// XXX this is different spacing than FormationList.RH_HOURGLASS
 // XXX use _blend and snake, etc?
 def: switch to an hourglass
   in: 4
