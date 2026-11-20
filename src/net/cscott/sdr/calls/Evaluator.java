@@ -376,7 +376,7 @@ public abstract class Evaluator {
                         continue;
                     }
                     try {
-                        fm = ds.tagDesignated(m.match(f));
+                        fm = ds.tagDesignated(m.match(f).tagPhantoms());
                     } catch (NoMatchException nme) {
                         /* ignore; try the next matcher */
                         reasons.add(new Reason(nme.target+" ("+nme.reason+")",

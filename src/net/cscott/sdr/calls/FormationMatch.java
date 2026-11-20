@@ -2,6 +2,9 @@ package net.cscott.sdr.calls;
 
 import java.util.*;
 
+import net.cscott.jutil.Factories;
+import net.cscott.jutil.GenericMultiMap;
+import net.cscott.jutil.MultiMap;
 import net.cscott.sdr.calls.TaggedFormation.Tag;
 /**
  * A successful attempt to match one or more instances of a given formation
@@ -57,6 +60,44 @@ public class FormationMatch {
                 nunmatched.add(m.get(d));
         }
         return new FormationMatch(nmeta, nmatches, nunmatched, this.inserted);
+    }
+
+    /** Add the {@link Tag#NONCORPOREAL} tag to every {@link PhantomDancer}
+     *  in the matched sub-formations, returning a new
+     *  {@link FormationMatch}.  The matcher tags only the phantoms it
+     *  inserts itself; this also tags phantoms which were already present
+     *  in the formation being matched (from an enclosing
+     *  {@code use phantoms}, say).
+     * @doc.test
+     *  js> Tag = TaggedFormation.Tag; undefined;
+     *  js> fm = GeneralFormationMatcher.doMatch(FormationList.RH_MINIWAVE,
+     *    >        FormationList.RH_MINIWAVE, false, false); undefined;
+     *  js> tf = fm.matches.values().iterator().next(); undefined;
+     *  js> tf.tagged(Tag.NONCORPOREAL).size()
+     *  0
+     *  js> tf = fm.tagPhantoms().matches.values().iterator().next(); undefined;
+     *  js> tf.tagged(Tag.NONCORPOREAL).size()
+     *  2
+     */
+    public FormationMatch tagPhantoms() {
+        Map<Dancer,TaggedFormation> nmatches = new LinkedHashMap<>();
+        boolean changed = false;
+        for (Map.Entry<Dancer,TaggedFormation> me : this.matches.entrySet()) {
+            TaggedFormation tf = me.getValue();
+            MultiMap<Dancer,Tag> newTags = new GenericMultiMap<>
+                (Factories.enumSetFactory(Tag.class));
+            for (Dancer d : tf.dancers())
+                if (d instanceof PhantomDancer &&
+                    !tf.isTagged(d, Tag.NONCORPOREAL))
+                    newTags.add(d, Tag.NONCORPOREAL);
+            if (!newTags.isEmpty()) {
+                tf = tf.addTags(newTags);
+                changed = true;
+            }
+            nmatches.put(me.getKey(), tf);
+        }
+        if (!changed) return this;
+        return new FormationMatch(meta, nmatches, unmatched, inserted);
     }
 
     /** Pretty-print a {@link FormationMatch}. */
