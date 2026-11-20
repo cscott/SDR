@@ -270,8 +270,12 @@ public abstract class C1List {
             Formation f = tagged.rotate(rot);
             Formation centerF = f.select(centerDancers).onlySelected();
             Formation endF = f.select(endDancers).onlySelected();
-            boolean isWide = endF.bounds().width()
-                                .compareTo(endF.bounds().height()) > 0;
+            int endAspect = endF.bounds().width()
+                                .compareTo(endF.bounds().height());
+            if (endAspect == 0)
+                endAspect = centerF.bounds().width()
+                    .compareTo(centerF.bounds().height());
+            boolean isWide = endAspect > 0;
             // an end beyond the centers on just one axis thinks it's the end
             // of a line if it faces across that axis, and of a column if it
             // faces along it.  (The points of twin diamonds are ends of
