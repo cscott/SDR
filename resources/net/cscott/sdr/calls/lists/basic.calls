@@ -1835,7 +1835,7 @@ def: _designees run
         call: nothing
     from: 1x2
       condition: not(ARE(DESIGNATED, NONE)), "Run w/ designated dancers"
-      condition: not(or(ARE(DESIGNATED, TRAILER), ARE(DESIGNATED, LEADER))),\
+      condition: ARE(DESIGNATED, not(or(TRAILER, LEADER))),\
                  "Designated dancers must be in lines"
         // designated must be "in lines" (ie EW) so must match BEAU or BELLE
         select: and(DESIGNATED, BEAU)
