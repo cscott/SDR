@@ -738,7 +738,7 @@ window['JAVADOC_BASE'] = '{@docRoot}';
     <!-- The web UI is a GWT client (src/net/cscott/sdr/webapp/client,
 	 plus the classes named in src/net/cscott/SDRbase.gwt.xml) which
 	 asks a servlet (webapp/server) to run the dance engine.  'ant war'
-	 packages both as sdrweb.war, for a jakarta servlet container such
+	 packages both as sdr.war, for a jakarta servlet container such
 	 as Tomcat 10.1. -->
     <target name="check.gwt" depends="init">
       <fail message="Set gwt.sdk in build.properties to the directory of a GWT 2.13 SDK">
@@ -806,8 +806,8 @@ window['JAVADOC_BASE'] = '{@docRoot}';
     </target>
 
     <target name="war" depends="compile.gwt,compile.server"
-	    description="Package the web UI and its servlet as sdrweb.war">
-      <war destfile="${basedir}/sdrweb.war" webxml="war/WEB-INF/web.xml">
+	    description="Package the web UI and its servlet as sdr.war">
+      <war destfile="${basedir}/sdr.war" webxml="war/WEB-INF/web.xml">
 	<fileset dir="war" excludes="WEB-INF/** **/*~" />
 	<classes dir="war/WEB-INF/classes" />
 	<lib dir="war/WEB-INF/lib" includes="*.jar" />
@@ -821,7 +821,7 @@ window['JAVADOC_BASE'] = '{@docRoot}';
       <delete dir="war/WEB-INF/classes" />
       <delete dir="war/WEB-INF/deploy" />
       <delete dir="war/WEB-INF/lib" />
-      <delete file="${basedir}/sdrweb.war" />
+      <delete file="${basedir}/sdr.war" />
     </target>
 
     <target name="run.codeserver" depends="compile,check.gwt"

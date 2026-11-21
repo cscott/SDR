@@ -32,7 +32,7 @@ To build the web UI, download the [GWT SDK](https://www.gwtproject.org/)
 $ ant war
 ```
 
-This makes `sdrweb.war`, for a servlet container which uses the
+This makes `sdr.war`, for a servlet container which uses the
 `jakarta.servlet` API, such as Tomcat 10.1.  Saved sequences are kept in
 the browser's local storage (*File > Export all...* and *File > Import...*
 copy them to and from a file); the server only runs the dance engine, and
@@ -41,7 +41,7 @@ Debian or Ubuntu):
 
 ```
 $ sudo apt-get install tomcat10
-$ sudo cp sdrweb.war /var/lib/tomcat10/webapps/sdr.war
+$ sudo cp sdr.war /var/lib/tomcat10/webapps/
 $ sudo a2enmod proxy_http
 ```
 

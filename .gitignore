@@ -21,7 +21,7 @@ test-reports
 war/sdrweb
 war/sdr
 war/WEB-INF/classes
-sdrweb.war
+sdr.war
 src/**/package_info.java
 doc/calldefs.aux
 doc/calldefs.log
