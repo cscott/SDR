@@ -384,6 +384,17 @@ def: shakedown
     condition: ARE(ALL, LEADER)
       call: shake and rattle
 
+def: split dixie style to a wave
+  call: _start split
+  call: left(_touch(1/4))
+
+def: split dixie sashay
+  call: _blend last(split dixie style to a wave, slither)
+
+def: split dixie diamond
+  call: split dixie style to a wave
+  call: _finish dixie diamond
+
 // when called from facing couples this is an A2 "facing recycle"
 def: split recycle
   in: 6

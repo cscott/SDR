@@ -375,6 +375,29 @@ def: right roll to a wave
 def: left roll to a wave
   call: mirror(right roll to a wave)
 
+def: split square thru(n=4)
+  spoken: split square thru (<n=number>)?
+  from: condition(and(greater([n],0),not(greater([n],1))))
+    call: _fractional([n], _start split)
+  from: condition(greater([n], 1))
+    part:
+      call: _start split
+    part: _ceil(_subtract num([n],1))
+      call: left(square thru(_subtract num([n],1)))
+def: _start split
+  in: 4
+  ipart:
+    from: 2x2
+      select: and(BELLE, formation(allow unmatched(FACING DANCERS), TRAILER))
+        prim: 0, 1, none
+        prim: 0, 1, left
+      select: and(BEAU, formation(allow unmatched(FACING DANCERS), TRAILER))
+        prim: 0, 1, none
+        prim: 0, 1, right
+      select: TRAILER
+        prim: 0, 0, none
+        prim: 0, 0, none
+
 // see 'square thru' (basic) and 'square chain the top' (c1) definitions
 def: square chain thru
   option: LEFT
