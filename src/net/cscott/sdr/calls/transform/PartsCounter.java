@@ -76,8 +76,8 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
     public Fraction visit(Apply apply, Void t) {
         // optimization: some concepts are safe to hoist this concept thru
         if (safeConcepts.contains(apply.call.atom)) {
-            if (apply.call.atom.equals("_blend first") ||
-                apply.call.atom.equals("_blend last"))
+            if (apply.call.atom.equals("_blend first internal") ||
+                apply.call.atom.equals("_blend last internal"))
                 // treat this as an 'and'
                 return new Apply(new Expr("and", apply.call.args))
                     .accept(this,t);
@@ -215,13 +215,26 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
     @Override
     public Fraction visit(Seq s, Void t) {
         s = PartsVisitor.desugarAnd(s);
-        if (s.children.size() == 1 && s.children.get(0).type==APPLY) {
-            // fall through, this is a special case.
-            // (one call defined as exactly another call gets the parts of
-            //  the other call, instead of a single part.  use an explicit
-            //  ipart if you actually wanted to define it as a single part)
-            return s.children.get(0).accept(this, t);
+        // one call defined as exactly another call gets the parts of the
+        // other call, instead of a single part; so does one call plus
+        // pieces with no parts (eg the blended adjustment in
+        // "_first 0 then 1").  Use an explicit ipart if you actually
+        // wanted to define it as a single part.
+        SeqCall only = null;
+        for (SeqCall sc : s.children) {
+            if (sc.type != APPLY) {
+                if (!sc.isIndeterminate() &&
+                    partsInSeqCall(sc, t).equals(Fraction.ZERO))
+                    continue;
+            } else if (only == null) {
+                only = sc;
+                continue;
+            }
+            only = null;
+            break;
         }
+        if (only != null)
+            return only.accept(this, t);
         Fraction totalParts = Fraction.ZERO;
         for (SeqCall sc : s.children) {
             Fraction howMany = partsInSeqCall(sc, t);
@@ -241,7 +254,7 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
     static Set<String> safeConcepts =
         new HashSet<>(Fractional.safeConcepts);
     static {
-        safeConcepts.add("_blend first");
-        safeConcepts.add("_blend last");
+        safeConcepts.add("_blend first internal");
+        safeConcepts.add("_blend last internal");
     }
 }

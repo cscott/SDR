@@ -171,7 +171,7 @@ def: _finish drop in
 
 def: exchange the diamond
   spoken: exchange the ( diamond | diamonds )
-  call: _from two diamonds(_exchange the diamond after adjust, 4)
+  call: _from two diamonds(_exchange the diamond after adjust)
 def: _exchange the diamond after adjust
   from: RH TWIN DIAMONDS, RH POINT-TO-POINT DIAMONDS
     part: 4 // control recursion when counting parts

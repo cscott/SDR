@@ -184,9 +184,9 @@ def: _center 4(c1, c2=nothing, concentric=_quasi concentric)
   from: GENERAL QUARTER TAG, TWIN GENERAL DIAMONDS, CONCENTRIC GENERAL DIAMONDS
     call: _apply([concentric], [c1], [c2])
   from: ANY
-    call: _blend first(_diamond adjust then(\
+    call: _blend first(_diamond adjust, \
             _from(or(TWIN GENERAL DIAMONDS, CONCENTRIC GENERAL DIAMONDS),\
-                  _apply([concentric], [c1], [c2]))))
+                  _apply([concentric], [c1], [c2])))
   from: CENTER 4
     // be careful of some formations with bogus 'center 4'
     condition: not(formation(POINT-TO-POINT GENERAL DIAMONDS))
@@ -280,6 +280,9 @@ def: circle two(n)
     call: _fractional(_multiply num([n],4), _circle left 1/4)
 
 def: _circle left 1/4
+ call: _maybe blend first(_centers back out, _circle left 1/4 no adjust)
+
+def: _circle left 1/4 no adjust
  from: STATIC SQUARE
    in: 4
    part:
@@ -289,10 +292,6 @@ def: _circle left 1/4
      select: BELLE
        prim: -2,0,none,sashay-start sashay-finish force-roll-right
        prim: -2,2,right,sashay-start sashay-finish
- from: 2x4
-   in: 4
-   ipart:
-     call: _blend first(_centers back out, _circle left 1/4)
  from: SINGLE STATIC SQUARE
    in: 2
    prim: -2, 2, right, sashay-start sashay-finish
@@ -566,6 +565,10 @@ def: _single star promenade 1/4
 // this is the eight-person call.
 def: _single file promenade 1/8
   in: 2
+  call: _maybe blend first(_centers back out, \
+                           _single file promenade 1/8 no adjust)
+
+def: _single file promenade 1/8 no adjust
   from: SINGLE FILE PROMENADE
     select: LEADER /* a little bogus, but we'll live */
       prim: -2, 2, left
@@ -581,8 +584,6 @@ def: _single file promenade 1/8
       prim:  0, 2, left, sashay-finish
     select: NUMBER 3, NUMBER 4
       prim:  2, 2, none, force-roll-left
-  from: ANY
-    call: _blend first(_centers back out, _single file promenade 1/8)
 
 // promenade some number of 1/4s, plus an extra 1/8 at the end if needed.
 def: _single promenade(n)
@@ -1739,12 +1740,13 @@ def: trade down the line(sel)
     call: _centers(trade)
 
 def: trade
+  // might have to adjust diamond spots to quarter tag spots
+  call: _maybe blend first(_qtag adjust, _trade no adjust)
+
+def: _trade no adjust
   // eg couples on the sides of a column of miniwaves may be spread out
   // (after an 'extend', say): breathe them in to find who to trade with
   from: breathed()
-    from: ANY
-      // might have to adjust diamond spots to quarter tag spots
-      call: _blend first(_qtag adjust, trade)
     from: THAR, WRONG WAY THAR
       select: CENTER
         prim: out 2, 1, out
@@ -1819,7 +1821,7 @@ def: _maybe touch(c, n=1)
   from: ANY
     call: [c]
   from: ANY
-    call: _blend first(_blended touch([c], [n]))
+    call: _blend first internal(_blended touch([c], [n]))
 def: _blended touch(c, n=1)
   from: ANY
     part: 0
@@ -1942,15 +1944,9 @@ def: left extend
     call: mirror(extend)
 
 def: _extend
-  // Prefer to end on quarter tag spots
-  from: ANY
-    call: _blend last(_extend no adjust, _qtag adjust)
-  // Adjust to start on quarter tag spots if you must
-  from: ANY
-    call: _blend first(_qtag adjust, _extend no adjust)
-  // Otherwise don't do any adjustment
-  from: ANY
-    call: _extend no adjust
+  call: _maybe blend both( \
+    _qtag adjust, _extend no adjust, _qtag adjust \
+  )
 
 def: _extend no adjust // the general case
   in: 2
@@ -2195,3 +2191,62 @@ def: _start single ferris wheel
       prim: in 1, 1, in
 
 ///////////////////  end of basic list   ///////////////////////
+
+/// Utilities ////
+
+def: _blend first(x, y)
+  call: _blend first internal(_first 0 then 1([x],[y]))
+def: _blend last(x, y)
+  call: _blend last internal(_first 1 then 0([x],[y]))
+def: _blend both(x, y, z)
+  call: _blend first internal(_blend last internal(\
+    _first 0 then 1 then 0([x],[y],[z])))
+
+def: _first 0 then 1(x,y)
+  ipart: 0
+    in: 2
+      call: [x]
+  call: [y]
+
+def: _first 1 then 0(x,y)
+  call: [x]
+  ipart: 0
+    in: 2
+      call: [y]
+
+def: _first 0 then 1 then 0(x,y,z)
+  ipart: 0
+    in: 2
+      call: [x]
+  call: [y]
+  ipart: 0
+    in: 2
+      call: [z]
+
+def: _maybe blend first(c1, c2)
+  from: ANY
+    // If c1 applies, do it first and blend
+    call: _blend first([c1], [c2])
+  from: ANY
+    // otherwise, just do c2
+    call: [c2]
+
+def: _maybe blend last(c1, c2)
+  from: ANY
+    // If c2 applies, do it last and blend
+    call: _blend last([c1], [c2])
+  from: ANY
+    // otherwise, just do c1
+    call: [c1]
+
+def: _maybe blend both(c1, c2, c3)
+  from: ANY
+    call: _blend last(_blend first([c1], [c2]), [c3])
+  from: ANY
+    call: _blend first([c1], [c2])
+  from: ANY
+    call: _blend last([c2], [c3])
+  from: ANY
+    call: [c2]
+
+/// End of utilities ///

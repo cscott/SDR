@@ -147,6 +147,6 @@ public class FirstPart extends Finish {
     static Set<String> safeConcepts =
         new HashSet<>(Fractional.safeConcepts);
     static {
-        safeConcepts.add("_blend first"); // but not _blend last
+        safeConcepts.add("_blend first internal"); // but not _blend last
     }
 }

@@ -42,8 +42,8 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
     public SeqCall visit(Apply apply, T t) {
         // optimization: some concepts are safe to hoist this concept thru
         if (safeConcepts.contains(apply.call.atom)) {
-            if (apply.call.atom.equals("_blend first") ||
-                apply.call.atom.equals("_blend last")) {
+            if (apply.call.atom.equals("_blend first internal") ||
+                apply.call.atom.equals("_blend last internal")) {
                 // if these are safe, hoist concept thru
                 return new Apply
                     (new Expr(apply.call.atom, applyConcept
@@ -76,8 +76,8 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
         }
         // handle _blend first and _blend last specially
         // XXX not always correct!  timing may change
-        if (apply.call.atom.equals("_blend first") ||
-            apply.call.atom.equals("_blend last")) {
+        if (apply.call.atom.equals("_blend first internal") ||
+            apply.call.atom.equals("_blend last internal")) {
             return new Apply(new Expr("and", apply.call.args))
                 .accept(this, t);
         }

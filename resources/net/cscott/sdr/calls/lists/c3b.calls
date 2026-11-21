@@ -373,7 +373,7 @@ def: cross cycle
   in: 4
   from: TWO FACED LINE
     ends in: formation(FACING COUPLES)
-    call: _blend first(bounce(CENTER))
+    call: _blend first internal(bounce(CENTER))
     call: _box counter rotate(1/4)
     call: roll
   from: 2x2

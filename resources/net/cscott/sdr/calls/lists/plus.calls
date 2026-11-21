@@ -24,18 +24,16 @@ def: _diamond adjust
   from: DIAMOND SPOTS
     prim: 0, 0, none, preserve-roll preserve-sweep
 
-def: _diamond adjust then(c, n=1)
-  part: 0
-    call: _diamond adjust
-  part: [n]
-    call: [c]
-
 // the reverse: adjust from diamond (or tall diamond, or tall quarter tag)
 // spots to quarter tag spots, so that the outside four are in front of the
 // centers of the center line, one spot away.  This has to look at all eight dancers, since "in" is
 // toward the center of the whole quarter tag.  Outsides facing toward or
 // away from the center line sashay in; those facing across step in.
 def: _qtag adjust
+  call: _maybe blend first(_single qtag adjust to twin diamond spots, \
+                           _qtag adjust no adjust)
+
+def: _qtag adjust no adjust
   from: TWIN DIAMOND SPOTS
     select: and(OUTSIDE 4, match(_facing pattern(), "[v^]"))
       prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
@@ -57,8 +55,6 @@ def: _qtag adjust
       prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
     select: OTHERS
       prim: 0, 0, none, preserve-roll preserve-sweep
-  from: ANY
-    call: _blend first(_single qtag adjust to twin diamond spots, _qtag adjust)
 
 def: _single qtag adjust to twin diamond spots
   ends in: formation(TWIN DIAMOND SPOTS)
@@ -80,12 +76,6 @@ def: _single qtag adjust
     from: DIAMOND SPOTS
       prim: 0, 0, none, preserve-roll preserve-sweep
 
-def: _qtag adjust then(c, n=1)
-  part: 0
-    call: _qtag adjust
-  part: [n]
-    call: [c]
-
 def: _diamond to star
   from: GENERAL DIAMOND
     select: POINT
@@ -100,34 +90,34 @@ def: _smash diamond
     select: CENTER
       prim: out 1, 0, none, sashay-start sashay-finish
 
-def: _from diamond(c, n=1)
+def: _from diamond(c)
   from: GENERAL DIAMOND
     call: [c]
   from: mixed(GENERAL TALL DIAMOND, GENERAL ASYM DIAMOND, GENERAL DIAMOND)
-    call: _blend first(_diamond adjust then([c],[n]))
+    call: _blend first(_diamond adjust, [c])
 
-def: _from two diamonds(c, n=1)
+def: _from two diamonds(c)
   from: TWIN GENERAL DIAMONDS, POINT-TO-POINT GENERAL DIAMONDS
     call: [c]
   from: ANY
-    call: _blend first(_diamond adjust then([c],[n]))
+    call: _blend first(_diamond adjust, [c])
 
 def: _from(f, c)
   from: [f]
     call: [c]
 
-def: _from single tag(c, n=1)
+def: _from single tag(c)
   from: GENERAL SINGLE QUARTER TAG
     call: [c]
   from: mixed(GENERAL ASYM SINGLE QUARTER TAG, GENERAL SINGLE QUARTER TAG)
-    call: _blend first(_diamond adjust then([c],[n]))
+    call: _blend first(_diamond adjust, [c])
 
-def: _from diamond or tag(c, n=1)
+def: _from diamond or tag(c)
   from: GENERAL SINGLE QUARTER TAG, GENERAL DIAMOND
     call: [c]
   from: mixed(GENERAL TALL DIAMOND, GENERAL ASYM DIAMOND, GENERAL DIAMOND,\
               GENERAL ASYM SINGLE QUARTER TAG, GENERAL SINGLE QUARTER TAG)
-    call: _blend first(_diamond adjust then([c],[n]))
+    call: _blend first(_diamond adjust, [c])
 
 
 def: acey deucey

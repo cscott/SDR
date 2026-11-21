@@ -184,14 +184,17 @@ def: chain reaction(n=1/4)
 // XXX this animates oddly, we probably want to tweak it eventually
 def: _chain reaction part 1
   in: 2
+  // allow quarter tag adjustment
+  call: _maybe blend first(_qtag adjust, _chain reaction part 1 no adjust)
+
+def: _chain reaction part 1 no adjust
   from: QUARTER TAG, GENERAL QUARTER TAG
     from: allow unmatched(1x3) // ensures we're balanced after breathing
       from: allow unmatched(FACING DANCERS)
         call: pass thru
   from: GENERAL COLUMNS // this variant is used for 'make a pass but'
     call: those facing(pass thru)
-  from: TALL QUARTER TAG SPOTS // (eg) after counterpoint
-    call: _blend first(_qtag adjust then(_chain reaction part 1))
+
 def: _chain reaction part 2
   in: 2
   call: _center 6(_center 2(_in(2, nothing), _in(2, hinge)), \

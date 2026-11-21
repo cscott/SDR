@@ -191,7 +191,7 @@ public class Finish extends PartsVisitor<Void> {
     static Set<String> safeConcepts =
         new HashSet<>(Fractional.safeConcepts);
     static {
-        safeConcepts.add("_blend last"); // but not _blend first
+        safeConcepts.add("_blend last internal"); // but not _blend first
     }
 
     /**

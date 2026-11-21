@@ -497,7 +497,7 @@ public abstract class BasicList {
      * This blends the first movement of the subcalls, including removing
      * the time taken by the first movement.
      */
-    public static final Call _BLEND_FIRST = new BasicCall("_blend first") {
+    public static final Call _BLEND_FIRST_INTERNAL = new BasicCall("_blend first internal") {
         @Override
         public int getMinNumberOfArguments() { return 1; }
         @Override
@@ -509,7 +509,7 @@ public abstract class BasicList {
      * This blends the last movement of the subcalls, including removing
      * the time taken by the last movement.
      */
-    public static final Call _BLEND_LAST = new BasicCall("_blend last") {
+    public static final Call _BLEND_LAST_INTERNAL = new BasicCall("_blend last internal") {
         @Override
         public int getMinNumberOfArguments() { return 1; }
         @Override
@@ -522,9 +522,8 @@ public abstract class BasicList {
         private final Expr subcall;
         private final Type type;
         public BlendedEvaluator(List<Expr> args, Type type) {
-            assert args.size() >= 1;
-            this.subcall = (args.size() == 1) ? args.get(0) :
-                new Expr("and", args);
+            assert args.size() == 1;
+            this.subcall = args.get(0);
             this.type = type;
         }
         @Override

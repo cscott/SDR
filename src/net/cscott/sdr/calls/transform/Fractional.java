@@ -127,8 +127,8 @@ public class Fractional extends PartsVisitor<Fraction> {
                           apply.call.args.get(1)));
         }
         // Handle _blend first and _blend last
-        if (apply.call.atom.equals("_blend first") ||
-            apply.call.atom.equals("_blend last")) {
+        if (apply.call.atom.equals("_blend first internal") ||
+            apply.call.atom.equals("_blend last internal")) {
             // treat this as an 'and' // xxx timing may change
             // xxx _blend first should be treated as a safe concept?
             return new Apply(new Expr("and", apply.call.args))

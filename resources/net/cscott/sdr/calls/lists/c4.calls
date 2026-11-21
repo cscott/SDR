@@ -1037,11 +1037,14 @@ def: _cross to a diamond from diamonds
     call: _blend first(_smash diamond, _center 4(hinge, circulate))
 
 def: cross to an hourglass
-  call: _blend last(cross to a diamond, _center 2(snake))
+  ipart:
+    call: cross to a diamond, _center 2(snake)
 def: cross to an interlocked diamond
-  call: _blend last(cross to a diamond, _very centers sashay)
+  ipart:
+    call: _blend last(cross to a diamond, _very centers sashay)
 def: cross to a z
-  call: _blend last(cross to a diamond, _from diamond(_diamond to z))
+  ipart:
+    call: _blend last(cross to a diamond, _from diamond(_diamond to z))
 
 def: reverse the diamond
   from: CENTER 4
@@ -1116,7 +1119,7 @@ def: _finish dixie chain
 
 def: split dixie chain
   part:
-    call: _centers(_blend last(right pull by,face out))
+    call: _centers(_blend last(right pull by, face out))
   part: 2
     call: _finish dixie chain
 
@@ -1301,7 +1304,7 @@ def: _finish dixie daisy
 
 def: split dixie daisy
   part:
-    call: _centers(_blend last(right pull by,face out))
+    call: _centers(_blend last(right pull by, face out))
   part: 2
     call: _finish dixie daisy
 
