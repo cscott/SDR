@@ -1172,6 +1172,10 @@ public class MatcherList {
                         }
                     }
                     if (centerDancer == null) { return fm; }
+                    // if the match at the origin is the only one, nothing
+                    // is left once we unmatch it
+                    if (fm.matches.size() - fm.unmatched.size() == 1)
+                        throw new NoMatchException(getName(), "only grand");
                     Formation centerFormation = fm.matches.get(centerDancer);
                     // okay, we have a match at the origin which we need
                     // to unmatch to enforce "not grand"

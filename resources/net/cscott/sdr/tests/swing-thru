@@ -28,4 +28,24 @@ sdr> fan the top
 | 2G<  1G<
 sdr> /// XXX do a 'grand swing thru' from here; should get an error or
 sdr> ///     warning.
+sdr> /// After heads step to a wave, the sides are not in the wave:
+sdr> /// a plain swing thru is an error, but heads swing thru works.
+sdr> /setFormation(Formation.SQUARED_SET)
+|      3Gv  3Bv
+|
+| 4B>            2G<
+|
+| 4G>            2B<
+|
+|      1B^  1G^
+sdr> heads step to a wave
+| 4B>                      2G<
+|      1B^  3Gv  1G^  3Bv
+| 4G>                      2B<
+sdr> swing thru
+* Invalid formation (ANY (Invalid formation (not grand(allow unmatched(RH MINIWAVE)) (only grand))), ANY (Invalid formation (ANY (Invalid formation (FACING DANCERS (no matches), MIXED(RH MINIWAVE,FACING DANCERS) (no matches))))))
+sdr> heads swing thru
+| 4B>                      2G<
+|      3G^  3Bv  1B^  1Gv
+| 4G>                      2B<
 sdr> /exit
