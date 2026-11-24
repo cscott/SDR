@@ -1,5 +1,13 @@
 package net.cscott.sdr.calls;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableSet;
+import java.util.TreeSet;
+
 import net.cscott.jdoctest.Doctests;
 import net.cscott.sdr.util.Fraction;
 
@@ -63,6 +71,48 @@ import net.cscott.sdr.util.Fraction;
  *  |4G>                      2B<
  *  js> FormationExpansion.factors(f)
  *  3/5 x 1
+ * @doc.test The expanded paths for "heads step to a wave" leave the sides
+ *  where they are:
+ *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
+ *  js> Evaluator.parseAndEval(ds, "heads step to a wave");
+ *  js> m = FormationExpansion.expandedMovements(ds); undefined
+ *  js> for (let d of ds.dancers()) {
+ *    >   print(d + ": " + Array.from(m.get(d), dp => dp.from + " -> " + dp.to)
+ *    >                         .join("; "));
+ *    > }
+ *  COUPLE 1 BOY: -1,-3,n -> -1,-1,n,[SWEEP_LEFT]; -1,-1,n,[SWEEP_LEFT] -> -1 4/5,0,n,[SWEEP_LEFT]
+ *  COUPLE 1 GIRL: 1,-3,n -> 1,-1,n,[SWEEP_RIGHT]; 1,-1,n,[SWEEP_RIGHT] -> 3/5,0,n,[SWEEP_LEFT]
+ *  COUPLE 2 BOY: 3,-1,w -> 3,-1,w; 3,-1,w -> 3,-1,w
+ *  COUPLE 2 GIRL: 3,1,w -> 3,1,w; 3,1,w -> 3,1,w
+ *  COUPLE 3 BOY: 1,3,s -> 1,1,s,[SWEEP_LEFT]; 1,1,s,[SWEEP_LEFT] -> 1 4/5,0,s,[SWEEP_LEFT]
+ *  COUPLE 3 GIRL: -1,3,s -> -1,1,s,[SWEEP_RIGHT]; -1,1,s,[SWEEP_RIGHT] -> -3/5,0,s,[SWEEP_LEFT]
+ *  COUPLE 4 BOY: -3,1,e -> -3,1,e; -3,1,e -> -3,1,e
+ *  COUPLE 4 GIRL: -3,-1,e -> -3,-1,e; -3,-1,e -> -3,-1,e
+ * @doc.test Two-faced lines after "heads lead right; veer left" end up
+ *  4 apart:
+ *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
+ *  js> Evaluator.parseAndEval(ds, "heads lead right");
+ *  js> Evaluator.parseAndEval(ds, "veer left");
+ *  js> m = FormationExpansion.expandedMovements(ds); undefined
+ *  js> ds.currentFormation().toStringDiagram("|");
+ *  |4B>  1B>
+ *  |
+ *  |4G>  1G>
+ *  |
+ *  |3G<  2G<
+ *  |
+ *  |3B<  2B<
+ *  js> for (let d of ds.dancers()) {
+ *    >   let l = m.get(d); print(d + ": " + l.get(l.size()-1).to);
+ *    > }
+ *  COUPLE 1 BOY: 2,3,e,[SWEEP_LEFT]
+ *  COUPLE 1 GIRL: 2,1,e,[SWEEP_LEFT]
+ *  COUPLE 2 BOY: 2,-3,w,[SWEEP_LEFT]
+ *  COUPLE 2 GIRL: 2,-1,w,[SWEEP_LEFT]
+ *  COUPLE 3 BOY: -2,-3,w,[SWEEP_LEFT]
+ *  COUPLE 3 GIRL: -2,-1,w,[SWEEP_LEFT]
+ *  COUPLE 4 BOY: -2,3,e,[SWEEP_LEFT]
+ *  COUPLE 4 GIRL: -2,1,e,[SWEEP_LEFT]
  */
 @Doctests
 public class FormationExpansion {
@@ -74,6 +124,16 @@ public class FormationExpansion {
         public String toString() {
             return x.toProperString() + " x " + y.toProperString();
         }
+        /** Scale the given position about the origin. */
+        public Position apply(Position p) {
+            return p.relocatePreservingRot8
+                (p.x.multiply(x), p.y.multiply(y), p.facing);
+        }
+        /** Interpolate linearly from these factors to {@code to}. */
+        Factors lerp(Factors to, Fraction t) {
+            return new Factors(x.add(to.x.subtract(x).multiply(t)),
+                               y.add(to.y.subtract(y).multiply(t)));
+        }
     }
 
     private static final Fraction SIX = Fraction.valueOf(6);
@@ -82,6 +142,59 @@ public class FormationExpansion {
      *  real dancers about its center. */
     public static Factors factors(Formation f) {
         return new Factors(factor(f, true), factor(f, false));
+    }
+
+    /** Return each dancer's {@link DanceState#movements(Dancer)
+     *  movements}, with the end points of each path moved into the
+     *  expanded formation at that time.  The factors come from the
+     *  formations at the times when every dancer is at the end of a
+     *  path; in between, they are interpolated linearly in time.
+     *  (Other entries in {@link DanceState#formations()} show a dancer
+     *  who is in the middle of a path at that path's start.) */
+    public static Map<Dancer, List<DancerPath>>
+    expandedMovements(DanceState ds) {
+        // the times at which each dancer starts or ends a path
+        Map<Dancer, List<Fraction>> times = new LinkedHashMap<>();
+        NavigableSet<Fraction> synced = null;
+        for (Dancer d : ds.dancers()) {
+            List<Fraction> ts = new ArrayList<>();
+            Fraction t = Fraction.ZERO;
+            ts.add(t);
+            for (DancerPath dp : ds.movements(d)) {
+                t = t.add(dp.time);
+                ts.add(t);
+            }
+            times.put(d, ts);
+            if (synced == null) synced = new TreeSet<>(ts);
+            else synced.retainAll(ts);
+        }
+        Map<Fraction, Factors> known = new HashMap<>();
+        if (synced != null)
+            for (Fraction t : synced)
+                known.put(t, factors(ds.formationAt(t)));
+        Map<Dancer, List<DancerPath>> result = new LinkedHashMap<>();
+        for (Dancer d : ds.dancers()) {
+            List<Fraction> ts = times.get(d);
+            List<DancerPath> paths = new ArrayList<>();
+            int i = 0;
+            for (DancerPath dp : ds.movements(d)) {
+                Factors from = at(ts.get(i), synced, known);
+                Factors to = at(ts.get(i + 1), synced, known);
+                paths.add(dp.translate(from.apply(dp.from), to.apply(dp.to)));
+                i++;
+            }
+            result.put(d, paths);
+        }
+        return result;
+    }
+
+    private static Factors at(Fraction t, NavigableSet<Fraction> synced,
+                              Map<Fraction, Factors> known) {
+        if (known.containsKey(t)) return known.get(t);
+        Fraction lo = synced.floor(t), hi = synced.ceiling(t);
+        if (hi == null) return known.get(lo);
+        Fraction frac = t.subtract(lo).divide(hi.subtract(lo));
+        return known.get(lo).lerp(known.get(hi), frac);
     }
 
     private static Fraction factor(Formation f, boolean xAxis) {

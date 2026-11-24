@@ -15,6 +15,7 @@ import net.cscott.sdr.calls.DancerPath;
 import net.cscott.sdr.calls.Evaluator;
 import net.cscott.sdr.calls.ExactRotation;
 import net.cscott.sdr.calls.Formation;
+import net.cscott.sdr.calls.FormationExpansion;
 import net.cscott.sdr.calls.Position;
 import net.cscott.sdr.calls.StandardDancer;
 import net.cscott.sdr.calls.ast.Seq;
@@ -167,9 +168,11 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
                 List<EngineResults.DancerPath> someMoves =
                     new ArrayList<EngineResults.DancerPath>();
                 Fraction duration = ds.currentTime();
+                Map<Dancer,List<DancerPath>> paths =
+                    FormationExpansion.expandedMovements(ds);
                 for (Dancer d : ds.dancers()) {
                     Fraction startTime = totalBeats;
-                    for (DancerPath dp : ds.movements(d)) {
+                    for (DancerPath dp : paths.get(d)) {
                         Fraction windingStart = winding.get(d);
                         Fraction windingEnd = updateWinding(windingStart, dp);
                         double c = correction.get(d);
@@ -222,11 +225,16 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
         // ok, now...
         List<EngineResults.DancerPath> result = new ArrayList<EngineResults.DancerPath>(3);
         for (int i=0; i < numShadows(sft); i++) {
-            DancerPath dpp = useNgon(sft) ? Ngon(dp, sft, correction, windingStart, windingEnd, i) : dp;
+            EngineResults.Bezier path = convert(dp.bezierPath());
+            EngineResults.Bezier dir = convert(dp.bezierDirection());
+            if (useNgon(sft)) {
+                path = NgonPath(path, sft, windingStart, i);
+                dir = NgonDirection(dir, sft, correction,
+                                    windingStart, windingEnd, i);
+            }
             EngineResults.DancerPath dpath = new EngineResults.DancerPath
                 (dancerNum(sft, dancerNum, i),
-                 startTime.doubleValue(), dpp.time.doubleValue(),
-                 convert(dpp.bezierPath()), convert(dpp.bezierDirection()));
+                 startTime.doubleValue(), dp.time.doubleValue(), path, dir);
             result.add(dpath);
         }
         return result;
@@ -255,38 +263,55 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
         ExactRotation to = ExactRotation.fromXY(toP.x, toP.y);
         return start.add(from.minSweep(to));
     }
-    public static DancerPath Ngon(DancerPath dp, StartingFormationType sft,
-                                  double correction,
-                                  Fraction windStart, Fraction windEnd,
-                                  int shadow) {
-        return new DancerPath(Ngon(dp.from, sft, correction, windStart, shadow),
-                              Ngon(dp.to, sft, correction, windEnd, shadow),
-                              dp.time, dp.pointOfRotation,
-                              dp.flags.toArray(new DancerPath.Flag[0]));
-    }
-    public static Position Ngon(Position p, StartingFormationType sft,
-                                double correction, Fraction winding,
-                                int shadow) {
+    /** Transform the control points of a dancer's path from the square
+     *  to the n-gon.  Each control point's winding is the one closest to
+     *  the winding at the start of the path. */
+    public static EngineResults.Bezier NgonPath(EngineResults.Bezier b,
+                                                StartingFormationType sft,
+                                                Fraction windStart,
+                                                int shadow) {
         // add whole rotations for shadow dancers
-        winding = winding.add(Fraction.valueOf(shadow));
-        // invariant: winding must always exactly point to position (modulo 1)
-        //  (note also that we rotate the winding 180-deg so that couple #1
-        //   sits at zero winding #)
-        assert ExactRotation.fromXY(p.x.negate(),p.y.negate()).equals(new ExactRotation(winding));
-        // compute distance
-        double x = p.x.doubleValue(), y = p.y.doubleValue();
-        double r = Math.hypot(x, y);
+        double theta0 = circular(windStart.add(Fraction.valueOf(shadow)));
+        return new EngineResults.Bezier
+            (Ngon(b.p0, sft, theta0), Ngon(b.p1, sft, theta0),
+             Ngon(b.p2, sft, theta0), Ngon(b.p3, sft, theta0));
+    }
+    private static EngineResults.Point Ngon(EngineResults.Point p,
+                                            StartingFormationType sft,
+                                            double theta0) {
+        double r = Math.hypot(p.x, p.y);
+        // (note that we rotate the winding 180-deg so that couple #1
+        //  sits at zero winding #)
+        double theta = Math.atan2(-p.x, -p.y);
+        theta += 2*Math.PI * Math.rint((theta0 - theta) / (2*Math.PI));
         // okay, here's the key to the transformation
-        double theta = circular(winding);
         double thetaPrime = theta * angleMult(sft).doubleValue();
         r *= expansion(sft);
-        double nx = -Math.sin(thetaPrime) * r;
-        double ny = -Math.cos(thetaPrime) * r;
-        // adjust our facing direction based on the accumulated winding angle
-        double nr = ((ExactRotation) p.facing).amount.doubleValue() +
-            (theta * headingMult(sft).doubleValue() + correction)/ (2*Math.PI);
-        return new Position(val(nx), val(ny), new ExactRotation(val(nr)),
-                            p.flags.toArray(new Position.Flag[0]));
+        return new EngineResults.Point(-Math.sin(thetaPrime) * r,
+                                       -Math.cos(thetaPrime) * r);
+    }
+    /** Rotate the control points of a dancer's facing direction to match
+     *  the n-gon, by an amount based on the accumulated winding angle,
+     *  interpolated from the start to the end of the path. */
+    public static EngineResults.Bezier NgonDirection(EngineResults.Bezier b,
+                                                     StartingFormationType sft,
+                                                     double correction,
+                                                     Fraction windStart,
+                                                     Fraction windEnd,
+                                                     int shadow) {
+        Fraction s = Fraction.valueOf(shadow);
+        double t0 = circular(windStart.add(s)), t1 = circular(windEnd.add(s));
+        double hm = headingMult(sft).doubleValue();
+        EngineResults.Point[] cp = { b.p0, b.p1, b.p2, b.p3 };
+        for (int i = 0; i < cp.length; i++) {
+            double theta = t0 + (t1 - t0) * i / 3;
+            // facing amounts increase clockwise
+            double a = theta * hm + correction;
+            double cos = Math.cos(a), sin = Math.sin(a);
+            cp[i] = new EngineResults.Point(cp[i].x * cos + cp[i].y * sin,
+                                            -cp[i].x * sin + cp[i].y * cos);
+        }
+        return new EngineResults.Bezier(cp[0], cp[1], cp[2], cp[3]);
     }
     /** Take a "squared off" angle and convert to a "circular" angle in
      *  radians. */
@@ -298,9 +323,5 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
         if (theta<0) theta += 2*Math.PI; // [0, 2*PI)
         // add back in the whole part
         return whole*2*Math.PI + theta;
-    }
-    public static Fraction val(double v) {
-        // quantize to 32nds to avoid overflow.
-        return Fraction.valueOf(v).quantize(64);
     }
 }
