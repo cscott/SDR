@@ -1,0 +1,408 @@
+package net.cscott.sdr.toolbox;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import net.cscott.sdr.calls.BadCallException;
+import net.cscott.sdr.calls.CallDB;
+import net.cscott.sdr.calls.DanceProgram;
+import net.cscott.sdr.calls.DanceState;
+import net.cscott.sdr.calls.Dancer;
+import net.cscott.sdr.calls.DancerPath;
+import net.cscott.sdr.calls.Evaluator;
+import net.cscott.sdr.calls.Formation;
+import net.cscott.sdr.calls.FormationExpansion;
+import net.cscott.sdr.calls.FormationList;
+import net.cscott.sdr.calls.Position;
+import net.cscott.sdr.calls.Program;
+import net.cscott.sdr.calls.StandardDancer;
+import net.cscott.sdr.calls.ast.Seq;
+import net.cscott.sdr.util.Bezier;
+import net.cscott.sdr.util.Fraction;
+
+/**
+ * Write an SVG picture of the paths the dancers take through a sequence:
+ * each dancer's path, a dot at each whole beat with an arrow the way the
+ * dancer faces, and where each dancer ends up, with a mark on the side
+ * it faces.  The paths are the beziers
+ * of {@link DancerPath#bezierPath()}, after the formations are expanded
+ * by {@link FormationExpansion} and moved onto the n-gon by {@link Ngon},
+ * as SDRweb animates them.
+ * <p>
+ * Usage: {@code SvgExport [-f FORMATION] [-p PROGRAM] [-m MARKS] CALL...},
+ * which writes the SVG to standard output.  FORMATION is
+ * {@code SQUARED_SET} (the default), {@code FOUR_SQUARE}, an
+ * {@link Ngon}, or the name of a formation in {@link FormationList}
+ * (such as {@code "FACING LINES"}), with standard dancers filled in by
+ * {@link Formation#mapStd}; PROGRAM a {@link Program} (default C4), and MARKS one of
+ * {@link Marks} (default {@code dancers}).
+ * @author C. Scott Ananian
+ */
+public class SvgExport {
+    /** Pixels per unit of floor; dancers are 2 units apart. */
+    private static final double SCALE = 30;
+    private static final String[] COUPLE_COLORS =
+        { "#d62728", "#2ca02c", "#1f77b4", "#c9a400" };
+
+    /** How to mark where each dancer starts and ends. */
+    enum Marks {
+        /** A full dancer symbol at the end. */
+        DANCERS,
+        /** A faint dancer symbol at the end, so the paths show through. */
+        FADED,
+        /** A small hollow mark at the start and a filled one at the end,
+         *  each with a tick on the side the dancer faces. */
+        DOTS
+    }
+
+    /** One drawn dancer: its cubic path segments and their durations. */
+    private static class Track {
+        final int coupleNumber;
+        final boolean isBoy;
+        final List<double[][]> paths = new ArrayList<double[][]>();
+        /** The facing direction of each path, as a cubic bezier. */
+        final List<double[][]> dirs = new ArrayList<double[][]>();
+        final List<Double> times = new ArrayList<Double>();
+        /** Facing direction at the start of the first segment. */
+        double[] startFacing;
+        /** Facing direction at the end of the last segment. */
+        double[] facing;
+        Track(int coupleNumber, boolean isBoy) {
+            this.coupleNumber = coupleNumber;
+            this.isBoy = isBoy;
+        }
+    }
+
+    public static void main(String[] args) {
+        String formation = "SQUARED_SET";
+        Program program = Program.C4;
+        Marks marks = Marks.DANCERS;
+        int i = 0;
+        for (; i < args.length - 1; i += 2) {
+            if (args[i].equals("-f"))
+                formation = args[i+1];
+            else if (args[i].equals("-p"))
+                program = Program.valueOf(args[i+1]);
+            else if (args[i].equals("-m"))
+                marks = Marks.valueOf(args[i+1].toUpperCase(Locale.ROOT));
+            else break;
+        }
+        List<String> calls = Arrays.asList(args).subList(i, args.length);
+        try {
+            System.out.print(toSvg(dance(formation, program, calls),
+                                   formation + ": " +
+                                   String.join("; ", calls), marks));
+        } catch (BadCallException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    /** Dance the given calls, and return the path of each dancer drawn. */
+    private static List<Track>
+    dance(String formation, Program program, List<String> calls) {
+        Ngon ngon = null;
+        Formation f = Formation.SQUARED_SET;
+        if (formation.equals("FOUR_SQUARE"))
+            f = Formation.FOUR_SQUARE;
+        else if (isNgon(formation))
+            ngon = Ngon.valueOf(formation);
+        else if (!formation.equals("SQUARED_SET"))
+            f = standardDancers(FormationList.valueOf(formation));
+        DanceState ds = new DanceState(new DanceProgram(program), f);
+        Map<Dancer,Fraction> winding = new HashMap<Dancer,Fraction>();
+        Map<Dancer,Double> correction = new HashMap<Dancer,Double>();
+        Map<Dancer,List<Track>> tracks =
+            new LinkedHashMap<Dancer,List<Track>>();
+        int shadows = (ngon == null) ? 1 : ngon.shadows;
+        for (Dancer d : ds.dancers()) {
+            StandardDancer sd = (StandardDancer) d;
+            Fraction w = Ngon.initialWinding(f.location(d));
+            winding.put(d, w);
+            if (ngon != null)
+                correction.put(d, ngon.correction(w));
+            // as in SDRweb: bigons and hexagons use only couples 1 and 2,
+            // and the shadows are numbered as the following couples
+            if (ngon != null && ngon != Ngon.OCTAGON && sd.coupleNumber() > 2)
+                continue;
+            int couplesPerShadow = (ngon == Ngon.OCTAGON) ? 4 : 2;
+            List<Track> ts = new ArrayList<Track>();
+            for (int i = 0; i < shadows; i++)
+                ts.add(new Track((sd.coupleNumber() - 1 +
+                                  couplesPerShadow * i) % 4 + 1, sd.isBoy()));
+            tracks.put(d, ts);
+        }
+        for (String call : calls) {
+            Seq callAst = new Seq(CallDB.INSTANCE.parse(program, call));
+            Evaluator.breathedEval(ds.currentFormation(), callAst)
+                .evaluateAll(ds);
+            Map<Dancer,List<DancerPath>> paths =
+                FormationExpansion.expandedMovements(ds);
+            for (Dancer d : ds.dancers()) {
+                for (DancerPath dp : paths.get(d)) {
+                    Fraction windStart = winding.get(d);
+                    Fraction windEnd = Ngon.updateWinding(windStart, dp);
+                    winding.put(d, windEnd);
+                    if (!tracks.containsKey(d)) continue;
+                    for (int i = 0; i < shadows; i++) {
+                        double[][] path = Ngon.controlPoints(dp.bezierPath());
+                        double[][] dir =
+                            Ngon.controlPoints(dp.bezierDirection());
+                        if (ngon != null) {
+                            path = ngon.path(path, windStart, i);
+                            dir = ngon.direction(dir, correction.get(d),
+                                                 windStart, windEnd, i);
+                        }
+                        Track t = tracks.get(d).get(i);
+                        t.paths.add(path);
+                        t.dirs.add(dir);
+                        t.times.add(dp.time.doubleValue());
+                        if (t.startFacing == null) t.startFacing = dir[0];
+                        t.facing = dir[3];
+                    }
+                }
+            }
+            ds = ds.cloneAndClear(ds.currentFormation());
+        }
+        List<Track> result = new ArrayList<Track>();
+        for (List<Track> ts : tracks.values())
+            result.addAll(ts);
+        return result;
+    }
+
+    /** Fill the formation with standard dancers, by a rule the
+     *  Taminations exporter shares, so the two pictures match: of each
+     *  pair of opposite dancers, the one below the x axis (or on it, to
+     *  the right) is couple 1 or 2, and its opposite 3 or 4.  These four,
+     *  by angle from the origin and then by distance, are the boy and
+     *  girl of couple 1 and then of couple 2. */
+    private static Formation standardDancers(Formation f) {
+        final Map<Dancer,double[]> prim = new LinkedHashMap<Dancer,double[]>();
+        final Map<Dancer,Boolean> isPrim = new HashMap<Dancer,Boolean>();
+        for (Dancer d : f.dancers()) {
+            Position p = f.location(d);
+            double scale = p.flags.contains(Position.Flag.ROT8) ?
+                Math.sqrt(0.5) : 1;
+            double x = p.x.doubleValue() * scale, y = p.y.doubleValue() * scale;
+            boolean pr = y < 0 || (y == 0 && x > 0);
+            isPrim.put(d, pr);
+            if (pr) prim.put(d, new double[] { x, y });
+        }
+        List<Dancer> order = new ArrayList<Dancer>(prim.keySet());
+        order.sort(Comparator.comparingDouble(
+                       (Dancer d) -> Math.atan2(prim.get(d)[1], prim.get(d)[0]))
+                   .thenComparingDouble(
+                       d -> Math.hypot(prim.get(d)[0], prim.get(d)[1])));
+        Map<Dancer,Dancer> m = new LinkedHashMap<Dancer,Dancer>();
+        for (int i = 0; i < order.size(); i++) {
+            Dancer d = order.get(i);
+            m.put(d, StandardDancer.values()[i]);
+            Position p = f.location(d);
+            for (Dancer o : f.dancers())
+                if (!isPrim.get(o) &&
+                    f.location(o).x.equals(p.x.negate()) &&
+                    f.location(o).y.equals(p.y.negate()))
+                    m.put(o, StandardDancer.values()[i + 4]);
+        }
+        assert m.size() == f.dancers().size() : f;
+        return f.map(m);
+    }
+
+    private static boolean isNgon(String name) {
+        for (Ngon n : Ngon.values())
+            if (n.name().equals(name)) return true;
+        return false;
+    }
+
+    /** Return an SVG document showing the given tracks. */
+    private static String toSvg(List<Track> tracks, String title,
+                                Marks marks) {
+        // find the bounds of every control point
+        double minX = -4, maxX = 4, minY = -4, maxY = 4;
+        for (Track t : tracks) {
+            for (double[][] path : t.paths) {
+                for (double[] p : path) {
+                    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+                    minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+                }
+            }
+        }
+        double m = 1.5;
+        minX = Math.floor(minX - m); maxX = Math.ceil(maxX + m);
+        minY = Math.floor(minY - m); maxY = Math.ceil(maxY + m + 1); // title
+        maxX = Math.max(maxX, Math.ceil(minX + 0.6 + 0.33 * title.length()));
+        StringBuilder sb = new StringBuilder();
+        sb.append(fmt("<svg xmlns=\"http://www.w3.org/2000/svg\" " +
+                      "width=\"%s\" height=\"%s\" viewBox=\"%s %s %s %s\">\n",
+                      (maxX-minX)*SCALE, (maxY-minY)*SCALE,
+                      minX, -maxY, maxX-minX, maxY-minY));
+        sb.append(fmt("<rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" " +
+                      "fill=\"white\"/>\n", minX, -maxY, maxX-minX, maxY-minY));
+        sb.append(fmt("<text x=\"%s\" y=\"%s\" font-family=\"sans-serif\" " +
+                      "font-size=\"0.6\">%s</text>\n",
+                      minX + 0.3, -maxY + 0.8, escape(title)));
+        // grid: a line every unit, darker on the axes
+        sb.append("<g stroke-width=\"0.02\">\n");
+        for (double x = minX; x <= maxX; x++)
+            sb.append(fmt("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\" " +
+                          "stroke=\"%s\"/>\n", x, -maxY + 1, x, -minY,
+                          x == 0 ? "#888" : "#ddd"));
+        for (double y = minY; y <= maxY - 1; y++)
+            sb.append(fmt("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\" " +
+                          "stroke=\"%s\"/>\n", minX, -y, maxX, -y,
+                          y == 0 ? "#888" : "#ddd"));
+        sb.append("</g>\n");
+        // paths, beat dots, and final positions for each dancer
+        for (Track t : tracks) {
+            if (t.paths.isEmpty()) continue;
+            String color = COUPLE_COLORS[t.coupleNumber - 1];
+            // the path
+            StringBuilder d = new StringBuilder();
+            double[] p0 = t.paths.get(0)[0];
+            d.append(fmt("M%s,%s", p0[0], -p0[1]));
+            for (double[][] b : t.paths)
+                d.append(fmt(" C%s,%s %s,%s %s,%s", b[1][0], -b[1][1],
+                             b[2][0], -b[2][1], b[3][0], -b[3][1]));
+            sb.append(fmt("<path d=\"%s\" fill=\"none\" stroke=\"%s\" " +
+                          "stroke-width=\"0.06\"%s/>\n", d, color,
+                          t.isBoy ? "" : " stroke-dasharray=\"0.2,0.1\""));
+            // a dot at each whole beat
+            double start = 0;
+            for (int i = 0; i < t.paths.size(); i++) {
+                double[][] b = t.paths.get(i);
+                double len = t.times.get(i);
+                for (double beat = Math.ceil(start); beat < start + len; beat++) {
+                    double u = (beat - start) / len;
+                    double[] p = { cubic(b, u, 0), cubic(b, u, 1) };
+                    double[][] f = t.dirs.get(i);
+                    sb.append(arrow(p, new double[] { cubic(f, u, 0),
+                                                      cubic(f, u, 1) },
+                                    color));
+                    sb.append(fmt("<circle cx=\"%s\" cy=\"%s\" r=\"0.08\" " +
+                                  "fill=\"%s\"/>\n", p[0], -p[1], color));
+                }
+                start += len;
+            }
+            // where the dancer starts and ends up
+            double[] first = t.paths.get(0)[0];
+            double[] last = t.paths.get(t.paths.size() - 1)[3];
+            String label = Integer.toString(t.coupleNumber);
+            switch (marks) {
+            case DANCERS:
+                sb.append(dancer(last, t.facing, color, t.isBoy, label));
+                break;
+            case FADED:
+                sb.append("<g opacity=\"0.3\">\n");
+                sb.append(dancer(last, t.facing, color, t.isBoy, label));
+                sb.append("</g>\n");
+                break;
+            case DOTS:
+                sb.append(mark(first, t.startFacing, color, t.isBoy, false));
+                sb.append(mark(last, t.facing, color, t.isBoy, true));
+                break;
+            }
+        }
+        sb.append("</svg>\n");
+        return sb.toString();
+    }
+
+    /** Evaluate coordinate {@code c} of the cubic bezier {@code b} at
+     *  {@code u}. */
+    private static double cubic(double[][] b, double u, int c) {
+        return Bezier.cubicInterp(b[0][c], b[1][c], b[2][c], b[3][c], u);
+    }
+
+    /** Draw a dancer at p, facing f, with a nose on the side it faces and
+     *  its couple number inside.  The body is turned to face f, so the
+     *  nose is always in the middle of a side. */
+    private static String dancer(double[] p, double[] f, String color,
+                                 boolean isBoy, String label) {
+        double r = 0.5, x = p[0], y = -p[1];
+        StringBuilder sb = new StringBuilder();
+        sb.append(rotate(x, y, f));
+        if (isBoy)
+            sb.append(fmt("<rect x=\"%s\" y=\"%s\" width=\"%s\" " +
+                          "height=\"%s\"", x - r, y - r, 2*r, 2*r));
+        else
+            sb.append(fmt("<circle cx=\"%s\" cy=\"%s\" r=\"%s\"", x, y, r));
+        sb.append(fmt(" fill=\"white\" stroke=\"%s\" stroke-width=\"0.08\"/>\n",
+                      color));
+        sb.append(fmt("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\" " +
+                      "stroke=\"%s\" stroke-width=\"0.2\"/>\n</g>\n",
+                      x, y - r, x, y - r - 0.3, color));
+        sb.append(fmt("<text x=\"%s\" y=\"%s\" font-family=\"sans-serif\" " +
+                      "font-size=\"0.6\" text-anchor=\"middle\">%s</text>\n",
+                      x, y + 0.2, label));
+        return sb.toString();
+    }
+
+    /** Draw a small arrow from p in direction f. */
+    private static String arrow(double[] p, double[] f, String color) {
+        double x = p[0], y = -p[1];
+        double flen = Math.hypot(f[0], f[1]);
+        if (flen == 0) return "";
+        // in SVG's axes, with y down
+        double fx = f[0] / flen, fy = -f[1] / flen;
+        double tx = x + fx * 0.4, ty = y + fy * 0.4;
+        double bx = tx - fx * 0.15, by = ty - fy * 0.15;
+        return fmt("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\" " +
+                   "stroke=\"%s\" stroke-width=\"0.03\"/>\n" +
+                   "<polygon points=\"%s,%s %s,%s %s,%s\" fill=\"%s\"/>\n",
+                   x, y, bx, by, color, tx, ty,
+                   bx - fy * 0.08, by + fx * 0.08,
+                   bx + fy * 0.08, by - fx * 0.08, color);
+    }
+
+    /** Draw a small mark at p, facing f: a square for a boy and a circle
+     *  for a girl, filled or hollow, turned to face f, with a tick on the
+     *  side it faces. */
+    private static String mark(double[] p, double[] f, String color,
+                               boolean isBoy, boolean filled) {
+        double r = 0.15, x = p[0], y = -p[1];
+        StringBuilder sb = new StringBuilder();
+        sb.append(rotate(x, y, f));
+        sb.append(fmt("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\" " +
+                      "stroke=\"%s\" stroke-width=\"0.06\"/>\n",
+                      x, y, x, y - 0.4, color));
+        if (isBoy)
+            sb.append(fmt("<rect x=\"%s\" y=\"%s\" width=\"%s\" " +
+                          "height=\"%s\"", x - r, y - r, 2*r, 2*r));
+        else
+            sb.append(fmt("<circle cx=\"%s\" cy=\"%s\" r=\"%s\"", x, y, r));
+        sb.append(fmt(" fill=\"%s\" stroke=\"%s\" stroke-width=\"0.06\"/>\n",
+                      filled ? color : "white", color));
+        sb.append("</g>\n");
+        return sb.toString();
+    }
+
+    /** Open a group which turns what is drawn facing up (in SVG's axes)
+     *  around (x, y) to face f; the caller closes it. */
+    private static String rotate(double x, double y, double[] f) {
+        double deg = Math.toDegrees(Math.atan2(f[0], f[1]));
+        return fmt("<g transform=\"rotate(%s %s %s)\">\n", deg, x, y);
+    }
+
+    /** Format with numbers to 3 decimal places, without trailing zeros. */
+    private static String fmt(String format, Object... args) {
+        Object[] a = args.clone();
+        for (int i = 0; i < a.length; i++) {
+            if (a[i] instanceof Double) {
+                String s = String.format(Locale.ROOT, "%.3f", a[i]);
+                s = s.replaceAll("\\.?0+$", "");
+                a[i] = s.equals("-0") ? "0" : s;
+            }
+        }
+        return String.format(Locale.ROOT, format, a);
+    }
+
+    private static String escape(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;");
+    }
+}
