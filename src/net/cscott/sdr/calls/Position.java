@@ -249,6 +249,39 @@ public class Position implements Comparable<Position> {
             return (c>0) ? p1 : p2;
     }
     /**
+     * Which of this dancer's hands can hold the hand of a dancer at
+     * {@code q}: 1 for the right hand, -1 for the left, or 0 for neither.
+     * The two can hold hands when they face the same or opposite
+     * directions, either both or neither is 1/8 rotated
+     * ({@link Flag#ROT8}), and each is exactly 2 units to the other's
+     * side, unless either has given up the hand
+     * ({@link Flag#NO_LEFT_HAND}, {@link Flag#NO_RIGHT_HAND}).
+     */
+    public int handToward(Position q) {
+        if (!this.facing.isExact() || !q.facing.isExact()) return 0;
+        boolean rot8 = this.flags.contains(Flag.ROT8);
+        if (q.flags.contains(Flag.ROT8) != rot8) return 0;
+        Position p = this, r = q;
+        if (rot8) {
+            p = p.rotateAroundOrigin(ExactRotation.ONE_EIGHTH);
+            r = r.rotateAroundOrigin(ExactRotation.ONE_EIGHTH);
+        }
+        Fraction turn = r.facing.subtract(p.facing.amount).normalize().amount;
+        boolean same = turn.equals(Fraction.ZERO);
+        if (!same && !turn.equals(Fraction.ONE_HALF)) return 0;
+        int side = 0;
+        for (int s : new int[] { 1, -1 }) {
+            Position h = p.sideStep(Fraction.valueOf(2 * s), false);
+            if (h.x.equals(r.x) && h.y.equals(r.y)) side = s;
+        }
+        if (side == 0) return 0;
+        int qSide = same ? -side : side;
+        if (this.flags.contains(side > 0 ? Flag.NO_RIGHT_HAND : Flag.NO_LEFT_HAND) ||
+            q.flags.contains(qSide > 0 ? Flag.NO_RIGHT_HAND : Flag.NO_LEFT_HAND))
+            return 0;
+        return side;
+    }
+    /**
      * Turn in place the given amount, clearing any {@link Flag}s.  If
      * {@code faceIn} is true, a positive amount will turn towards the
      * origin; otherwise a positive amount turns clockwise.

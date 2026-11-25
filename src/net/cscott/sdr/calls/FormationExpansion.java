@@ -25,7 +25,10 @@ import net.cscott.sdr.util.Fraction;
  * capped at 1: dancers holding hands can be squashed together a bit,
  * but they are not pulled apart.  Two dancers can hold hands along an
  * axis when they are 2 apart on it, level on the other axis, and both
- * facing across it.</p>
+ * facing across it, unless either has given up the hand it would hold
+ * the other's with ({@link Position.Flag#NO_LEFT_HAND},
+ * {@link Position.Flag#NO_RIGHT_HAND}, as halfway through a half
+ * sashay).</p>
  *
  * <p>A formation rotated by 1/8 is measured and scaled along its own
  * rotated axes, as {@link Breather} does.  Between two formations of
@@ -120,6 +123,62 @@ import net.cscott.sdr.util.Fraction;
  *  5: -1 2/5,-2 3/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -1,-1,e,[ROLL_RIGHT, SWEEP_RIGHT]
  *  6: 3 4/5,1/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 3,1,e,[ROLL_RIGHT, SWEEP_RIGHT]
  *  7: 5,-1,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 3,-1,e,[ROLL_RIGHT, SWEEP_RIGHT]
+ * @doc.test Halfway through "half sashay" from facing lines, the dancers
+ *  are in a starting double pass thru without holding hands, so the
+ *  tandems open up to 4 apart, where the couples were:
+ *  js> ds = new DanceState(new DanceProgram(Program.C4),
+ *    >                     FormationList.FACING_LINES.mapStd()); undefined;
+ *  js> Evaluator.parseAndEval(ds, "half sashay");
+ *  js> for (let t of [0, 2, 4]) {
+ *    >   let f = ds.formationAt(net.cscott.sdr.util.Fraction.valueOf(t));
+ *    >   print(t + ": " + FormationExpansion.factors(f));
+ *    > }
+ *  0: 1 x 2
+ *  2: 2 x 1
+ *  4: 1 x 2
+ *  js> m = FormationExpansion.expandedMovements(ds); undefined
+ *  js> let i = 0; for (let d of ds.dancers()) {
+ *    >   let l = m.get(d);
+ *    >   print(i++ + ": " + l.get(0).from + " -> " +
+ *    >         Array.from(l, dp => dp.to).join(" -> "));
+ *    > }
+ *  0: -3,2,s -> -2,1,s,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> -1,2,s,[SWEEP_RIGHT]
+ *  1: -1,2,s -> -2,3,s,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> -3,2,s,[SWEEP_RIGHT]
+ *  2: 1,2,s -> 2,1,s,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> 3,2,s,[SWEEP_RIGHT]
+ *  3: 3,2,s -> 2,3,s,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> 1,2,s,[SWEEP_RIGHT]
+ *  4: -3,-2,n -> -2,-3,n,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> -1,-2,n,[SWEEP_RIGHT]
+ *  5: -1,-2,n -> -2,-1,n,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> -3,-2,n,[SWEEP_RIGHT]
+ *  6: 1,-2,n -> 2,-3,n,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> 3,-2,n,[SWEEP_RIGHT]
+ *  7: 3,-2,n -> 2,-1,n,[SWEEP_RIGHT, NO_LEFT_HAND, NO_RIGHT_HAND] -> 1,-2,n,[SWEEP_RIGHT]
+ * @doc.test The dancers take hands at the end of "do 1/2 of half sashay",
+ *  even though halfway through a half sashay they don't: here they then
+ *  move on into a completed double pass thru:
+ *  js> ds = new DanceState(new DanceProgram(Program.C4),
+ *    >                     FormationList.FACING_LINES.mapStd()); undefined;
+ *  js> Evaluator.parseAndEval(ds, "do 1/2 of half sashay");
+ *  js> Evaluator.parseAndEval(ds, "double pass thru");
+ *  js> for (let t of [0, 2, 4, 6]) {
+ *    >   let f = ds.formationAt(net.cscott.sdr.util.Fraction.valueOf(t));
+ *    >   print(t + ": " + FormationExpansion.factors(f));
+ *    > }
+ *  0: 1 x 2
+ *  2: 1 x 1
+ *  4: 1 x 2
+ *  6: 1 x 1
+ *  js> m = FormationExpansion.expandedMovements(ds); undefined
+ *  js> let i = 0; for (let d of ds.dancers()) {
+ *    >   let l = m.get(d);
+ *    >   print(i++ + ": " + l.get(0).from + " -> " +
+ *    >         Array.from(l, dp => dp.to).join(" -> "));
+ *    > }
+ *  0: -3,2,s -> -1,1,s,[SWEEP_RIGHT] -> -1,-2,s -> -1,-3,s
+ *  1: -1,2,s -> -1,3,s,[SWEEP_RIGHT] -> -1,2,s -> -1,-1,s
+ *  2: 1,2,s -> 1,1,s,[SWEEP_RIGHT] -> 3,-2,s -> 1,-3,s
+ *  3: 3,2,s -> 1,3,s,[SWEEP_RIGHT] -> 3,2,s -> 1,-1,s
+ *  4: -3,-2,n -> -1,-3,n,[SWEEP_RIGHT] -> -3,-2,n -> -1,1,n
+ *  5: -1,-2,n -> -1,-1,n,[SWEEP_RIGHT] -> -3,2,n -> -1,3,n
+ *  6: 1,-2,n -> 1,-3,n,[SWEEP_RIGHT] -> 1,-2,n -> 1,1,n
+ *  7: 3,-2,n -> 1,-1,n,[SWEEP_RIGHT] -> 1,2,n -> 1,3,n
  * @doc.test Two-faced lines after "heads lead right; veer left" end up
  *  4 apart:
  *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
@@ -276,13 +335,9 @@ public class FormationExpansion {
         for (Dancer d1 : f.dancers()) {
             Position p1 = f.location(d1);
             if (!facesAcross(p1, xAxis)) continue;
-            for (Dancer d2 : f.dancers()) {
-                Position p2 = f.location(d2);
-                if (d1 == d2 || !facesAcross(p2, xAxis)) continue;
-                if (!along(p1, !xAxis).equals(along(p2, !xAxis))) continue;
-                Fraction gap = along(p1, xAxis).subtract(along(p2, xAxis));
-                if (gap.abs().equals(Fraction.TWO)) return true;
-            }
+            for (Dancer d2 : f.dancers())
+                if (d1 != d2 && p1.handToward(f.location(d2)) != 0)
+                    return true;
         }
         return false;
     }

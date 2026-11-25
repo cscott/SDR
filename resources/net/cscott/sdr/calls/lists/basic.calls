@@ -1066,10 +1066,10 @@ def: half sashay
   in: 4
   from: COUPLE
     select: BEAU
-      prim: 1, -1, none, sashay-start sashay-finish
+      prim: 1, -1, none, sashay-start sashay-finish no-hands
       prim: 1,  1, none, sashay-start sashay-finish
     select: BELLE
-      prim: -1, 1, none, sashay-start sashay-finish
+      prim: -1, 1, none, sashay-start sashay-finish no-hands
       prim: -1,-1, none, sashay-start sashay-finish
 
 // semi-legal alternatives to "roll away" to make it clearer who's
