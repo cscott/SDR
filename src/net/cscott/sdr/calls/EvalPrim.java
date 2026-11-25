@@ -472,6 +472,10 @@ public abstract class EvalPrim {
             to = to.addFlags(Position.Flag.PASS_LEFT);
         if (prim.flags.contains(Prim.Flag.ROT8))
             to = to.addFlags(Position.Flag.ROT8);
+        if (prim.flags.contains(Prim.Flag.NO_LEFT_HAND))
+            to = to.addFlags(Position.Flag.NO_LEFT_HAND);
+        if (prim.flags.contains(Prim.Flag.NO_RIGHT_HAND))
+            to = to.addFlags(Position.Flag.NO_RIGHT_HAND);
 
         // set dancerpath flags
         List<DancerPath.Flag> flags = new ArrayList<>();

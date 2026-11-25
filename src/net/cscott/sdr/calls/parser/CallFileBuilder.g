@@ -275,7 +275,7 @@ rotation returns [Fraction r]
     ;
 fragment
 prim_flag[Set<Prim.Flag> s]
-    : IDENT { $s.add(Prim.Flag.valueOf(Prim.Flag.canon($IDENT.text))); }
+    : IDENT { $s.addAll(Prim.Flag.parse(Prim.Flag.canon($IDENT.text))); }
     ;
 
 par returns [B<Par> p]

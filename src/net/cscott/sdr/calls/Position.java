@@ -51,6 +51,13 @@ public class Position implements Comparable<Position> {
          *  factor---but now this is a rational again, so we can scale down by
          *  two to restore the proper distances from the origin. */
         ROT8,
+        /** The dancer's last movement ended here without joining its left
+         *  hand with a neighbor's, as halfway through a half sashay: it
+         *  takes hands on its next movement, if the next call has it do
+         *  so. */
+        NO_LEFT_HAND,
+        /** As {@link #NO_LEFT_HAND}, for the dancer's right hand. */
+        NO_RIGHT_HAND,
     };
     /** Location. Always non-null. */
     public final Fraction x, y;
@@ -609,6 +616,8 @@ public class Position implements Comparable<Position> {
      *  -1,2,w,[ROLL_LEFT, SWEEP_RIGHT]
      *  js> p.mirror(true);
      *  -1,2,w,[PASS_LEFT, ROLL_LEFT, SWEEP_RIGHT]
+     *  js> Position.getGrid(1,2,"e",Position.Flag.NO_LEFT_HAND).mirror(false);
+     *  -1,2,w,[NO_RIGHT_HAND]
      */
     public Position mirror(boolean mirrorShoulderPass) {
         EnumSet<Flag> nflags = EnumSet.noneOf(Flag.class);
@@ -619,6 +628,8 @@ public class Position implements Comparable<Position> {
             case ROLL_RIGHT -> nflags.add(Flag.ROLL_LEFT);
             case SWEEP_LEFT -> nflags.add(Flag.SWEEP_RIGHT);
             case SWEEP_RIGHT -> nflags.add(Flag.SWEEP_LEFT);
+            case NO_LEFT_HAND -> nflags.add(Flag.NO_RIGHT_HAND);
+            case NO_RIGHT_HAND -> nflags.add(Flag.NO_LEFT_HAND);
             case PASS_LEFT -> { /* we'll deal with this later */ }
             }
         }

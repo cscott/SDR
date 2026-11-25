@@ -30,7 +30,9 @@ public class Prim extends SeqCall {
          *  right/forward/cw; negative is left/backward/ccw. */
         ASIS,
         /** Directions are relative to formation: positive is "toward the
-         * center" and negative is "away from the center". */
+         * center" and negative is "away from the center".  This lets one
+         * definition serve dancers on either side of the center, where
+         * {@link #ASIS} would need a separate definition for each side. */
         IN,
         /** Directions are relative to the sweep direction: positive is
          * "continuing in sweep direction" and negative is "away from
@@ -99,10 +101,31 @@ public class Prim extends SeqCall {
          */
         SASHAY_FINISH,
         /**
-         * In a do-sa-do, you don't join hands at the 1/4 and 3/4
-         * marks, even though you are adjacent.
+         * The dancer doesn't hold anyone's left hand where this prim
+         * ends, even if someone is next to them: as halfway through a
+         * "lead right", where the beaus of the two couples are side by
+         * side.  This sets
+         * {@link net.cscott.sdr.calls.Position.Flag#NO_LEFT_HAND} on the
+         * position the prim ends at.  In a call definition, "no-hands"
+         * is short for "no-left-hand no-right-hand": in a do-sa-do, you
+         * don't join hands at the 1/4 and 3/4 marks, even though you are
+         * adjacent.
+         * <p>Two pairs of flags may come later.  NO_INSIDE_HAND /
+         * NO_OUTSIDE_HAND, relative to the center as {@link Direction#IN}
+         * is, would let a call be defined once for right- and left-hand
+         * miniwaves, instead of splitting its definition only to say
+         * which hand is the outside one.  GRAB_LEFT_HAND / GRAB_RIGHT_HAND
+         * would keep a handhold that automatic handholding would drop;
+         * nothing needs that yet, since dancers too far apart to hold
+         * hands are fixed by changing the prims to keep them close
+         * enough.</p>
          */
-        NO_HANDS,
+        NO_LEFT_HAND,
+        /**
+         * The dancer doesn't hold anyone's right hand where this prim
+         * ends; see {@link #NO_LEFT_HAND}.
+         */
+        NO_RIGHT_HAND,
         /**
          * Heaven help me, someday I might implement "ladies in, men sashay."
          */
@@ -116,12 +139,23 @@ public class Prim extends SeqCall {
         ROT8;
 
         /**
-         * Returns true iff the given string names a valid {@link Prim.Flag}.
+         * Returns true iff the given string names a valid {@link Prim.Flag},
+         * or is the "NO_HANDS" shorthand.
          */
         public static boolean contains(String s) {
+            if (s.equals("NO_HANDS")) return true;
             for (Flag f : values())
                 if (f.name().equals(s)) return true;
             return false;
+        }
+        /**
+         * Return the flags named by the given (canonical) string: "NO_HANDS"
+         * names both {@link #NO_LEFT_HAND} and {@link #NO_RIGHT_HAND}.
+         */
+        public static Set<Flag> parse(String s) {
+            if (s.equals("NO_HANDS"))
+                return EnumSet.of(NO_LEFT_HAND, NO_RIGHT_HAND);
+            return EnumSet.of(valueOf(s));
         }
         /**
          * Normalize a {@link Prim.Flag} name: convert to uppercase, and

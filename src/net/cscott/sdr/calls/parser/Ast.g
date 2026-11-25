@@ -145,12 +145,12 @@ prim returns [Prim r]
 fragment
 prim_flags returns [Set<Prim.Flag> r]
 @init { r = EnumSet.noneOf(Prim.Flag.class); }
-    : ( ',' prim_flag { $r.add($prim_flag.r); } )*
+    : ( ',' prim_flag { $r.addAll($prim_flag.r); } )*
     ;
 fragment
-prim_flag returns [Prim.Flag r]
+prim_flag returns [Set<Prim.Flag> r]
     : {Prim.Flag.contains(Prim.Flag.canon(input.LT(1).getText()))}?
-        IDENT { $r = Prim.Flag.valueOf(Prim.Flag.canon($IDENT.text)); }
+        IDENT { $r = Prim.Flag.parse(Prim.Flag.canon($IDENT.text)); }
     ;
 
 if_ returns [If r]
