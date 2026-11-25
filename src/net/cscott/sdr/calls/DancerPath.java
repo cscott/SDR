@@ -46,7 +46,7 @@ import net.cscott.sdr.util.ToStringStyle;
  *  js> dp.scaleTime(Fraction.valueOf(2));
  *  DancerPath[from=-1,-3,n,to=-1,-1,n,time=4,pointOfRotation=<null>]
  *  js> dp.scaleTime(Fraction.valueOf(2)).bezierPath()
- *  [-1,-3, -1,-1 2/3, -1,-2 1/3, -1,-1]
+ *  [-1,-3, -1,-2 1/3, -1,-1 2/3, -1,-1]
  *  js> dp.mirror(false)
  *  DancerPath[from=1,-3,n,to=1,-1,n,time=2,pointOfRotation=<null>]
  *  js> dp.mirror(true)
@@ -63,7 +63,7 @@ import net.cscott.sdr.util.ToStringStyle;
  *  js> dp1.tangentFinish()
  *  1,0
  *  js> dp1.bezierPath()
- *  [-1,-3, -1,-3 2/3, -2/3,-4, 0,-4]
+ *  [-1,-3, -1,-3 11/20, -11/20,-4, 0,-4]
  *  js> dp1.bezierDirection()
  *  [0,1, 0,1]
  *  js> dp1.isStandStill()
@@ -78,7 +78,7 @@ import net.cscott.sdr.util.ToStringStyle;
  *  js> dp2.tangentFinish()
  *  0,1
  *  js> dp2.bezierPath()
- *  [0,-4, 2/3,-4, 1,-3 2/3, 1,-3]
+ *  [0,-4, 11/20,-4, 1,-3 11/20, 1,-3]
  *  js> dp2.bezierDirection()
  *  [0,1, 0,1]
  *  js> dp3 = new DancerPath(Position.getGrid(1, -3, "n"),
@@ -91,7 +91,7 @@ import net.cscott.sdr.util.ToStringStyle;
  *  js> dp3.tangentFinish()
  *  -1,0
  *  js> dp3.bezierPath()
- *  [1,-3, 1,-2 1/3, 2/3,-2, 0,-2]
+ *  [1,-3, 1,-2 9/20, 11/20,-2, 0,-2]
  *  js> dp3.bezierDirection()
  *  [0,1, 0,1]
  *  js> dp4 = new DancerPath(Position.getGrid(0, -2, "n"),
@@ -104,7 +104,7 @@ import net.cscott.sdr.util.ToStringStyle;
  *  js> dp4.tangentFinish()
  *  0,-1
  *  js> dp4.bezierPath()
- *  [0,-2, -2/3,-2, -1,-2 1/3, -1,-3]
+ *  [0,-2, -11/20,-2, -1,-2 9/20, -1,-3]
  *  js> dp4.bezierDirection()
  *  [0,1, 0,1]
  * @doc.test An path with an unusual combination of sashay; facing direction
@@ -120,9 +120,21 @@ import net.cscott.sdr.util.ToStringStyle;
  *  js> dp.tangentFinish()
  *  0,1
  *  js> dp.bezierPath()
- *  [0,0, 0,2/3, 2,1 1/3, 2,2]
+ *  [0,0, 0,181/192, 2,1 11/192, 2,2]
  *  js> dp.bezierDirection()
  *  [0,1, 1,1, 1,0]
+ * @doc.test An eighth of a circle around the origin, ending at a
+ *  {@link Position.Flag#ROT8} position, which is drawn 1/sqrt(2) as far
+ *  out as its coordinates say:
+ *  js> importPackage(net.cscott.sdr.util);
+ *  js> dp = new DancerPath(Position.getGrid(-1,0,"n"),
+ *    >                     new Position(Fraction.valueOf(-1), Fraction.ONE,
+ *    >                                  ExactRotation.ONE_EIGHTH,
+ *    >                                  Position.Flag.ROT8),
+ *    >                     Fraction.ONE, null);
+ *  DancerPath[from=-1,0,n,to=-1,1,ne,[ROT8],time=1,pointOfRotation=<null>]
+ *  js> dp.bezierPath()
+ *  [-1,0, -1,272/1025, -917/1025,13/25, -29/41,29/41]
  * @doc.test Make sure "stand still" paths work:
  *  js> importPackage(net.cscott.sdr.util);
  *  js> dp = new DancerPath(Position.getGrid(0,0,"n"),
@@ -256,26 +268,32 @@ public class DancerPath {
      *  path, as a vector from (0,0) to the returned {@link Point}.
      */
     public Point tangentStart() {
-        return tangent((ExactRotation)from.facing,
-                new Point(to.x.subtract(from.x), to.y.subtract(from.y)),
-                flags.contains(Flag.SASHAY_START));
+        return unit(tangentStartRotation());
+    }
+    private ExactRotation tangentStartRotation() {
+        return tangent((ExactRotation)from.facing, chord(),
+                       flags.contains(Flag.SASHAY_START));
     }
     /** Return a unit vector describing the final tangent of the dancer's
      *  path, as a vector from (0,0) to the returned {@link Point}.
      */
     public Point tangentFinish() {
-        return tangent((ExactRotation)to.facing,
-                new Point(to.x.subtract(from.x), to.y.subtract(from.y)),
-                flags.contains(Flag.SASHAY_FINISH));
+        return unit(tangentFinishRotation());
+    }
+    private ExactRotation tangentFinishRotation() {
+        return tangent((ExactRotation)to.facing, chord(),
+                       flags.contains(Flag.SASHAY_FINISH));
     }
     /** Compute linear vector from start to finish, then quantize to dancer's
-     * facing direction or reverse facing direction, whichever is closer.
+     * facing direction or reverse facing direction, whichever is closer;
+     * ties go to the facing direction.
      * If a sashay flag is set, rotate the dancer's facing direction 90-degrees
-     * before doing the computation. */
-    private static Point tangent(ExactRotation facing, Point motionDir,
-                                 boolean isSashay) {
-        // if standing still, return 0,0
-        if (motionDir.equals(Point.ZERO)) return Point.ZERO;
+     * before doing the computation.  Returns null if the dancer is
+     * standing still. */
+    private static ExactRotation tangent(ExactRotation facing, Point motionDir,
+                                         boolean isSashay) {
+        // if standing still, there is no tangent
+        if (motionDir.equals(Point.ZERO)) return null;
         // motionDir is the linear vector from start to finish
         ExactRotation option1 = facing.normalize();
         if (isSashay) option1 = option1.add(Fraction.ONE_QUARTER).normalize();
@@ -284,13 +302,49 @@ public class DancerPath {
         ExactRotation result;
         // pick the option which is "closer" to the motionDir
         if (option1.minSweep(motion).abs().compareTo
-                (option2.minSweep(motion).abs()) < 0)
+                (option2.minSweep(motion).abs()) <= 0)
             result = option1;
         else
             result = option2;
-        // convert the result into a "unit" vector.
-        return new Point(result.toX(), result.toY());
+        return result;
     }
+    /** A rational approximation to 1/sqrt(2), to undo the scaling of
+     *  {@link Position.Flag#ROT8} positions and diagonal unit vectors. */
+    private static final Fraction ONE_OVER_ROOT2 = Fraction.valueOf(29, 41);
+    /** Convert a rotation into a vector of (approximately) unit length;
+     *  (0,0) if the rotation is null. */
+    private static Point unit(ExactRotation r) {
+        if (r == null) return Point.ZERO;
+        Point p = new Point(r.toX(), r.toY());
+        // the 'squared off' circle puts diagonals sqrt(2) too far out
+        if (p.x.abs().equals(Fraction.ONE) && p.y.abs().equals(Fraction.ONE))
+            p = p.multiply(ONE_OVER_ROOT2);
+        return p;
+    }
+    /** Return the location of the given position, undoing the scaling of
+     *  {@link Position.Flag#ROT8} positions. */
+    private static Point point(Position p) {
+        Point pt = new Point(p.x, p.y);
+        return p.flags.contains(Position.Flag.ROT8) ?
+            pt.multiply(ONE_OVER_ROOT2) : pt;
+    }
+    /** The vector from start to finish. */
+    private Point chord() {
+        return point(to).subtract(point(from));
+    }
+    /** A third of the square root of {@code f}, with the square root
+     *  rounded to a multiple of 1/64 (so exact for 0, 1, 4, etc). */
+    private static Fraction thirdOfSqrt(Fraction f) {
+        return Fraction.valueOf
+            ((int) Math.round(Math.sqrt(f.doubleValue()) * 64), 64 * 3);
+    }
+    /** The fraction of the way from each end of a circular arc to the
+     *  intersection of the arc's tangents at which the bezier's control
+     *  point should go, for an arc of 1/4 and 1/8 turn.  These are
+     *  rational approximations of (4/3)tan(t/4)/tan(t/2), for a turn of
+     *  angle t. */
+    private static final Fraction ARC_QUARTER = Fraction.valueOf(11, 20),
+        ARC_EIGHTH = Fraction.valueOf(16, 25);
     /** Compute midpoint between given exact rotations, in minimum sweep
      *  direction.  Breaks ties in CCW direction.
      * @doc.test
@@ -318,22 +372,35 @@ public class DancerPath {
      *  beats.
      */
     public Bezier2D bezierPath() {
-        /* Box pass through takes 2 beats, and travels 2 of our units;
-         * therefore nominal dancer speed is 1 unit/beat.  Our output t
-         * corresponds to {@link #time} beats, so we scale by that.
-         * Also, the derivative of a cubic bezier gets a '3' term, so
-         * further multiply by one-third.
-         */
-        Fraction scale = this.time.divide(Fraction.valueOf(3));
-        Point p1 = new Point(this.from.x, this.from.y);
-        Point p1tan = tangentStart();
-        Point p2 = new Point(this.from.x.add(p1tan.x.multiply(scale)),
-                             this.from.y.add(p1tan.y.multiply(scale)));
-        Point p4 = new Point(this.to.x, this.to.y);
-        Point p4tan = tangentFinish();
-        Point p3 = new Point(this.to.x.subtract(p4tan.x.multiply(scale)),
-                             this.to.y.subtract(p4tan.y.multiply(scale)));
-        return new Bezier2D(p1, p2, p3, p4);
+        Point p1 = point(this.from), p4 = point(this.to);
+        ExactRotation r1 = tangentStartRotation(), r4 = tangentFinishRotation();
+        Point t1 = unit(r1), t4 = unit(r4);
+        if (r1 != null) {
+            // If the tangents turn by 1/4 or 1/8, and they meet ahead of
+            // the start and behind the finish, make a circular arc (or a
+            // stretched one, if the tangents meet at different distances).
+            Fraction turn = r1.minSweep(r4).abs(), lambda = null;
+            if (turn.equals(Fraction.ONE_QUARTER)) lambda = ARC_QUARTER;
+            if (turn.equals(Fraction.ONE_EIGHTH)) lambda = ARC_EIGHTH;
+            if (lambda != null) {
+                // solve p1 + s*t1 = p4 - u*t4
+                Point d = p4.subtract(p1);
+                Fraction det = t1.x.multiply(t4.y).subtract(t1.y.multiply(t4.x));
+                Fraction s = d.x.multiply(t4.y).subtract(d.y.multiply(t4.x))
+                    .divide(det);
+                Fraction u = t1.x.multiply(d.y).subtract(t1.y.multiply(d.x))
+                    .divide(det);
+                if (s.compareTo(Fraction.ZERO) > 0 &&
+                    u.compareTo(Fraction.ZERO) > 0)
+                    return new Bezier2D
+                        (p1, p1.add(t1.multiply(lambda.multiply(s))),
+                         p4.subtract(t4.multiply(lambda.multiply(u))), p4);
+            }
+        }
+        // Otherwise the handles are a third of the length of the chord.
+        Fraction scale = thirdOfSqrt(p1.dist2(p4));
+        return new Bezier2D(p1, p1.add(t1.multiply(scale)),
+                            p4.subtract(t4.multiply(scale)), p4);
     }
     /** Return a 2D bezier describing the dancer's facing direction.  The 't'
      *  parameter of the bezier should vary from 0 to 1 over {@link #time}
@@ -343,13 +410,11 @@ public class DancerPath {
     public Bezier2D bezierDirection() {
         // if tangentStart and tangentFinish are lined up with the path,
         // then just return bezierPath().
-        Point startTan = tangentStart(), endTan = tangentFinish();
-        if (!(startTan.equals(Point.ZERO) || endTan.equals(Point.ZERO))) {
-            ExactRotation startRot=ExactRotation.fromXY(startTan.x, startTan.y);
-            ExactRotation endRot = ExactRotation.fromXY(endTan.x, endTan.y);
-            if (startRot.equals(from.facing) && endRot.equals(to.facing))
-                return bezierPath().tangent();
-        }
+        ExactRotation startTan = tangentStartRotation(),
+            endTan = tangentFinishRotation();
+        if (startTan != null && startTan.equals(from.facing) &&
+            endTan.equals(to.facing))
+            return bezierPath().tangent();
         // if facingStart == facingFinish, return a constant path for that
         // facing direction.
         if (from.facing.equals(to.facing)) {
