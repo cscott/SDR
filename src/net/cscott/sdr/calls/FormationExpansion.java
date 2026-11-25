@@ -27,6 +27,12 @@ import net.cscott.sdr.util.Fraction;
  * axis when they are 2 apart on it, level on the other axis, and both
  * facing across it.</p>
  *
+ * <p>A formation rotated by 1/8 is measured and scaled along its own
+ * rotated axes, as {@link Breather} does.  Between two formations of
+ * which only one is rotated by 1/8, the factors are not interpolated:
+ * each end of a path uses the factors of the formation which matches
+ * the dancer's facing at that end.</p>
+ *
  * @doc.test Parallel lines open up to 4 apart; quarter tags and twin
  *  diamonds open by 1 1/2; boxes, columns, and squared sets stay as they
  *  are; tidal formations and point-to-point diamonds are squashed.
@@ -88,6 +94,32 @@ import net.cscott.sdr.util.Fraction;
  *  COUPLE 3 GIRL: -1,3,s -> -1,1,s,[SWEEP_RIGHT]; -1,1,s,[SWEEP_RIGHT] -> -3/5,0,s,[SWEEP_LEFT]
  *  COUPLE 4 BOY: -3,1,e -> -3,1,e; -3,1,e -> -3,1,e
  *  COUPLE 4 GIRL: -3,-1,e -> -3,-1,e; -3,-1,e -> -3,-1,e
+ * @doc.test Halfway through "lead right" from facing lines, the dancers
+ *  are in two diagonal lines, 2 apart and 10 long; they open up across
+ *  the diagonals and are squashed along them.  The orthogonal formations
+ *  before and after use their own factors.
+ *  js> ds = new DanceState(new DanceProgram(Program.C4),
+ *    >                     FormationList.FACING_LINES.mapStd()); undefined;
+ *  js> Evaluator.parseAndEval(ds, "lead right");
+ *  js> for (let t of [0, 2, 4]) {
+ *    >   let f = ds.formationAt(net.cscott.sdr.util.Fraction.valueOf(t));
+ *    >   print(t + ": " + FormationExpansion.factors(f));
+ *    > }
+ *  0: 1 x 2
+ *  2: 2 x 3/5 (rot8)
+ *  4: 1 x 1
+ *  js> m = FormationExpansion.expandedMovements(ds); undefined
+ *  js> let i = 0; for (let d of ds.dancers()) {
+ *    >   print(i++ + ": " + Array.from(m.get(d), dp => dp.to).join(" -> "));
+ *    > }
+ *  0: -5,1,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -3,1,w,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  1: -3 4/5,-1/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -3,-1,w,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  2: 1 2/5,2 3/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 1,1,w,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  3: 2 3/5,1 2/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 1,-1,w,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  4: -2 3/5,-1 2/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -1,1,e,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  5: -1 2/5,-2 3/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -1,-1,e,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  6: 3 4/5,1/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 3,1,e,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  7: 5,-1,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 3,-1,e,[ROLL_RIGHT, SWEEP_RIGHT]
  * @doc.test Two-faced lines after "heads lead right; veer left" end up
  *  4 apart:
  *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
@@ -118,37 +150,57 @@ import net.cscott.sdr.util.Fraction;
 public class FormationExpansion {
     private FormationExpansion() {}
 
-    /** The scale factors for the x and y axes. */
-    public record Factors(Fraction x, Fraction y) {
+    /** The scale factors for the x and y axes; if {@code rot8}, for the
+     *  axes rotated by 1/8. */
+    public record Factors(Fraction x, Fraction y, boolean rot8) {
         @Override
         public String toString() {
-            return x.toProperString() + " x " + y.toProperString();
+            return x.toProperString() + " x " + y.toProperString() +
+                (rot8 ? " (rot8)" : "");
         }
         /** Scale the given position about the origin. */
         public Position apply(Position p) {
+            if (rot8)
+                return scale(p.rotateAroundOrigin(ExactRotation.ONE_EIGHTH))
+                    .rotateAroundOrigin(ExactRotation.ONE_EIGHTH.negate());
+            return scale(p);
+        }
+        private Position scale(Position p) {
             return p.relocatePreservingRot8
                 (p.x.multiply(x), p.y.multiply(y), p.facing);
         }
         /** Interpolate linearly from these factors to {@code to}. */
         Factors lerp(Factors to, Fraction t) {
+            assert rot8 == to.rot8;
             return new Factors(x.add(to.x.subtract(x).multiply(t)),
-                               y.add(to.y.subtract(y).multiply(t)));
+                               y.add(to.y.subtract(y).multiply(t)), rot8);
         }
     }
 
     private static final Fraction SIX = Fraction.valueOf(6);
+    /** The facings 1/8 off the axes, as in
+     *  {@link Formation#isOneEighthRotated()}. */
+    private static final Rotation ONE_EIGHTH_OFF =
+        Rotation.fromAbsoluteString("x");
 
     /** Return the factors by which to scale the given formation of
      *  real dancers about its center. */
     public static Factors factors(Formation f) {
-        return new Factors(factor(f, true), factor(f, false));
+        if (f.isOneEighthRotated()) {
+            Formation r = f.rotate(ExactRotation.ONE_EIGHTH);
+            return new Factors(factor(r, true), factor(r, false), true);
+        }
+        return new Factors(factor(f, true), factor(f, false), false);
     }
 
     /** Return each dancer's {@link DanceState#movements(Dancer)
      *  movements}, with the end points of each path moved into the
      *  expanded formation at that time.  The factors come from the
      *  formations at the times when every dancer is at the end of a
-     *  path; in between, they are interpolated linearly in time.
+     *  path; in between, they are interpolated linearly in time, unless
+     *  only one of the two formations is rotated by 1/8: then each end of
+     *  a path takes the factors of the formation whose rotation matches
+     *  the dancer's facing there.
      *  (Other entries in {@link DanceState#formations()} show a dancer
      *  who is in the middle of a path at that path's start.) */
     public static Map<Dancer, List<DancerPath>>
@@ -178,8 +230,8 @@ public class FormationExpansion {
             List<DancerPath> paths = new ArrayList<>();
             int i = 0;
             for (DancerPath dp : ds.movements(d)) {
-                Factors from = at(ts.get(i), synced, known);
-                Factors to = at(ts.get(i + 1), synced, known);
+                Factors from = at(ts.get(i), dp.from, synced, known);
+                Factors to = at(ts.get(i + 1), dp.to, synced, known);
                 paths.add(dp.translate(from.apply(dp.from), to.apply(dp.to)));
                 i++;
             }
@@ -188,13 +240,20 @@ public class FormationExpansion {
         return result;
     }
 
-    private static Factors at(Fraction t, NavigableSet<Fraction> synced,
+    /** Return the factors for a dancer at position {@code p} at time
+     *  {@code t}. */
+    private static Factors at(Fraction t, Position p,
+                              NavigableSet<Fraction> synced,
                               Map<Fraction, Factors> known) {
         if (known.containsKey(t)) return known.get(t);
         Fraction lo = synced.floor(t), hi = synced.ceiling(t);
         if (hi == null) return known.get(lo);
+        Factors before = known.get(lo), after = known.get(hi);
+        if (before.rot8 != after.rot8)
+            return (before.rot8 == ONE_EIGHTH_OFF.includes(p.facing)) ?
+                before : after;
         Fraction frac = t.subtract(lo).divide(hi.subtract(lo));
-        return known.get(lo).lerp(known.get(hi), frac);
+        return before.lerp(after, frac);
     }
 
     private static Fraction factor(Formation f, boolean xAxis) {
