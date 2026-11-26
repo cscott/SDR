@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import net.cscott.sdr.calls.BadCallException;
 import net.cscott.sdr.calls.CallDB;
@@ -35,13 +37,20 @@ import net.cscott.sdr.util.Fraction;
  * by {@link FormationExpansion} and moved onto the n-gon by {@link Ngon},
  * as SDRweb animates them.
  * <p>
- * Usage: {@code SvgExport [-f FORMATION] [-p PROGRAM] [-m MARKS] CALL...},
+ * Usage: {@code SvgExport [-f FORMATION] [-p PROGRAM] [-m MARKS] [-n] CALL...},
  * which writes the SVG to standard output.  FORMATION is
  * {@code SQUARED_SET} (the default), {@code FOUR_SQUARE}, an
  * {@link Ngon}, or the name of a formation in {@link FormationList}
  * (such as {@code "FACING LINES"}), with standard dancers filled in by
  * {@link Formation#mapStd}; PROGRAM a {@link Program} (default C4), and MARKS one of
- * {@link Marks} (default {@code dancers}).
+ * {@link Marks} (default {@code dancers}).  Unless {@code -n} is given,
+ * a line joins the centers of each pair of dancers
+ * {@link DanceState#handholds holding hands} at the start or end of a
+ * path, under the dancers, with a dot halfway.  On an n-gon, where a
+ * handhold can join three or four dancers, or a dancer to itself, each
+ * dancer holding hands gets half of the line instead, out to the dot 1
+ * unit away, on the side of the hand.  {@code -h} or {@code --help}
+ * prints a usage message.
  * @author C. Scott Ananian
  */
 public class SvgExport {
@@ -79,24 +88,52 @@ public class SvgExport {
         }
     }
 
+    private static final String USAGE =
+        "Usage: run-svg-export.sh [-f FORMATION] [-p PROGRAM] [-m MARKS] [-n] CALL... > out.svg\n" +
+        "Write an SVG of the dancers' paths through a sequence to standard output.\n" +
+        "  -f FORMATION  the starting formation: SQUARED_SET (the default),\n" +
+        "                FOUR_SQUARE, BIGON, HEXAGON, OCTAGON, or the name of a\n" +
+        "                formation in FormationList, such as \"FACING LINES\"\n" +
+        "  -p PROGRAM    the program, such as MAINSTREAM or C1 (default C4)\n" +
+        "  -m MARKS      how to mark where the dancers end up: dancers (the\n" +
+        "                default), faded (dancers at 30% opacity, so the paths\n" +
+        "                show through), or dots (small marks at start and end)\n" +
+        "  -n            don't draw where dancers hold hands\n" +
+        "  -h, --help    show this message\n";
+
+    /** Print the usage message and exit with the given status. */
+    private static void usage(int status) {
+        (status == 0 ? System.out : System.err).print(USAGE);
+        System.exit(status);
+    }
+
     public static void main(String[] args) {
         String formation = "SQUARED_SET";
         Program program = Program.C4;
         Marks marks = Marks.DANCERS;
+        List<double[][]> hands = new ArrayList<double[][]>();
         int i = 0;
-        for (; i < args.length - 1; i += 2) {
-            if (args[i].equals("-f"))
-                formation = args[i+1];
-            else if (args[i].equals("-p"))
-                program = Program.valueOf(args[i+1]);
-            else if (args[i].equals("-m"))
-                marks = Marks.valueOf(args[i+1].toUpperCase(Locale.ROOT));
-            else break;
+        for (; i < args.length && args[i].startsWith("-"); i++) {
+            String opt = args[i];
+            if (opt.equals("-h") || opt.equals("--help"))
+                usage(0);
+            else if (opt.equals("-n"))
+                hands = null;
+            else if (i + 1 == args.length)
+                usage(2); // missing argument (or unknown option)
+            else if (opt.equals("-f"))
+                formation = args[++i];
+            else if (opt.equals("-p"))
+                program = Program.valueOf(args[++i]);
+            else if (opt.equals("-m"))
+                marks = Marks.valueOf(args[++i].toUpperCase(Locale.ROOT));
+            else
+                usage(2);
         }
         List<String> calls = Arrays.asList(args).subList(i, args.length);
         try {
-            System.out.print(toSvg(dance(formation, program, calls),
-                                   formation + ": " +
+            System.out.print(toSvg(dance(formation, program, calls, hands),
+                                   hands, formation + ": " +
                                    String.join("; ", calls), marks));
         } catch (BadCallException e) {
             System.err.println(e.getMessage());
@@ -104,9 +141,12 @@ public class SvgExport {
         }
     }
 
-    /** Dance the given calls, and return the path of each dancer drawn. */
+    /** Dance the given calls, and return the path of each dancer drawn.
+     *  Unless {@code hands} is null, add to it each handhold, as by
+     *  {@link #addHands}, or each half handhold on an n-gon. */
     private static List<Track>
-    dance(String formation, Program program, List<String> calls) {
+    dance(String formation, Program program, List<String> calls,
+          List<double[][]> hands) {
         Ngon ngon = null;
         Formation f = Formation.SQUARED_SET;
         if (formation.equals("FOUR_SQUARE"))
@@ -144,8 +184,13 @@ public class SvgExport {
                 .evaluateAll(ds);
             Map<Dancer,List<DancerPath>> paths =
                 FormationExpansion.expandedMovements(ds);
+            if (hands != null && ngon == null)
+                addHands(ds, paths, hands);
             for (Dancer d : ds.dancers()) {
+                Fraction time = Fraction.ZERO;
                 for (DancerPath dp : paths.get(d)) {
+                    Fraction start = time;
+                    time = time.add(dp.time);
                     Fraction windStart = winding.get(d);
                     Fraction windEnd = Ngon.updateWinding(windStart, dp);
                     winding.put(d, windEnd);
@@ -165,6 +210,13 @@ public class SvgExport {
                         t.times.add(dp.time.doubleValue());
                         if (t.startFacing == null) t.startFacing = dir[0];
                         t.facing = dir[3];
+                        if (hands != null && ngon != null) {
+                            if (start.equals(Fraction.ZERO))
+                                addHalfHands(ds.handholds(d, start),
+                                             path[0], dir[0], hands);
+                            addHalfHands(ds.handholds(d, time),
+                                         path[3], dir[3], hands);
+                        }
                     }
                 }
             }
@@ -174,6 +226,60 @@ public class SvgExport {
         for (List<Track> ts : tracks.values())
             result.addAll(ts);
         return result;
+    }
+
+    /** Add each pair of dancers holding hands at the start or end of one
+     *  of their paths, as drawn by the expanded {@code paths}: the two
+     *  centers, and the point halfway. */
+    private static void addHands(DanceState ds,
+                                 Map<Dancer,List<DancerPath>> paths,
+                                 List<double[][]> hands) {
+        // where each dancer is drawn, and faces, at each end of its paths
+        Map<Dancer,Map<Fraction,double[][]>> ends =
+            new HashMap<Dancer,Map<Fraction,double[][]>>();
+        for (Dancer d : ds.dancers()) {
+            Map<Fraction,double[][]> m = new LinkedHashMap<Fraction,double[][]>();
+            Fraction t = Fraction.ZERO;
+            for (DancerPath dp : paths.get(d)) {
+                double[][] path = Ngon.controlPoints(dp.bezierPath());
+                double[][] dir = Ngon.controlPoints(dp.bezierDirection());
+                m.put(t, new double[][] { path[0], dir[0] });
+                t = t.add(dp.time);
+                m.put(t, new double[][] { path[3], dir[3] });
+            }
+            ends.put(d, m);
+        }
+        List<Dancer> dancers = new ArrayList<Dancer>(ds.dancers());
+        for (Dancer d : dancers) {
+            for (Map.Entry<Fraction,double[][]> e : ends.get(d).entrySet()) {
+                Fraction t = e.getKey();
+                DanceState.DancerHands h = ds.handholds(d, t);
+                for (Dancer o : new Dancer[] { h.left(), h.right() }) {
+                    // each pair once, and only when both hold on
+                    if (o == null || dancers.indexOf(o) < dancers.indexOf(d))
+                        continue;
+                    double[][] oe = ends.get(o).get(t);
+                    if (oe == null) continue;
+                    DanceState.DancerHands oh = ds.handholds(o, t);
+                    if (oh.left() != d && oh.right() != d) continue;
+                    double[] p = e.getValue()[0], q = oe[0];
+                    hands.add(new double[][] { p, q, {
+                        (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 } });
+                }
+            }
+        }
+    }
+
+    /** Add half a handhold for each hand {@code h} holds, from the center
+     *  p of a dancer facing f out to 1 unit on that side. */
+    private static void addHalfHands(DanceState.DancerHands h, double[] p,
+                                     double[] f, List<double[][]> hands) {
+        double flen = Math.hypot(f[0], f[1]);
+        for (int s : new int[] { -1, 1 }) {
+            if ((s < 0 ? h.left() : h.right()) == null) continue;
+            double[] q = { p[0] + s * f[1] / flen, p[1] - s * f[0] / flen };
+            hands.add(new double[][] { p, q, q });
+        }
     }
 
     /** Fill the formation with standard dancers, by a rule the
@@ -221,8 +327,8 @@ public class SvgExport {
     }
 
     /** Return an SVG document showing the given tracks. */
-    private static String toSvg(List<Track> tracks, String title,
-                                Marks marks) {
+    private static String toSvg(List<Track> tracks, List<double[][]> hands,
+                                String title, Marks marks) {
         // find the bounds of every control point
         double minX = -4, maxX = 4, minY = -4, maxY = 4;
         for (Track t : tracks) {
@@ -258,6 +364,24 @@ public class SvgExport {
                           "stroke=\"%s\"/>\n", minX, -y, maxX, -y,
                           y == 0 ? "#888" : "#ddd"));
         sb.append("</g>\n");
+        // the handholds, under the dancers: a line from center to center
+        // (or half of one), with a dot where the hands meet
+        if (hands != null) {
+            sb.append("<g stroke=\"black\" stroke-width=\"0.05\" " +
+                      "fill=\"black\">\n");
+            Set<String> drawn = new HashSet<String>();
+            for (double[][] h : hands) {
+                String line = fmt("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" " +
+                                  "y2=\"%s\"/>\n", h[0][0], -h[0][1],
+                                  h[1][0], -h[1][1]);
+                // a hold that ends one call usually starts the next
+                if (!drawn.add(line)) continue;
+                sb.append(line);
+                sb.append(fmt("<circle cx=\"%s\" cy=\"%s\" r=\"0.1\"/>\n",
+                              h[2][0], -h[2][1]));
+            }
+            sb.append("</g>\n");
+        }
         // paths, beat dots, and final positions for each dancer
         for (Track t : tracks) {
             if (t.paths.isEmpty()) continue;
