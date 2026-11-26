@@ -121,6 +121,38 @@ public abstract class BasicList {
 
     // LEFT means 'do each part LEFT' but collisions are still resolved to
     // right hands. (opposed to MIRROR, where collisions are to left hands).
+    /**
+     * The "left" and "mirror" concepts.
+     * @doc.test
+     *  Trade circulate from right-hand waves is done as a "left" trade
+     *  circulate, but half of one still leaves the centers in a
+     *  right-hand miniwave:
+     *  js> importPackage(net.cscott.sdr.calls)
+     *  js> ds = new DanceState(new DanceProgram(Program.A2), Formation.SQUARED_SET); undefined;
+     *  js> Evaluator.parseAndEval(ds, "sides lead right", "step to a wave"); undefined;
+     *  js> ds = ds.cloneAndClear(); undefined;
+     *  js> Evaluator.parseAndEval(ds, "do 1/2 of trade circulate"); undefined;
+     *  js> ds.currentFormation().toStringDiagram()
+     *    2B>
+     *  
+     *    2G<
+     *  
+     *  1B^  3Gv  1G^  3Bv
+     *  
+     *              4G>
+     *  
+     *              4B<
+     * @doc.test
+     *  Half of a left pass thru from facing lines makes a left-hand tidal
+     *  wave:
+     *  js> importPackage(net.cscott.sdr.calls)
+     *  js> ds = new DanceState(new DanceProgram(Program.A2), Formation.SQUARED_SET); undefined;
+     *  js> Evaluator.parseAndEval(ds, "heads pair off", "face in"); undefined;
+     *  js> ds = ds.cloneAndClear(); undefined;
+     *  js> Evaluator.parseAndEval(ds, "do half of a left pass thru"); undefined;
+     *  js> ds.currentFormation().toStringDiagram()
+     *  4Bv  4G^  3Gv  1B^  3Bv  1G^  2Gv  2B^
+     */
     public static final Call LEFT = new BasicCall("left") {
         @Override
         public int getMinNumberOfArguments() { return 1; }
@@ -169,17 +201,21 @@ public abstract class BasicList {
         }
         @Override
         public Evaluator evaluate(DanceState ds) {
-            boolean mirrorShoulderPass = (which == LRMType.MIRROR);
+            // Under MIRROR, collisions resolve to right hands in the
+            // mirrored formation, so to left hands once we mirror back.
+            // Otherwise they resolve to left hands in the mirrored
+            // formation, so still to right hands.
+            boolean invertLeft = (which != LRMType.MIRROR);
             // Mirror the current formation.
-            // (any existing collisions should resolve 'mirror')
-            DanceState nds =
-                ds.cloneAndClearWithTransform((f, undo) -> f.mirror(true));
-            // do the call in the mirrored formation
-            new Apply(this.comp).evaluator(nds).evaluateAll(nds);
+            DanceState nds = ds.cloneAndClearWithTransform
+                ((f, undo) -> f.mirror(invertLeft));
+            // do the call in the mirrored formation, resolving its
+            // collisions there.
+            new Evaluator.Standard(new Seq(new Apply(this.comp))).evaluateAll(nds);
             // now re-mirror the resulting paths.
             for (Dancer d : nds.dancers()) {
                 for (DancerPath dp : nds.movements(d)) {
-                    ds.add(d, dp.mirror(mirrorShoulderPass));
+                    ds.add(d, dp.mirror(invertLeft));
                 }
             }
             // no more to evaluate

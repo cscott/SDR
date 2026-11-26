@@ -1013,14 +1013,17 @@ public class Breather {
         Formation f = insert(meta, m(p(dd[0],a.output),p(dd[1],b.output)));
         return new FormationPiece(a/*pick one arbitrarily*/.input, f);
     }
-    /** Check that the {@link Position.Flag#PASS_LEFT} flag is consistent
-     * on all dancers in {@code fp.input}, and return true if it is
-     * present.
+    /** Check that all dancers in {@code fp.input} collide to the same
+     * hand, and return true if it is the left: if exactly one of the
+     * {@link Position.Flag#PASS_LEFT} and {@link Position.Flag#IS_LEFT}
+     * flags is present.
      */
     private static boolean isLeft(Formation f) {
         boolean sawRight = false, sawLeft = false;
         for (Dancer d : f.dancers()) {
-            if (f.location(d).flags.contains(Position.Flag.PASS_LEFT))
+            Set<Position.Flag> flags = f.location(d).flags;
+            if (flags.contains(Position.Flag.PASS_LEFT) ^
+                flags.contains(Position.Flag.IS_LEFT))
                 sawLeft = true;
             else
                 sawRight = true;

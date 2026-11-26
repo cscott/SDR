@@ -470,6 +470,8 @@ public abstract class EvalPrim {
                      Position.Flag.SWEEP_RIGHT, Position.Flag.SWEEP_LEFT);
         if (prim.flags.contains(Prim.Flag.PASS_LEFT))
             to = to.addFlags(Position.Flag.PASS_LEFT);
+        if (from.flags.contains(Position.Flag.IS_LEFT))
+            to = to.addFlags(Position.Flag.IS_LEFT);
         if (prim.flags.contains(Prim.Flag.ROT8))
             to = to.addFlags(Position.Flag.ROT8);
         if (prim.flags.contains(Prim.Flag.NO_LEFT_HAND))

@@ -783,12 +783,12 @@ public class Formation {
      *  |
      *  |     1G^  1B^
      *  js> f.mirror(true).location(StandardDancer.COUPLE_1_BOY)
-     *  1,-3,n,[PASS_LEFT]
+     *  1,-3,n,[IS_LEFT]
      */
-    public Formation mirror(boolean mirrorShoulderPass) {
+    public Formation mirror(boolean invertLeft) {
         Map<Dancer,Position> nmap = new LinkedHashMap<>();
         for (Map.Entry<Dancer, Position> me: this.location.entrySet()) {
-            nmap.put(me.getKey(), me.getValue().mirror(mirrorShoulderPass));
+            nmap.put(me.getKey(), me.getValue().mirror(invertLeft));
         }
         return new Formation(nmap, this.selected);
     }

@@ -50,7 +50,7 @@ import net.cscott.sdr.util.ToStringStyle;
  *  js> dp.mirror(false)
  *  DancerPath[from=1,-3,n,to=1,-1,n,time=2,pointOfRotation=<null>]
  *  js> dp.mirror(true)
- *  DancerPath[from=1,-3,n,[PASS_LEFT],to=1,-1,n,[PASS_LEFT],time=2,pointOfRotation=<null>]
+ *  DancerPath[from=1,-3,n,[IS_LEFT],to=1,-1,n,[IS_LEFT],time=2,pointOfRotation=<null>]
  * @doc.test Half-sashay, twice (boy's part):
  *  js> importPackage(net.cscott.sdr.util);
  *  js> dp1 = new DancerPath(Position.getGrid(-1,-3,"n"),
@@ -466,10 +466,11 @@ public class DancerPath {
     }
     /** Return a {@link DancerPath} like this one, except with mirrored
      *  position.
+     *  @see Position#mirror(boolean)
      */
-    public DancerPath mirror(boolean mirrorShoulderPass) {
-        return new DancerPath(this.from.mirror(mirrorShoulderPass),
-                              this.to.mirror(mirrorShoulderPass),
+    public DancerPath mirror(boolean invertLeft) {
+        return new DancerPath(this.from.mirror(invertLeft),
+                              this.to.mirror(invertLeft),
                               this.time, this.pointOfRotation, this.flags);
     }
 

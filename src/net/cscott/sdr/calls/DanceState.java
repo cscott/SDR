@@ -230,8 +230,8 @@ public class DanceState {
      *  js> tf = nds.atTopLevel().currentFormation(); undefined
      *  js> [StandardDancer.COUPLE_4_BOY, StandardDancer.COUPLE_4_GIRL].map(
      *    >   d => d+": "+tf.location(d)+" (mirrored "+mf.location(d)+")").join("\n")
-     *  COUPLE 4 BOY: 1,1,w (mirrored 3,1,w,[PASS_LEFT])
-     *  COUPLE 4 GIRL: 1,-1,w (mirrored 3,-1,w,[PASS_LEFT])
+     *  COUPLE 4 BOY: 1,1,w (mirrored 3,1,w,[IS_LEFT])
+     *  COUPLE 4 GIRL: 1,-1,w (mirrored 3,-1,w,[IS_LEFT])
      *  js> // "mirror mirror" undoes itself
      *  js> mmds = mds.cloneAndClearWithTransform((f, undo) => f.mirror(true)); undefined
      *  js> tf = mmds.atTopLevel().currentFormation(); undefined

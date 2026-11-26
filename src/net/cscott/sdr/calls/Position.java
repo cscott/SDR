@@ -33,8 +33,13 @@ import net.cscott.sdr.util.ToStringStyle;
 public class Position implements Comparable<Position> {
     /** Various flags describing boolean properties of a {@link Position}. */
     public enum Flag {
-        /** A left-shoulder pass/collide to lefts is indicated. */
+        /** A left-shoulder pass/collide to lefts is indicated, opposite
+         *  to the hand {@link #IS_LEFT} gives. */
         PASS_LEFT,
+        /** The dancer is in a mirrored formation, where collisions are
+         *  resolved to left hands (unless {@link #PASS_LEFT}).  Each
+         *  prim keeps it. */
+        IS_LEFT,
         /** Roll direction was to the dancer's left. */
         ROLL_LEFT,
         /** Roll direction was to the dancer's right. */
@@ -608,18 +613,20 @@ public class Position implements Comparable<Position> {
 
     /**
      * Return a new position, mirrored around the y-axis, including the
-     * pass, roll, and sweep flags.
+     * roll and sweep flags.  If {@code invertLeft}, collisions in the
+     * mirrored formation resolve to the other hand: the
+     * {@link Flag#IS_LEFT} flag is inverted.
      * @doc.test
      *  js> p=Position.getGrid(1,2,"e",Position.Flag.SWEEP_LEFT,Position.Flag.ROLL_RIGHT);
      *  1,2,e,[ROLL_RIGHT, SWEEP_LEFT]
      *  js> p.mirror(false);
      *  -1,2,w,[ROLL_LEFT, SWEEP_RIGHT]
      *  js> p.mirror(true);
-     *  -1,2,w,[PASS_LEFT, ROLL_LEFT, SWEEP_RIGHT]
+     *  -1,2,w,[IS_LEFT, ROLL_LEFT, SWEEP_RIGHT]
      *  js> Position.getGrid(1,2,"e",Position.Flag.NO_LEFT_HAND).mirror(false);
      *  -1,2,w,[NO_RIGHT_HAND]
      */
-    public Position mirror(boolean mirrorShoulderPass) {
+    public Position mirror(boolean invertLeft) {
         EnumSet<Flag> nflags = EnumSet.noneOf(Flag.class);
         for (Flag f : this.flags) {
             switch (f) {
@@ -630,11 +637,12 @@ public class Position implements Comparable<Position> {
             case SWEEP_RIGHT -> nflags.add(Flag.SWEEP_LEFT);
             case NO_LEFT_HAND -> nflags.add(Flag.NO_RIGHT_HAND);
             case NO_RIGHT_HAND -> nflags.add(Flag.NO_LEFT_HAND);
-            case PASS_LEFT -> { /* we'll deal with this later */ }
+            case PASS_LEFT -> nflags.add(Flag.PASS_LEFT);
+            case IS_LEFT -> { /* we'll deal with this later */ }
             }
         }
-        if (mirrorShoulderPass ^ this.flags.contains(Flag.PASS_LEFT))
-            nflags.add(Flag.PASS_LEFT);
+        if (invertLeft ^ this.flags.contains(Flag.IS_LEFT))
+            nflags.add(Flag.IS_LEFT);
         return new Position(this.x.negate(), this.y,
                             this.facing.negate().add(Fraction.ONE),
                             nflags);
