@@ -624,4 +624,188 @@ public class DanceState {
     public Formation formationAt(Fraction time) {
         return this.formations.floorEntry(time).getValue();
     }
+
+    /** Return the {@link DancerPath} which the given dancer is performing
+     *  (or starting) at the given time. */
+    public DancerPath dancerPath(Dancer d, Fraction time) {
+        // movements are keyed by the time at which they end
+        NavigableMap<Fraction, DancerPath> dmove = this.movements.get(d);
+        Map.Entry<Fraction, DancerPath> e = dmove.higherEntry(time);
+        return (e != null ? e : dmove.lastEntry()).getValue();
+    }
+
+    /** The dancers whose hands a dancer is holding; either may be
+     *  {@code null}. */
+    public record DancerHands(Dancer left, Dancer right) { }
+
+    /** Return the dancers holding the given dancer's hands at the given
+     *  time, which must be the start or end of one of the dancer's
+     *  {@link DancerPath}s.  Two dancers hold hands when both are at the
+     *  start or end of a path and {@link Position#handToward} says they
+     *  can.  Phantoms don't hold hands.
+     * @doc.test Facing lines: each line holds hands, but the dancers
+     *  facing each other don't:
+     *  js> function hands(ds, t) {
+     *    >   for (let d of ds.dancers()) {
+     *    >     let h = ds.handholds(d, net.cscott.sdr.util.Fraction.valueOf(t));
+     *    >     print(d + ": L=" + h.left() + " R=" + h.right());
+     *    >   }
+     *    > }
+     *  js> ds = new DanceState(new DanceProgram(Program.C4),
+     *    >                     FormationList.FACING_LINES.mapStd()); undefined;
+     *  js> hands(ds, 0)
+     *  COUPLE 4 GIRL: L=COUPLE 4 BOY R=null
+     *  COUPLE 4 BOY: L=COUPLE 3 GIRL R=COUPLE 4 GIRL
+     *  COUPLE 3 GIRL: L=COUPLE 3 BOY R=COUPLE 4 BOY
+     *  COUPLE 3 BOY: L=null R=COUPLE 3 GIRL
+     *  COUPLE 1 BOY: L=null R=COUPLE 1 GIRL
+     *  COUPLE 1 GIRL: L=COUPLE 1 BOY R=COUPLE 2 BOY
+     *  COUPLE 2 BOY: L=COUPLE 1 GIRL R=COUPLE 2 GIRL
+     *  COUPLE 2 GIRL: L=COUPLE 2 BOY R=null
+     * @doc.test Halfway through a half sashay, no one holds hands; at the
+     *  end, the lines take hands again:
+     *  js> function hands(ds, t) {
+     *    >   for (let d of ds.dancers()) {
+     *    >     let h = ds.handholds(d, net.cscott.sdr.util.Fraction.valueOf(t));
+     *    >     print(d + ": L=" + h.left() + " R=" + h.right());
+     *    >   }
+     *    > }
+     *  js> ds = new DanceState(new DanceProgram(Program.C4),
+     *    >                     FormationList.FACING_LINES.mapStd()); undefined;
+     *  js> Evaluator.parseAndEval(ds, "half sashay");
+     *  js> hands(ds, 2)
+     *  COUPLE 4 GIRL: L=null R=null
+     *  COUPLE 4 BOY: L=null R=null
+     *  COUPLE 3 GIRL: L=null R=null
+     *  COUPLE 3 BOY: L=null R=null
+     *  COUPLE 1 BOY: L=null R=null
+     *  COUPLE 1 GIRL: L=null R=null
+     *  COUPLE 2 BOY: L=null R=null
+     *  COUPLE 2 GIRL: L=null R=null
+     *  js> hands(ds, 4)
+     *  COUPLE 4 GIRL: L=COUPLE 3 BOY R=COUPLE 4 BOY
+     *  COUPLE 4 BOY: L=COUPLE 4 GIRL R=null
+     *  COUPLE 3 GIRL: L=null R=COUPLE 3 BOY
+     *  COUPLE 3 BOY: L=COUPLE 3 GIRL R=COUPLE 4 GIRL
+     *  COUPLE 1 BOY: L=COUPLE 1 GIRL R=COUPLE 2 GIRL
+     *  COUPLE 1 GIRL: L=null R=COUPLE 1 BOY
+     *  COUPLE 2 BOY: L=COUPLE 2 GIRL R=null
+     *  COUPLE 2 GIRL: L=COUPLE 1 BOY R=COUPLE 2 BOY
+     * @doc.test Halfway through a lead right, the couples keep hands but
+     *  the beaus of the two couples, side by side, don't take left hands:
+     *  js> function hands(ds, t) {
+     *    >   for (let d of ds.dancers()) {
+     *    >     let h = ds.handholds(d, net.cscott.sdr.util.Fraction.valueOf(t));
+     *    >     print(d + ": L=" + h.left() + " R=" + h.right());
+     *    >   }
+     *    > }
+     *  js> ds = new DanceState(new DanceProgram(Program.C4),
+     *    >                     FormationList.FACING_LINES.mapStd()); undefined;
+     *  js> Evaluator.parseAndEval(ds, "lead right");
+     *  js> hands(ds, 2)
+     *  COUPLE 4 GIRL: L=COUPLE 4 BOY R=null
+     *  COUPLE 4 BOY: L=null R=COUPLE 4 GIRL
+     *  COUPLE 3 GIRL: L=COUPLE 3 BOY R=null
+     *  COUPLE 3 BOY: L=null R=COUPLE 3 GIRL
+     *  COUPLE 1 BOY: L=null R=COUPLE 1 GIRL
+     *  COUPLE 1 GIRL: L=COUPLE 1 BOY R=null
+     *  COUPLE 2 BOY: L=null R=COUPLE 2 GIRL
+     *  COUPLE 2 GIRL: L=COUPLE 2 BOY R=null
+     * @doc.test Halfway through a pass thru from an eight chain thru, the
+     *  dancers have collided, but don't take hands:
+     *  js> function hands(ds, t) {
+     *    >   for (let d of ds.dancers()) {
+     *    >     let h = ds.handholds(d, net.cscott.sdr.util.Fraction.valueOf(t));
+     *    >     print(d + ": L=" + h.left() + " R=" + h.right());
+     *    >   }
+     *    > }
+     *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
+     *  js> Evaluator.parseAndEval(ds, "heads lead right");
+     *  js> ds = ds.cloneAndClear(ds.currentFormation()); undefined;
+     *  js> Evaluator.parseAndEval(ds, "pass thru");
+     *  js> hands(ds, 1)
+     *  COUPLE 1 BOY: L=null R=null
+     *  COUPLE 1 GIRL: L=null R=null
+     *  COUPLE 2 BOY: L=null R=null
+     *  COUPLE 2 GIRL: L=null R=null
+     *  COUPLE 3 BOY: L=null R=null
+     *  COUPLE 3 GIRL: L=null R=null
+     *  COUPLE 4 BOY: L=null R=null
+     *  COUPLE 4 GIRL: L=null R=null
+     *  js> hands(ds, 2)
+     *  COUPLE 1 BOY: L=null R=COUPLE 1 GIRL
+     *  COUPLE 1 GIRL: L=COUPLE 1 BOY R=null
+     *  COUPLE 2 BOY: L=null R=COUPLE 2 GIRL
+     *  COUPLE 2 GIRL: L=COUPLE 2 BOY R=null
+     *  COUPLE 3 BOY: L=null R=COUPLE 3 GIRL
+     *  COUPLE 3 GIRL: L=COUPLE 3 BOY R=null
+     *  COUPLE 4 BOY: L=null R=COUPLE 4 GIRL
+     *  COUPLE 4 GIRL: L=COUPLE 4 BOY R=null
+     * @doc.test In a right-hand star, the dancers across the star hold
+     *  right hands.  A hinge from parallel right-hand waves is half of a
+     *  trade, and the dancers take hands at the end of it: each column of
+     *  four is a wave:
+     *  js> function hands(ds, t) {
+     *    >   for (let d of ds.dancers()) {
+     *    >     let h = ds.handholds(d, net.cscott.sdr.util.Fraction.valueOf(t));
+     *    >     print(d + ": L=" + h.left() + " R=" + h.right());
+     *    >   }
+     *    > }
+     *  js> ds = new DanceState(new DanceProgram(Program.C4),
+     *    >                     FormationList.RH_STAR.mapStd()); undefined;
+     *  js> hands(ds, 0)
+     *  COUPLE 1 BOY: L=null R=COUPLE 3 BOY
+     *  COUPLE 1 GIRL: L=null R=COUPLE 3 GIRL
+     *  COUPLE 3 GIRL: L=null R=COUPLE 1 GIRL
+     *  COUPLE 3 BOY: L=null R=COUPLE 1 BOY
+     *  js> ds = new DanceState(new DanceProgram(Program.C4),
+     *    >                     FormationList.PARALLEL_RH_WAVES.mapStd()); undefined;
+     *  js> Evaluator.parseAndEval(ds, "hinge");
+     *  js> hands(ds, 2)
+     *  COUPLE 1 BOY: L=null R=COUPLE 1 GIRL
+     *  COUPLE 1 GIRL: L=COUPLE 4 GIRL R=COUPLE 1 BOY
+     *  COUPLE 2 BOY: L=null R=COUPLE 2 GIRL
+     *  COUPLE 2 GIRL: L=COUPLE 3 GIRL R=COUPLE 2 BOY
+     *  COUPLE 4 GIRL: L=COUPLE 1 GIRL R=COUPLE 4 BOY
+     *  COUPLE 4 BOY: L=null R=COUPLE 4 GIRL
+     *  COUPLE 3 GIRL: L=COUPLE 2 GIRL R=COUPLE 3 BOY
+     *  COUPLE 3 BOY: L=null R=COUPLE 3 GIRL
+     */
+    public DancerHands handholds(Dancer d, Fraction time) {
+        Position p = positionAt(d, time);
+        assert p != null : d + " is in the middle of a path at " + time;
+        Dancer l = null, r = null;
+        if (d instanceof PhantomDancer) return new DancerHands(l, r);
+        for (Dancer o : dancers()) {
+            if (o == d || o instanceof PhantomDancer) continue;
+            Position q = positionAt(o, time);
+            if (q == null) continue;
+            int side = p.handToward(q);
+            if (side > 0) {
+                assert r == null : d + " holds two right hands";
+                r = o;
+            } else if (side < 0) {
+                assert l == null : d + " holds two left hands";
+                l = o;
+            }
+        }
+        return new DancerHands(l, r);
+    }
+
+    /** Return the given dancer's position at the given time if it is the
+     *  start or end of one of its paths, or {@code null} if the dancer is
+     *  in the middle of a path then. */
+    private Position positionAt(Dancer d, Fraction time) {
+        // movements are keyed by the time at which they end
+        NavigableMap<Fraction, DancerPath> dmove = this.movements.get(d);
+        if (dmove.isEmpty()) // no movements yet
+            return time.equals(Fraction.ZERO) ?
+                formationAt(time).location(d) : null;
+        Map.Entry<Fraction, DancerPath> e = dmove.ceilingEntry(time);
+        if (e == null) return null; // after this dancer's last movement
+        if (e.getKey().equals(time)) return e.getValue().to;
+        if (e.getKey().subtract(e.getValue().time).equals(time))
+            return e.getValue().from;
+        return null;
+    }
 }
