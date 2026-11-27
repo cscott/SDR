@@ -378,6 +378,22 @@ public class DanceState {
     }
 
     /**
+     * Clear the given flags from the end of the given dancer's last
+     * movement.
+     */
+    public void clearLastFlags(Dancer d, Position.Flag... flags) {
+        NavigableMap<Fraction,DancerPath> dmove = this.movements.get(d);
+        Map.Entry<Fraction,DancerPath> last = dmove.lastEntry();
+        DancerPath dp = last.getValue();
+        Position to = dp.to.clearFlags(flags);
+        dmove.put(last.getKey(), dp.translate(dp.from, to));
+        for (Map.Entry<Fraction, Formation> me:
+             this.formations.tailMap(last.getKey()).entrySet()) {
+            me.setValue(me.getValue().move(d, to));
+        }
+    }
+
+    /**
      * Add "do nothing" actions as necessary so that every dancer's next
      * action will occur at the same time.
      */

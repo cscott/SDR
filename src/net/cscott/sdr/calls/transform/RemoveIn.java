@@ -22,8 +22,8 @@ import java.util.*;
  *  js> importPackage(net.cscott.sdr.calls)
  *  js> importPackage(net.cscott.sdr.calls.ast)
  *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
- *  js> a = new Apply(new Expr("_fractional", Expr.literal("1/2"), Expr.literal("dosado")))
- *  (Apply (Expr _fractional '1/2 'dosado))
+ *  js> a = new Apply(new Expr("_fractional internal", Expr.literal("1/2"), Expr.literal("dosado")))
+ *  (Apply (Expr _fractional internal '1/2 'dosado))
  *  js> def = a.evaluator(ds).simpleExpansion()
  *  (In (Expr _multiply num '1/2 '6) (Opt (From 'ANY (Seq (Part 'INDIVISIBLE '1 (Seq (Apply (Expr _maybe circle adjust '_mixed touch)))) (Part 'DIVISIBLE '3 (In (Expr _multiply num '1/3 '6) (Opt (From 'RH MINIWAVE (Seq (Prim 1, 1, none, 1, SASHAY_FINISH))))))))))
  *  js> def = RemoveIn.removeIn(ds, def)

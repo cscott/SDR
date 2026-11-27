@@ -1,13 +1,14 @@
 package net.cscott.sdr.calls.lists;
 
-import static java.util.Arrays.asList;
 import static net.cscott.sdr.calls.parser.CallFileLexer.PART;
 import static net.cscott.sdr.util.Tools.foreach;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import net.cscott.jdoctest.Doctests;
@@ -331,7 +332,10 @@ public abstract class BasicList {
     //      integer argument to Part which specifies how many parts
     //      it should be considered as?
     /**
-     * The "fractional" concept.
+     * The "fractional" concept, without {@link #_WITH_HANDHOLD}: the
+     * {@code _fractional} concept in
+     * <a href="doc-files/basic.calls"><code>basic.calls</code></a>
+     * wraps it, so that the dancers take hands at the end of the fraction.
      * @doc.test
      *  Evaluate TWICE DOSADO and the DOSADO 1 1/2.  Note that we prohibit
      *  further subdivision of the DOSADO 1 1/2.
@@ -340,16 +344,17 @@ public abstract class BasicList {
      *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
      *  js> a1 = Expr.literal("dosado")
      *  'dosado
-     *  js> a = new Expr("_fractional", Expr.literal("2"), a1)
-     *  (Expr _fractional '2 'dosado)
-     *  js> BasicList._FRACTIONAL.getEvaluator(ds, a.args).simpleExpansion()
+     *  js> a = new Expr("_fractional internal", Expr.literal("2"), a1)
+     *  (Expr _fractional internal '2 'dosado)
+     *  js> BasicList._FRACTIONAL_INTERNAL.getEvaluator(ds, a.args).simpleExpansion()
      *  (Seq (Apply 'dosado) (Apply 'dosado))
-     *  js> a = new Expr("_fractional", Expr.literal("1 1/2"), a1)
-     *  (Expr _fractional '1 1/2 'dosado)
-     *  js> BasicList._FRACTIONAL.getEvaluator(ds, a.args).simpleExpansion()
+     *  js> a = new Expr("_fractional internal", Expr.literal("1 1/2"), a1)
+     *  (Expr _fractional internal '1 1/2 'dosado)
+     *  js> BasicList._FRACTIONAL_INTERNAL.getEvaluator(ds, a.args).simpleExpansion()
      *  (Seq (Part 'INDETERMINATE '1 (Seq (Apply 'dosado) (Part 'DIVISIBLE '1 (In (Expr _multiply num '1/2 '6) (Opt (From 'ANY (Seq (Part 'INDIVISIBLE '1 (Seq (Apply (Expr _maybe circle adjust '_mixed touch)))) (Part 'DIVISIBLE '3 (In (Expr _multiply num '1/3 '6) (Opt (From 'RH MINIWAVE (Seq (Prim 1, 1, none, 1, SASHAY_FINISH))))))))))))))
      */
-    public static final Call _FRACTIONAL = new BasicCall("_fractional") {
+    public static final Call _FRACTIONAL_INTERNAL =
+        new BasicCall("_fractional internal") {
         @Override
         public Evaluator getEvaluator(DanceState ds, List<Expr> args)
             throws EvaluationException {
@@ -389,31 +394,46 @@ public abstract class BasicList {
         }
         @Override
         public int getMinNumberOfArguments() { return 2; }
-        @Override
-        public Rule getRule() {
-            String rule = "do <0=fraction> (of (a|an)?)? <1=anything>" +
-                          "| <1=anything> <0=times>";
-            Grm g = Grm.parse(rule);
-            return new Rule("anything", g, Fraction.valueOf(-10));
-        }
     };
-    /** Grammar tweak: allow "do half of a ..." in addition to the
-     * longer-winded "do one half of a..." or "do a half of a...". */
-    public static final Call _HALF = new BasicCall("_half") {
-        @Override
-        public Evaluator getEvaluator(DanceState ds, List<Expr> args)
-            throws EvaluationException {
-            assert args.size()==1;
-            return _FRACTIONAL.getEvaluator
-                (ds, asList(Expr.literal(Fraction.ONE_HALF), args.get(0)));
-        }
+
+    /**
+     * Take hands at the end of a call: drop the
+     * {@link Position.Flag#NO_LEFT_HAND} and
+     * {@link Position.Flag#NO_RIGHT_HAND} flags from the end of the last
+     * movement each dancer makes during the call.  Used, for example, at
+     * the end of a fraction: after "do half of a trade" from a wave, the
+     * dancers take hands in the new wave.
+     */
+    public static final Call _WITH_HANDHOLD = new BasicCall("_with handhold") {
         @Override
         public int getMinNumberOfArguments() { return 1; }
         @Override
-        public Rule getRule() {
-            String rule = "do half of (a|an)? <0=anything>";
-            Grm g = Grm.parse(rule);
-            return new Rule("anything", g, Fraction.valueOf(-10));
+        public Evaluator getEvaluator(DanceState ds, List<Expr> args) {
+            assert args.size()==1;
+            final Expr arg = args.get(0);
+            return new Evaluator() {
+                private Evaluator next = null;
+                private Map<Dancer,Integer> moves = null;
+                @Override
+                public Evaluator evaluate(DanceState ds) {
+                    if (this.moves == null) {
+                        // first part: note how far each dancer has moved
+                        this.moves = new HashMap<>();
+                        for (Dancer d : ds.dancers())
+                            moves.put(d, ds.movements(d).size());
+                        this.next = new Apply(arg).evaluator(ds);
+                    }
+                    this.next = next.evaluate(ds);
+                    if (this.next != null)
+                        return this;
+                    // we're done with the subcall: take hands
+                    for (Dancer d : ds.dancers())
+                        if (ds.movements(d).size() > moves.get(d))
+                            ds.clearLastFlags(d, Position.Flag.NO_LEFT_HAND,
+                                              Position.Flag.NO_RIGHT_HAND);
+                    return null;
+                }
+            };
         }
     };
 

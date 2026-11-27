@@ -29,9 +29,9 @@ import net.cscott.sdr.util.Fraction;
 
 /**
  * Transformation implementing
- * {@link net.cscott.sdr.calls.lists.BasicList#_FRACTIONAL}.
+ * {@link net.cscott.sdr.calls.lists.BasicList#_FRACTIONAL_INTERNAL}.
  * This only handles the case where the fraction is less than one;
- * {@link net.cscott.sdr.calls.lists.BasicList#_FRACTIONAL} handles
+ * {@link net.cscott.sdr.calls.lists.BasicList#_FRACTIONAL_INTERNAL} handles
  * the whole-number portions of the fraction.
  * @author C. Scott Ananian
  * @doc.test
@@ -118,10 +118,11 @@ public class Fractional extends PartsVisitor<Fraction> {
         if (f.compareTo(Fraction.ONE)==0)
             return apply;
         // optimization: 1/2(1/2(x)) = 1/4(x)
-        if (apply.call.atom.equals("_fractional")) {
+        if (apply.call.atom.equals("_fractional") ||
+            apply.call.atom.equals("_fractional internal")) {
             // special case; just multiply fractions
             return new Apply
-                (new Expr("_fractional",
+                (new Expr(apply.call.atom,
                           new Expr("_multiply num",
                                    apply.call.args.get(0), Expr.literal(f)),
                           apply.call.args.get(1)));
@@ -141,7 +142,7 @@ public class Fractional extends PartsVisitor<Fraction> {
      That is, "1/2(as couples(swing thru))" == "as couples(1/2(swing thru))". */
     static Set<String> safeConcepts = new HashSet<>(Arrays.asList(
             "as couples","tandem","_with designated","_anyone",
-            "reverse", "left", "mirror",
+            "reverse", "left", "mirror", "_with handhold",
             "_quasi concentric", "_o concentric",
             "_concentric", "_cross concentric",
             "concentric", "cross concentric"

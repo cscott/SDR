@@ -24,6 +24,17 @@ def: face out
   prim: 0,0,out
 
 // grammar glue
+// the dancers take hands at the end of a fraction; use
+// _fractional internal where they shouldn't
+def: _fractional(n, c)
+  spoken: [-10] do <n=fraction> (of (a|an)?)? <c=anything> \
+                 | <c=anything> <n=times>
+  call: _with handhold(_fractional internal([n], [c]))
+// allow "do half of a ..." in addition to the longer-winded
+// "do one half of a..." or "do a half of a..."
+def: _half(c)
+  spoken: [-10] do half of (a|an)? <c=anything>
+  call: 1/2([c])
 def: _apply concept(concept,call)
   spoken: [-20] <concept=concept> <call=anything>
   call: _apply([concept], [call])
