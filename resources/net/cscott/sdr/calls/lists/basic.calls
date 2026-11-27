@@ -1780,19 +1780,23 @@ def: couples trade
   call: as couples(trade)
 
 def: _miniwave trade
-  from: MINIWAVE
+  // halfway, the dancers have let go of the hands they didn't trade by
+  from: RH MINIWAVE
     in: 4
+    prim: in 1,1,in, no-left-hand
     prim: in 1,1,in
-    prim: in 1,1,in
+  from: LH MINIWAVE
+    call: mirror(_miniwave trade)
 
 def: partner trade
   from: COUPLE
     in: 4
+    // halfway, the partners don't hold hands
     select: BEAU
-      prim: in 1, 2, in
+      prim: in 1, 2, in, no-hands
       prim: 2, 1, roll
     select: BELLE
-      prim: in 1, 0, in, sashay-start
+      prim: in 1, 0, in, sashay-start no-hands
       prim: 0, 1, roll, sashay-finish
 
 // callerlab #37: OCEAN WAVE FAMILY (see BMS addendum)
