@@ -680,6 +680,10 @@ public class SDRweb implements EntryPoint, SequenceChangeHandler, PlayStatusChan
             er.playGame(model.getGame(), pos); // perform some global remapping
             for (int i=0; i<n; i++)
                 this.danceFloor.update(i, pos[i]);
+            int[][] hands = new int[n][];
+            for (int i=0; i<n; i++)
+                hands[i] = er.getHandholds(i, time);
+            this.danceFloor.updateHandholds(pos, hands);
         }
     }
     private void newAnimation() {
