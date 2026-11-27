@@ -127,7 +127,9 @@ import net.cscott.jdoctest.Doctests;
     }
     private static List<Call> parseCalllist(CallFileParser cfp)
         throws RecognitionException {
-        Tree tree = (Tree) cfp.calllist().getTree();
+        // build a CommentedTree, so that rules here can
+        // use CommentedTree.commentsOf() on a node label to get comments
+        Tree tree = CommentAttacher.parseCalllist(cfp);
         CallFileBuilder cfb=new CallFileBuilder(tree);
         cfb.calllist(); // throw away result
         // note that we are silently recovering from syntax errors here.
