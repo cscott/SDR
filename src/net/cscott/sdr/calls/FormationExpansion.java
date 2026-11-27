@@ -116,12 +116,12 @@ import net.cscott.sdr.util.Fraction;
  *    >   print(i++ + ": " + Array.from(m.get(d), dp => dp.to).join(" -> "));
  *    > }
  *  0: -5,1,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -3,1,w,[ROLL_RIGHT, SWEEP_RIGHT]
- *  1: -3 4/5,-1/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -3,-1,w,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  1: -3 4/5,-1/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8, NO_LEFT_HAND] -> -3,-1,w,[ROLL_RIGHT, SWEEP_RIGHT]
  *  2: 1 2/5,2 3/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 1,1,w,[ROLL_RIGHT, SWEEP_RIGHT]
- *  3: 2 3/5,1 2/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 1,-1,w,[ROLL_RIGHT, SWEEP_RIGHT]
- *  4: -2 3/5,-1 2/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -1,1,e,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  3: 2 3/5,1 2/5,sw,[ROLL_RIGHT, SWEEP_RIGHT, ROT8, NO_LEFT_HAND] -> 1,-1,w,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  4: -2 3/5,-1 2/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8, NO_LEFT_HAND] -> -1,1,e,[ROLL_RIGHT, SWEEP_RIGHT]
  *  5: -1 2/5,-2 3/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> -1,-1,e,[ROLL_RIGHT, SWEEP_RIGHT]
- *  6: 3 4/5,1/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 3,1,e,[ROLL_RIGHT, SWEEP_RIGHT]
+ *  6: 3 4/5,1/5,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8, NO_LEFT_HAND] -> 3,1,e,[ROLL_RIGHT, SWEEP_RIGHT]
  *  7: 5,-1,ne,[ROLL_RIGHT, SWEEP_RIGHT, ROT8] -> 3,-1,e,[ROLL_RIGHT, SWEEP_RIGHT]
  * @doc.test Halfway through "half sashay" from facing lines, the dancers
  *  are in a starting double pass thru without holding hands, so the
@@ -171,14 +171,14 @@ import net.cscott.sdr.util.Fraction;
  *    >   print(i++ + ": " + l.get(0).from + " -> " +
  *    >         Array.from(l, dp => dp.to).join(" -> "));
  *    > }
- *  0: -3,2,s -> -1,1,s,[SWEEP_RIGHT] -> -1,-2,s -> -1,-3,s
- *  1: -1,2,s -> -1,3,s,[SWEEP_RIGHT] -> -1,2,s -> -1,-1,s
- *  2: 1,2,s -> 1,1,s,[SWEEP_RIGHT] -> 3,-2,s -> 1,-3,s
- *  3: 3,2,s -> 1,3,s,[SWEEP_RIGHT] -> 3,2,s -> 1,-1,s
- *  4: -3,-2,n -> -1,-3,n,[SWEEP_RIGHT] -> -3,-2,n -> -1,1,n
- *  5: -1,-2,n -> -1,-1,n,[SWEEP_RIGHT] -> -3,2,n -> -1,3,n
- *  6: 1,-2,n -> 1,-3,n,[SWEEP_RIGHT] -> 1,-2,n -> 1,1,n
- *  7: 3,-2,n -> 1,-1,n,[SWEEP_RIGHT] -> 1,2,n -> 1,3,n
+ *  0: -3,2,s -> -1,1,s,[SWEEP_RIGHT] -> -1,-2,s,[NO_LEFT_HAND, NO_RIGHT_HAND] -> -1,-3,s
+ *  1: -1,2,s -> -1,3,s,[SWEEP_RIGHT] -> -1,2,s,[NO_LEFT_HAND, NO_RIGHT_HAND] -> -1,-1,s
+ *  2: 1,2,s -> 1,1,s,[SWEEP_RIGHT] -> 3,-2,s,[NO_LEFT_HAND, NO_RIGHT_HAND] -> 1,-3,s
+ *  3: 3,2,s -> 1,3,s,[SWEEP_RIGHT] -> 3,2,s,[NO_LEFT_HAND, NO_RIGHT_HAND] -> 1,-1,s
+ *  4: -3,-2,n -> -1,-3,n,[SWEEP_RIGHT] -> -3,-2,n,[NO_LEFT_HAND, NO_RIGHT_HAND] -> -1,1,n
+ *  5: -1,-2,n -> -1,-1,n,[SWEEP_RIGHT] -> -3,2,n,[NO_LEFT_HAND, NO_RIGHT_HAND] -> -1,3,n
+ *  6: 1,-2,n -> 1,-3,n,[SWEEP_RIGHT] -> 1,-2,n,[NO_LEFT_HAND, NO_RIGHT_HAND] -> 1,1,n
+ *  7: 3,-2,n -> 1,-1,n,[SWEEP_RIGHT] -> 1,2,n,[NO_LEFT_HAND, NO_RIGHT_HAND] -> 1,3,n
  * @doc.test Two-faced lines after "heads lead right; veer left" end up
  *  4 apart:
  *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;

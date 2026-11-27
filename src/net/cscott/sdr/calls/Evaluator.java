@@ -150,9 +150,9 @@ import net.cscott.sdr.util.ListUtils;
  *  |
  *  |3Gv  3Bv
  *  js> ds.movements(StandardDancer.COUPLE_1_BOY)
- *  [DancerPath[from=-1,-1,n,to=-3,0,n,time=1,pointOfRotation=<null>], DancerPath[from=-3,0,n,to=-1,1,n,time=1,pointOfRotation=<null>]]
+ *  [DancerPath[from=-1,-1,n,to=-3,0,n,[NO_LEFT_HAND, NO_RIGHT_HAND],time=1,pointOfRotation=<null>], DancerPath[from=-3,0,n,[NO_LEFT_HAND, NO_RIGHT_HAND],to=-1,1,n,time=1,pointOfRotation=<null>]]
  *  js> ds.movements(StandardDancer.COUPLE_3_GIRL)
- *  [DancerPath[from=-1,1,s,to=-1,0,s,time=1,pointOfRotation=<null>], DancerPath[from=-1,0,s,to=-1,-1,s,time=1,pointOfRotation=<null>]]
+ *  [DancerPath[from=-1,1,s,to=-1,0,s,[NO_LEFT_HAND, NO_RIGHT_HAND],time=1,pointOfRotation=<null>], DancerPath[from=-1,0,s,[NO_LEFT_HAND, NO_RIGHT_HAND],to=-1,-1,s,time=1,pointOfRotation=<null>]]
  */
 @Doctests
 public abstract class Evaluator {

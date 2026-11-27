@@ -1040,14 +1040,15 @@ def: pass thru
   option: LEFT
   in: 2
   // define the common case first: we've got two parts there
+  // dancers don't take hands as they pass each other halfway
   from: FACING DANCERS
-    prim: 0, 1, none
+    prim: 0, 1, none, no-hands
     prim: 0, 1, none
   // from mixed formation, this is indivisible
   from: mixed(FACING DANCERS, RH MINIWAVE)
     xpart: 2
       from: FACING DANCERS
-        prim: 0, 1, none
+        prim: 0, 1, none, no-hands
         prim: 0, 1, none
       from: RH MINIWAVE
         call: step thru // "rear back and..."
@@ -1394,7 +1395,8 @@ def: lead left
 
 def: _single lead right
   from: FACING DANCERS
-    prim:    1,  0, right 1/8
+    // as couples, the beaus of the two couples are side by side halfway
+    prim:    1,  0, right 1/8, no-left-hand
     prim: -1/2,1/2, right 1/8
 
 // callerlab #19: VEER LEFT / VEER RIGHT

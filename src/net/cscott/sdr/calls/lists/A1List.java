@@ -177,16 +177,40 @@ public abstract class A1List {
             return null;
         }
         /** Transfer position flags from 'location' to all dancers in the
-         *  'solidPiece', returning the new 'solidPiece'. */
+         *  'solidPiece', returning the new 'solidPiece'.  The solid keeps
+         *  hold of its own hands: its left hand is the left hand of the
+         *  dancers on its left side (the beau, in a couple), and its right
+         *  hand that of the dancers on its right side. */
         private TaggedFormation transferPositionFlags
             (Position location, TaggedFormation solidPiece) {
             TaggedFormation npiece = solidPiece;
             for (Dancer d : solidPiece.dancers()) {
                 Position p = solidPiece.location(d);
-                p = p.setFlags(location.flags);
+                EnumSet<Position.Flag> flags = EnumSet.noneOf(Position.Flag.class);
+                flags.addAll(location.flags);
+                if (hasNeighbor(solidPiece, d, Fraction.mONE))
+                    flags.remove(Position.Flag.NO_LEFT_HAND);
+                if (hasNeighbor(solidPiece, d, Fraction.ONE))
+                    flags.remove(Position.Flag.NO_RIGHT_HAND);
+                p = p.setFlags(flags);
                 npiece = npiece.move(d, p); // XXX not very efficient
             }
             return npiece;
+        }
+        /** Is some other dancer in 'f' on the given side of dancer 'd'
+         *  (to the right if 'side' is positive)? */
+        private static boolean hasNeighbor(Formation f, Dancer d,
+                                           Fraction side) {
+            Position p = f.location(d), s = p.sideStep(side, false);
+            Fraction dx = s.x.subtract(p.x), dy = s.y.subtract(p.y);
+            for (Dancer o : f.dancers()) {
+                if (o == d) continue;
+                Position q = f.location(o);
+                Fraction dot = q.x.subtract(p.x).multiply(dx)
+                    .add(q.y.subtract(p.y).multiply(dy));
+                if (dot.compareTo(Fraction.ZERO) > 0) return true;
+            }
+            return false;
         }
         /** Add any tags which a subformation has in common to the meta-dancer
          *  and meta-formation. */
