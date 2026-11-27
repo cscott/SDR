@@ -335,7 +335,8 @@ tokens {
         public boolean disabled = false;
         public String getSourceName() { return input.getSourceName(); }
 
-        /** All comments seen in the input, in source order.  The parser
+        /** All comments seen in the input, in source order, including
+         *  runs of blank lines (see {@link Comment#isBlank()}).  The parser
          *  never sees comments; {@link CommentAttacher} uses this list to
          *  attach them to the tree after parsing. */
         public final List<Comment> comments = new ArrayList<>();
@@ -366,16 +367,26 @@ tokens {
         private void noteToken(Token t) {
             int type = t.getType();
             if (type == COMMENT) {
-                int line = t.getLine();
-                comments.add(new Comment(t, line == lastRealLine,
-                                         visualColumn(t),
-                                         Math.max(0, line - lastEndLine - 1)));
+                noteBlankLines(t);
+                comments.add(new Comment(t, t.getLine() == lastRealLine,
+                                         visualColumn(t)));
                 lastEndLine = endLine(t);
+            } else if (type == Token.EOF) {
+                if (!sawEOF) noteBlankLines(t);
+                sawEOF = true;
             } else if (t.getChannel() != Token.HIDDEN_CHANNEL &&
-                       type != INITIAL_WS && type != Token.EOF) {
+                       type != INITIAL_WS) {
+                noteBlankLines(t);
                 lastRealLine = t.getLine();
                 lastEndLine = endLine(t);
             }
+        }
+        private boolean sawEOF = false;
+        /** Record any blank lines between the previous real token or
+         *  comment and the given token. */
+        private void noteBlankLines(Token t) {
+            int n = t.getLine() - lastEndLine - 1;
+            if (n > 0) comments.add(Comment.blankLines(lastEndLine + 1, n));
         }
         /** Visual column of the start of the given token, with tabs
          *  expanded as for indentation. */
