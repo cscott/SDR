@@ -14,6 +14,15 @@ import net.cscott.sdr.webapp.client.Sequence.GameType;
  */
 @SuppressWarnings("serial")
 public class EngineResults implements Serializable {
+    /** In a {@link DancerPath}'s handholds: the hand holds nobody's. */
+    public static final int NO_DANCER = -1;
+    /** In a {@link DancerPath}'s handholds: the hand holds a dancer's,
+     *  but we don't know whose (as on an n-gon). */
+    public static final int SOME_DANCER = -2;
+    /** How long, in beats, before or after the end of a path a hand it
+     *  holds there is drawn, if it doesn't hold the same dancer's hand
+     *  all the way along the path. */
+    public static final double HANDHOLD_DURATION = 0.25;
     /** The sequence number helps pair up responses with requests. */
     public int sequenceNumber;
     /** The index of the first invalid call in the {@link Sequence}'s call
@@ -79,6 +88,19 @@ public class EngineResults implements Serializable {
         List<DancerPath> someMoves = this.pathCache.get(dancerNum);
         int i = lookupFloor(someMoves, new DancerPath(dancerNum, time));
         return someMoves.get(i).evaluate(time);
+    }
+    /** Return whose hands the given dancer holds at the given time, as
+     *  {left, right}: each a dancer number, {@link #NO_DANCER}, or
+     *  {@link #SOME_DANCER}. */
+    public int[] getHandholds(int dancerNum, double time) {
+        ensurePathCache();
+        List<DancerPath> someMoves = this.pathCache.get(dancerNum);
+        int i = lookupFloor(someMoves, new DancerPath(dancerNum, time));
+        DancerPath dp = someMoves.get(i);
+        return new int[] {
+            dp.handhold(time, dp.startLeft, dp.endLeft),
+            dp.handhold(time, dp.startRight, dp.endRight)
+        };
     }
     public void playGame(GameType game, Position[] position) {
         if (game == GameType.NORMAL || position.length == 0)
@@ -169,20 +191,44 @@ public class EngineResults implements Serializable {
         int dancerNum;
         double startTime, duration;
         Bezier location, direction;
+        /** Whose hands this dancer holds at the start and end of the path:
+         *  a dancer number, {@link #NO_DANCER}, or {@link #SOME_DANCER}. */
+        int startLeft, startRight, endLeft, endRight;
         /** No-arg constructor for GWT serializability. */
-        DancerPath() { this(-1,0,0,new Bezier(),new Bezier()); }
+        DancerPath() {
+            this(-1,0,0,new Bezier(),new Bezier(),
+                 NO_DANCER, NO_DANCER, NO_DANCER, NO_DANCER);
+        }
         /** Stub constructor used to create keys for comparison. */
         DancerPath(int dancerNum, double time) {
-            this(dancerNum, time, 0, null, null);
+            this(dancerNum, time, 0, null, null,
+                 NO_DANCER, NO_DANCER, NO_DANCER, NO_DANCER);
         }
         /** Full constructor. */
         public DancerPath(int dancerNum, double startTime, double duration,
-                          Bezier location, Bezier direction) {
+                          Bezier location, Bezier direction,
+                          int startLeft, int startRight,
+                          int endLeft, int endRight) {
             this.dancerNum = dancerNum;
             this.startTime = startTime;
             this.duration = duration;
             this.location = location;
             this.direction = direction;
+            this.startLeft = startLeft;
+            this.startRight = startRight;
+            this.endLeft = endLeft;
+            this.endRight = endRight;
+        }
+        /** Whose hand one of this dancer's hands holds at the given time,
+         *  given whose it holds at the start and end of the path: the same
+         *  dancer's all along, or near the end which holds it. */
+        int handhold(double time, int start, int end) {
+            if (start == end) return start;
+            double fromStart = Math.abs(time - startTime);
+            double fromEnd = Math.abs(time - (startTime + duration));
+            if (fromStart <= fromEnd)
+                return (fromStart <= HANDHOLD_DURATION) ? start : NO_DANCER;
+            return (fromEnd <= HANDHOLD_DURATION) ? end : NO_DANCER;
         }
         Position evaluate(double time) {
             double t = (time-startTime)/duration;

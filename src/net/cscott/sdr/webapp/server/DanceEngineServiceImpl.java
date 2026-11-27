@@ -56,7 +56,7 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
         default: return null;
         }
     }
-    public static int dancerNum(StartingFormationType sft, int dn, int shadow) {
+    public static int ngonDancerNum(StartingFormationType sft, int dn, int shadow) {
         switch (sft) {
         case OCTAGON: return dn + 8*shadow;
         default: return dn + 4*shadow;
@@ -116,12 +116,16 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
                 Map<Dancer,List<DancerPath>> paths =
                     FormationExpansion.expandedMovements(ds);
                 for (Dancer d : ds.dancers()) {
-                    Fraction startTime = totalBeats;
+                    Fraction time = Fraction.ZERO; // within this call
                     for (DancerPath dp : paths.get(d)) {
                         Fraction windingStart = winding.get(d);
                         Fraction windingEnd = Ngon.updateWinding(windingStart, dp);
-                        someMoves.addAll(convert(d, s.startingFormation, startTime, dp, correction.get(d), windingStart, windingEnd));
-                        startTime = startTime.add(dp.time);
+                        DanceState.DancerHands startHands =
+                            ds.handholds(d, time);
+                        DanceState.DancerHands endHands =
+                            ds.handholds(d, time.add(dp.time));
+                        someMoves.addAll(convert(d, s.startingFormation, totalBeats.add(time), dp, correction.get(d), windingStart, windingEnd, startHands, endHands));
+                        time = time.add(dp.time);
                         winding.put(d, windingEnd);
                     }
                 }
@@ -149,18 +153,32 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
              totalBeats.doubleValue());
         return results;
     }
-    /** Convert a {@link DancerPath} to a simplified JavaScript-friendly
-     *  version. */
-    private static List<EngineResults.DancerPath>
-    convert(Dancer d, StartingFormationType sft, Fraction startTime,
-            DancerPath dp, Double correction,
-            Fraction windingStart, Fraction windingEnd) {
+    /** The number of the given dancer, before n-gon shadows. */
+    private static int dancerNum(Dancer d, StartingFormationType sft) {
         // eventually we'll construct a dancer->dancernum map including
         // phantoms, but XXX we don't support phantoms yet.
         assert d.primitiveTag() != null;
         int dancerNum = ((StandardDancer)d).ordinal();
         if (sft==StartingFormationType.TWO_COUPLE && dancerNum > 1)
             dancerNum -= 2; // two couple we use couple 1 and 3, weird but true
+        return dancerNum;
+    }
+    /** Whose hand a dancer holds, as an {@link EngineResults.DancerPath}
+     *  records it.  On an n-gon we don't know which shadow's hand it is. */
+    private static int handhold(Dancer o, StartingFormationType sft) {
+        if (o == null) return EngineResults.NO_DANCER;
+        if (ngon(sft) != null) return EngineResults.SOME_DANCER;
+        return dancerNum(o, sft);
+    }
+    /** Convert a {@link DancerPath} to a simplified JavaScript-friendly
+     *  version. */
+    private static List<EngineResults.DancerPath>
+    convert(Dancer d, StartingFormationType sft, Fraction startTime,
+            DancerPath dp, Double correction,
+            Fraction windingStart, Fraction windingEnd,
+            DanceState.DancerHands startHands,
+            DanceState.DancerHands endHands) {
+        int dancerNum = dancerNum(d, sft);
         // for bigons and hexagons, everyone is couple #1 or #2
         if (dancerNum > 3 &&
             (sft==StartingFormationType.BIGON ||
@@ -179,9 +197,13 @@ public class DanceEngineServiceImpl extends RemoteServiceServlet
                                      windingStart, windingEnd, i);
             }
             EngineResults.DancerPath dpath = new EngineResults.DancerPath
-                (dancerNum(sft, dancerNum, i),
+                (ngonDancerNum(sft, dancerNum, i),
                  startTime.doubleValue(), dp.time.doubleValue(),
-                 convert(path), convert(dir));
+                 convert(path), convert(dir),
+                 handhold(startHands.left(), sft),
+                 handhold(startHands.right(), sft),
+                 handhold(endHands.left(), sft),
+                 handhold(endHands.right(), sft));
             result.add(dpath);
         }
         return result;
