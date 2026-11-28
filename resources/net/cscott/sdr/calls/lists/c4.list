@@ -1,0 +1,803 @@
+# Program list for c4.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: Richard Tuck's C-4 teach order (2011 class); there is no official C-4 list
+#         (https://www.krubow.com/Recordings/tuckc4class2011.html)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+#
+# DRAFT: check entries marked "?".
+
+
+[1.1]
+
+Advance to a Column
+
+Bits & Pieces
+
+Clear Out (all 8 from waves)
+
+Dixie Spin (including single file)
+
+Quick Wrap
+    = magic quick wrap  # ?
+
+Settle Back
+
+Stack the Wheel (including 1-faced)
+
+The Action (including RH column)
+
+start using Transaction.
+    = transaction
+
+[1.2]
+
+Walk Out to a Column
+
+(Cross) Replace the Column
+    = cross replace the column
+
+Gravitate
+
+<anything> Clear Out
+
+Make a Pass
+    = cross make a pass  # ?
+
+Jam Thru
+
+start using Slim Down
+    = slim down
+
+[1.3]
+
+Tag the Star
+
+<ATC> the Yellow Brick Road / Yellow Bricking <any call>
+
+Run Wild
+
+Outpost
+
+Make a Pass variations
+    = make a pass but
+    = cross make a pass but
+
+Hammerlane (two of them)
+
+Replace the Column But <any call>
+    = replace the column but
+    = cross replace the column but
+
+Contour the Line
+    # also defined at a lower program: contour the line (c3b)
+
+Counterpoint
+    = cross counterpoint  # ?
+
+Connect
+
+[1.4]
+
+Roll Out to a Column
+
+the Difference
+
+Walk the Plank
+
+Ride the Tide
+
+Double Down
+
+Spin Tag the Deucey
+
+[1.5]
+
+Presto
+
+Push Off
+
+Counteract
+
+3/4 the Alter
+
+<ATC> to a Diamond | Interlocked Diamond
+
+Star to a Wave
+
+Double the Wave
+
+[1.6]
+
+Snake <<===== (Lynette week 5)
+    = snake
+
+Turntable
+
+Split the Difference
+
+1/4 the Alter
+    = quarter the alter
+
+Tag to an Hourglass
+
+Roll Out the Barrel
+
+Bridge the Gap
+
+Tagger's Flow
+
+[1.7]
+
+Step Lively
+
+<ATC> Flow Variations (including Cross, Criss Cross, & Linear Flow)
+
+Turn On
+
+Finish Jam Thru versus Finish Ride the Tide
+
+[2.1]
+
+(1/4, 3/4) Wheel to a (Interlocked) Diamond
+
+Alter the Diamond
+
+Collapse the Diamond
+
+With Finesse
+
+(Swing) an Anchor
+
+Wheel to an Hourglass
+
+[2.2]
+
+Bring Us Together
+
+Buckle &
+
+(Cast) an Anchor (But)
+
+Fall Into a Col
+
+Fan the Gate
+
+Create a Diamond
+
+Single Scoot & Trade
+
+Nip & Tuck
+
+Mark Time
+
+[2.3]
+
+Turn Away
+
+Soft Touch
+
+Fan the Gating <any call>
+
+Hot Foot Spin
+
+Pass the Top
+
+Short Trip
+
+Single Mark Time <<======
+
+[2.4]
+
+(anything) Cover Up
+
+Cy Kick
+
+Tickle
+
+Follow & Cross
+
+Touch of Class
+
+Stroll Down the Lane
+
+[2.5]
+
+(anything) Cover Up But (any call)
+
+Hang Loose
+
+Kick the Habit
+
+Follow & Criss Cross
+
+Long Trip
+
+Curl Thru <<===========
+
+Wipe Out
+
+[2.6]
+
+Relay the Diamond
+
+Vertical Turn & Deal
+
+Curl Apart
+
+Go First Class
+
+Lock 'em Up
+
+[2.7]
+
+Barge Thru
+
+Easy Does It
+
+Strike Out
+
+[3.1]
+
+i-j-k 1/4 the Alter (& Circ) <====
+    = quarter the alter and circulate
+
+Quick Change
+
+Hang a Right/Left
+
+Beau/Belle Tie
+
+Turn & Q
+
+Barge the Action
+
+<ATC> Dream/Nightmare
+
+[3.2]
+
+Tunnel
+
+Run the Wheel
+
+Hit the Wall
+
+Cast a Net
+
+Snap the Tag
+
+First Choice
+
+Shadow the Column
+
+Nicely
+
+[3.3]
+
+i-j-k-l 1/4 the Deucey
+
+(Cross) Run Away
+
+Crackle
+
+Criss Cross Shadow the Column
+
+Swing to a Column
+
+Trail Chain Thru
+
+Square Out
+
+Short Cut
+
+Hinge the Top
+
+[3.4]
+
+Square Turn Thru n
+
+Barrel of Fun
+
+Trade Your Neighbor
+
+use Circle the Tag
+
+Recount
+
+Fan (& Cross) Thru
+
+Short Cycle
+
+[3.5]
+
+Shadow <formation>
+
+Rip Saw
+
+i-j-k-l Relay the Top
+
+Split Cast
+
+Walk the Clover
+
+Zip the Top
+
+<ATC> and Dodge
+
+[3.6]
+
+Double Your Pleasure
+
+Cross Follow Thru
+
+<anyone> Run the Top
+
+Touch & Go <fract> by <fract or call>
+
+use Cross <anyone> Tie
+
+Change-O
+
+You All
+
+[3.7]
+
+Cross Double Your Pleasure
+
+Trans & also Open Up analogously <===== (open up's Lynette week 5)
+
+Turnover
+
+[4.1]
+
+Cooperate
+
+Snap
+
+Relay Your Pleasure
+
+Reverse Change-O
+
+Shadow to a Diamond
+
+Lead the Way
+
+Single Hinge & Trade
+
+[4.2]
+
+(Cross) Reactivate to a Diamond
+
+Explosion
+
+Diamond Recycle (from Diamonds to facing couples)
+
+Cooperate But �
+
+Mini Pleasure
+
+Scamper
+
+Square the Barge
+
+[4.3]
+
+Short & Sweet
+
+Lead the Class
+
+Press for Time
+
+use Hinge and Trade <====
+
+Diamond Inlet
+
+Continue to Invert the Column
+
+Pair the Line
+
+Cross Mini Pleasure <====
+
+[4.4]
+
+Diamond Recycle (from Box to Diamonds)
+
+Coordinate to a Diamond
+
+Siamese Breakdown
+
+Diamond Outlet
+
+Cut Across
+
+Triple Cast
+
+[4.5]
+
+Swivel (and Cross Swivel) <====
+
+Pop
+
+Shove Off <=====
+
+Spin/Fan Back
+
+Cross Pair the Line
+
+Continue to Cross Invert <====
+
+Stroll & Cycle
+
+Turn & Weave (box & column)
+
+[4.6]
+
+Spin Chain the Star
+
+Straight Away
+
+Chip Off
+
+Turn & Weave (1/4 tag)
+
+Splash
+
+Centers Cut Out
+
+Beep Beep
+
+[4.7]
+
+Cross Sashay
+
+Clean Sweep
+
+Divi Up
+
+Roll 'Em
+
+Veer & Turn
+
+Fan Chain the Star
+
+Set Back
+
+Cross Straight Away
+
+Deuces Wild
+
+Cloverflow
+
+Tag Circulate
+
+Ends Cut In
+
+Nice & Easy
+
+[4.8]
+# NO NEW CALLS. JUST *mostly* AT-LEVEL CALLING.
+
+[5.1]
+
+Spin Chain & Circulate the Gears
+
+Cross to a Diamond
+
+Reverse the Diamond
+
+Push Open the Gate
+
+Clear the Centers
+    = cross clear the centers  # ?
+
+Dixie Chain
+    = split dixie chain  # ?
+
+Cheerio
+
+Trixie
+
+[5.2]
+
+Right On & Left On <====
+
+Bail Out
+    = bail out but  # ?
+
+n/4 Chain & Circulate In
+
+Spin a Wheel
+
+Straightfire
+
+Cross & Divide
+
+Ship Ahoy
+
+Cross Linear Cycle
+
+[5.3]
+
+Round Off <=====
+
+Out Roll to a Wave
+
+Cross to an Interlocked Diamond | Hourglass
+    = cross to an interlocked diamond
+
+Turn By
+
+Curve Right | Left
+    = curve right
+
+Swing Chain the Line
+    = swing chain the line but  # ?
+
+Right | Left Anchor
+    = left anchor
+
+Straight Connect
+
+[5.4]
+
+Flare the Star
+
+Dixie Daisy
+    = split dixie daisy  # ?
+
+Round the Horn
+
+Erase
+
+Swing Chain the Gears & other Swing Chain calls
+
+Clover the Wave
+
+Remember the Alamo
+
+Break the Alamo
+
+Tap
+
+[5.5]
+
+Mix the Line
+
+Triple Turn
+
+Turn & Left Thru
+
+Reciprocate
+
+Touch Tone
+
+Cloverleaf Turn
+
+Trim a Web
+
+Criss Cross the Diamond
+
+Roll the Wave
+
+[5.6]
+
+Derby / Dixie Derby
+
+Trixie Spin
+
+In Roll to a Wave
+
+Rip the Line
+
+Convert the Triangle
+
+Clover the Horn
+    = cross clover the horn  # ?
+
+Mesh
+
+[5.7]
+
+ATC-eroo also use Switcheroo <==
+
+Sashay Thru
+
+Cross Town Roll
+
+Snap the Diamond
+
+Shuttle dir | call
+
+Spin Chain & Circulate In
+
+[6.1]
+
+Cross Breed Thru
+
+Cross Horseshoe Turn
+
+Curlique
+
+Finish the Stack
+
+Peel the Deal
+
+Round & Cross
+
+Retreat the Line
+
+Square the Bases +2
+
+Swing About | About
+
+Sandwich
+
+Straight
+
+Snag
+
+[6.2]
+
+Curli Pass
+
+Bye, Bye Bye, Bye Bye Bye
+
+(Left | Twin) Orbit Circulate
+
+Reverse Flip/Cut the Triangle/Z
+
+Right Roll the / Left Roll the
+
+Sets in Motion +1, +2
+
+Shuffle the Deck
+
+Diamond Concept (1/4 thru family)
+
+Single Concept
+
+[6.3]
+
+<anyone> Bypass
+
+<call> and Anything
+
+Create a Column
+
+Cross the Top
+
+Detract n | call
+
+Fiddle Around
+
+Linear Action but Cross It
+
+Shuffle & Wheel
+
+Diamond Concept (Single wheel family. 2-person shape changers)
+
+Fractional Stable
+
+Interlocked Parallelograms
+
+Mystic inclu. Mystic Triple Box
+
+[6.4]
+
+<ATC> and Trade
+
+Change the Web
+
+Curli Wheel
+
+Lines Walk <dir>
+
+(Rev) Swap the Windmill
+
+Wheel to a Line
+
+1/2 & 1/2 Concept
+
+4 Phantom Interlocked Blocks formation
+
+Invert Concept
+
+Piecewise Concept
+
+[Grand] Single [Cross] Concentric Concept
+
+[6.5]
+
+<ATC> & Spin <Direction>
+
+Cross the Ocean
+
+Explode the Clover
+
+Hourglass Outlet
+
+Tip Toe
+
+Triple Wheel
+
+Single File Concept
+
+Scatter Concept
+
+Standard Concept
+
+Phantom Offset Waves & Columns formation
+
+Once Removed 3x1 Triangle formation
+
+Z Cols/Lines/Waves Formation
+
+[6.6]
+
+Circle to a Two-Faced Line
+
+(Grand) (Left) 1/4 | 3/4 Cross
+    = three quarter cross
+
+3x1 Concept
+
+Skew, Skewsome, Skew 1/4 Skewsome Concepts
+
+Right | Left Wing
+
+Anchor <anyone> For a <call>
+
+<any flowing call> Plus 1 | 2
+
+Trace <call1> by <call2>
+
+Pinwheel
+
+# Definitions in c4.calls which are not on this list; the printer
+# puts them in a trailing section, alphabetically:
+#   _anything the difference
+#   brace yourself
+#   connect the diamond
+#   cross to a z
+#   cross to an hourglass
+#   curve in
+#   curve left
+#   curve out
+#   finish advance to a column
+#   follow the yellow brick road
+#   follow the yellow bricking
+#   hinge and trade
+#   left on
+#   quarter chain and circulate in
+#   quarter cross
+#   retain your lane
+#   right anchor
+#   right on
+#   round off
+#   single shuffle
+#   split trade the difference
+#   step and cross fold
+#   straight fire
+#   swing chain the gears
+#   swing chain the star
+#   the alter
+#   the alter and circulate
+#   the plank
+#   trail and peel
+#   trail the top
+#   trans
+#   transactivate
+#   zoom roll circulate

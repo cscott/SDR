@@ -1,0 +1,233 @@
+# Program list for mainstream.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: CALLERLAB (New) Mainstream Program, effective September 1, 2026
+#         (New-Mainstream-Program-List-2026-09-01.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+#
+# DRAFT: check entries marked "?".
+
+
+1. Arm Turn Family
+    a. Right/Left Arm Turn
+        = left arm turn
+        = right arm turn
+    b. Allemande Left/Right
+        = allemande left
+
+2. Bend the Line
+    = bend the big line
+
+3. Box the Gnat
+
+4. California Twirl
+
+5. Cast Off 3/4
+    = cast
+
+6. Centers In
+
+7. Circle Family
+    = circle four
+    = circle four half way
+    = circle four full around
+    = circle two
+    a. Circle Left/Right (1/4, 1/2, 3/4, Full)
+        = circle left
+        = circle right
+        = circle left half way  # ?
+        = circle right half way  # ?
+        = circle left full around  # ?
+        = circle right full around  # ?
+        = circle left forever  # ?
+        = circle right forever  # ?
+    b. Circle of 4 Left/Right (1/4, 1/2, 3/4, Full)
+    c. Single Circle Left/Right (1/4, 1/2, 3/4, Full)
+
+8. Circulate Family
+    = column circulate
+    a. Couples Circulate
+    b. (Named Dancers) Circulate
+    c. All Eight Circulate
+    d. Single File (Column) Circulate
+    e. Box/Split Circulate
+        = split circulate
+        = box circulate
+
+9. Courtesy Turn
+
+10. Dive Thru
+
+11. Dosado
+
+12. Double Pass Thru
+
+13. Extend
+    = left extend
+
+14. Ferris Wheel
+
+15. First Couple Go Left/Right, Next Couple Go Right/Left
+    = first couple go left next couple go left  # ?
+    = first couple go left next couple go right  # ?
+    = first couple go right next couple go right  # ?
+    = first couple go right next couple go left  # ?
+
+16. Flutterwheel / Reverse Flutterwheel
+
+17. Fold / Cross Fold
+
+18. Grand Square
+    = face grand square
+
+19. Half Sashay Family
+    = _roll away
+    = _reverse roll away
+    = roll away
+    a. Half Sashay
+    b. Rollaway
+    c. Ladies In, Men Sashay
+        = ladies in men sashay  # ?
+
+20. Hinge Family
+    = left hinge
+    = couples left hinge
+    a. Single Hinge
+    b. Couples Hinge
+
+21. Ladies Chain Family
+    = two ladies chain
+    a. Ladies Chain / Ladies Chain 3/4
+    b. Four Ladies Chain / Four Ladies Chain 3/4
+    c. Chain Down the Line
+
+22. Lead Right/Left
+    = lead right
+    = lead left
+
+23. Ocean Wave Family
+    = step to a left hand wave
+    a. Step to a Wave
+    b. Dosado to a Wave
+    c. Single Circle to a Wave
+    d. Alamo Style
+    e. Balance
+
+24. Pass the Ocean
+
+25. Pass Thru
+
+26. Promenade Family
+    = promenade home
+    = promenade half way
+    = wrong way star promenade home
+    = wrong way star promenade
+    = wrong way star promenade half way
+    = wrong way star promenade full around
+    = reverse single file promenade home
+    = promenade inside
+    = reverse promenade inside
+    a. Couples Promenade
+    b. Single File Promenade
+        = single file promenade home  # ?
+    c. Star Promenade
+        = star promenade half way  # ?
+        = star promenade full around  # ?
+        = star promenade home  # ?
+    d. Wrong Way Promenade
+        = wrong way promenade home  # ?
+
+27. Recycle (From Waves Only)
+
+28. Right and Left Grand Family
+    = left and right grand  # ?
+    a. Right and Left Grand
+    b. Weave the Ring
+    c. Wrong Way Grand
+
+29. Right and Left Thru
+    = right and left thru and a quarter more  # ?
+    = right and left thru full turn  # ?
+    = left and right thru  # ?
+    = left and right thru and a quarter more  # ?
+    = left and right thru full turn  # ?
+
+30. Run / Cross Run
+
+31. Scoot Back
+
+32. Separate Family
+    a. Separate
+    b. Separate Around 1 or 2 to a Line
+    c. Separate Around 1 or 2 and come into the middle
+
+33. Slide Thru
+
+34. Spin the Top
+
+35. Split Two
+
+36. Square Thru / Left Square Thru
+
+37. Star Right / Left
+
+38. Star Thru
+
+39. Sweep a Quarter
+    = sweep
+    = and sweep
+
+40. Swing
+    = partner swing
+
+41. Swing Thru / Left Swing Thru
+
+42. Tag the Line Family
+    = tag the line in  # ?
+    = tag the line out  # ?
+    = tag the line right  # ?
+    = tag the line left  # ?
+    = half tag
+    = three quarter tag
+    a. Tag the Line (In / Out / Left / Right)
+    b. Fraction (1/4, 1/2, 3/4) Tag
+
+43. Touch a Quarter
+    = touch
+    = _touch
+
+44. Trade Family
+    a. Couples Trade
+    b. (Named Dancers) Trade
+    c. Right/Left Hand Trade
+    d. Partner Trade
+
+45. Trade By
+
+46. Turn Back Family
+    a. U-Turn Back
+        = u turn back
+    b. Backtrack
+
+47. Veer Left/Right
+    = veer left
+    = veer right
+
+48. Wheel and Deal
+
+49. Wheel Around / Reverse Wheel Around
+
+50. Zoom

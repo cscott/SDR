@@ -1,0 +1,193 @@
+# Program list for c3b.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: C-3B List, revised January 2025
+#         (c3b_2025_jan.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+#
+# DRAFT: check entries marked "?".
+
+
+<any Tagging call> And Scatter
+
+<anything> Reactivate | Nuclear Reaction, (Cross)
+
+<any Tagging call> The Top
+
+<n> Step(s) At A Time, (Cross)
+
+Bingo
+
+Boomerang
+
+Busy <anything>
+    = busy
+
+<fraction> Cast And Relay
+
+Change Lanes
+
+Change The Centers | Wave
+    = change the centers
+
+Change Your Image
+
+Chuck-A-Luck, (Cross)
+
+Contour The Line
+
+Counter Point, (Cross)
+
+Criss Cross The Deucey
+
+Cross Cycle, (Single File)
+
+Cross Flip The Line <fraction>
+    = cross flip the line
+
+Cross Lockit
+
+Cross Swap The Top
+
+Diagonal Box Concept
+
+Disband
+
+Divide The Ocean | Sea <direction> | <anything>
+
+Echo Concept, (Reverse)
+    = reverse echo
+
+Explode The Diamond
+
+Fan Concept
+
+First | Last Half Concept
+
+Flip Your Lid
+
+Gee Whiz
+
+Generous | Stingy Concept
+
+Good Show
+
+Interlocked (Scoot And) Counter
+
+Interlocked (Scoot And) Rally
+
+Interlocked (Scoot And) Ramble
+
+Lickety Split
+
+Lift Off | Lift Off But <anything>
+
+Lock ‘Em Up, (Cross)
+
+Loop And <fraction> Tag, (Cross)
+
+Nuclear Reaction, (Cross)
+
+Oddly | Evenly <any concept> <anything> Concept
+    = oddly
+    = evenly
+
+Pass “Z”-Axle | <anything> “Z”-Axle
+
+Phantom Columns | Lines | Waves Concept
+
+Quadruple Formation
+
+Reactivate, (Cross)
+    = cross reactivate
+
+Reflected Concept
+
+Reset
+    = cross reset  # ?
+
+Reverse Checkpoint <anything> By <anything>
+
+Reverse Cut | Flip The 3 By 1 Triangle
+
+Reverse Cut | Flip The “Z”
+
+Reverse Order Concept
+
+Reverse The Pass
+
+Reverse The Top
+
+Rotate, (Single, Reverse) from columns
+
+Scramble
+
+Secondly | Thirdly | Fourthly <any concept> <anything> Concept
+    = secondly
+    = thirdly
+    = fourthly
+
+Shake And Rattle, (Single)
+
+Sidetrack, (Single | Split)
+    = sidetrack
+    = single sidetrack
+    = split sidetrack
+
+Split Phantom Boxes Concept
+
+Split Phantom Diamonds | 1/4 Tags Concept
+
+Stimulate
+
+Strut Right | Left <And Right | Left>, (Single)
+
+Swing-O-Late
+
+Take <n>
+
+Trade The Diamond
+
+Trapezoid Formation
+
+Triple Lines | Waves Working Forward | Backward Concept
+
+Turn The Key | <anything> The Key
+    = turn the key
+    = the key
+    = split turn the key  # ?
+
+Turnstyle
+
+Two-Faced Concept
+
+Wave The <anyone>
+    = wave the
+
+With Confidence
+
+"Z" Concept
+
+# Definitions in c3b.calls which are not on this list; the printer
+# puts them in a trailing section, alphabetically:
+#   _cross reset
+#   by golly
+#   change the
+#   change the wave
+#   revolve to a wave
+#   rip off
+#   wave everybody
+#   wave nobody

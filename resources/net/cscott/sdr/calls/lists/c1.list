@@ -1,0 +1,221 @@
+# Program list for c1.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: CALLERLAB C-1 List, revised August 30, 2024
+#         (C-1-List-2024-08-30.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+#
+# DRAFT: check entries marked "?".
+
+
+Ah So
+
+Alter the Wave
+
+Block Formation
+
+<main call> But <anything>
+
+Butterfly Formation / Concept
+
+Cast Back / Cross Cast Back
+
+Chain Reaction (from all appropriate formations)
+    # also defined at a lower program: chain reaction (a1)
+
+Chase Your (Cross) Neighbor
+
+Checkover
+
+Circle By
+    = circle by but  # ?
+
+Concentric Concept
+
+Counter Rotate
+
+Cross and Turn / Reverse Cross and Turn
+
+Cross By
+
+Cross Chain Thru / Cross Chain and Roll
+
+Cross Extend
+
+Cross Roll to a Wave / Line
+
+Cross Your Neighbor
+    Pass and Roll Your Cross Neighbor
+
+Diamond Chain Thru variation:
+    = interlocked diamond chain thru
+    <anything> Chain Thru
+
+Dixie Diamond
+
+Dixie Sashay
+
+Flip the Line (1/4, 1/2, 3/4, Full)
+
+Follow Thru
+
+Galaxy Formation / Circulate / Cut / Flip
+    # also defined at a lower program: circulate (mainstream)
+
+Interlocked Diamond Formation:
+    = interlocked cut the diamond
+    = interlocked flip the diamond
+    Interlocked Diamond Circulate
+    Cut / Flip the Interlocked Diamond
+
+Jaywalk
+
+Linear Action
+
+Magic Column Formation / Concept
+
+Make Magic
+
+O Formation / Concept
+
+Pass the Axle / The Axle
+
+Percolate
+
+Phantom Formation / Concept
+
+Press Ahead
+
+Recycle variations:
+    # also defined at a lower program: recycle (mainstream)
+    All 8 Recycle
+    2/3 Recycle
+    Split / Box Recycle
+        = split recycle
+
+Regroup
+
+Relay the Shadow
+
+Relay the Top
+
+Reverse Explode (from Waves)
+
+Rotary Spin
+
+Rotate Family (from Static Square or Column Ends)
+    Rotate / Reverse Rotate
+    Single Rotate, Reverse Single Rotate
+
+Scatter Scoot / Scatter Scoot Chain Thru
+
+Scoot and Little / Little
+
+Scoot and Plenty / Plenty
+
+Scoot and Ramble / Ramble
+
+Shakedown
+
+Siamese Concept
+    = siamese
+
+Spin the Windmill variation:
+    # also defined at a lower program: _spin the windmill (a2)
+    <anything> the Windmill
+
+Split Square Thru variations:
+    Split Square Chain the Top
+    Split Dixie Style to a Wave
+    Split Dixie Diamond
+    Split Dixie Sashay
+
+Square Chain the Top
+
+Square the Bases
+
+Squeeze Family
+    Squeeze the Galaxy / Hourglass
+    Squeeze the O / Butterfly / Diamond
+
+Step and Flip
+
+Step and Fold
+
+Step and Squeeze
+
+Stretch Concept
+
+Substitute
+
+Swing and Circle (1/4, 1/2, 3/4, Full)
+
+Swing the Fractions
+
+Switch the Line
+
+Switch to an Interlocked Diamond
+
+T-Bone Formation
+
+<Tag> Back Family
+    Flip Back
+    Tag Back
+    Vertical Tag Back
+
+Tally Ho
+
+Tandem Concept
+    = tandem
+
+3 by 2 Acey Deucey
+
+Track (0, 1, 2, 3, 4)
+    # also defined at a lower program: track (plus)
+
+Triangle Formation / Triangle Circulate
+    Inside / Outside Triangles
+    Inpoint / Outpoint Triangles
+    Tandem-Based / Wave-Based Triangles
+
+Triple Box / Column / Line / Wave Concept
+
+Twist the Line / Twist and <anything>
+
+Vertical Tag (1/4, 1/2, 3/4, Full)
+
+<anything> to a Wave
+
+Weave
+
+Wheel and <anything>
+    Reverse Wheel and <anything>
+
+Wheel Fan Thru
+
+With the Flow
+
+Zing
+
+# Definitions in c1.calls which are not on this list; the printer
+# puts them in a trailing section, alphabetically:
+#   cross roll
+#   cross roll to a line
+#   galaxy circulate
+#   press back
+#   triple column
+#   triple line
+#   triple wave

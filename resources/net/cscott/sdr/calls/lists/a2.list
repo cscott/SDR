@@ -1,0 +1,110 @@
+# Program list for a2.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: CALLERLAB (New) Advanced Program (A2 column), effective September 1, 2026
+#         (New-Advanced-List-2026-09-01.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+#
+# DRAFT: check entries marked "?".
+
+
+All 4 Couples / All 8 Concept, such as:
+    All 4 Couples Right and Left Thru
+    All 4 Couples Star Thru
+    All 4 Couples Chase Right
+    All 8 Swing Thru
+    All 8 Switch the Wave
+    All 8 Walk and Dodge
+    All 8 Mix
+
+Checkmate the Column
+
+Diamond Chain Thru
+
+Hourglass Formation:
+    Hourglass Circulate
+    Cut / Flip the Hourglass
+
+In / Out Roll Circulate
+    = in roll circulate
+
+Mini-Busy
+    = mini busy
+
+Motivate
+
+Pass and Roll
+
+Pass and Roll Your Neighbor
+
+Peel and Trail
+
+Recycle (facing couples)
+    # also defined at a lower program: recycle (mainstream)
+
+Remake Family
+    Remake
+    Grand Remake
+        = grand left remake  # ?
+    Remake the Thar
+
+Scoot and Weave
+
+Scoot Chain Thru
+
+Single Wheel
+
+Slip / Slide / Swing / Slither
+    # also defined at a lower program: swing (mainstream)
+
+Spin the Windmill
+    = spin the windmill in  # ?
+    = spin the windmill out  # ?
+    = spin the windmill right  # ?
+    = spin the windmill left  # ?
+    = spin the windmill forward  # ?
+    = spin the windmill back  # ?
+    = left spin the windmill in  # ?
+    = left spin the windmill out  # ?
+    = left spin the windmill right  # ?
+    = left spin the windmill left  # ?
+    = left spin the windmill forward  # ?
+    = left spin the windmill back  # ?
+    = _left spin the windmill  # ?
+
+Split / Box Counter Rotate
+    = split counter rotate
+
+Split / Box Transfer
+
+Swing and Mix
+
+Switch the Wave
+
+Switch to a Diamond / Hourglass (waves only)
+    = switch to an hourglass
+
+Trade Circulate
+
+Trail Off
+
+Transfer and (Anything)
+
+Zig Zag and variations
+    = zig zag
+    = zag zig
+    = zig zig
+    = zag zag
