@@ -1,0 +1,98 @@
+# Program list for a1.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: CALLERLAB (New) Advanced Program (A1 column), effective September 1, 2026
+#         (New-Advanced-List-2026-09-01.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+#
+# DRAFT: check entries marked "?".
+
+
+Any Hand Concept
+    = any hand quarter thru  # ?
+    = any hand three quarter thru  # ?
+
+(Anything) and Cross / (Named Dancers) Cross
+
+As Couples Concept
+    = as couples
+
+Belles and Beaus (to name dancers)
+
+Brace Thru
+
+Cast a Shadow
+
+Chain Reaction (1/4 tag only)
+
+Cross Clover and (Anything)
+
+Cross Over Circulate
+
+Cross Trail Thru
+
+Cycle and Wheel
+
+Double Star Thru / Triple Star Thru
+
+Ends Bend
+
+Explode and (Anything)
+
+Explode the Line
+
+Fractional Tops
+    Quarter Top / Half the Top /
+    Three-Quarter Top
+
+Grand Follow Your Neighbor
+
+Horseshoe Turn
+
+Lockit
+
+Mix
+
+Pass In / Out
+    = pass out
+
+Quarter In / Out
+    = quarter right
+    = quarter left
+    = quarter out
+
+Right (Left) Roll to a Wave
+    = left roll to a wave
+
+Six-Two Acey Deucey
+
+Split Square Chain Thru
+
+Split Square Thru
+
+Square Chain Thru
+
+Step and Slide
+
+Swap Around / Reverse Swap Around
+
+Transfer the Column
+
+Triple Cross / Double Cross
+
+Turn and Deal
+
+Wheel Thru / Left Wheel Thru
