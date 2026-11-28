@@ -1,0 +1,222 @@
+# Program list for c2.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: CALLERLAB C-2 List, revised August 30, 2024
+#         (C-2-List-2024-08-30.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+
+
+Alter and Circulate
+
+<anything> Concept (for Motivate, Percolate,
+
+Coordinate, and Perk Up)
+    # also defined at a lower program: coordinate (plus)
+
+Bounce the <anyone>
+    = bounce
+    = _bounce everyone
+    = _bounce nobody
+    Single Bounce the <anyone>
+
+Catch (1, 2, 3, 4)
+
+Chain the Square
+
+Checkpoint <anything> by <anything>
+
+Chisel Thru
+
+Circle to a Wave
+
+Crazy Concept / Reverse Crazy Concept
+
+Criss Cross the Shadow
+
+Criss Cross Your Neighbor
+    Chase Your Criss Cross Neighbor
+    Pass and Roll Your Criss Cross Neighbor
+
+Cross and Wheel Family
+    Cross and Wheel
+    Cross Trade and Wheel
+    Grand Cross Trade and Wheel
+    Single Cross and Wheel
+    Single Cross Trade and Wheel
+    Grand Single Cross and Wheel
+    Grand Single Cross Trade and Wheel
+
+Cross Back / Grand Cross Back
+
+Cross Concentric Concept
+
+Cross the K / The K
+    = _anything the k
+
+Detour
+
+Disconnected Concept
+
+Dodge <anything>
+
+Drop In / Out / Right / Left
+    = drop out
+    = drop back
+    = drop right
+    = drop left
+    Grand Drop <direction>
+
+Exchange the Diamond (1/4, 1/2, 3/4, Full)
+
+Fascinate / Fascinating <anything>
+    = fascinate
+    = fascinating
+
+File to a Line
+
+Funny Concept
+
+Galaxy Formation: Reverse Cut / Flip
+
+Grand Chain Eight
+    = split grand chain eight
+
+Hocus Pocus
+
+Inlet / Outlet
+
+Interlocked Triangle Formation
+    Inpoint / Outpoint Interlocked Triangles
+    Inside / Outside Interlocked Triangles
+
+Invert the Column
+    Cross Invert the Column
+
+Kick Off / Cross Kick Off
+
+Lateral Substitute
+
+Lines <anything> Thru
+    = lines thru
+
+Right / Left / In / Out Loop <N>
+
+Offset Waves / Lines / Columns Concept
+
+Once Removed Concept
+
+Parallelogram Concept
+
+Peel / Trail to a Diamond
+    = peel to a diamond
+
+Perk Up
+
+Press In / Out / Right / Left
+    = press out
+    = press right
+    = press left
+
+Relocate the <formation>
+    = relocate
+    = relocate the diamond
+    = relocate the hourglass
+
+Reshape the Triangle
+
+Reverse Cut / Flip the Diamond
+    = reverse cut the diamond
+    = reverse flip the diamond
+    # also defined at a lower program: flip the diamond (plus)
+
+Rims / Hubs Trade Back
+    Rims / Hubs Trade <anything>
+
+Ripple the Wave
+    <anyone> Ripple (1, 2, 3)
+    <anyone> Like a Ripple <call #1, call #2, …>
+
+Rotary <anything>
+
+Rotate Family (from Lines and Waves in C-2)
+    Rotate / Reverse Rotate
+    Single Rotate / Reverse Single Rotate
+
+Scoot and Counter / Counter
+
+Scoot and Cross Ramble / Cross Ramble
+
+Scoot and Little More / Little More
+
+Sets In Motion
+
+Shazam
+
+Sock It To Me / Here Comes the Judge
+
+Solid Concept
+
+Split Swap Around / Reverse Split Swap
+    = split swap
+
+Split Trade Circulate
+
+Stack the Line
+
+Stagger Concept
+
+Stretched <formation> Concept
+    = stretched box
+    = stretched column
+    = stretched line
+    = stretched wave
+
+Swap the Wave / Reverse Swap the Wave
+
+Swing Along / Along
+
+Swing and Circle variation:
+    <anything> and Circle (1/4, 1/2, 3/4, Full)
+
+<any tagging call> Your Neighbor
+    <tagging call> Your Cross Neighbor
+    <tagging call> Your Criss Cross Neighbor
+
+Tandem-Based Triangle Calls
+    Peel Off, Trail Off, Peel and Trail
+        # also defined at a lower program: peel and trail (a2), peel off (plus), trail off (a2)
+
+3 by 1 Checkmate the Column
+
+3 by 1 Transfer the Column
+
+3 by 1 Triangle Formation / Circulate
+    # also defined at a lower program: circulate (mainstream)
+    Interlocked 3 by 1 Triangles
+
+Truck / Reverse Truck
+
+Turn to a Line
+
+Unwrap the <formation>
+
+Vertical <anything>
+
+Walk Out to a Wave
+
+Wheel the Ocean / Wheel the Sea
+
+Zip Code 1–6

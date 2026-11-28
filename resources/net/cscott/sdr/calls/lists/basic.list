@@ -1,0 +1,62 @@
+# Program list for basic.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: none.  This lists the fundamental calls and concepts, and the
+#         commonly-used helpers, which every program builds on.
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+
+Fundamental Calls
+    = bow to your partner
+    = at home
+    = go home
+    = nothing
+    = face in
+    = face left
+    = face out
+    = face right
+    = forward and back
+    = heads back out
+    = sides back out
+    = step thru
+    = down the middle
+
+Fundamental Concepts
+    = anyone while others
+    = those facing
+    = those facing start
+    = _apply concept
+    = _fractional
+    = _half
+    = _designator concept
+    = _centers
+    = _ends
+    = _center 2
+    = _center 4
+    = _center 6
+
+Adjustments
+    = _maybe touch
+    = _maybe circle adjust
+    = _maybe blend last
+    = _maybe blend both
+    = _from
+    = _from diamond
+    = _from diamond or tag
+    = _from lines
+    = _from single tag
+    = _from two diamonds
+    = _diamond adjust
+    = _qtag adjust

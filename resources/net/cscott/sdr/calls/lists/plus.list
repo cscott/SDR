@@ -1,0 +1,139 @@
+# Program list for plus.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: CALLERLAB (New) Plus Program, effective September 1, 2026
+#         (New-Plus-Program-List-2026-09-01.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+
+
+1. (Anything) & Roll
+    = roll
+
+2. (Anything) & Spread
+    = spread
+
+3. Acey Deucey
+
+4. All 8 Spin the Top
+
+5. Chase Right
+    = chase left
+
+6. Circle to a Line
+
+7. Clover and (Anything)
+
+8. Cloverleaf
+
+9. Coordinate
+
+10. Crossfire
+    = cross fire
+
+11. Cut the Diamond
+
+12. Diamond Circulate
+
+13. Dixie Grand
+
+14. Dixie Style to an Ocean Wave
+    = dixie style
+
+15. Do Paso
+
+16. Eight Chain Thru/Eight Chain 1, 2, 3, etc
+    = eight chain thru
+    = eight chain
+
+17. Explode & (Anything) (From Waves Only)
+    = explode
+
+18. Explode the Wave
+
+19. Fan the Top
+
+20. Flip the Diamond
+
+21. Follow Your Neighbor
+
+22. Grand Swing Thru
+    = grand left swing thru
+
+23. Linear Cycle (From Waves Only)
+
+24. Load the Boat
+
+25. Pair Off
+
+26. Partner Hinge
+
+27. Partner Tag
+
+28. Pass the Sea
+
+29. Pass to the Center
+
+30. Peel Off
+
+31. Peel the Top
+
+32. Ping Pong Circulate
+
+33. Quarter Thru / Three-Quarter Thru / Grand Quarter Thru / Grand Three- Quarter Thru
+    = three quarter thru
+    = grand left quarter thru
+    = grand three quarter thru
+    = grand left three quarter thru
+
+34. Relay the Deucey
+
+35. Scoot & Dodge
+
+36. See Saw
+
+37. Shoot the Star/Shoot the Star Full Around
+
+38. Slip the Clutch
+
+39. Spin Chain & Exchange the Gears
+
+40. Spin Chain the Gears
+
+41. Spin Chain Thru
+
+42. Teacup Chain
+
+43. Thar Family
+    a. Allemande Thar
+    b. Allemande Left to an Allemande Thar
+    c. Wrong Way Thar
+
+44. Track 2
+    = track  # the general Track <n> is C-1, but the definition (and its grammar
+      # entry) belongs at the lowest level that uses it
+
+45. Trade the Wave
+
+46. Triple Scoot
+
+47. Triple Trade
+
+48. Turn Thru
+
+49. Walk and Dodge
+    = walk others dodge
+
+50. Walk Around the Corner

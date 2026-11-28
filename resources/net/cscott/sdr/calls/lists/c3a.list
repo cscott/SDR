@@ -1,0 +1,217 @@
+# Program list for c3a.calls, used by the call-file pretty printer to
+# order definitions and to generate the header comment for each list item.
+# Source: CALLERLAB C-3A List, revised September 1, 2024
+#         (C-3A-List-2024-09-01.pdf)
+#
+# Syntax:
+#   An unindented line is a list item; the printer writes a header comment
+#   for it and keeps its definitions (and their helpers) together.
+#   An indented line is a sub-item of the item above it.
+#   "[...]" starts a section; it groups items but doesn't hold definitions.
+#   "#" starts a comment.
+#
+# A definition belongs to a heading by default if its name (ignoring a
+# leading "_") matches one of the heading's names: ignore any numbering,
+# parenthesized text, and a trailing "Family", "Concept" or
+# "Formation / Concept"; split at " / "; and compare case-insensitively,
+# reading "&" as "and".  Headings containing "<" or "|" have no default
+# names.  The first matching heading wins, in program order.
+#   "= name" puts the definition "name" under the heading above it instead.
+
+
+1/4 (or 3/4) Mix
+    = quarter mix
+    = three quarter mix
+
+1/4 (or 3/4) the Deucey
+    = quarter the deucey
+    = three quarter the deucey
+
+1/4 (or 3/4) Wheel the Ocean / Sea
+    = quarter wheel the ocean
+    = quarter wheel the sea
+    = three quarter wheel the ocean
+    = three quarter wheel the sea
+
+Bias Circulate
+
+Big Block Concept
+
+Breaker 1, 2, 3 / Breaker <anything>
+
+Catch <anything> 1, 2, 3, 4
+
+Central Concept
+
+<tag> Chain Thru
+
+Chase the (<fraction>) Tag
+
+Checker Board / Box <anything>
+
+Choice / Locker’s Choice
+
+Couple Up / Like a Couple Up
+
+Cross Chain Reaction
+
+Cross Counter / Scoot and Cross Counter
+
+Delight / Dilemma
+    <tag>er’s Delight / Dilemma
+
+Drift Apart
+
+Ease Off
+
+Eight By <anything>
+
+Exchange the Boxes / Triangles
+
+Expand the Column
+
+Explode the Top
+
+Fancy / Scoot and Fancy
+
+Finally Concept
+
+Flare Out to a Line
+
+Follow to a Diamond
+
+Follow Your Leader
+    <tag> Your Leader
+
+Grand Mix / Grand Swing and Mix /
+    = grand swing and mix
+    = grand quarter mix
+    = grand three quarter mix
+    = grand left swing and mix
+    Grand 1/4 (or 3/4) Mix
+
+<anyone> Hop
+    = hop
+
+Initially Concept
+
+Interlocked Extend
+
+Interlocked (Scoot and) Little
+
+Interlocked (Scoot and) Little More
+
+Interlocked (Scoot and) Plenty
+
+Interlocked Scoot Back / Scoot Chain Thru
+
+Jay Concept
+
+Keep Busy
+
+Latch On (<fraction>)
+    = latch on
+
+Link Up
+
+Lock the Hinge / Hinge the Lock / Hinge the Top
+
+Mini-Chase
+    = mini chase
+
+Mirror Concept
+
+Open Up the Column / Open Up and <anything>
+    = open up the column
+    = open up and
+
+Own the <anyone> Concept
+
+Patch the <anyone>
+
+Peel Chain Thru
+
+Plan Ahead
+
+Polly Wally / Reverse Polly Wally
+
+Quick Step / Quick <anything>
+
+Rally / Scoot and Rally
+
+Reach Out
+
+<anything> (Cross) Reaction
+    Scoot (Chain Thru) / <tag> (Cross) Reaction
+
+Recoil
+
+Release <anything>
+    = release
+
+Scatter Circulate
+
+Scoot the Diamond
+
+Single Calls
+    Single Checkmate
+    Single Ferris Wheel
+    Single Polly Wally / Reverse Single Polly Wally
+    Single Rotary Spin
+    Single Shakedown
+    Single Turn and Deal
+    Single Turn to a Line
+
+Single File Calls
+    Single File Recycle
+    Single File Recoil
+
+Slant Touch and Wheel
+    Slant <anything> By <anything>
+
+Snap the Lock
+
+Something New
+
+Spin Chain the Line
+
+Split Phantom Columns / Lines / Waves Concept
+
+Stable Concept
+
+Stampede
+
+Strip the Diamond / Hourglass
+
+Swap the Top / Reverse Swap the Top
+
+Swing Chain Thru
+
+Team Up
+
+The Gamut / Swing the Gamut
+    = swing the gamut but
+    = the gamut but
+
+The Pulley / Spin the Pulley
+    (Spin) The Pulley But <anything>
+
+Touch By
+
+Trade the Deucey
+
+Travel Thru
+    = left travel thru
+
+Trip the Set
+
+Triple Diamond Concept
+
+Triple Play
+
+(Couples / Tandem / Siamese) Twosome Concept
+    # also defined at a lower program: tandem (c1)
+
+Wind the Bobbin
+
+Wrap to a <formation>
