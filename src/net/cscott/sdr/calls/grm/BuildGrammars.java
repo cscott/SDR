@@ -122,20 +122,24 @@ public class BuildGrammars {
             Grm g = new Grm.Concat(l(nosuffix, suffix));
             rules.add(new RuleAndAction(new Rule(s, g, null), "r=a;"));
         }
-        // add leftable/reversable rules
-        for (String s : new String[] { "leftable", "reversable" })
-            rules.add(new RuleAndAction(new Rule("anything_"+highestPrec,
-                    new Nonterminal(s+"_anything",null,0),null),"r=a;"));
-        // add metaconcept rules
         Set<String> allLHS = new HashSet<>();
         for (RuleAndAction ra: rules)
             allLHS.add(ra.rule.lhs);
+        // add leftable/reversable rules, if there are any such calls
+        for (String s : new String[] { "leftable", "reversable" })
+            if (allLHS.contains(s+"_anything"))
+                rules.add(new RuleAndAction(new Rule("anything_"+highestPrec,
+                        new Nonterminal(s+"_anything",null,0),null),"r=a;"));
+        // add metaconcept rules
         if (allLHS.contains("metaconcept")) {
             rules.add(new RuleAndAction(new Rule("concept",
                    new Nonterminal("metaconcept_concept",null,0),null),"r=a;"));
         }
-        // handle case where there are no concepts or metaconcepts.
-        for (String s : new String[] { "concept", "metaconcept" }) {
+        // handle case where there are no concepts or metaconcepts, or no
+        // leftable or reversable calls.
+        for (String s : new String[] { "concept", "metaconcept",
+                                       "leftable_anything",
+                                       "reversable_anything" }) {
             if (!allLHS.contains(s)) {
                 rules.add(new RuleAndAction(new Rule(s,
                    new Nonterminal("VOID",null,0),null),"r=null;"));
