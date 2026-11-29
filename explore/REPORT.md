@@ -4,8 +4,15 @@ A summary for anyone (person or agent) picking up the exploration on
 branch `engine-exploration`, as of 2026-11-29.  It points into the
 detailed documents rather than repeating them:
 
+**2026-11-29: [`PLAN.md`](PLAN.md) revises the decisions below** (the
+dance engine stays in Java; the sound crate owns its audio I/O; calls
+and suffixes are separate utterances) and sets out the next parts of
+the work.  Where they disagree, `PLAN.md` wins.  The findings here
+still stand.
+
 | Document | What it holds |
 |---|---|
+| [`PLAN.md`](PLAN.md) | The revised decisions and the plan: parts 1-5, with handoffs for parts 1 and 2 in `handoff/` |
 | [`ALTERNATIVES.md`](ALTERNATIVES.md) | Requirements; every engine, language, recognizer and synth considered, and why; the decision log |
 | [`godot/README.md`](godot/README.md) | The Godot proof of concept: design, bench results, phone recording results, n-best analysis, next steps |
 | [`godot/TESTING.md`](godot/TESTING.md) | Building and running on Linux, web and Android; recording and replaying test data; a retrospective of the three builds |
@@ -33,7 +40,8 @@ These are the requirements, in `ALTERNATIVES.md`:
 ## Decisions so far
 
 - **Language for the dance engine: leaning Rust** (2026-10-29, not
-  final).  The reasons:
+  final; **reversed 2026-11-29**: the engine stays in Java, see
+  `PLAN.md`).  The reasons were:
   - The doctest work showed a jdoctest-like style works.
   - One library can serve native apps on every platform.
   - There is no GC.
