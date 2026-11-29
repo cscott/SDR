@@ -1,0 +1,6 @@
+[gerrit]
+host=gerrit.cscott.net
+port=29418
+project=SDR.git
+track=1
+defaultbranch=main
