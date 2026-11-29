@@ -145,6 +145,9 @@ tokens {
 
     import static net.cscott.sdr.util.StringEscapeUtils.unescapeJava;
 
+    import java.util.HashMap;
+    import java.util.Map;
+
     import net.cscott.jdoctest.Doctests;
 }
 @lexer::members {
@@ -331,15 +334,85 @@ tokens {
         /** Set to true to disable the IndentProcessor. */
         public boolean disabled = false;
         public String getSourceName() { return input.getSourceName(); }
+
+        /** All comments seen in the input, in source order, including
+         *  runs of blank lines (see {@link Comment#isBlank()}).  The parser
+         *  never sees comments; {@link CommentAttacher} uses this list to
+         *  attach them to the tree after parsing. */
+        public final List<Comment> comments = new ArrayList<>();
+        /** The first token on each logical line (that is, excluding
+         *  backslash-continued lines), indexed by line number. */
+        public final Map<Integer,Token> lineStartTokens = new HashMap<>();
+        /** The visual (tab-expanded) indentation of each logical line,
+         *  indexed by line number. */
+        public final Map<Integer,Integer> lineStartColumns = new HashMap<>();
+        /** Line number of the most recent real (non-hidden) token. */
+        private int lastRealLine = -1;
+        /** Last line occupied by the most recent real token or comment. */
+        private int lastEndLine = 0;
+
         private Token pullToken() {
             if (pushBack.isEmpty()) {
                 Token t;
                 do { // skip hidden tokens from input source.
                     t = input.nextToken();
+                    noteToken(t);
                 } while (t.getChannel()==Token.HIDDEN_CHANNEL);
                 return t;
             }
             else return pushBack.remove(pushBack.size()-1);
+        }
+        /** Record comments, and track the positions of the real tokens
+         *  around them. */
+        private void noteToken(Token t) {
+            int type = t.getType();
+            if (type == COMMENT) {
+                noteBlankLines(t);
+                comments.add(new Comment(t, t.getLine() == lastRealLine,
+                                         visualColumn(t)));
+                lastEndLine = endLine(t);
+            } else if (type == Token.EOF) {
+                if (!sawEOF) noteBlankLines(t);
+                sawEOF = true;
+            } else if (t.getChannel() != Token.HIDDEN_CHANNEL &&
+                       type != INITIAL_WS) {
+                noteBlankLines(t);
+                lastRealLine = t.getLine();
+                lastEndLine = endLine(t);
+            }
+        }
+        private boolean sawEOF = false;
+        /** Record any blank lines between the previous real token or
+         *  comment and the given token. */
+        private void noteBlankLines(Token t) {
+            int n = t.getLine() - lastEndLine - 1;
+            if (n > 0) comments.add(Comment.blankLines(lastEndLine + 1, n));
+        }
+        /** Visual column of the start of the given token, with tabs
+         *  expanded as for indentation. */
+        static int visualColumn(Token t) {
+            if (t instanceof CommonToken) {
+                CommonToken ct = (CommonToken) t;
+                CharStream cs = ct.getInputStream();
+                int start = ct.getStartIndex(), pos = ct.getCharPositionInLine();
+                if (cs != null && start >= pos && pos > 0)
+                    return countWhiteSpace(cs.substring(start - pos, start - 1));
+            }
+            return Math.max(0, t.getCharPositionInLine());
+        }
+        /** Last line occupied by the given token. */
+        static int endLine(Token t) {
+            int line = t.getLine();
+            if (t instanceof CommonToken) {
+                CommonToken ct = (CommonToken) t;
+                CharStream cs = ct.getInputStream();
+                if (cs != null && ct.getStopIndex() >= ct.getStartIndex()) {
+                    String s = cs.substring(ct.getStartIndex(), ct.getStopIndex());
+                    for (int i = 0; i < s.length(); i++)
+                        if (s.charAt(i) == '\n') line++;
+                }
+            }
+            return line;
         }
         private void pushToken(Token t) { pushBack.add(t); }
 
@@ -376,6 +449,11 @@ tokens {
                     return nextToken(); // by tail-recursing
                 }
                 int column = countWhiteSpace(tt.getText());
+                if (t.getType() != Token.EOF) {
+                    // 't' is the first token on a logical line
+                    lineStartTokens.put(t.getLine(), t);
+                    lineStartColumns.put(t.getLine(), column);
+                }
                 if (column < peekTab()) {
                     pushToken(t); pushToken(tt);
                     popTab();
@@ -499,10 +577,12 @@ fragment pieces_factor
 /// restrictions/timing
 res
     : IN^ COLON! expr_body pieces
+    // the IF node takes its source position from the keyword, so that
+    // comments can be attached to it
     | CONDITION COLON expr_body cond_msg pieces
-        -> ^(IF BEFORE expr_body cond_msg pieces)
+        -> ^(IF[$CONDITION, "IF"] BEFORE expr_body cond_msg pieces)
     | ENDS IN COLON expr_body cond_msg pieces
-        -> ^(IF AFTER expr_body cond_msg pieces)
+        -> ^(IF[$ENDS, "IF"] AFTER expr_body cond_msg pieces)
     ;
 
 // informational
