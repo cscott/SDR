@@ -1,0 +1,143 @@
+# The plan from here (2026-11-29)
+
+This replaces the "Decisions so far" and "Open questions and next
+steps" of [`REPORT.md`](REPORT.md) where they disagree.  The findings in
+`REPORT.md` and `godot/README.md` still stand; some decisions built on
+them have changed.
+
+## Decisions, revised
+
+- **The dance engine stays in Java.**  This reverses the 2026-10-29
+  leaning towards Rust.  Since then the Java engine has had more work,
+  and a port would have to redo it.  A native game reaches the engine
+  through a small message interface:
+  - On Android: ART, in the same process (JNI).
+  - On the desktop: a GraalVM Native Image shared library (C entry
+    points), or a bundled JRE through the JNI Invocation API.
+  - On the web: the engine on a server for now (as the GWT app does), or
+    TeaVM later.
+
+  The interface is coarse: one message per utterance (n-best list in,
+  timed dancer paths out), plus the call vocabulary and grammar for the
+  recognizer.  The cost of crossing it does not matter.
+- **So the doctest tooling is moot** (`rust-doctest-snapshots/`,
+  `personal/`).  The upstream insta issue and PR stand on their own.
+- **The audio core is one engine-independent Rust crate** (`sdr-sound`
+  today): sequencer and clock, synth, AEC, recognizer, grammar,
+  recording.  **It owns its audio I/O**, as one full-duplex stream: the
+  music is rendered and the microphone read in the same callback.  Godot
+  owning the I/O is behind most of the echo trouble in the recordings
+  (`REPORT.md`, "Key findings" 1, 3 and 000836's drift).
+- **The game engine is open: Godot or Bevy.**  Either talks to the
+  crate the same way: clock snapshots and utterance events.  The Godot
+  PoC stays as a test shell for phones.
+- **Calls and suffixes are separate utterances.**  Callers lead the
+  dancers: the next call comes while the dancers are still dancing,
+  and suffixes ("and roll") come near the end of the call they modify.
+  - The recognizer's grammar leaves trailing suffixes off calls, and
+    takes suffixes (and other continuations) as utterances of their own.
+  - The Java engine reassociates a continuation with the call before it.
+  - So the call grammar is almost all prefix recursion (concepts), which
+    an automaton takes exactly, with cycles.  And a call like "chain
+    reaction" can be committed as soon as it is heard again.
+- **There are two commits.**
+  - The *utterance* commit: the recognizer decides an utterance is over.
+  - The *choreography* commit: the dancers run out of material.  This is
+    the real deadline.  Until then a pending call keeps its n-best list,
+    and a later continuation can still change it.  After it, a change is
+    allowed if it changes nothing the dancers have already been *shown*.
+  The Java engine owns the second: a scheduler next to the evaluator.
+- **`...` marks a continuation**, in transcript tests and in what the
+  recognizer reports: `as couples trade ... and roll`.  Not the word
+  "delay", which is a C4 concept.
+
+## The parts
+
+| Part | What | Where | Depends on |
+|---|---|---|---|
+| 1 | `...` in PMSD, the scheduler model, reassociation | Java, a branch from `main` | — |
+| 2 | Call grammar → recognizer grammar → Vosk FST | Java (branch from `main`) + `grammar.rs` (this branch) | the split-point convention of part 1 |
+| 3 | The sound crate: own audio I/O, echo cancelling | this branch | — |
+| 4 | 2 and 3 together: the real grammar, live, with the Java engine | this branch | 1, 2, 3 |
+| 5 | The real crate, on a new branch from `main` | new branch | 4 |
+
+Parts 1, 2 and 3 can go in parallel.  Handoffs:
+- Part 1: [`handoff/part1-continuations.md`](handoff/part1-continuations.md)
+- Part 2: [`handoff/part2-recognizer-grammar.md`](handoff/part2-recognizer-grammar.md)
+- Part 3 is below.
+
+## Part 3: the sound crate's own I/O, and echo cancelling
+
+Work in `explore/godot/rust/sdr-sound` as before.  Part 2 changes
+`grammar.rs` in the same crate; leave that file to it.
+
+1. **An `io` module: one full-duplex stream.**
+   - Linux: cpal.  Open input and output on the same device and check
+     whether they share a clock (count frames on both for a few minutes).
+   - Android: AAudio (through the `ndk` crate, or Oboe).  Use the
+     input preset as an option, so the platform AEC can be compared
+     later.  Count xruns (`AAudioStream_getXRunCount`), and size the
+     output buffer from the burst size, growing it after an xrun.
+   - Stamp every input block with the output frame count when it
+     arrived.  Then the reference is aligned with the mic by
+     construction, and the bulk echo delay is known, not estimated.
+   - The sequencer renders in the output callback; the existing
+     reference ring and listener thread stay as they are.
+   - The web (AudioWorklet) can wait.
+2. **Use it from the Godot PoC.**  The Godot export pipeline already
+   works on the Pixel, so keep Godot for the UI and turn off its audio
+   input (`audio/driver/enable_input`) and the music `AudioStream`; the
+   crate opens the device itself.  `beat_now()` reads the crate's clock.
+3. **Record again on the Pixel** (speakerphone, loud), with the lag
+   counter:
+   - Are the 23 ms steps gone?
+   - Does the delay hold, or drift as in 000836?
+   - What does AEC3 do once the delay holds?
+4. **Echo cancelling offline, on the recordings** (`sdr-bench replay`;
+   the old recordings and the new):
+   - AEC3 with longer filters.  `SDR_AEC3_BLOCKS` exists, but no
+     recording says it was varied.  The default, 13 blocks, is about
+     52 ms at 16 kHz.  Try 26 and 50.
+   - A plain long-tail frequency-domain NLMS, with the reference
+     pre-aligned by the known delay and no delay estimator.  Music is
+     continuous, which AEC3 was not built for.
+   - Speex MDF (speexdsp, through FFI).
+   - Measure both the echo removed and the calls recognized; the second
+     decides (recall "AEC3's non-linear suppressor hurts recognition").
+5. **The platform AEC** (Android's voice-communication input preset),
+   as a baseline, once the crate owns the session.  Note what it does to
+   the music (some devices go to mono).
+
+Done when: a recording on the Pixel at loud volume with no output
+gaps and a steady delay, and a canceller chosen from the offline
+comparison.
+
+## Part 4: the real grammar, live
+
+- The recognizer grammar from part 2 in the PoC, per program level, and
+  Vosk's model rebuilt with the real words (allemande, dosado, …) from
+  the Java engine's pronunciation dictionary (`EmitDictionary`, which
+  reads cmudict and `lib/sphinx/extradict`).
+- Utterances reported with their kind, n-best list and times on the
+  music clock; continuations with a leading `...`.
+- The Java engine in the loop: a Native Image library on Linux, the
+  app's ART on Android.  N-best in; part 1's scheduler and the
+  formation filter pick the call.
+- The hold time set by the Java side: long while the dancers have
+  material left, short near the choreography commit.
+- Measure: calls right, with the real vocabulary; how often a call
+  commits at once; latency against the choreography deadline, not
+  against the end of speech.
+
+## Part 5: the real crate
+
+- A new branch from `main`.  Copy the crate over
+  (`git checkout engine-exploration -- explore/godot/rust/sdr-sound`,
+  then move it, say to a top-level `rust/` Cargo workspace beside the Ant
+  build), and name the exploration commit in the message.  No merge:
+  this branch has `personal/` patches that must never go upstream, and
+  hundreds of unrelated files.
+- With the `io` module and `sdr-bench`; without the Godot layer until an
+  engine is chosen.
+- The recordings stay off `main` (61 MB and growing): a release asset,
+  Git LFS or a data repository, fetched by name for `sdr-bench replay`.

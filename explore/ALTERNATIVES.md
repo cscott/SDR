@@ -289,3 +289,14 @@ Pick MeltySynth if we go C#; otherwise TinySoundFont.
   - Next: a "realistic" performance test of speech, music and Godot on
     web, Android and Linux (and Windows/iOS), with speech and MIDI
     engines pluggable so several can be compared: `godot/`.
+- 2026-11-29, decided: **the dance engine stays in Java**, reversing
+  the entry above.  Details and the plan from here: `PLAN.md`.
+  - The Java engine has had more work since; a port would redo it.
+  - A native game reaches it through a coarse message interface: ART
+    on Android, a GraalVM Native Image library (or a bundled JRE) on the
+    desktop, a server (later TeaVM) on the web.
+  - The audio core stays one engine-independent Rust crate, and owns its
+    audio I/O; Godot owning it caused most of the echo trouble.
+  - The game engine (Godot or Bevy) is open again.
+  - Calls and suffixes become separate utterances, reassociated by the
+    Java engine; continuations are marked `...`.
