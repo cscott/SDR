@@ -13,7 +13,7 @@ sdr> /setFormation(FormationList.DOUBLE_PASS_THRU)
 sdr> /// SDR used to incorrectly accept 'centers triple star thru' from here
 sdr> /// because breathing during evaluation dropped the 'centers' designator
 sdr> centers triple star thru
-* Invalid formation
+* Same sex star thru!
 sdr> ends u-turn back
 | 1G^  1B^
 | 
@@ -34,4 +34,32 @@ sdr> /setFormation(FormationList.EIGHT_CHAIN_THRU)
 | 3B^  3G^
 sdr> centers star thru
 * No opposite gender facing dancers
+sdr> /setFormation(FormationList.DOUBLE_PASS_THRU)
+| 1Gv  1Bv
+| 
+| 2Gv  2Bv
+| 
+| 4B^  4G^
+| 
+| 3B^  3G^
+sdr> ends half sashay
+| 1Bv  1Gv
+| 
+| 2Gv  2Bv
+| 
+| 4B^  4G^
+| 
+| 3G^  3B^
+sdr> /// Triple star thru works from here, but the centers by themselves
+sdr> /// run out of dancers to face: they may not star thru with the ends.
+sdr> centers triple star thru
+* No one is facing
+sdr> triple star thru
+| 4G<  4B>
+| 
+| 1B<  1G>
+| 
+| 3G<  3B>
+| 
+| 2B<  2G>
 sdr> /exit

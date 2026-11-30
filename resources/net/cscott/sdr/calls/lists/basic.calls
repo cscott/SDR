@@ -1595,7 +1595,9 @@ def: face grand square(sel, n=24)
 def: star thru
   in: 4
   from: FACING DANCERS
-    condition: not(or(ALL(BOY), ALL(GIRL))), "Same sex star thru!"
+    // when the same sex face, say so, rather than "No one is facing" or
+    // "No opposite gender facing dancers" (priority 1)
+    condition: not(or(ALL(BOY), ALL(GIRL))), [2] "Same sex star thru!"
     call: slide thru // modulo styling
   from: ANY
     condition: FALSE(), "No opposite gender facing dancers"
