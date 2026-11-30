@@ -1,0 +1,17 @@
+name: test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # lets you trigger a run by hand from the Actions tab
+
+jobs:
+  ant-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'    # match whatever .travis.yml used
+      - run: ant -version || (sudo apt-get update && sudo apt-get install -y ant)
+      - run: ant test
