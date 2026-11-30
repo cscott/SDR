@@ -1,0 +1,41 @@
+# Runs from main only (workflow_run always uses the default branch's copy),
+# so a patchset can't edit this file or read the Gerrit credential.
+name: vote
+on:
+  workflow_run:
+    workflows: [test]
+    types: [completed]
+    branches: ['gerrit/changes/**']
+
+permissions: {}
+
+jobs:
+  vote:
+    runs-on: ubuntu-latest
+    # Environment secret, restricted to the main branch in repo settings.
+    environment: gerrit-vote
+    steps:
+      - name: Report result to Gerrit
+        env:
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          GERRIT_PASSWORD: ${{ secrets.GERRIT_CI_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # Branch is gerrit/changes/<NN>/<change>/<patchset>
+          change=$(cut -d/ -f4 <<<"$BRANCH")
+          [[ "$change" =~ ^[0-9]+$ && "$SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "unexpected branch/sha: $BRANCH $SHA"; exit 1; }
+          case "$CONCLUSION" in
+            success) vote=1;  msg="GitHub Actions: ant test SUCCESS" ;;
+            failure) vote=-1; msg="GitHub Actions: ant test FAILURE" ;;
+            *) echo "conclusion=$CONCLUSION; not voting"; exit 0 ;;
+          esac
+          jq -n --argjson v "$vote" --arg m "$msg"$'\n\n'"$RUN_URL" \
+             '{labels: {Verified: $v}, message: $m}' |
+          curl -sSf -u "ci-bot:$GERRIT_PASSWORD" \
+               -H 'Content-Type: application/json' --data @- \
+               "https://gerrit.cscott.net/a/changes/SDR~$change/revisions/$SHA/review" \
+               > /dev/null

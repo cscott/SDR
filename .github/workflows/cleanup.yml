@@ -1,0 +1,36 @@
+# Deletes gerrit/changes/** branches for changes that are merged or abandoned.
+name: cleanup-gerrit-branches
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *'      # daily backstop, e.g. for abandoned changes
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete branches of closed changes
+        run: |
+          set -euo pipefail
+          git ls-remote --heads origin |
+            sed -n 's#^[0-9a-f]*\trefs/heads/\(gerrit/changes/.*\)#\1#p' > branches
+          [ -s branches ] || { echo "no gerrit branches"; exit 0; }
+
+          cut -d/ -f4 branches | sort -un > changes
+          query="project:SDR status:closed ($(sed 's/^/change:/' changes | paste -sd' ' | sed 's/ / OR /g'))"
+          curl -sSf -G https://gerrit.cscott.net/changes/ \
+               --data-urlencode "q=$query" --data-urlencode "n=500" |
+            tail -n +2 | jq -r '.[]._number' > closed
+          [ -s closed ] || { echo "no closed changes"; exit 0; }
+
+          grep -E "^gerrit/changes/[0-9]+/($(paste -sd'|' closed))/" branches > doomed || true
+          if [ -s doomed ]; then
+            cat doomed
+            xargs -n 50 git push --quiet origin --delete < doomed
+          fi

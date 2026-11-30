@@ -1,8 +1,13 @@
 name: test
 on:
   push:
-    branches: [main]
-  workflow_dispatch:        # lets you trigger a run by hand from the Actions tab
+    branches:
+      - main
+      - 'gerrit/changes/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   ant-test:
@@ -12,6 +17,6 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'    # match whatever .travis.yml used
+          java-version: '21'
       - run: ant -version || (sudo apt-get update && sudo apt-get install -y ant)
       - run: ant test
