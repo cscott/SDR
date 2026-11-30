@@ -13,6 +13,8 @@ jobs:
   vote:
     runs-on: ubuntu-latest
     # Environment secret, restricted to the main branch in repo settings.
+    # workflow_run jobs run on main, so this works; a patchset's own
+    # workflows run on gerrit/changes/** and are refused the environment.
     environment: gerrit-vote
     steps:
       - name: Report result to Gerrit
@@ -34,8 +36,19 @@ jobs:
             *) echo "conclusion=$CONCLUSION; not voting"; exit 0 ;;
           esac
           jq -n --argjson v "$vote" --arg m "$msg"$'\n\n'"$RUN_URL" \
-             '{labels: {Verified: $v}, message: $m}' |
-          curl -sSf -u "ci-bot:$GERRIT_PASSWORD" \
-               -H 'Content-Type: application/json' --data @- \
-               "https://gerrit.cscott.net/a/changes/SDR~$change/revisions/$SHA/review" \
-               > /dev/null
+             '{labels: {Verified: $v}, message: $m}' > review.json
+          code=$(curl -sS -o response.txt -w '%{http_code}' \
+                      -u "ci-bot:$GERRIT_PASSWORD" \
+                      -H 'Content-Type: application/json' --data @review.json \
+                      "https://gerrit.cscott.net/a/changes/SDR~$change/revisions/$SHA/review")
+          case "$code" in
+            200)
+              echo "Voted Verified $vote on change $change ($SHA)." ;;
+            409)
+              # Usually a newer patchset was uploaded while this one was
+              # being tested; that patchset gets its own run and vote.
+              echo "::notice::Gerrit declined the vote on change $change ($SHA), probably superseded by a newer patchset: $(cat response.txt)" ;;
+            *)
+              echo "::error::Gerrit answered HTTP $code: $(cat response.txt)"
+              exit 1 ;;
+          esac
