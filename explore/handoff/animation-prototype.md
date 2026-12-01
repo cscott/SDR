@@ -35,25 +35,38 @@ later.
 ### Assets
 
 Start with **primitive meshes** (`SphereMesh`, `CapsuleMesh`, a rounded
-`BoxMesh`): no licences, and exactly the style.  Then try CC0 packs as
-drop-in skins.  CC0 suits the GPL repository; credit them anyway.
-Download them by hand (the build sandbox can't reach these sites):
+`BoxMesh`): no licences, and exactly the style.  Then try CC0 packs.
+CC0 suits the GPL repository; credit them anyway.  Download them by hand
+(the build sandbox can't reach these sites).
 
+**What to look for, in this order:** besides a forward walk, cycles for
+**walking sideways** (strafe; sashay calls), **turning in place**
+(rolls, partner trade, U-turn back), **walking backwards**, and an
+**idle**.  Square dancing is mostly not forward walking, so a pack with
+those cycles beats a prettier pack without them.  Before choosing,
+list each pack's animations in a table here (names, loop length,
+stride).  Candidates:
+
+- **Kenney, Mini Characters:** 12 humanoid characters with 32 animations,
+  CC0, made to work in Godot.  Check for sideways and turning cycles.
+  A good second look: "cute people" rather than "blobs".
+- **KayKit, Adventurers** (Kay Lousberg, CC0, in the Godot asset
+  library): rigged and animated, with a big shared animation pack that
+  works on other humanoids through retargeting.  Check the pack for
+  strafe and turn cycles; it is also the place for flourishes (bows,
+  twirls).
 - **Quaternius, Ultimate Monsters:** 50 monsters in .blend, FBX, OBJ and
-  glTF, CC0; several are blobs with arms (the slimes and the like).  Use
-  the meshes only; their walk cycles won't match beat-locked steps.
+  glTF, CC0; several are blobs with arms (the slimes and the like).
+  Their animations are mostly walk/run/attack; likely meshes only,
+  driven by the procedural model.
 - **Quaternius, Cute Monsters** (21 animated monsters, CC0): the same
   idea, more variety.
-- **Kenney, Mini Characters:** 12 humanoid characters with 32 animations,
-  CC0, made to work in Godot.  These have legs, so the feet need
-  `TwoBoneIK3D` driven by the step planner below, instead of floating
-  feet.  A good second look: "cute people" rather than "blobs".
-- **KayKit, Adventurers** (Kay Lousberg, CC0, in the Godot asset
-  library): rigged and animated, with a big shared animation pack.
-  Useful for hand-keyed flourishes (bows, twirls) retargeted onto a
-  humanoid.
 - Avoid Mixamo: free to use, but its terms don't let you redistribute
   the files, which an open-source repository does.
+
+If no pack has the cycles, retargeting one humanoid animation set onto
+all the characters (Godot's retargeting, `RetargetModifier3D`) is the
+fallback, or the procedural model alone.
 
 ## The input: dance timelines from the Java engine
 
@@ -93,8 +106,13 @@ program level and a list of calls (one per line) and writes JSON:
   pass thru is 2 units in 2 beats).  In the squared set, couple 1 stands
   at (−1, −3) and (+1, −3) facing north; heads at y = ±3, sides at
   x = ±3.  `ExactRotation`: NORTH = 0 (+y), EAST = 1/4 (+x),
-  in fractions of a turn, clockwise.  In Godot: x → X, y → −Z, one unit
-  ≈ 0.5 m.
+  in fractions of a turn, clockwise.  In Godot: x → X, y → −Z.
+- **The size of a unit is ours to choose.**  For the blobs, about
+  0.5 m.  For characters with walk cycles, **make one unit the cycle's
+  stride per step**, so that at nominal speed (1 unit per beat) a cycle
+  played at one step per beat covers exactly the path, and the feet
+  don't skate.  Scale the characters to match, so dancers 2 units apart
+  look a natural distance apart and don't overlap when passing.
 
 Export a few sequences, chosen to stress different things:
 1. Lots of walking: heads square thru four, right and left grand,
@@ -149,6 +167,30 @@ Put it in one script, so it can move to Rust or C# later if wanted.
   damped spring following the head); no skeleton needed.
   `SpringBoneSimulator3D` if a skinned asset is used.
 
+### Characters with walk cycles: the hybrid
+
+For skinned characters (the Kenney or KayKit humanoids), the cycles
+give the body, hips and arms their character, and the step planner
+above keeps the feet exact:
+
+1. **Lock the cycles to the beat.**  Godot lets us drive an animation's
+   clock: put the `AnimationTree` in manual processing and advance it
+   from the beat clock, or seek to (beat mod 2) × (cycle length / 2),
+   since one cycle is two steps.  Add a per-cycle offset so the frame
+   where a foot touches down falls on the beat.  (Ordinary walking is
+   about 100–120 steps a minute; square-dance music is 120–130 beats,
+   so one step per beat looks natural.)
+2. **Blend by direction.**  A `BlendSpace2D` on the velocity in the
+   dancer's own frame (forward/back, left/right), with sync on so the
+   cycles stay in step, plus the turn-in-place cycle when
+   `rotation` is `SINGLE_DANCER`, and idle when `still`.
+3. **Correct the feet with IK.**  The unit size (see "Units") makes the
+   stride right at nominal speed; breathing, arcs and faster moves still
+   change the speed a little.  `TwoBoneIK3D` on each leg pulls a planted
+   foot onto the step planner's landing spot, with the influence
+   fading out while the foot is in the air.  The drift overlay should
+   show the same < 2 cm as for the blobs.
+
 ## The beat clock
 
 - A `BeatClock` node: a tempo (slider, 100–140 BPM; square-dance music
@@ -181,7 +223,8 @@ Put it in one script, so it can move to Rust or C# later if wanted.
 - From the caller's camera, Scott can tell who faces where and who holds
   hands without the debug overlays.
 - A short note in this file on what worked, what didn't, and how the
-  blobs compared with the Kenney humanoids.
+  blobs compared with a humanoid pack driven by the hybrid (beat-locked
+  cycles plus IK feet), including the table of each pack's cycles.
 
 ## Out of scope
 
