@@ -31,6 +31,14 @@ them have changed.
 - **The game engine is open: Godot or Bevy.**  Either talks to the
   crate the same way: clock snapshots and utterance events.  The Godot
   PoC stays as a test shell for phones.
+  - 2026-12-01, a point for Godot: for a cartoony 3D look (blobs that
+    bounce to the beat and step, hands that reach for partners' hands),
+    Godot has what Bevy leaves to community crates or to us: 3D IK
+    again in 4.6 (`TwoBoneIK3D`, `ChainIK3D`), spring bones (4.5), toon
+    materials and outlines built in, and an editor for tuning the look
+    by eye.  The motion is mostly procedural (steps on the beat, a
+    bounce, hand targets), so it would port to Bevy if needed.  A
+    prototype: [`handoff/animation-prototype.md`](handoff/animation-prototype.md).
 - **Calls and suffixes are separate utterances.**  Callers lead the
   dancers: the next call comes while the dancers are still dancing,
   and suffixes ("and roll") come near the end of the call they modify.
@@ -65,6 +73,11 @@ Parts 1, 2 and 3 can go in parallel.  Handoffs:
 - Part 1: [`handoff/part1-continuations.md`](handoff/part1-continuations.md)
 - Part 2: [`handoff/part2-recognizer-grammar.md`](handoff/part2-recognizer-grammar.md)
 - Part 3 is below.
+
+Also in parallel, independent of all of them: a prototype of the
+dancing animation in Godot, played from timelines exported from the
+Java engine.  Handoff:
+[`handoff/animation-prototype.md`](handoff/animation-prototype.md).
 
 ## Part 3: the sound crate's own I/O, and echo cancelling
 
