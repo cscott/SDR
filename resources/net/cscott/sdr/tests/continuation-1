@@ -1,0 +1,68 @@
+Continuations: "..." splits a call into pieces, as if the caller paused.
+Each piece after the first arrives one beat before the dancers would
+finish the call as they understand it so far.  "=>" shows how the
+pieces were put back together.
+
+A continuation is accepted if the joined call starts the same way as
+the call the dancers have already started:
+sdr> /program = A1
+A1
+sdr> /setFormation(FormationList.RH_QUARTER_TAG)
+|      1Bv  1Gv
+| 
+| 2B^  2Gv  4G^  4Bv
+| 
+|      3G^  3B^
+sdr> chain reaction ... and roll
+=> and roll(chain reaction(1/4))
+| 3B^  3Gv  2B^  4G<
+| 
+| 2G>  4Bv  1G^  1Bv
+sdr> /// "but turn the star 1/2" would change what has been danced:
+sdr> /setFormation(FormationList.RH_QUARTER_TAG)
+|      1Bv  1Gv
+| 
+| 2B^  2Gv  4G^  4Bv
+| 
+|      3G^  3B^
+sdr> chain reaction ... but turn the star 1/2
+=> chain reaction(1/4)
+* Couldn't add 'but turn the star 1/2' to 'chain reaction': it would change what was danced at beat 4 1/4
+| 3B^  3Gv  2B^  4Gv
+| 
+| 2G^  4Bv  1G^  1Bv
+sdr> /// A line starting with "..." continues the previous call, after
+sdr> /// the dancers have finished it:
+sdr> /setFormation(FormationList.RH_QUARTER_TAG)
+|      1Bv  1Gv
+| 
+| 2B^  2Gv  4G^  4Bv
+| 
+|      3G^  3B^
+sdr> chain reaction
+| 3B^  3Gv  2B^  4Gv
+| 
+| 2G^  4Bv  1G^  1Bv
+sdr> ... and roll
+=> and roll(chain reaction(1/4))
+| 3B^  3Gv  2B^  4G<
+| 
+| 2G>  4Bv  1G^  1Bv
+sdr> ... and roll
+=> and roll(and roll(chain reaction(1/4)))
+| 3B^  3Gv  2B^  4G^
+| 
+| 2Gv  4Bv  1G^  1Bv
+sdr> /// Doing a call once is always the start of doing it twice, even
+sdr> /// though the animation may smooth the join between repetitions:
+sdr> /program = PLUS
+PLUS
+sdr> /setFormation(FormationList.PARALLEL_RH_WAVES)
+| 1B^  1Gv  2B^  2Gv
+| 
+| 4G^  4Bv  3G^  3Bv
+sdr> swing thru ... twice
+=> _fractional(2, swing thru)
+| 2G^  2Bv  1G^  1Bv
+| 
+| 3B^  3Gv  4B^  4Gv

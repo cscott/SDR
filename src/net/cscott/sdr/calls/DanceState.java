@@ -583,6 +583,37 @@ public class DanceState {
     }
 
     /**
+     * Forget everything which happens after the given time, so that
+     * another call can be danced from there instead.  Every dancer must
+     * be between movements at the given time (as at the end of a call).
+     * @doc.test
+     *  js> ds = new DanceState(new DanceProgram(Program.PLUS),
+     *    >                     Formation.FOUR_SQUARE); undefined;
+     *  js> Evaluator.parseAndEval(ds, "pass thru");
+     *  js> t = ds.currentTime()
+     *  2/1
+     *  js> Evaluator.parseAndEval(ds, "u turn back");
+     *  js> ds.currentTime().compareTo(t) > 0
+     *  true
+     *  js> ds.truncate(t)
+     *  js> ds.currentTime()
+     *  2/1
+     *  js> ds.currentFormation().toStringDiagram("|");
+     *  |1B^  1G^
+     *  |
+     *  |3Gv  3Bv
+     */
+    public void truncate(Fraction time) {
+        for (NavigableMap<Fraction,DancerPath> dmove : this.movements.values()){
+            assert dmove.isEmpty() ? time.equals(Fraction.ZERO)
+                : (time.equals(Fraction.ZERO) || dmove.containsKey(time))
+                : "dancer in the middle of a movement at "+time;
+            dmove.tailMap(time, false).clear();
+        }
+        formations.tailMap(time, false).clear();
+    }
+
+    /**
      * Return all the {@link DancerPath}s, in order, performed by the given
      * {@link Dancer}.
      */

@@ -1,0 +1,46 @@
+Continuations which need a bit of square dance knowledge.
+
+"Cross chain" isn't a call, but "cross chain ... and roll" is.  "Cross
+chain thru ... and roll" puts the dancers in the same places as the
+named call "cross chain and roll", which is more comfortable to dance,
+so we prefer it.
+sdr> /program = C4
+C4
+sdr> heads lead right
+| 4B>  3G<  1B>  2G<
+| 
+| 4G>  3B<  1G>  2B<
+sdr> cross chain ... and roll
+=> cross chain and roll(1/2)
+| 3B^  2Bv  4G^  1Gv
+| 
+| 3G^  2Gv  4B^  1Bv
+sdr> /reset
+sdr> /program = C4
+C4
+sdr> heads lead right
+| 4B>  3G<  1B>  2G<
+| 
+| 4G>  3B<  1G>  2B<
+sdr> cross chain thru ... and roll
+=> cross chain and roll(1/2)
+| 3B^  2Bv  4G^  1Gv
+| 
+| 3G^  2Gv  4B^  1Bv
+sdr> /// When "while the sides..." arrives too late for the sides to
+sdr> /// dance at the same time as the heads, they dance afterwards:
+sdr> /reset
+sdr> /program = C4
+C4
+sdr> heads lead right ... while the sides u turn back
+=> and(anyone while others(HEAD, lead right, nothing), anyone while others(SIDE, u turn back, nothing))
+| 4B<  3G<  1B>  2G>
+| 
+| 4G<  3B<  1G>  2B>
+sdr> /reset
+sdr> /program = C4
+C4
+sdr> heads lead right while the sides u turn back
+| 4B<  3G<  1B>  2G>
+| 
+| 4G<  3B<  1G>  2B>

@@ -33,8 +33,12 @@ import net.cscott.sdr.calls.Formation;
 import net.cscott.sdr.calls.Program;
 import net.cscott.sdr.calls.StandardDancer;
 import net.cscott.sdr.calls.ast.Comp;
+import net.cscott.sdr.calls.ast.Apply;
 import net.cscott.sdr.calls.ast.Seq;
+import net.cscott.sdr.calls.continuation.Reassociations;
+import net.cscott.sdr.calls.continuation.Scheduler;
 import net.cscott.sdr.calls.grm.CompletionEngine;
+import net.cscott.sdr.util.Fraction;
 import net.cscott.sdr.util.ListUtils;
 
 import org.jline.reader.Candidate;
@@ -151,6 +155,11 @@ public class PMSD {
         // private/internal state
         DanceState ds;
         boolean _isDone = false;
+        // the last call line, so that a line starting with "..." can
+        // continue it.
+        String lastLine = null;
+        DanceState lastDs = null;
+        Fraction lastLineStart = null, lastLineEnd = null;
         private void reset() {
             this.ds = new DanceState(new DanceProgram(Program.PLUS),
                                      Formation.SQUARED_SET,
@@ -577,11 +586,19 @@ public class PMSD {
                            rw.readLine(s, "   > ");
                     lineNum++;
                 }
+                if (line.contains(CONTINUATION)) {
+                    danceContinuations(s, line, pw);
+                    continue;
+                }
+                s.lastLine = line;
+                s.lastDs = s.ds;
+                s.lastLineStart = s.lastLineEnd = s.ds.currentTime();
                 try {
                     Comp c = new Seq(CallDB.INSTANCE.parse(s.ds.dance.getProgram(), line));
                     Evaluator.breathedEval(s.ds.currentFormation(), c).evaluateAll(s.ds);
                     // invoke printFormation on state object
                     pw.println(Context.toString(ScriptableObject.getProperty(s, "printFormation")));
+                    s.lastLineEnd = s.ds.currentTime();
                 } catch (BadCallException bce) {
                     // invoke formatBCE on state object.
                     Object msg = ScriptableObject.callMethod(s, "formatBCE", new Object[] { bce });
@@ -593,6 +610,80 @@ public class PMSD {
             }
         }
         s._isDone = wasDone; // support nested invocations.
+    }
+    /** Splits a call line into a call and its continuations. */
+    static final String CONTINUATION = "...";
+    /**
+     * Dance a call line containing {@code ...}, which splits it into a
+     * call and its continuations, as if the caller paused at each
+     * {@code ...}.  Each continuation arrives one beat before the dancers
+     * would finish the call as they understand it so far.  A line which
+     * starts with {@code ...} continues the previous call line, after
+     * the dancers have finished it.  We print how the continuations were
+     * joined to the call ({@code => reading}), then any errors, then the
+     * final formation.
+     */
+    private static void danceContinuations(State s, String line,
+                                           PrintWriter pw) {
+        String text = line.trim();
+        Fraction lineStart = s.ds.currentTime();
+        int earlier = Integer.MAX_VALUE; // pieces from previous lines
+        if (text.startsWith(CONTINUATION)) {
+            if (s.lastLine == null || s.lastDs != s.ds ||
+                !s.ds.currentTime().equals(s.lastLineEnd)) {
+                pw.println("* Nothing to continue");
+                return;
+            }
+            earlier = splitContinuations(s.lastLine).size();
+            text = s.lastLine.trim() + " " + text;
+            lineStart = s.lastLineStart;
+        }
+        List<String> pieces = splitContinuations(text);
+        Scheduler sch = new Scheduler(s.ds.dance, s.properties,
+                                      s.ds.formationAt(lineStart),
+                                      Reassociations.STANDARD);
+        sch.hear(pieces.get(0));
+        for (int i = 1; i < pieces.size(); i++) {
+            Fraction at = (i < earlier)
+                ? sch.committedEnd().subtract(Fraction.ONE)
+                : sch.committedEnd();
+            if (at.compareTo(sch.now()) < 0) at = sch.now();
+            sch.continueWith(pieces.get(i), at);
+        }
+        // commit the final reading to the dance state
+        try {
+            if (earlier != Integer.MAX_VALUE)
+                s.ds.truncate(lineStart);
+            for (Apply a : sch.calls())
+                Evaluator.breathedEval(s.ds.currentFormation(), new Seq(a))
+                    .evaluateAll(s.ds);
+        } catch (BadCallException bce) {
+            sch = null; // shouldn't happen: the scheduler danced it
+            pw.println("* "+bce.getMessage());
+        }
+        s.lastLine = text;
+        s.lastDs = s.ds;
+        s.lastLineStart = lineStart;
+        s.lastLineEnd = s.ds.currentTime();
+        if (sch == null) return;
+        if (!sch.calls().isEmpty())
+            pw.println("=> "+sch);
+        for (BadCallException bce : sch.errors()) {
+            Object msg = ScriptableObject.callMethod
+                (s, "formatBCE", new Object[] { bce });
+            pw.println("* "+Context.toString(msg));
+        }
+        if (!sch.calls().isEmpty())
+            pw.println(Context.toString
+                       (ScriptableObject.getProperty(s, "printFormation")));
+    }
+    private static List<String> splitContinuations(String text) {
+        List<String> result = new ArrayList<>();
+        for (String piece : text.split("\\.\\.\\."))
+            if (!piece.isBlank())
+                result.add(piece.trim());
+        if (result.isEmpty()) result.add("");
+        return result;
     }
     /** Returns true if {@code c} is attached to a terminal.  As of JDK 22,
      *  {@link System#console()} returns a {@link Console} even when stdin

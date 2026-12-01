@@ -55,10 +55,42 @@ public class EmitANTLRv3 extends AbstractEmit {
             }
             sb.append("\t;"+NL);
         }
+        sb.append(emitContinuation(mm.keySet(), NL));
         // substitute the rules & the classname into the skeleton
         String result = ea.subst("antlr-v3.skel", sb.toString(), parserName);
         // done.
         return result;
+    }
+    /** The text which stands for the call a continuation is added to,
+     *  in the result of the {@code continuation} start rule. */
+    public static final String CONTINUATION_HOLE = "...";
+    /** Emit the {@code continuation} start rule: one or more suffixes
+     *  (like "and roll" or "twice"), with no call before them.  The
+     *  suffixes are applied to a literal {@link #CONTINUATION_HOLE},
+     *  which stands for the call they continue.
+     *  For example, "and roll twice" parses to
+     *  {@code _fractional(2, and roll(...))}. */
+    private static String emitContinuation(Set<String> lhsSet, String NL) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("continuation returns [Expr r]"+NL);
+        sb.append("@init { r=Expr.literal(\""+CONTINUATION_HOLE+"\"); }"+NL);
+        List<String> suffixes = new ArrayList<>();
+        for (String lhs : sorted(lhsSet))
+            if (lhs.endsWith("_suffix"))
+                suffixes.add(lhs);
+        if (suffixes.isEmpty()) {
+            sb.append("\t: VOID EOF"+NL);
+        } else {
+            boolean first = true;
+            for (String lhs : suffixes) {
+                sb.append(first ? "\t: ( " : "\t  | ");
+                first = false;
+                sb.append("rr="+lhs+"[r] { r=rr; }"+NL);
+            }
+            sb.append("\t  )+ EOF"+NL);
+        }
+        sb.append("\t;"+NL);
+        return sb.toString();
     }
     private static void splitLargeProductions(final MultiMap<String,RuleAndAction> rules) {
         List<String> toSplit = new ArrayList<>();

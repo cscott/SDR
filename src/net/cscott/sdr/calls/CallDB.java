@@ -13,6 +13,7 @@ import net.cscott.jdoctest.Doctests;
 import net.cscott.sdr.DevSettings;
 import net.cscott.sdr.calls.ast.Apply;
 import net.cscott.sdr.calls.ast.Expr;
+import net.cscott.sdr.calls.grm.EmitANTLRv3;
 import net.cscott.sdr.calls.lists.A1List;
 import net.cscott.sdr.calls.lists.A2List;
 import net.cscott.sdr.calls.lists.BasicList;
@@ -174,6 +175,37 @@ public class CallDB {
      *  net.cscott.sdr.calls.BadCallException: Not on list: trade and roll
      */
     public Apply parse(Program program, String s) {
+        return new Apply(parseRule(program, s, "start"));
+    }
+    /** Parse a continuation: words which the caller adds to a call that
+     *  has already been given, like "and roll" or "twice".  The result
+     *  applies the continuation to a literal
+     *  {@link EmitANTLRv3#CONTINUATION_HOLE}, which stands for the call
+     *  being continued.
+     *
+     * @doc.test
+     *  js> db = CallDB.INSTANCE ; undefined
+     *  js> db.parseContinuation(Program.PLUS, "and roll")
+     *  (Expr and roll '...)
+     *  js> db.parseContinuation(Program.PLUS, "and roll twice")
+     *  (Expr _fractional '2 (Expr and roll '...))
+     *  js> db.parseContinuation(Program.A1, "and individually roll")
+     *  (Expr and individually roll '...)
+     *  js> try {
+     *    >   db.parseContinuation(Program.PLUS, "trade")
+     *    > } catch (e) {
+     *    >   print(e.javaException)
+     *    > }
+     *  net.cscott.sdr.calls.BadCallException: Not a continuation: trade
+     */
+    public Expr parseContinuation(Program program, String s) {
+        try {
+            return parseRule(program, s, "continuation");
+        } catch (BadCallException e) {
+            throw new BadCallException("Not a continuation: "+s);
+        }
+    }
+    private Expr parseRule(Program program, String s, String rule) {
         if (program!=Program.C4 && DevSettings.ONLY_C4_GRAMMAR)
             program=Program.C4; // speed up compilation during development
         String pkgName = "net.cscott.sdr.calls.lists.";
@@ -189,7 +221,7 @@ public class CallDB {
             CommonTokenStream tokens = new CommonTokenStream(lexer);
             Parser parser = (Parser) Class.forName(pkgName+parserName)
                 .getConstructor(TokenStream.class).newInstance(tokens);
-            Method m = parser.getClass().getMethod("start");
+            Method m = parser.getClass().getMethod(rule);
             result = (Expr) m.invoke(parser);
             if (lexer.getNumberOfSyntaxErrors() > 0 ||
                 parser.getNumberOfSyntaxErrors() > 0 ||
@@ -198,6 +230,6 @@ public class CallDB {
         } catch (Exception e) {
             throw new BadCallException("Not on list: "+s);
         }
-        return new Apply(result);
+        return result;
     }
 }

@@ -26,6 +26,13 @@ package net.cscott.sdr.calls.lists;
 import net.cscott.sdr.calls.ast.*;
 import net.cscott.sdr.util.*;
 }
+@parser::members {
+  // syntax errors are counted, and CallDB reports them as a
+  // BadCallException; don't also print them on stderr.  (Continuation
+  // reassociation tries several parses which are expected to fail.)
+  @Override
+  public void emitErrorMessage(String msg) { }
+}
 @lexer::header {
 package net.cscott.sdr.calls.lists;
 }

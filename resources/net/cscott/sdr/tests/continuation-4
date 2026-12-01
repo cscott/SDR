@@ -1,0 +1,31 @@
+Bad continuations.  The dancers dance the part of the call which makes
+sense, then stop and complain; this is scored like any other bad call.
+sdr> /program = C4
+C4
+sdr> /setFormation(FormationList.PARALLEL_RH_WAVES)
+| 1B^  1Gv  2B^  2Gv
+| 
+| 4G^  4Bv  3G^  3Bv
+sdr> swing thru ... and sweep a quarter
+=> swing thru
+* Couldn't add 'and sweep a quarter' to 'swing thru': No COUPLE dancers
+| 1G^  2Gv  1B^  2Bv
+| 
+| 4B^  3Bv  4G^  3Gv
+sdr> /setFormation(FormationList.PARALLEL_RH_WAVES)
+| 1B^  1Gv  2B^  2Gv
+| 
+| 4G^  4Bv  3G^  3Bv
+sdr> scoot back ... and boys roll
+=> scoot back
+* Couldn't add 'and boys roll' to 'scoot back': I don't understand it
+| 1G^  1Bv  2G^  2Bv
+| 
+| 4B^  4Gv  3B^  3Gv
+sdr> /// Words which aren't a call, and which no continuation rescues:
+sdr> cross chain ...
+* Not on list: cross chain
+sdr> /// A continuation needs a call to continue:
+sdr> /reset
+sdr> ... and roll
+* Nothing to continue
