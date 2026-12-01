@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 import net.cscott.sdr.calls.BadCallException;
 import net.cscott.sdr.calls.CallDB;
@@ -30,20 +31,21 @@ import net.cscott.sdr.util.Fraction;
 
 /**
  * Write an SVG picture of the paths the dancers take through a sequence:
- * each dancer's path, a dot at each whole beat with an arrow the way the
- * dancer faces, and where each dancer ends up, with a mark on the side
+ * each dancer's path, dots along it (by default at each whole beat) with
+ * an arrow the way the dancer faces, and where each dancer ends up, with a mark on the side
  * it faces.  The paths are the beziers
  * of {@link DancerPath#bezierPath()}, after the formations are expanded
  * by {@link FormationExpansion} and moved onto the n-gon by {@link Ngon},
  * as SDRweb animates them.
  * <p>
- * Usage: {@code SvgExport [-f FORMATION] [-p PROGRAM] [-m MARKS] [-n] CALL...},
+ * Usage: {@code SvgExport [-f FORMATION] [-p PROGRAM] [-m MARKS] [-d DOTS] [-n] CALL...},
  * which writes the SVG to standard output.  FORMATION is
  * {@code SQUARED_SET} (the default), {@code FOUR_SQUARE}, an
  * {@link Ngon}, or the name of a formation in {@link FormationList}
  * (such as {@code "FACING LINES"}), with standard dancers filled in by
  * {@link Formation#mapStd}; PROGRAM a {@link Program} (default C4), and MARKS one of
- * {@link Marks} (default {@code dancers}).  Unless {@code -n} is given,
+ * {@link Marks} (default {@code dancers}), and DOTS one of {@link Dots}
+ * (default {@code beats}).  Unless {@code -n} is given,
  * a line joins the centers of each pair of dancers
  * {@link DanceState#handholds holding hands} at the start or end of a
  * path, under the dancers, with a dot halfway.  On an n-gon, where a
@@ -70,6 +72,20 @@ public class SvgExport {
         DOTS
     }
 
+    /** Where to put the dots along each dancer's path. */
+    enum Dots {
+        /** At each whole beat. */
+        BEATS,
+        /** At each moment: each time at which every dancer is at the end
+         *  of one of its {@link DancerPath}s (as the call is defined,
+         *  before {@link FormationExpansion}), so that the formation is
+         *  well-defined. */
+        MOMENTS,
+        /** At the end of each of the dancer's own {@link DancerPath}s (as
+         *  the call is defined, before {@link FormationExpansion}). */
+        PATHS
+    }
+
     /** One drawn dancer: its cubic path segments and their durations. */
     private static class Track {
         final int coupleNumber;
@@ -78,6 +94,10 @@ public class SvgExport {
         /** The facing direction of each path, as a cubic bezier. */
         final List<double[][]> dirs = new ArrayList<double[][]>();
         final List<Double> times = new ArrayList<Double>();
+        /** The times (from the start of the sequence) of the dots. */
+        final List<Double> dots = new ArrayList<Double>();
+        /** The total of {@link #times}. */
+        double totalTime = 0;
         /** Facing direction at the start of the first segment. */
         double[] startFacing;
         /** Facing direction at the end of the last segment. */
@@ -89,7 +109,7 @@ public class SvgExport {
     }
 
     private static final String USAGE =
-        "Usage: run-svg-export.sh [-f FORMATION] [-p PROGRAM] [-m MARKS] [-n] CALL... > out.svg\n" +
+        "Usage: run-svg-export.sh [-f FORMATION] [-p PROGRAM] [-m MARKS] [-d DOTS] [-n] CALL... > out.svg\n" +
         "Write an SVG of the dancers' paths through a sequence to standard output.\n" +
         "  -f FORMATION  the starting formation: SQUARED_SET (the default),\n" +
         "                FOUR_SQUARE, BIGON, HEXAGON, OCTAGON, or the name of a\n" +
@@ -98,6 +118,10 @@ public class SvgExport {
         "  -m MARKS      how to mark where the dancers end up: dancers (the\n" +
         "                default), faded (dancers at 30% opacity, so the paths\n" +
         "                show through), or dots (small marks at start and end)\n" +
+        "  -d DOTS       where to put dots along the paths: beats (each whole\n" +
+        "                beat, the default), moments (each time every dancer\n" +
+        "                ends a path, so the formation is well-defined), or\n" +
+        "                paths (the end of each of the dancer's own paths)\n" +
         "  -n            don't draw where dancers hold hands\n" +
         "  -h, --help    show this message\n";
 
@@ -111,6 +135,7 @@ public class SvgExport {
         String formation = "SQUARED_SET";
         Program program = Program.C4;
         Marks marks = Marks.DANCERS;
+        Dots dots = Dots.BEATS;
         List<double[][]> hands = new ArrayList<double[][]>();
         int i = 0;
         for (; i < args.length && args[i].startsWith("-"); i++) {
@@ -127,12 +152,15 @@ public class SvgExport {
                 program = Program.valueOf(args[++i]);
             else if (opt.equals("-m"))
                 marks = Marks.valueOf(args[++i].toUpperCase(Locale.ROOT));
+            else if (opt.equals("-d"))
+                dots = Dots.valueOf(args[++i].toUpperCase(Locale.ROOT));
             else
                 usage(2);
         }
         List<String> calls = Arrays.asList(args).subList(i, args.length);
         try {
-            System.out.print(toSvg(dance(formation, program, calls, hands),
+            System.out.print(toSvg(dance(formation, program, calls, hands,
+                                         dots),
                                    hands, formation + ": " +
                                    String.join("; ", calls), marks));
         } catch (BadCallException e) {
@@ -141,12 +169,13 @@ public class SvgExport {
         }
     }
 
-    /** Dance the given calls, and return the path of each dancer drawn.
+    /** Dance the given calls, and return the path of each dancer drawn,
+     *  with its dots placed as {@code dots} says.
      *  Unless {@code hands} is null, add to it each handhold, as by
      *  {@link #addHands}, or each half handhold on an n-gon. */
     private static List<Track>
     dance(String formation, Program program, List<String> calls,
-          List<double[][]> hands) {
+          List<double[][]> hands, Dots dots) {
         Ngon ngon = null;
         Formation f = Formation.SQUARED_SET;
         if (formation.equals("FOUR_SQUARE"))
@@ -186,7 +215,13 @@ public class SvgExport {
                 FormationExpansion.expandedMovements(ds);
             if (hands != null && ngon == null)
                 addHands(ds, paths, hands);
+            Set<Fraction> moments = (dots == Dots.MOMENTS) ? moments(ds) : null;
             for (Dancer d : ds.dancers()) {
+                if (tracks.containsKey(d)) {
+                    for (Track t : tracks.get(d))
+                        addDots(t, dots, moments != null ? moments :
+                                pathEnds(ds.movements(d)), paths.get(d));
+                }
                 Fraction time = Fraction.ZERO;
                 for (DancerPath dp : paths.get(d)) {
                     Fraction start = time;
@@ -208,6 +243,7 @@ public class SvgExport {
                         t.paths.add(path);
                         t.dirs.add(dir);
                         t.times.add(dp.time.doubleValue());
+                        t.totalTime += dp.time.doubleValue();
                         if (t.startFacing == null) t.startFacing = dir[0];
                         t.facing = dir[3];
                         if (hands != null && ngon != null) {
@@ -226,6 +262,49 @@ public class SvgExport {
         for (List<Track> ts : tracks.values())
             result.addAll(ts);
         return result;
+    }
+
+    /** The start of the call, and the end of each of the given paths. */
+    private static Set<Fraction> pathEnds(List<DancerPath> paths) {
+        Set<Fraction> result = new TreeSet<Fraction>();
+        Fraction time = Fraction.ZERO;
+        result.add(time);
+        for (DancerPath dp : paths) {
+            time = time.add(dp.time);
+            result.add(time);
+        }
+        return result;
+    }
+
+    /** The moments of the call: the times at which every dancer is at
+     *  the end of one of its paths (or the start of the call). */
+    private static Set<Fraction> moments(DanceState ds) {
+        Set<Fraction> result = null;
+        for (Dancer d : ds.dancers()) {
+            Set<Fraction> ends = pathEnds(ds.movements(d));
+            if (result == null) result = ends;
+            else result.retainAll(ends);
+        }
+        return result;
+    }
+
+    /** Add to track {@code t} the dots for a call, which it is about to
+     *  dance along the (expanded) {@code paths}: at each whole beat, or at
+     *  each of the given {@code times} from the start of the call.  The
+     *  end of the call gets no dot, as the next call starts with one (and
+     *  the dancer is marked where it ends up). */
+    private static void addDots(Track t, Dots dots, Set<Fraction> times,
+                                List<DancerPath> paths) {
+        double start = t.totalTime, len = 0;
+        for (DancerPath dp : paths) len += dp.time.doubleValue();
+        if (dots == Dots.BEATS) {
+            for (double beat = Math.ceil(start); beat < start + len; beat++)
+                t.dots.add(beat);
+            return;
+        }
+        for (Fraction time : times)
+            if (time.doubleValue() < len)
+                t.dots.add(start + time.doubleValue());
     }
 
     /** Add each pair of dancers holding hands at the start or end of one
@@ -382,7 +461,7 @@ public class SvgExport {
             }
             sb.append("</g>\n");
         }
-        // paths, beat dots, and final positions for each dancer
+        // paths, dots, and final positions for each dancer
         for (Track t : tracks) {
             if (t.paths.isEmpty()) continue;
             String color = COUPLE_COLORS[t.coupleNumber - 1];
@@ -396,22 +475,23 @@ public class SvgExport {
             sb.append(fmt("<path d=\"%s\" fill=\"none\" stroke=\"%s\" " +
                           "stroke-width=\"0.06\"%s/>\n", d, color,
                           t.isBoy ? "" : " stroke-dasharray=\"0.2,0.1\""));
-            // a dot at each whole beat
+            // the dots, in time order, each in the path it falls in
             double start = 0;
-            for (int i = 0; i < t.paths.size(); i++) {
+            int i = 0;
+            for (double dot : t.dots) {
+                while (i < t.paths.size() - 1 &&
+                       dot >= start + t.times.get(i))
+                    start += t.times.get(i++);
                 double[][] b = t.paths.get(i);
                 double len = t.times.get(i);
-                for (double beat = Math.ceil(start); beat < start + len; beat++) {
-                    double u = (beat - start) / len;
-                    double[] p = { cubic(b, u, 0), cubic(b, u, 1) };
-                    double[][] f = t.dirs.get(i);
-                    sb.append(arrow(p, new double[] { cubic(f, u, 0),
-                                                      cubic(f, u, 1) },
-                                    color));
-                    sb.append(fmt("<circle cx=\"%s\" cy=\"%s\" r=\"0.08\" " +
-                                  "fill=\"%s\"/>\n", p[0], -p[1], color));
-                }
-                start += len;
+                double u = (len == 0) ? 0 : Math.min(1, (dot - start) / len);
+                double[] p = { cubic(b, u, 0), cubic(b, u, 1) };
+                double[][] f = t.dirs.get(i);
+                sb.append(arrow(p, new double[] { cubic(f, u, 0),
+                                                  cubic(f, u, 1) },
+                                color));
+                sb.append(fmt("<circle cx=\"%s\" cy=\"%s\" r=\"0.08\" " +
+                              "fill=\"%s\"/>\n", p[0], -p[1], color));
             }
             // where the dancer starts and ends up
             double[] first = t.paths.get(0)[0];
