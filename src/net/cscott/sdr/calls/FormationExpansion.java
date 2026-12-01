@@ -261,7 +261,9 @@ public class FormationExpansion {
      *  a path takes the factors of the formation whose rotation matches
      *  the dancer's facing there.
      *  (Other entries in {@link DanceState#formations()} show a dancer
-     *  who is in the middle of a path at that path's start.) */
+     *  who is in the middle of a path at that path's start.)
+     *  Each {@link DancerPath.Flag#ADJUSTED adjustment} is then blended
+     *  into the dancer's paths on either side; see {@link #blend}. */
     public static Map<Dancer, List<DancerPath>>
     expandedMovements(DanceState ds) {
         // the times at which each dancer starts or ends a path
@@ -294,9 +296,169 @@ public class FormationExpansion {
                 paths.add(dp.translate(from.apply(dp.from), to.apply(dp.to)));
                 i++;
             }
-            result.put(d, paths);
+            result.put(d, blend(ds, d, paths));
         }
         return result;
+    }
+
+    /** The most time a dancer standing still beside an adjustment gives
+     *  up to it. */
+    private static final Fraction BLEND_LIMIT = Fraction.TWO;
+
+    /** Blend each run of {@link DancerPath.Flag#ADJUSTED adjusted} paths
+     *  into the paths on either side, so that the dancer stays in motion
+     *  instead of stopping to slide over.  Working out from each end of
+     *  the run, we delete the points where the dancer's paths meet,
+     *  joining the paths on either side, until we have joined one path
+     *  which isn't standing still, or {@link #BLEND_LIMIT} of standing
+     *  still (splitting a longer stand-still).  But we keep a point where
+     *  the dancer holds a hand they don't hold at the points on both
+     *  sides of it: moving that point would stretch the handhold.  (The
+     *  points inside the run go first, by the same rule; if one can't,
+     *  we leave the run alone.)  If both ends of the run are deleted, the
+     *  dancer passes through its middle halfway through its time.
+     *  {@code paths} is the given dancer's list of paths, as {@code ds}
+     *  has them. */
+    private static List<DancerPath> blend(DanceState ds, Dancer d,
+                                          List<DancerPath> paths) {
+        List<DancerPath> l = new ArrayList<>(paths);
+        Fraction t = Fraction.ZERO; // the start of path i
+        for (int i = 0; i < l.size(); ) {
+            if (!isAdjustment(l.get(i))) {
+                t = t.add(l.get(i).time);
+                i++;
+                continue;
+            }
+            // the run of adjustments, from path i to path k
+            int k = i;
+            Fraction slide = l.get(i).time;
+            while (k + 1 < l.size() && isAdjustment(l.get(k + 1)))
+                slide = slide.add(l.get(++k).time);
+            Fraction end = t.add(slide);
+            // the run becomes one path, unless that stretches a hand
+            boolean inside = true;
+            Fraction tj = t;
+            for (int j = i + 1; j <= k && inside; j++) {
+                tj = tj.add(l.get(j - 1).time);
+                inside = canDelete(ds, d, t, tj, end);
+            }
+            if (!inside) {
+                for (; i <= k; i++) t = t.add(l.get(i).time);
+                continue;
+            }
+            // join paths before the run...
+            int lo = i; // the first path joined
+            Fraction start = t; // when the joined paths start
+            Fraction still = Fraction.ZERO; // standing still joined
+            DancerPath prev = null; // what is left of a split stand-still
+            while (lo > 0) {
+                DancerPath p = l.get(lo - 1);
+                Fraction take = p.isStandStill() ?
+                    Fraction.min(p.time, BLEND_LIMIT.subtract(still)) :
+                    p.time;
+                Fraction next = (lo == i) ? end : start.add(l.get(lo).time);
+                if (take.compareTo(Fraction.ZERO) <= 0 ||
+                    !canDelete(ds, d, start.subtract(take), start, next))
+                    break;
+                lo--;
+                start = start.subtract(take);
+                if (!p.isStandStill()) break;
+                still = still.add(take);
+                if (take.compareTo(p.time) < 0) {
+                    prev = new DancerPath(p.from, p.to, p.time.subtract(take),
+                                          p.pointOfRotation, p.flags);
+                    break;
+                }
+            }
+            // ...and after it
+            int hi = k; // the last path joined
+            Fraction finish = end; // when the joined paths finish
+            still = Fraction.ZERO;
+            DancerPath next = null; // what is left of a split stand-still
+            while (hi + 1 < l.size()) {
+                DancerPath p = l.get(hi + 1);
+                Fraction take = p.isStandStill() ?
+                    Fraction.min(p.time, BLEND_LIMIT.subtract(still)) :
+                    p.time;
+                Fraction last = (hi == k) ? t :
+                    finish.subtract(l.get(hi).time);
+                if (take.compareTo(Fraction.ZERO) <= 0 ||
+                    !canDelete(ds, d, last, finish, finish.add(take)))
+                    break;
+                hi++;
+                finish = finish.add(take);
+                if (!p.isStandStill()) break;
+                still = still.add(take);
+                if (take.compareTo(p.time) < 0) {
+                    next = new DancerPath(p.from, p.to, p.time.subtract(take),
+                                          p.pointOfRotation, p.flags);
+                    break;
+                }
+            }
+            if (lo == i && hi == k && i == k) {
+                // a lone adjustment with nothing to join: leave it alone
+                for (; i <= k; i++) t = t.add(l.get(i).time);
+                continue;
+            }
+            // the moves joined (if any) give the joined paths their shape
+            DancerPath before = null, after = null;
+            for (int j = lo; j < i; j++)
+                if (!l.get(j).isStandStill()) before = l.get(j);
+            for (int j = k + 1; j <= hi; j++)
+                if (!l.get(j).isStandStill()) after = l.get(j);
+            Position from = l.get(lo).from, to = l.get(hi).to;
+            List<DancerPath> joined = new ArrayList<>();
+            if (prev != null) joined.add(prev);
+            if (lo < i && hi > k) {
+                // pass through the middle of the run, halfway through it
+                Position a = l.get(i).from, b = l.get(k).to;
+                Position mid = a.relocatePreservingRot8
+                    (a.x.add(b.x).divide(Fraction.TWO),
+                     a.y.add(b.y).divide(Fraction.TWO));
+                Fraction half = slide.divide(Fraction.TWO);
+                joined.add(join(from, mid, t.subtract(start).add(half),
+                                before));
+                joined.add(join(mid, to, half.add(finish.subtract(end)),
+                                after));
+            } else
+                joined.add(join(from, to, finish.subtract(start),
+                                (before != null) ? before : after));
+            if (next != null) joined.add(next);
+            List<DancerPath> replaced = l.subList
+                (prev == null ? lo : lo - 1, next == null ? hi + 1 : hi + 2);
+            replaced.clear();
+            replaced.addAll(joined);
+            // start again from the top (the run is gone)
+            i = 0;
+            t = Fraction.ZERO;
+        }
+        return l;
+    }
+    /** A path from {@code from} to {@code to} taking the given time, which
+     *  turns like the given move (if it isn't null). */
+    private static DancerPath join(Position from, Position to, Fraction time,
+                                   DancerPath move) {
+        if (move == null) return new DancerPath(from, to, time, null);
+        return new DancerPath(from, to, time, move.pointOfRotation,
+                              move.flags);
+    }
+    /** Can we delete the given dancer's point at time {@code t}, between
+     *  the points at {@code before} and {@code after}?  Not if the dancer
+     *  holds a hand there that they don't hold at both of those points:
+     *  moving it would stretch the handhold. */
+    private static boolean canDelete(DanceState ds, Dancer d, Fraction before,
+                                     Fraction t, Fraction after) {
+        DanceState.DancerHands h = ds.handholds(d, t),
+            hb = ds.handholds(d, before), ha = ds.handholds(d, after);
+        return (h.left() == null ||
+                (h.left() == hb.left() && h.left() == ha.left())) &&
+            (h.right() == null ||
+             (h.right() == hb.right() && h.right() == ha.right()));
+    }
+    /** Is this path an adjustment which moves the dancer? */
+    private static boolean isAdjustment(DancerPath dp) {
+        return dp.flags.contains(DancerPath.Flag.ADJUSTED) &&
+            !dp.isStandStill();
     }
 
     /** Return the factors for a dancer at position {@code p} at time

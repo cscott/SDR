@@ -639,10 +639,12 @@ public class DanceState {
     public record DancerHands(Dancer left, Dancer right) { }
 
     /** Return the dancers holding the given dancer's hands at the given
-     *  time, which must be the start or end of one of the dancer's
-     *  {@link DancerPath}s.  Two dancers hold hands when both are at the
-     *  start or end of a path and {@link Position#handToward} says they
-     *  can.  Phantoms don't hold hands.
+     *  time.  Two dancers hold hands when both are at the start or end of
+     *  a path and {@link Position#handToward} says they can.  Phantoms
+     *  don't hold hands.  In the middle of one of the dancer's
+     *  {@link DancerPath}s (as at the end of a path the animation has
+     *  blended; see {@link FormationExpansion#expandedMovements}) the
+     *  dancer holds the hands they hold at both its start and its end.
      * @doc.test Facing lines: each line holds hands, but the dancers
      *  facing each other don't:
      *  js> function hands(ds, t) {
@@ -773,7 +775,16 @@ public class DanceState {
      */
     public DancerHands handholds(Dancer d, Fraction time) {
         Position p = positionAt(d, time);
-        assert p != null : d + " is in the middle of a path at " + time;
+        if (p == null) {
+            // in the middle of a path, hold the hands held at both ends
+            NavigableMap<Fraction, DancerPath> dmove = this.movements.get(d);
+            Map.Entry<Fraction, DancerPath> e = dmove.ceilingEntry(time);
+            assert e != null : d + " has no path at " + time;
+            DancerHands hs = handholds(d, e.getKey().subtract(e.getValue().time));
+            DancerHands he = handholds(d, e.getKey());
+            return new DancerHands(hs.left() == he.left() ? hs.left() : null,
+                                   hs.right() == he.right() ? hs.right() : null);
+        }
         Dancer l = null, r = null;
         if (d instanceof PhantomDancer) return new DancerHands(l, r);
         for (Dancer o : dancers()) {

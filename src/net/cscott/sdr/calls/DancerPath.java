@@ -218,6 +218,11 @@ public class DancerPath {
         SASHAY_START,
         /** Finish movement with a sashay instead of stepping forward. */
         SASHAY_FINISH,
+        /** The dancer was standing still, and was moved only to fit the
+         *  formation around them (by breathing, concentric placement, or
+         *  {@link FormationExpansion}); the animation may blend this
+         *  movement into the dancer's paths on either side. */
+        ADJUSTED,
     }
 
     /** The rotations on the to and from positions should be exact. */
@@ -474,8 +479,16 @@ public class DancerPath {
      * 'from' positions warped to those given.
      */
     public DancerPath translate(Position from, Position to) {
-        return new DancerPath(from, to, this.time, this.pointOfRotation,
-                              this.flags);
+        // a dancer moved from where they stood was adjusted -- unless
+        // they were told to sashay, and breathing had only taken up
+        // their move (as in a half sashay)
+        Set<Flag> fl = this.flags;
+        if (isStandStill() && !(from.x.equals(to.x) && from.y.equals(to.y)) &&
+            !fl.contains(Flag.SASHAY_START) && !fl.contains(Flag.SASHAY_FINISH)) {
+            fl = EnumSet.of(Flag.ADJUSTED);
+            fl.addAll(this.flags);
+        }
+        return new DancerPath(from, to, this.time, this.pointOfRotation, fl);
     }
     /** Return a {@link DancerPath} like this one, except with mirrored
      *  position.
