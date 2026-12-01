@@ -79,7 +79,7 @@ def: _single qtag adjust
 def: _diamond to star
   from: GENERAL DIAMOND
     select: POINT
-      prim: in 1, 0, none, preserve-roll preserve-sweep
+      prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
     select: OTHERS
       prim: 0, 0, none, preserve-roll preserve-sweep
 
