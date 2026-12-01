@@ -272,7 +272,7 @@ public class DancerPath {
     }
     private ExactRotation tangentStartRotation() {
         return tangent((ExactRotation)from.facing, chord(),
-                       flags.contains(Flag.SASHAY_START));
+                       flags.contains(Flag.SASHAY_START) || isSlide());
     }
     /** Return a unit vector describing the final tangent of the dancer's
      *  path, as a vector from (0,0) to the returned {@link Point}.
@@ -282,7 +282,20 @@ public class DancerPath {
     }
     private ExactRotation tangentFinishRotation() {
         return tangent((ExactRotation)to.facing, chord(),
-                       flags.contains(Flag.SASHAY_FINISH));
+                       flags.contains(Flag.SASHAY_FINISH) || isSlide());
+    }
+    /** A dancer who moves straight sideways without turning is sliding,
+     *  even without the sashay flags (as when breathing or concentric
+     *  placement moves a dancer who was standing still); otherwise the
+     *  tie in {@link #tangent} would make an S-shaped path. */
+    private boolean isSlide() {
+        ExactRotation facing = ((ExactRotation)from.facing).normalize();
+        Point chord = chord();
+        if (chord.equals(Point.ZERO) ||
+            !facing.equals(((ExactRotation)to.facing).normalize()))
+            return false;
+        ExactRotation motion = ExactRotation.fromXY(chord.x, chord.y);
+        return facing.minSweep(motion).abs().equals(Fraction.ONE_QUARTER);
     }
     /** Compute linear vector from start to finish, then quantize to dancer's
      * facing direction or reverse facing direction, whichever is closer;
