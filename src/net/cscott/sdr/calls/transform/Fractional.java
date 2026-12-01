@@ -54,6 +54,16 @@ import net.cscott.sdr.util.Fraction;
  *    >   print(e.javaException)
  *    > }
  *  net.cscott.sdr.calls.BadCallException: No formation options left: No formation options left: Primitives cannot be subdivided
+ * @doc.test
+ *  The partial() condition is true in a call we divide:
+ *  js> importPackage(net.cscott.sdr.calls)
+ *  js> importPackage(net.cscott.sdr.util)
+ *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
+ *  js> comp = net.cscott.sdr.calls.ast.AstNode.valueOf("(Opt "+
+ *    >   "(From 'ANY (If 'BEFORE (Expr not (Expr partial)) (Seq (Part 'INDIVISIBLE '1 (Seq (Apply 'nothing)))))) "+
+ *    >   "(From 'ANY (If 'BEFORE (Expr partial) (Seq (Part 'DIVISIBLE '1 (Seq (Apply 'nothing))) (Part 'DIVISIBLE '1 (Seq (Apply 'nothing)))))))"); undefined;
+ *  js> comp.accept(new Fractional(ds), Fraction.ONE_HALF)
+ *  (Opt (From 'ANY (If 'BEFORE (Expr true) (Seq (Apply 'nothing)))))
  */
 @Doctests
 public class Fractional extends PartsVisitor<Fraction> {

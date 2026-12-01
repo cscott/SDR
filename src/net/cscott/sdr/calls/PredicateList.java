@@ -55,6 +55,25 @@ public abstract class PredicateList {
         @Override
         public boolean isConstant(List<Expr> args) { return true; }
     };
+    /**
+     * True when the call containing this condition is being done in
+     * parts (for example, fractionalized).  It always evaluates to false:
+     * the {@link net.cscott.sdr.calls.transform.PartsVisitor}
+     * transformations rewrite it to true in the calls they divide.
+     * @doc.test
+     *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
+     *  js> c = net.cscott.sdr.calls.ast.AstNode.valueOf('(Expr partial)');
+     *  (Expr partial)
+     *  js> PredicateList.valueOf(c.atom).evaluate(ds, c.args)
+     *  false
+     */
+    public final static Predicate PARTIAL = new _Predicate("partial") {
+        @Override
+        public boolean evaluate(DanceState ds, List<Expr> args) {
+            assert args.isEmpty();
+            return false;
+        }
+    };
     /** Another synonym for {@link PredicateList#TRUE}, used to set breakpoints
      *  during debugging. */
     public final static Predicate BREAKPOINT = new _Predicate("breakpoint") {

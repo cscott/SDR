@@ -85,6 +85,13 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
                                e.simpleExpansion().accept(this, t));
         return result;
     }
+    /* The partial() condition is true in the calls we divide. */
+    @Override
+    public Expr visit(Expr e, T t) {
+        if (e.atom.equals("partial"))
+            return new Expr("true");
+        return super.visit(e, t);
+    }
     // useful utility: desugar "and" concept to expose parts
     protected static Seq desugarAnd(Seq s) {
         // desugar 'and' pseudo-concept into parts

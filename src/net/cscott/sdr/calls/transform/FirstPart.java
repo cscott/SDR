@@ -125,11 +125,12 @@ public class FirstPart extends Finish {
         }
     }
 
-    /* Keep starting formation in definition.
+    /* Keep starting formation in definition (but visit it, so that a
+     * partial() condition there is rewritten).
      */
     @Override
     public OptCall visit(OptCall oc, Void t) {
-        return oc.build(oc.matcher, oc.child.accept(this, t));
+        return oc.build(oc.matcher.accept(this, t), oc.child.accept(this, t));
     }
 
     /* Keep initial conditions, but skip 'ends in' conditions. */
