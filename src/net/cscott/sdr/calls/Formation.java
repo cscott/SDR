@@ -358,6 +358,7 @@ public class Formation {
      * prefix on each line.
      * Note that the return value has no trailing \n.
      * @see #toStringDiagram()
+     * @doc.test
      *  js> Formation.SQUARED_SET.toStringDiagram("!")
      *  !     3Gv  3Bv
      *  !

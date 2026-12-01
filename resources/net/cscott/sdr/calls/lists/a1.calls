@@ -75,41 +75,64 @@ def: any hand three quarter thru
 // XXX this is an incomplete definition of any hand quarter thru
 //      should allow unmatched dancers, magic boxes, etc.
 def: _any hand quarter thru(n=1/4)
-  from: mixed(RH BOX, LH BOX, INVERTED BOX)
+  from: ANY
+    call: _any hand quarter thru after adjust([n])
+  from: ANY
+    call: _from diamond(_any hand quarter thru after adjust([n]))
+def: _any hand quarter thru after adjust(n=1/4)
+  from: mixed(RH BOX, LH BOX, INVERTED BOX, RH DIAMOND, LH DIAMOND)
     from: RH BOX
       call: _quarter thru([n])
     from: LH BOX
       call: left(_quarter thru([n]))
     from: INVERTED BOX
-      call: cast([n]), anyone while others(CENTER, trade)
+      call: cast([n]), _center 2(trade)
+    from: DIAMOND
+      call: _center 2(cast([n])), trade
 
-def: _those who can turn right(n)
+def: _those who can turn right(n, who=ALL)
   from: allow unmatched(RH MINIWAVE)
-    call: right arm turn([n])
-def: _those who can turn left(n)
-  call: mirror(_those who can turn right([n]))
+    condition: not(ARE([who], NONE)), [2] "Dancers must meet"
+      call: right arm turn([n])
+def: _those who can turn left(n, who=ALL)
+  call: mirror(_those who can turn right([n], [who]))
 
-def: _those who can turn right not grand(n)
+def: _those who can turn right not grand(n, who=ALL)
   from: not grand(allow unmatched(RH MINIWAVE))
-    call: right arm turn([n])
-def: _those who can turn left not grand(n)
-  call: mirror(_those who can turn right not grand([n]))
+    condition: not(ARE([who], NONE)), [2] "Dancers must meet"
+      call: right arm turn([n])
+def: _those who can turn left not grand(n, who=ALL)
+  call: mirror(_those who can turn right not grand([n], [who]))
 
 def: _grand quarter thru(n=1/4)
   in: _add num(5, _multiply num(4, [n]))
   // XXX: check that one of these calls involves a pair of dancers
   //      spanning the centerline so that we don't allow (e.g.)
   //      a 'grand swing thru' from parallel ocean waves
-  call: _those who can turn right([n])
-  call: _those who can turn left(1/2)
+  from: condition(not(partial()))
+    ipart: 2
+      call: _with designated(\
+        formation(allow unmatched(RH MINIWAVE), BEAU),\
+        and(_those who can turn right([n]),\
+            _those who can turn left(1/2, DESIGNATED)))
+  from: condition(partial()) // only use this when fractionalizing
+    call: _those who can turn right([n])
+    call: _those who can turn left(1/2)
 
 // this definition is trickier, because we need to stay in our 4-person
 // formation
 // XXX from RH wave-based triangles, etc.
 def: _quarter thru(n=1/4)
   in: _add num(5, _multiply num(4, [n]))
-  call: _those who can turn right not grand([n])
-  call: _those who can turn left not grand(1/2)
+  from: condition(not(partial()))
+    ipart: 2
+      call: _with designated(\
+        formation(not grand(allow unmatched(RH MINIWAVE)), BEAU),\
+        and(_those who can turn right not grand([n]),\
+            _those who can turn left not grand(1/2, DESIGNATED)))
+  from: condition(partial()) // only use this when fractionalizing
+    call: _those who can turn right not grand([n])
+    call: _those who can turn left not grand(1/2)
 
 def: and cross(c)
   spoken: <c=anything> and cross

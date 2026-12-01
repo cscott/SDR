@@ -43,7 +43,7 @@ sdr> heads step to a wave
 |      1B^  3Gv  1G^  3Bv
 | 4G>                      2B<
 sdr> swing thru
-* Invalid formation (ANY (Invalid formation (not grand(allow unmatched(RH MINIWAVE)) (only grand))), ANY (Invalid formation (ANY (Invalid formation (ANY (Invalid formation (FACING DANCERS (no matches), MIXED(RH MINIWAVE,FACING DANCERS) (no matches))))))))
+* Invalid formation
 sdr> heads swing thru
 | 4B>                      2G<
 |      3G^  3Bv  1B^  1Gv
