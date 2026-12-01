@@ -309,6 +309,29 @@ import net.cscott.sdr.util.Point;
  *  DancerPath[from=-1,0,w,[ROLL_LEFT],to=-1,0,w,time=3,pointOfRotation=<null>]
  *  js> f = f.move(StandardDancer.COUPLE_1_BOY, p1c.to); f.toStringDiagram()
  *  1B<  1G^
+ * @doc.test Inside and outside hands are relative to the center:
+ *  js> importPackage(net.cscott.sdr.calls.ast)
+ *  js> fm = MatcherList.COUPLE.match(Formation.FOUR_SQUARE); undefined
+ *  js> f = Array.from(fm.matches.values())
+ *    >    .find(ff => ff.dancers().contains(StandardDancer.COUPLE_1_BOY)); f.toStringDiagram()
+ *  1B^  1G^
+ *  js> EvalPrim.apply(StandardDancer.COUPLE_1_BOY, f,
+ *    >                AstNode.valueOf('(Prim 0, 0, none, 1, no-outside-hand)'))
+ *  DancerPath[from=-1,0,n,to=-1,0,n,[NO_LEFT_HAND],time=1,pointOfRotation=<null>]
+ *  js> EvalPrim.apply(StandardDancer.COUPLE_1_GIRL, f,
+ *    >                AstNode.valueOf('(Prim 0, 0, none, 1, no-outside-hand)'))
+ *  DancerPath[from=1,0,n,to=1,0,n,[NO_RIGHT_HAND],time=1,pointOfRotation=<null>]
+ *  js> EvalPrim.apply(StandardDancer.COUPLE_1_BOY, f,
+ *    >                AstNode.valueOf('(Prim 0, 0, none, 1, no-inside-hand)'))
+ *  DancerPath[from=-1,0,n,to=-1,0,n,[NO_RIGHT_HAND],time=1,pointOfRotation=<null>]
+ *  js> EvalPrim.apply(StandardDancer.COUPLE_1_GIRL, f,
+ *    >                AstNode.valueOf('(Prim 0, 0, none, 1, no-inside-hand)'))
+ *  DancerPath[from=1,0,n,to=1,0,n,[NO_LEFT_HAND],time=1,pointOfRotation=<null>]
+ *  js> // facing the center, neither hand is the inside one
+ *  js> try { EvalPrim.apply(AstNode.valueOf('(Prim 0, 0, none, 1, no-inside-hand)'),
+ *    >                      Position.getGrid(0,-1,"n"), 4); }
+ *    > catch(e) { print(e.javaException); }
+ *  net.cscott.sdr.calls.BadCallException: no clear 'in' direction
  * @doc.test Tricky 45-degree off Prim.  This is the outsides part of a fan the
  *  top, broken in halves.
  *  js> importPackage(net.cscott.sdr.calls.ast)
@@ -478,6 +501,18 @@ public abstract class EvalPrim {
             to = to.addFlags(Position.Flag.NO_LEFT_HAND);
         if (prim.flags.contains(Prim.Flag.NO_RIGHT_HAND))
             to = to.addFlags(Position.Flag.NO_RIGHT_HAND);
+        if (prim.flags.contains(Prim.Flag.NO_INSIDE_HAND) ||
+            prim.flags.contains(Prim.Flag.NO_OUTSIDE_HAND)) {
+            // the inside hand is on the side that steps "in"
+            boolean rightIsIn = to.sideStep(Fraction.ONE, true)
+                .equals(to.sideStep(Fraction.ONE, false));
+            if (prim.flags.contains(Prim.Flag.NO_INSIDE_HAND))
+                to = to.addFlags(rightIsIn ? Position.Flag.NO_RIGHT_HAND
+                                           : Position.Flag.NO_LEFT_HAND);
+            if (prim.flags.contains(Prim.Flag.NO_OUTSIDE_HAND))
+                to = to.addFlags(rightIsIn ? Position.Flag.NO_LEFT_HAND
+                                           : Position.Flag.NO_RIGHT_HAND);
+        }
 
         // set dancerpath flags
         List<DancerPath.Flag> flags = new ArrayList<>();

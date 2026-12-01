@@ -16,11 +16,13 @@ def: quarter left
   in: 2
   prim: 0,0,left // or call: left(quarter right)
 def: quarter in
+  call: _with handhold(_quarter in no hands)
+def: _quarter in no hands
   in: 2
   from: 2x2 // into your 2x2
-    prim: 0,0,in
+    prim: 0,0,in, no-hands
   from: condition(equal num(NUM DANCERS(), 2))
-    prim: 0,0,in
+    prim: 0,0,in, no-hands
 
 def: quarter out
   in: 2
@@ -350,7 +352,7 @@ def: partner tag
   in: 3
   from: mixed(COUPLE, RH MINIWAVE, LH MINIWAVE)
     ends in: formation(BACK-TO-BACK DANCERS)
-    call: quarter in, pass thru
+    call: _quarter in no hands, pass thru
 
 def: pass in
   ends in: formation(COUPLE)
@@ -361,7 +363,10 @@ def: pass out
   call: pass thru, face out
 
 def: pass the sea
-  call: pass thru, quarter in, left(step to a wave)
+  part: 2
+    call: _in(4, _start pass the)
+  part:
+    call: _in(2, left(step to a wave))
 
 // callerlab says timing is "4 & 2".  Let's call that "4" shall we?
 def: right roll to a wave

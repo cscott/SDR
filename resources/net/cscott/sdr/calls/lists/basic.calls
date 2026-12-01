@@ -1651,14 +1651,14 @@ def: _square thru part
   ipart:
     from: FACING COUPLES
       prim: 0, 1, none
-      prim: 0, 1, in
+      prim: 0, 1, in, no-hands
     from: RH OCEAN WAVE
       select: CENTER
-        prim: 0, 1, in
+        prim: 0, 1, in, no-hands
       select: END
-        prim: in 2, 1, in
+        prim: in 2, 1, in, no-hands
     from: ANY // fall back to real definition, so "rear back and..." works
-      call: pull by, quarter in
+      call: pull by, _quarter in no hands
 
 // callerlab #29: CALIFORNIA TWIRL
 def: california twirl
@@ -1781,12 +1781,10 @@ def: couples trade
 
 def: _miniwave trade
   // halfway, the dancers have let go of the hands they didn't trade by
-  from: RH MINIWAVE
+  from: MINIWAVE
     in: 4
-    prim: in 1,1,in, no-left-hand
+    prim: in 1,1,in, no-outside-hand
     prim: in 1,1,in
-  from: LH MINIWAVE
-    call: mirror(_miniwave trade)
 
 def: partner trade
   from: COUPLE
@@ -1879,16 +1877,16 @@ def: _designees run
                  "Designated dancers must be in lines"
         // designated must be "in lines" (ie EW) so must match BEAU or BELLE
         select: and(DESIGNATED, BEAU)
-            prim: 1,1,right
+            prim: 1,1,right,no-outside-hand
             prim: 1,1,right
         select: and(DESIGNATED, BELLE)
-            prim: -1,1,left
+            prim: -1,1,left,no-outside-hand
             prim: -1,1,left
         select: BEAU
-            prim: 1,0,none,sashay-start sashay-finish
+            prim: 1,0,none,no-hands sashay-start sashay-finish
             prim: 1,0,none,sashay-start sashay-finish
         select: BELLE
-            prim: -1,0,none,sashay-start sashay-finish
+            prim: -1,0,none,no-hands sashay-start sashay-finish
             prim: -1,0,none,sashay-start sashay-finish
         select: LEADER
             prim:  0,-1,none
@@ -1911,31 +1909,44 @@ def: _designees cross run
       // (as JYAW says it should), we do a big step/small step thing, with
       // centers taking the small step first and ends taking the big step 1st
     select: and(DESIGNATED, CENTER)
-        prim: in 1, 1, in
+        prim: in 1, 1, in, no-outside-hand
         prim: in 1, 3, in
     select: and(DESIGNATED, END)
-        prim: in 3, 1, in
+        prim: in 3, 1, in, no-outside-hand
         prim: in 1, 1, in
     // now the non-designated dancers (who slide into the spot)
     select: and(END, MATCH(_FACING PATTERN(), "[<>]"))
         prim: 0, in 1, none
         prim: 0, in 1, none
     select: and(END, MATCH(_FACING PATTERN(), "[v^]"))
-        prim: in 1, 0, none, sashay-start sashay-finish
+        prim: in 1, 0, none, no-hands sashay-start sashay-finish
         prim: in 1, 0, none, sashay-start sashay-finish
     select: and(CENTER, MATCH(_FACING PATTERN(), "[<>]"))
         prim: 0, out 1, none
         prim: 0, out 1, none
     select: and(CENTER, MATCH(_FACING PATTERN(), "[v^]"))
-        prim: out 1, 0, none, sashay-start sashay-finish
+        prim: out 1, 0, none, no-hands sashay-start sashay-finish
         prim: out 1, 0, none, sashay-start sashay-finish
 
 // callerlab #41: PASS THE OCEAN
 def: pass the ocean
-  in: 4
   condition: or(PROGRAM AT LEAST(PLUS), formation(FACING COUPLES)), \
              "Ocean wave rule not allowed here below plus"
-  call: pass thru, quarter in, step to a wave
+  part: 2
+    call: _in(2, _start pass the)
+  part:
+    call: _in(2, step to a wave)
+
+def: _start pass the
+  in: 4
+  // definition is:
+  //   call: pass thru, quarter in
+  // but looks better if we blend the quarter in
+  from: ANY
+    ipart: 2
+      call: _blend last(pass thru, _quarter in no hands)
+  from: ANY // fall back to real definition if fractionalizing
+    call: pass thru, _quarter in no hands
 
 // callerlab #42: EXTEND
 def: extend

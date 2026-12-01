@@ -110,11 +110,7 @@ public class Prim extends SeqCall {
          * is short for "no-left-hand no-right-hand": in a do-sa-do, you
          * don't join hands at the 1/4 and 3/4 marks, even though you are
          * adjacent.
-         * <p>Two pairs of flags may come later.  NO_INSIDE_HAND /
-         * NO_OUTSIDE_HAND, relative to the center as {@link Direction#IN}
-         * is, would let a call be defined once for right- and left-hand
-         * miniwaves, instead of splitting its definition only to say
-         * which hand is the outside one.  GRAB_LEFT_HAND / GRAB_RIGHT_HAND
+         * <p>GRAB_LEFT_HAND / GRAB_RIGHT_HAND may come later: they
          * would keep a handhold that automatic handholding would drop;
          * nothing needs that yet, since dancers too far apart to hold
          * hands are fixed by changing the prims to keep them close
@@ -126,6 +122,20 @@ public class Prim extends SeqCall {
          * ends; see {@link #NO_LEFT_HAND}.
          */
         NO_RIGHT_HAND,
+        /**
+         * The dancer doesn't hold anyone's inside hand where this prim
+         * ends: the hand toward the center of the formation, as for
+         * {@link Direction#IN}.  This lets one definition serve both
+         * right- and left-hand miniwaves.  It is evaluated to
+         * {@link #NO_LEFT_HAND} or {@link #NO_RIGHT_HAND}.
+         */
+        NO_INSIDE_HAND,
+        /**
+         * The dancer doesn't hold anyone's outside hand where this prim
+         * ends: the hand away from the center; see
+         * {@link #NO_INSIDE_HAND}.
+         */
+        NO_OUTSIDE_HAND,
         /**
          * Heaven help me, someday I might implement "ladies in, men sashay."
          */
