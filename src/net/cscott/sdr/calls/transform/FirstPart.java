@@ -83,19 +83,12 @@ public class FirstPart extends Finish {
      */
     @Override
     public Comp visit(Seq s, Void t) {
-        boolean singleCall = false;
         s = desugarAnd(s);
-        if (s.children.size() == 1 && s.children.get(0).type==APPLY) {
-            // fall through, this is a special case.
-            // (one call defined as exactly another call gets the parts of
-            //  the other call, instead of a single part.  use an explicit
-            //  ipart if you actually wanted to define it as a single part)
-            singleCall = true;
-        } else if (s.children.size() == 1 && s.children.get(0).type==PART) {
-            // another special case: (Seq (Part 'DIVISIBLE '2 ...)) is
-            // actually two parts.  Recurse into the Part.
-            singleCall = true;
-        } else if (s.children.size() < 2) {
+        // a Seq with just one piece with parts has the parts of that piece
+        int only = onlyPart(s.children, ds);
+        if (only >= 0)
+            return visitOnlyPart(s, only, true, t);
+        if (s.children.size() < 2) {
             throw new BadCallException("Only one part");
         }
         // just look at first part, verify that 'howMany' is one
@@ -122,7 +115,7 @@ public class FirstPart extends Finish {
             // hmm, whole thing is an adjustment?
             // would need to recurse up and take the first part of the second part...
             throw new BadCallException("No parts found.");
-        } else if (firstParts.equals(Fraction.ONE) && !singleCall) {
+        } else if (firstParts.equals(Fraction.ONE)) {
             // easy case, just use the first part (and any zero parts)
             return s.build(s.children.subList(0, i+1));
         } else {

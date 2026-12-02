@@ -134,22 +134,40 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
             return null;
         }
     }
-    /** The one call in {@code l}, if it is one call plus pieces with no
-     *  parts (a blended adjustment, say); otherwise null.  Such a Seq has
-     *  the parts of that call.  This is a convenience for writing
-     *  definitions: a call defined as exactly another call needn't say
-     *  how many parts it has.  (Use an explicit part if you want it to
-     *  have just one.) */
-    static SeqCall onlyCall(List<SeqCall> l, DanceState ds) {
-        SeqCall only = null;
-        for (SeqCall sc : l) {
-            if (sc.type == APPLY) {
-                if (only != null) return null;
-                only = sc;
-            } else if (sc.isIndeterminate() || !hasNoParts(sc, ds))
-                return null;
+    /** The index of the one piece of {@code l} with parts, if the others
+     *  have none (a blended adjustment, say); otherwise -1.  Such a Seq
+     *  has the parts of that piece. */
+    static int onlyPart(List<SeqCall> l, DanceState ds) {
+        int only = -1;
+        for (int i = 0; i < l.size(); i++) {
+            SeqCall sc = l.get(i);
+            if (!sc.isIndeterminate() && hasNoParts(sc, ds))
+                continue;
+            if (only >= 0) return -1;
+            only = i;
         }
         return only;
+    }
+    /** The one call in {@code l}, if it is one call plus pieces with no
+     *  parts; otherwise null.  Such a Seq has the parts of that call.
+     *  This is a convenience for writing definitions: a call defined as
+     *  exactly another call needn't say how many parts it has.  (Use an
+     *  explicit part if you want it to have just one.) */
+    static SeqCall onlyCall(List<SeqCall> l, DanceState ds) {
+        int i = onlyPart(l, ds);
+        return (i >= 0 && l.get(i).type == APPLY) ? l.get(i) : null;
+    }
+    /** Apply this transformation to the one piece of {@code s} with parts,
+     *  at index {@code i} (see {@link #onlyPart}), keeping the pieces with
+     *  no parts before it if this transformation keeps the start of the
+     *  call, or else the ones after it. */
+    Seq visitOnlyPart(Seq s, int i, boolean keepStart, T t) {
+        List<SeqCall> l = new ArrayList<>(keepStart ?
+                s.children.subList(0, i+1) :
+                s.children.subList(i, s.children.size()));
+        int j = keepStart ? i : 0;
+        l.set(j, l.get(j).accept(this, t));
+        return s.build(l);
     }
     private static boolean hasNoParts(SeqCall sc, DanceState ds) {
         try {
