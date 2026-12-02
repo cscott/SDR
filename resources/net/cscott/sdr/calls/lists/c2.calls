@@ -404,6 +404,9 @@ def: lines thru(c)
   // LL grammars and SLL grammars.  The solution is to split/clone the
   // 'anything' production (or at least those members of <anything> with
   // the suffix 'thru') to provide the necessary context.
+  // Spoken with a pause ("lines slide thru ... thru") or without one,
+  // "lines <anything> thru" is understood by continuation reassociation;
+  // see net.cscott.sdr.calls.continuation.Anticipations.LINES_THRU.
   //spoken: [-10] lines <c=anything> thru
   option: CONCEPT
   spoken: lines thru <c=anything> // XXX

@@ -35,6 +35,7 @@ import net.cscott.sdr.calls.StandardDancer;
 import net.cscott.sdr.calls.ast.Comp;
 import net.cscott.sdr.calls.ast.Apply;
 import net.cscott.sdr.calls.ast.Seq;
+import net.cscott.sdr.calls.continuation.Anticipations;
 import net.cscott.sdr.calls.continuation.Reassociations;
 import net.cscott.sdr.calls.continuation.Scheduler;
 import net.cscott.sdr.calls.grm.CompletionEngine;
@@ -593,8 +594,17 @@ public class PMSD {
                 s.lastLine = line;
                 s.lastDs = s.ds;
                 s.lastLineStart = s.lastLineEnd = s.ds.currentTime();
+                Apply call;
                 try {
-                    Comp c = new Seq(CallDB.INSTANCE.parse(s.ds.dance.getProgram(), line));
+                    call = CallDB.INSTANCE.parse(s.ds.dance.getProgram(), line);
+                } catch (BadCallException bce) {
+                    // perhaps the caller left out a "..." ("lines slide
+                    // thru thru"); see if the scheduler can make sense of it
+                    danceContinuations(s, line, pw);
+                    continue;
+                }
+                try {
+                    Comp c = new Seq(call);
                     Evaluator.breathedEval(s.ds.currentFormation(), c).evaluateAll(s.ds);
                     // invoke printFormation on state object
                     pw.println(Context.toString(ScriptableObject.getProperty(s, "printFormation")));
@@ -641,7 +651,8 @@ public class PMSD {
         List<String> pieces = splitContinuations(text);
         Scheduler sch = new Scheduler(s.ds.dance, s.properties,
                                       s.ds.formationAt(lineStart),
-                                      Reassociations.STANDARD);
+                                      Reassociations.STANDARD,
+                                      Anticipations.STANDARD);
         sch.hear(pieces.get(0));
         for (int i = 1; i < pieces.size(); i++) {
             Fraction at = (i < earlier)
@@ -650,6 +661,7 @@ public class PMSD {
             if (at.compareTo(sch.now()) < 0) at = sch.now();
             sch.continueWith(pieces.get(i), at);
         }
+        sch.finish();
         // commit the final reading to the dance state
         try {
             if (earlier != Integer.MAX_VALUE)

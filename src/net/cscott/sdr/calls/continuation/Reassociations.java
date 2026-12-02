@@ -19,8 +19,9 @@ import net.cscott.sdr.calls.grm.EmitANTLRv3;
  * @doc.test Each strategy proposes readings; the scheduler checks them.
  *  js> importPackage(net.cscott.sdr.calls)
  *  js> function r(text) {
- *    >   return new Reading(text, CallDB.INSTANCE.parse(Program.C4, text),
- *    >                      null);
+ *    >   let call = null;
+ *    >   try { call = CallDB.INSTANCE.parse(Program.C4, text); } catch (e) { }
+ *    >   return new Reading(text, call, null);
  *    > }
  *  js> function show(strategy, text, cont) {
  *    >   let l = strategy.readings(Program.C4, r(text), cont), o = [];
@@ -36,6 +37,10 @@ import net.cscott.sdr.calls.grm.EmitANTLRv3;
  *  cross chain and roll(1/2)
  *  js> show(Reassociations.CROSS_CHAIN_AND_ROLL, "swing thru", "and roll")
  *  (none)
+ *  js> show(Reassociations.CROSS_CHAIN_AND_ROLL, "cross chain thru", "twice")
+ *  (none)
+ *  js> show(Reassociations.LINES_THRU, "lines swing thru", "thru")
+ *  lines thru(swing thru)
  *  js> show(Reassociations.WHILE_OTHERS_IN_SEQUENCE, "heads lead right",
  *    >      "while the sides u turn back")
  *  and(anyone while others(HEAD, lead right, nothing), anyone while others(SIDE, u turn back, nothing))
@@ -76,22 +81,32 @@ public final class Reassociations {
     /** "Cross chain thru ... and roll" means the C1 call "cross chain and
      *  roll".  The two put the dancers in the same places, but the named
      *  call is the comfortable way to dance it. */
-    public static final Reassociation CROSS_CHAIN_AND_ROLL = rewrite
-        ("^(.*)\\bcross chain thru( but turn the star .*)? and roll\\b(.*)$",
-         "$1cross chain and roll$2$3");
+    public static final Reassociation CROSS_CHAIN_AND_ROLL =
+        continuing("and roll", (program, continued, m) -> parseAll(program,
+            continued.text().replaceFirst
+                ("^(.*)\\bcross chain thru( but turn the star .*)?$",
+                 "$1cross chain and roll$2"),
+            continued.text()));
 
-    private static final Pattern WHILE_THE =
-        Pattern.compile("while the (\\S+) (.+)");
+    /** "Lines slide thru ... thru": the second "thru" ends the C2 concept
+     *  "lines {@code <anything>} thru".  The grammar can't parse this, so
+     *  the call lists spell it "lines thru {@code <anything>}".  (When
+     *  the dancers anticipated the "thru", the scheduler doesn't need
+     *  this; see {@link Anticipations#LINES_THRU}.) */
+    public static final Reassociation LINES_THRU =
+        continuing("thru", (program, continued, m) -> parseAll(program,
+            continued.text().replaceFirst("^lines (.+)$", "lines thru $1"),
+            continued.text()));
+
     /** "Heads lead right ... while the sides u turn back", when the
      *  continuation comes too late for the sides to have started with the
      *  heads: the heads finish their call, then the others dance theirs.
      *  This is what real dancers do when the caller is slow; when the two
      *  calls are independent, it ends in the same formation. */
     public static final Reassociation WHILE_OTHERS_IN_SEQUENCE =
-        (program, continued, continuation) -> {
-            Matcher m = WHILE_THE.matcher(continuation.trim());
+        continuing("while the (\\S+) (.+)", (program, continued, m) -> {
             Expr first = continued.call().call;
-            if (!m.matches() || !first.atom.equals("anyone while others") ||
+            if (!first.atom.equals("anyone while others") ||
                 !isNothing(first.args.get(2)))
                 return Collections.emptyList();
             Expr second;
@@ -105,26 +120,40 @@ public final class Reassociations {
             }
             return Collections.singletonList
                 (new Apply(new Expr("and", first, second)));
-        };
+        });
 
     /** The strategies a {@link Scheduler} uses unless told otherwise,
      *  in order. */
     public static final List<Reassociation> STANDARD =
         Collections.unmodifiableList(List.of
             (CROSS_CHAIN_AND_ROLL, JOINED_TEXT, RIGHT_SPINE,
-             WHILE_OTHERS_IN_SEQUENCE));
+             WHILE_OTHERS_IN_SEQUENCE, LINES_THRU));
 
-    /** A strategy which rewrites the joined words of the call and its
-     *  continuation with a regular expression, and parses the result.  It
-     *  proposes nothing if the expression doesn't match. */
-    public static Reassociation rewrite(String regex, String replacement) {
+    /** A strategy which only applies to a particular continuation, for
+     *  example "thru" or "while the {@code <who>} {@code <call>}". */
+    @FunctionalInterface
+    public interface Keyed {
+        /** Return readings, best first, given the call being continued and
+         *  the continuation, matched against the key. */
+        List<Apply> readings(Program program, Reading continued, Matcher m);
+    }
+    /** A strategy which proposes nothing unless the whole continuation
+     *  matches {@code regex}.  Many reassociations depend on exactly
+     *  what the continuation is: "... thru" closes "lines", "... while
+     *  the sides" adds a second group of dancers, and so on. */
+    public static Reassociation continuing(String regex, Keyed strategy) {
         Pattern p = Pattern.compile(regex);
         return (program, continued, continuation) -> {
-            Matcher m = p.matcher(join(continued, continuation));
+            Matcher m = p.matcher(continuation.trim());
             if (!m.matches()) return Collections.emptyList();
-            return Collections.singletonList
-                (CallDB.INSTANCE.parse(program, m.replaceFirst(replacement)));
+            return strategy.readings(program, continued, m);
         };
+    }
+    /** Parse {@code words}, unless a rewrite left them as they were. */
+    private static List<Apply> parseAll(Program program, String words,
+                                        String unchanged) {
+        if (words.equals(unchanged)) return Collections.emptyList();
+        return Collections.singletonList(CallDB.INSTANCE.parse(program, words));
     }
 
     /** The words of a call followed by its continuation. */

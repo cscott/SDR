@@ -72,10 +72,17 @@ public class Scheduler {
         public final Fraction start;
         /** Our current reading of the call. */
         Reading reading;
-        Segment(Fraction start, Reading reading) {
+        /** The continuation the dancers expect to hear, to finish this
+         *  call, or null. */
+        String expecting;
+        Segment(Fraction start, Reading reading, String expecting) {
             this.start = start;
             this.reading = reading;
+            this.expecting = expecting;
         }
+        /** The continuation the dancers expect to hear, to finish this
+         *  call ("thru", after "lines slide thru"), or null. */
+        public String expecting() { return expecting; }
         /** Our current reading of the call. */
         public Reading reading() { return reading; }
         /** When the call ends, in beats since the scheduler started. */
@@ -86,23 +93,27 @@ public class Scheduler {
     private final Map<String,String> properties;
     private final Formation start;
     private final List<Reassociation> strategies;
+    private final List<Anticipation> anticipations;
     private final List<Segment> segments = new ArrayList<>();
     private final List<BadCallException> errors = new ArrayList<>();
     /** Words heard which aren't (yet) a call, or null. */
     private String pending = null;
     private BadCallException pendingError = null;
     private Fraction now = Fraction.ZERO;
+    private boolean finished = false;
 
     public Scheduler(DanceProgram dance, Formation start) {
         this(dance, Collections.<String,String>emptyMap(), start,
-             Reassociations.STANDARD);
+             Reassociations.STANDARD, Anticipations.STANDARD);
     }
     public Scheduler(DanceProgram dance, Map<String,String> properties,
-                     Formation start, List<Reassociation> strategies) {
+                     Formation start, List<Reassociation> strategies,
+                     List<Anticipation> anticipations) {
         this.dance = dance;
         this.properties = properties;
         this.start = start;
         this.strategies = strategies;
+        this.anticipations = anticipations;
     }
 
     /** The current time, in beats since the scheduler started. */
@@ -157,17 +168,31 @@ public class Scheduler {
     /** Hear a new call: the first of {@code nbest} which can be danced. */
     public void hear(List<String> nbest) {
         flushPending();
-        BadCallException first = null;
+        BadCallException first = null, evalError = null;
         for (String text : nbest) {
+            List<Anticipation.Provisional> readings = new ArrayList<>();
             try {
-                Apply call = CallDB.INSTANCE.parse(program(), text);
-                segments.add(new Segment(committedEnd(), Reading.dance
-                    (dance, properties, endFormation(), text, call)));
-                return;
+                readings.add(new Anticipation.Provisional
+                    (CallDB.INSTANCE.parse(program(), text), null));
             } catch (BadCallException e) {
                 if (first == null) first = e;
             }
+            // words which the caller may not have finished yet
+            for (Anticipation a : anticipations)
+                readings.addAll(a.anticipate(program(), text));
+            for (Anticipation.Provisional p : readings) {
+                try {
+                    segments.add(new Segment(committedEnd(), Reading.dance
+                        (dance, properties, endFormation(), text, p.call()),
+                        p.expecting()));
+                    return;
+                } catch (BadCallException e) {
+                    // "can't do that from here" says more than "not a call"
+                    if (evalError == null) evalError = e;
+                }
+            }
         }
+        if (evalError != null) first = evalError;
         // keep the words; a continuation might make sense of them
         pending = nbest.isEmpty() ? null : nbest.get(0);
         pendingError = first;
@@ -211,6 +236,18 @@ public class Scheduler {
         if (arrival.compareTo(Fraction.ZERO) < 0) arrival = Fraction.ZERO;
         if (arrival.compareTo(seg.reading.duration()) > 0)
             arrival = seg.reading.duration();
+        // the continuation the dancers were waiting for?
+        if (seg.expecting != null) {
+            for (String text : nbest) {
+                if (normalize(text).equals(normalize(seg.expecting))) {
+                    seg.reading = new Reading
+                        (Reassociations.join(seg.reading, text),
+                         seg.reading.call(), seg.reading.ds());
+                    seg.expecting = null;
+                    return;
+                }
+            }
+        }
         Failure best = null;
         for (String text : nbest) {
             Object result = tryContinuation(seg, text, arrival);
@@ -224,6 +261,24 @@ public class Scheduler {
         errors.add(new BadCallException
                    ("Couldn't add '"+best.text+"' to '"+
                     seg.reading.text()+"': "+best.reason));
+    }
+
+    /** The caller has finished: complain about any continuation the
+     *  dancers were still waiting for.  (They have danced the call as if
+     *  they had heard it.) */
+    public void finish() {
+        if (finished) return;
+        finished = true;
+        flushPending();
+        if (segments.isEmpty()) return;
+        Segment seg = segments.get(segments.size()-1);
+        if (seg.expecting != null)
+            errors.add(new BadCallException
+                       ("Expected '... "+seg.expecting+"' to finish '"+
+                        seg.reading.text()+"'"));
+    }
+    private static String normalize(String s) {
+        return s.trim().replaceAll("\\s+", " ").toLowerCase();
     }
 
     /** Why a continuation didn't fit, and how interesting that is: we

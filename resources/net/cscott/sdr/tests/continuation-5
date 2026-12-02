@@ -1,0 +1,77 @@
+Continuations which close a concept: C2 "lines <anything> thru".
+
+The grammar can't parse "lines slide thru thru" (it can't tell which
+"thru" ends the concept), so the call lists spell it "lines thru slide
+thru".  But as a continuation, "... thru" is a closing bracket for the
+"lines" said earlier.  The dancers start "lines slide thru" as "lines
+thru(slide thru)", expecting to hear "thru":
+sdr> /program = C2
+C2
+sdr> /setFormation(FormationList.FACING_LINES)
+| 4Gv  4Bv  3Gv  3Bv
+| 
+| 1B^  1G^  2B^  2G^
+sdr> lines slide thru ... thru
+=> lines thru(slide thru)
+| 1B^  1G<  2B>  2G^
+| 
+| 4Gv  4B<  3G>  3Bv
+sdr> /// The same, said without a pause:
+sdr> /setFormation(FormationList.FACING_LINES)
+| 4Gv  4Bv  3Gv  3Bv
+| 
+| 1B^  1G^  2B^  2G^
+sdr> lines slide thru thru
+=> lines thru(slide thru)
+| 1B^  1G<  2B>  2G^
+| 
+| 4Gv  4B<  3G>  3Bv
+sdr> /// If the "thru" never comes, the dancers complain; it can come
+sdr> /// later:
+sdr> /setFormation(FormationList.FACING_LINES)
+| 4Gv  4Bv  3Gv  3Bv
+| 
+| 1B^  1G^  2B^  2G^
+sdr> lines slide thru
+=> lines thru(slide thru)
+* Expected '... thru' to finish 'lines slide thru'
+| 1B^  1G<  2B>  2G^
+| 
+| 4Gv  4B<  3G>  3Bv
+sdr> ... thru
+=> lines thru(slide thru)
+| 1B^  1G<  2B>  2G^
+| 
+| 4Gv  4B<  3G>  3Bv
+sdr> /// "Swing" is a call, so "lines swing thru" is complete by itself;
+sdr> /// a "thru" after it makes it "lines swing thru thru", which
+sdr> /// starts the same way:
+sdr> /setFormation(FormationList.FACING_LINES)
+| 4Gv  4Bv  3Gv  3Bv
+| 
+| 1B^  1G^  2B^  2G^
+sdr> lines swing thru
+=> lines thru(swing)
+| 1B^                      2G^
+|      4B^  1Gv  3G^  2Bv
+| 4Gv                      3Bv
+sdr> /setFormation(FormationList.FACING_LINES)
+| 4Gv  4Bv  3Gv  3Bv
+| 
+| 1B^  1G^  2B^  2G^
+sdr> lines swing thru ... thru
+=> lines thru(swing thru)
+| 1B^                      2G^
+|      4B^  3Gv  1G^  2Bv
+| 4Gv                      3Bv
+sdr> /// Without "lines", "... thru" means nothing:
+sdr> /setFormation(FormationList.FACING_LINES)
+| 4Gv  4Bv  3Gv  3Bv
+| 
+| 1B^  1G^  2B^  2G^
+sdr> pass thru ... thru
+=> pass thru
+* Couldn't add 'thru' to 'pass thru': I don't understand it
+| 1B^  1G^  2B^  2G^
+| 
+| 4Gv  4Bv  3Gv  3Bv
