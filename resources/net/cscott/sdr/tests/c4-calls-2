@@ -38,8 +38,7 @@ sdr> recycle
 | 1Bv  4Gv
 |
 | 2B^  1G^
-sdr> /// would be "beaus advance to a column" but we can't parse that yet.
-sdr> sides advance to a column
+sdr> beaus advance to a column
 | 3G^  3Bv
 |
 | 4B^  2Gv
