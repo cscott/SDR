@@ -2,6 +2,7 @@ package net.cscott.sdr.calls.transform;
 
 import static net.cscott.sdr.calls.parser.CallFileLexer.APPLY;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -152,7 +153,30 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
 
     @Override
     public Fraction visit(Opt opt, Void t) {
-        return consistentParts(opt.children, t);
+        // The first option which matches is taken.  One whose condition
+        // doesn't depend on the dancers is never taken, or else hides
+        // the options after it: don't count those.
+        List<OptCall> reachable = new ArrayList<>(opt.children.size());
+        for (OptCall oc : opt.children) {
+            Boolean b = constantCondition(oc.matcher);
+            if (b == null || b)
+                reachable.add(oc);
+            if (b != null && b)
+                break;
+        }
+        return consistentParts(reachable, t);
+    }
+    /** The value of a "condition(c)" matcher which doesn't depend on the
+     *  dancers, or null if it isn't one. */
+    private Boolean constantCondition(Expr matcher) {
+        if (!matcher.atom.equals("condition") || matcher.args.size() != 1 ||
+            !matcher.args.get(0).isConstant(Boolean.class))
+            return null;
+        try {
+            return matcher.args.get(0).evaluate(Boolean.class, ds);
+        } catch (EvaluationException e) {
+            return null;
+        }
     }
     private Fraction consistentParts(List<? extends AstNode> children, Void t) {
         // list of options.  Make sure they
