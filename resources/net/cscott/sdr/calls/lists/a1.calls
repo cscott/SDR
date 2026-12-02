@@ -171,7 +171,7 @@ def: _finish brace thru
     ends in: formation(FACING COUPLES)
     call: brace yourself
 
-// XXX eventually add "but don't turn the star" to grammar
+
 def: chain reaction(n=1/4)
   spoken: chain reaction (but turn the star <n=fraction>)?
   from: QUARTER TAG, GENERAL QUARTER TAG
@@ -183,6 +183,9 @@ def: chain reaction(n=1/4)
       call: _chain reaction part 2
       call: _chain reaction part 3([n])
       call: _finish chain reaction
+def: chain reaction no star
+  spoken: chain reaction but dont turn the star
+  call: chain reaction(0)
 // XXX this animates oddly, we probably want to tweak it eventually
 def: _chain reaction part 1
   in: 2
