@@ -210,6 +210,32 @@ public abstract class PredicateList {
             return argsAreConstant(Fraction.class, args);
         }
     };
+    /**
+     * True if the given call has a well-defined number of parts
+     * (that is, if "num parts" of it doesn't fail).
+     * @doc.test
+     *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
+     *  js> c = net.cscott.sdr.calls.ast.AstNode.valueOf("(Expr has parts 'swing thru)");
+     *  (Expr has parts 'swing thru)
+     *  js> PredicateList.valueOf(c.atom).evaluate(ds, c.args)
+     *  true
+     *  js> c = net.cscott.sdr.calls.ast.AstNode.valueOf("(Expr has parts 'little more)");
+     *  (Expr has parts 'little more)
+     *  js> PredicateList.valueOf(c.atom).evaluate(ds, c.args)
+     *  false
+     */
+    public final static Predicate HAS_PARTS = new _Predicate("has parts") {
+        @Override
+        public boolean evaluate(DanceState ds, List<Expr> args) throws EvaluationException {
+            assert args.size()==1;
+            try {
+                new Expr("num parts", args.get(0)).evaluate(Fraction.class, ds);
+                return true;
+            } catch (BadCallException e) {
+                return false;
+            }
+        }
+    };
 
     // string operators
     /**

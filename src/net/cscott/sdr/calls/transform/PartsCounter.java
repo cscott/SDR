@@ -1,7 +1,5 @@
 package net.cscott.sdr.calls.transform;
 
-import static net.cscott.sdr.calls.parser.CallFileLexer.APPLY;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -242,24 +240,10 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
     @Override
     public Fraction visit(Seq s, Void t) {
         s = PartsVisitor.desugarAnd(s);
-        // one call defined as exactly another call gets the parts of the
-        // other call, instead of a single part; so does one call plus
-        // pieces with no parts (eg the blended adjustment in
-        // "_first 0 then 1").  Use an explicit ipart if you actually
-        // wanted to define it as a single part.
-        SeqCall only = null;
-        for (SeqCall sc : s.children) {
-            if (sc.type != APPLY) {
-                if (!sc.isIndeterminate() &&
-                    partsInSeqCall(sc, t).equals(Fraction.ZERO))
-                    continue;
-            } else if (only == null) {
-                only = sc;
-                continue;
-            }
-            only = null;
-            break;
-        }
+        // a call defined as exactly another call (perhaps plus pieces
+        // with no parts, eg the blended adjustment in "_first 0 then 1")
+        // gets the parts of that call
+        SeqCall only = PartsVisitor.onlyCall(s.children, ds);
         if (only != null)
             return only.accept(this, t);
         Fraction totalParts = Fraction.ZERO;

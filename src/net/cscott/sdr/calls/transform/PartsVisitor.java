@@ -1,9 +1,11 @@
 package net.cscott.sdr.calls.transform;
 
 import static net.cscott.sdr.calls.ast.Part.Divisibility.DIVISIBLE;
+import static net.cscott.sdr.calls.ast.Part.Divisibility.INDETERMINATE;
 import static net.cscott.sdr.calls.parser.AstTokenTypes.APPLY;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import net.cscott.sdr.calls.BadCallException;
@@ -95,21 +97,68 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
             throw new BadCallException("Can't expand complex concept to find parts: "+apply);
         // okay, this concept can be simply expanded...
         Comp c = e.simpleExpansion();
-        return new Part(DIVISIBLE, partsLeft(c, t), c.accept(this, t));
+        return partsLeft(c, c.accept(this, t), t);
     }
     /* What's left of the call keeps its parts (half of a four-part call
      * is two parts), so that "finish" can divide it again.  If we can't
-     * count them, or they don't come out whole, it is one part. */
-    private Fraction partsLeft(Comp c, T t) {
+     * count them it is one part. */
+    private Part partsLeft(Comp c, Comp left, T t) {
         Fraction n;
         try {
             n = partsAfter(c.accept(new PartsCounter(ds), null), t);
         } catch (BadCallException ex) {
-            return Fraction.ONE;
+            n = Fraction.ONE;
         }
-        if (n.compareTo(Fraction.ONE) < 0 || n.getProperNumerator() != 0)
-            return Fraction.ONE;
-        return n;
+        if (n.compareTo(Fraction.ZERO) <= 0)
+            n = Fraction.ONE; // "nothing" still takes up a part
+        return partsOf(n, left);
+    }
+    /** A part made of {@code n} parts.  If {@code n} isn't whole (3/4 of
+     *  a two-part call is one and a half parts) it can't be divided
+     *  further, and its number of parts isn't well-defined; but the
+     *  whole parts at its start still are: see {@link #dividedParts}. */
+    static Part partsOf(Fraction n, Comp c) {
+        if (n.getProperNumerator() != 0)
+            return new Part(INDETERMINATE, n, c);
+        return new Part(DIVISIBLE, n, c);
+    }
+    /** The number of parts in {@code sc}, if it is what's left of a part
+     *  divided part-way through (see {@link #partsOf}); otherwise null. */
+    Fraction dividedParts(SeqCall sc) {
+        if (!sc.isIndeterminate() || !sc.parts().isConstant(Fraction.class))
+            return null;
+        try {
+            Fraction n = sc.parts().evaluate(Fraction.class, ds);
+            return n.getProperNumerator() != 0 ? n : null;
+        } catch (EvaluationException e) {
+            return null;
+        }
+    }
+    /** The one call in {@code l}, if it is one call plus pieces with no
+     *  parts (a blended adjustment, say); otherwise null.  Such a Seq has
+     *  the parts of that call.  This is a convenience for writing
+     *  definitions: a call defined as exactly another call needn't say
+     *  how many parts it has.  (Use an explicit part if you want it to
+     *  have just one.) */
+    static SeqCall onlyCall(List<SeqCall> l, DanceState ds) {
+        SeqCall only = null;
+        for (SeqCall sc : l) {
+            if (sc.type == APPLY) {
+                if (only != null) return null;
+                only = sc;
+            } else if (sc.isIndeterminate() || !hasNoParts(sc, ds))
+                return null;
+        }
+        return only;
+    }
+    private static boolean hasNoParts(SeqCall sc, DanceState ds) {
+        try {
+            return sc.parts().evaluate(Fraction.class, ds)
+                .equals(Fraction.ZERO);
+        } catch (EvaluationException e) {
+            assert false : "bad call definition";
+            return false;
+        }
     }
     /** How many parts are left of a call with {@code n} parts after this
      *  transformation; override if it isn't one. */

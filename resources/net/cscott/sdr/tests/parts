@@ -268,4 +268,10 @@ sdr> /assertParts("turn by", 2)
 sdr> /assertParts("triple turn", 3)
 sdr> /assertParts("triple wheel", 3)
 sdr> /assertParts("criss cross the diamond", 4)
+sdr> /// a fraction of a call has as many parts as it includes...
+sdr> /assertParts("reset 1/2", 2)
+sdr> /assertParts("do 3/4 of a change the centers", 3)
+sdr> /// ...and its parts aren't well-defined if it ends part-way thru one
+sdr> /assertParts("do 3/4 of a swing thru", 0)
+* Controversial division into parts.
 sdr> /exit

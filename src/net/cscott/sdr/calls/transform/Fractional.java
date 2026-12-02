@@ -108,7 +108,17 @@ public class Fractional extends PartsVisitor<Fraction> {
         if (Fraction.ONE.equals(f))
             return p;
         return switch (p.divisibility) {
-        case DIVISIBLE -> (Part) super.visit(p, f);
+        case DIVISIBLE -> {
+            // the part that's left has that fraction of its parts
+            Fraction howMany;
+            try {
+                howMany = p.parts().evaluate(Fraction.class, ds);
+            } catch (EvaluationException e) {
+                assert false : "bad call definition";
+                throw new BadCallException("Can't evaluate number of parts");
+            }
+            yield partsOf(howMany.multiply(f), p.child.accept(this, f));
+        }
         case INDETERMINATE -> {
             assert false : "should never recurse into seq containing indeterminate part";
             throw new BadCallException("Can't divide indivisible part");
@@ -206,6 +216,20 @@ public class Fractional extends PartsVisitor<Fraction> {
                 }
             }
         }
-        return s.build(l);
+        return s.build(keepParts(s, l));
+    }
+    /** What's left, {@code l}, of a Seq {@code s} after taking a fraction
+     *  of it.  A fraction of a call has as many parts as it includes (3/4
+     *  change the centers has 3 parts), so a call left alone there was
+     *  one part of {@code s} and stays one part, instead of getting the
+     *  parts of that call as {@link #onlyCall} would give it. */
+    private List<SeqCall> keepParts(Seq s, List<SeqCall> l) {
+        SeqCall only = onlyCall(l, ds);
+        if (only == null || onlyCall(s.children, ds) != null)
+            return l;
+        List<SeqCall> nl = new ArrayList<>(l);
+        nl.set(l.indexOf(only),
+               new Part(DIVISIBLE, Fraction.ONE, new Seq(only)));
+        return nl;
     }
 }

@@ -48,26 +48,32 @@ public class FirstPart extends Finish {
      */
     @Override
     public Part visit(Part p, Void t) {
-        if (p.divisibility!=DIVISIBLE) {
+        // what's left of a part divided part-way through: its first
+        // part is still whole
+        Fraction howMany = dividedParts(p);
+        if (howMany != null) {
+            if (howMany.compareTo(Fraction.ONE) <= 0)
+                throw new BadCallException("Number of parts is not well-defined");
+        } else if (p.divisibility!=DIVISIBLE) {
             return super.visit(p, t);
-        }
-        Fraction howMany;
-        try {
-            howMany = p.parts().evaluate(Fraction.class, ds);
-        } catch (EvaluationException e) {
-            assert false : "bad call definition";
-        throw new BadCallException("Can't evaluate number of parts");
-        }
-        assert howMany.getProperNumerator()==0 : "non-integral parts?!";
-        if (howMany.equals(Fraction.ZERO)) {
-            // take this part unmodified (starting adjustment)
-            return p;
-        }
-        if (howMany.compareTo(Fraction.TWO) < 0) {
-            throw new BadCallException("Only one part");
+        } else {
+            try {
+                howMany = p.parts().evaluate(Fraction.class, ds);
+            } catch (EvaluationException e) {
+                assert false : "bad call definition";
+            throw new BadCallException("Can't evaluate number of parts");
+            }
+            assert howMany.getProperNumerator()==0 : "non-integral parts?!";
+            if (howMany.equals(Fraction.ZERO)) {
+                // take this part unmodified (starting adjustment)
+                return p;
+            }
+            if (howMany.compareTo(Fraction.TWO) < 0) {
+                throw new BadCallException("Only one part");
+            }
         }
         // okay, recurse to get just the first part.
-        return p.build(p.divisibility,
+        return p.build(DIVISIBLE,
                 Expr.literal(Fraction.ONE) /* now only one part */,
                 p.child.accept(this, t));
     }
@@ -99,7 +105,7 @@ public class FirstPart extends Finish {
         int i;
         for (i=0; i<s.children.size(); i++) {
             firstCall = s.children.get(i);
-            if (firstCall.isIndeterminate()) {
+            if (firstCall.isIndeterminate() && dividedParts(firstCall) == null) {
                 throw new BadCallException("Number of parts is not well-defined");
             }
             try {

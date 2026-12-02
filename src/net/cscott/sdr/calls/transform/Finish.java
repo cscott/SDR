@@ -124,7 +124,14 @@ public class Finish extends PartsVisitor<Void> {
                            Expr.literal(howMany.subtract(Fraction.ONE)),
                            p.child.accept(this, t));
         case INDETERMINATE:
-            assert false : "should never recurse into seq containing indeterminate part";
+            // what's left of a part divided part-way through: its first
+            // parts are still whole
+            howMany = dividedParts(p);
+            assert howMany != null : "should never recurse into seq containing indeterminate part";
+            if (howMany == null || howMany.compareTo(Fraction.ONE) <= 0)
+                throw new BadCallException("Number of parts is not well-defined");
+            return partsOf(howMany.subtract(Fraction.ONE),
+                           p.child.accept(this, t));
         default:
             assert false : "case not handled in divisibility enum";
         case INDIVISIBLE:
@@ -153,7 +160,7 @@ public class Finish extends PartsVisitor<Void> {
         }
         // just look at first part, verify that 'howMany' is one
         SeqCall firstCall = s.children.get(0);
-        if (firstCall.isIndeterminate()) {
+        if (firstCall.isIndeterminate() && dividedParts(firstCall) == null) {
             throw new BadCallException("Number of parts is not well-defined");
         }
         Fraction firstParts;

@@ -60,4 +60,32 @@ sdr> secondly tandem swing thru
 | 3B>  4B>
 | 
 | 4G<  1G<
+sdr> /setFormation(Formation.SQUARED_SET)
+|      3Gv  3Bv
+| 
+| 4B>            2G<
+| 
+| 4G>            2B<
+| 
+|      1B^  1G^
+sdr> heads square thru ; touch
+| 4B>  3B>
+| 
+| 3G<  2G<
+| 
+| 4G>  1G>
+| 
+| 1B<  2B<
+sdr> /// the second part of 3/4 swing thru isn't well-defined...
+sdr> secondly tandem do 3/4 of a swing thru
+* Controversial division into parts.
+sdr> /// ...but we can take 3/4 of the whole thing
+sdr> do 3/4 of a (secondly tandem swing thru)
+| 3G>  2G>
+| 
+| 3Bv  2B^
+| 
+| 4Bv  1B^
+| 
+| 4G<  1G<
 sdr> /exit
