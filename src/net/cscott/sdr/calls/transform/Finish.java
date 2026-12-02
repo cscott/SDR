@@ -70,6 +70,10 @@ public class Finish extends PartsVisitor<Void> {
                      DanceState ds) {
         super(conceptName, safeConcepts, ds);
     }
+    @Override
+    Fraction partsAfter(Fraction n, Void t) {
+        return n.subtract(Fraction.ONE);
+    }
 
     @Override
     public Comp visit(In in, Void t) {

@@ -9,7 +9,9 @@ import java.util.Set;
 import net.cscott.sdr.calls.BadCallException;
 import net.cscott.sdr.calls.DanceState;
 import net.cscott.sdr.calls.Evaluator;
+import net.cscott.sdr.calls.ExprFunc.EvaluationException;
 import net.cscott.sdr.calls.ast.Apply;
+import net.cscott.sdr.calls.ast.Comp;
 import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.calls.ast.Part;
 import net.cscott.sdr.calls.ast.Seq;
@@ -40,6 +42,11 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
      */
     @Override
     public SeqCall visit(Apply apply, T t) {
+        // _fractional(1, x) is just x: look through it for x's parts
+        if ((apply.call.atom.equals("_fractional") ||
+             apply.call.atom.equals("_fractional internal")) &&
+            isOne(apply.call.args.get(0)))
+            return new Apply(apply.call.args.get(1)).accept(this, t);
         // optimization: some concepts are safe to hoist this concept thru
         if (safeConcepts.contains(apply.call.atom)) {
             if (apply.call.atom.equals("_blend first internal") ||
@@ -87,9 +94,34 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
         if (!e.hasSimpleExpansion())
             throw new BadCallException("Can't expand complex concept to find parts: "+apply);
         // okay, this concept can be simply expanded...
-        Part result = new Part(DIVISIBLE, Fraction.ONE,
-                               e.simpleExpansion().accept(this, t));
-        return result;
+        Comp c = e.simpleExpansion();
+        return new Part(DIVISIBLE, partsLeft(c, t), c.accept(this, t));
+    }
+    /* What's left of the call keeps its parts (half of a four-part call
+     * is two parts), so that "finish" can divide it again.  If we can't
+     * count them, or they don't come out whole, it is one part. */
+    private Fraction partsLeft(Comp c, T t) {
+        Fraction n;
+        try {
+            n = partsAfter(c.accept(new PartsCounter(ds), null), t);
+        } catch (BadCallException ex) {
+            return Fraction.ONE;
+        }
+        if (n.compareTo(Fraction.ONE) < 0 || n.getProperNumerator() != 0)
+            return Fraction.ONE;
+        return n;
+    }
+    /** How many parts are left of a call with {@code n} parts after this
+     *  transformation; override if it isn't one. */
+    Fraction partsAfter(Fraction n, T t) {
+        return Fraction.ONE;
+    }
+    private boolean isOne(Expr e) {
+        try {
+            return e.evaluate(Fraction.class, ds).equals(Fraction.ONE);
+        } catch (EvaluationException ex) {
+            return false;
+        }
     }
     /* The partial() condition is true in the calls we divide. */
     @Override

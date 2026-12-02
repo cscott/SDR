@@ -27,6 +27,10 @@ public class LikeA extends Finish {
     public LikeA(DanceState ds) {
         super("like a", safeConcepts, ds);
     }
+    @Override
+    Fraction partsAfter(Fraction n, Void t) {
+        return Fraction.ONE;
+    }
 
     /* (non-Javadoc)
      * @see net.cscott.sdr.calls.transform.Finish#visit(net.cscott.sdr.calls.ast.Part, java.lang.Void)

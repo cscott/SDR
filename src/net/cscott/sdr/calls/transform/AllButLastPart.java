@@ -30,6 +30,10 @@ public class AllButLastPart extends FirstPart {
     public AllButLastPart(DanceState ds) {
         super("_all but last part", safeConcepts, ds);
     }
+    @Override
+    Fraction partsAfter(Fraction n, Void t) {
+        return n.subtract(Fraction.ONE);
+    }
 
     @Override
     public Part visit(Part p, Void t) {

@@ -102,6 +102,9 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
                     throw new CantCountPartsException("Inconsistent # of parts");
                 }
             }
+            if (apply.call.atom.equals("left") && apply.call.args.size()>1)
+                // second arg is optional and just a placeholder
+                return new Apply(apply.call.args.get(0)).accept(this, t);
             assert apply.call.args.size()==1;
             return new Apply(apply.call.args.get(0)).accept(this, t);
         }

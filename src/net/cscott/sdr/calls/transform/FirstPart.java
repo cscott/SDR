@@ -38,6 +38,10 @@ public class FirstPart extends Finish {
                         DanceState ds) {
         super(conceptName, safeConcepts, ds);
     }
+    @Override
+    Fraction partsAfter(Fraction n, Void t) {
+        return Fraction.ONE;
+    }
 
     /* (non-Javadoc)
      * @see net.cscott.sdr.calls.transform.Finish#visit(net.cscott.sdr.calls.ast.Part, java.lang.Void)

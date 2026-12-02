@@ -75,6 +75,10 @@ public class Fractional extends PartsVisitor<Fraction> {
         assert args.length==1;
         return new Expr(conceptName, Expr.literal(f), args[0]);
     };
+    @Override
+    Fraction partsAfter(Fraction n, Fraction f) {
+        return n.multiply(f);
+    }
     /* Keep initial conditions, but skip 'ends in' conditions. */
     @Override
     public Comp visit(If iff, Fraction f) {
