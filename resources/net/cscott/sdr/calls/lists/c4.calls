@@ -378,7 +378,7 @@ def: cross replace the column but(c)
   call: cross invert the column(1/2)
   call: _center 4(_finish cross replace the column([c]), _counter rotate 1/4, _concentric)
 def: _finish cross replace the column(c)
-  call: 1/4(cross reset) // trippy
+  call: 1/4(_cross reset) // trippy
   call: [c]
 
 def: gravitate
@@ -470,7 +470,7 @@ def: _atc the yellow bricking(atc, c)
   call: follow the yellow bricking([c])
 
 def: run wild
-  call: 2(cross roll)
+  call: 2(_cross roll)
 
 def: outpost
   call: _outpost part 1
@@ -590,7 +590,7 @@ def: _finish flow
   call: tandem(trade)
   call: slip
 def: _finish cross flow
-  call: tandem(cross roll)
+  call: tandem(_cross roll)
   call: slip
 def: _finish criss cross flow
   call: tandem(trade the wave)

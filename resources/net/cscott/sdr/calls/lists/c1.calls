@@ -218,13 +218,13 @@ def: _finish cross extend
 def: cross roll to a wave
   ends in: formation(or(RH OCEAN WAVE, LH OCEAN WAVE)), \
            "Perhaps you mean 'cross roll to a line'?"
-  call: cross roll
+  call: _cross roll
 def: cross roll to a line
   ends in: not(formation(or(RH OCEAN WAVE, LH OCEAN WAVE))), \
            "Perhaps you mean 'cross roll to a wave'?"
-  call: cross roll
+  call: _cross roll
 // See Bill's book under "run wild" for 1/2 way point.
-def: cross roll
+def: _cross roll
   from: OCEAN WAVE
     select: CENTER // cross run, taking the outside track
       prim: in 2, 3, in

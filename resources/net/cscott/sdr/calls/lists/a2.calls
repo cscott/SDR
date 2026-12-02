@@ -470,23 +470,23 @@ def: hourglass circulate
 
 def: spin the windmill in(n=2)
   spoken: spin the windmill in (but ends circulate <n=number>)?
-  call: _spin the windmill(face in, [n])
+  call: spin the windmill(face in, [n])
 def: spin the windmill out(n=2)
   spoken: spin the windmill out (but ends circulate <n=number>)?
-  call: _spin the windmill(face out, [n])
+  call: spin the windmill(face out, [n])
 def: spin the windmill right(n=2)
   spoken: spin the windmill right (but ends circulate <n=number>)?
-  call: _spin the windmill(face right, [n])
+  call: spin the windmill(face right, [n])
 def: spin the windmill left(n=2)
   spoken: spin the windmill left (but ends circulate <n=number>)?
-  call: _spin the windmill(face left, [n])
+  call: spin the windmill(face left, [n])
 def: spin the windmill forward(n=2)
   spoken: spin the windmill (forward | as you are) (but ends circulate <n=number>)?
-  call: _spin the windmill(_in(2, nothing), [n])
+  call: spin the windmill(_in(2, nothing), [n])
 def: spin the windmill back(n=2)
   spoken: spin the windmill back (but ends circulate <n=number>)?
-  call: _spin the windmill(u turn back, [n])
-def: _spin the windmill(c=face left, n=2)
+  call: spin the windmill(u turn back, [n])
+def: spin the windmill(c=face left, n=2)
   spoken: spin the windmill <c=anything> (but ends circulate <n=number>)?
   call: _center 4(_central spin the windmill,\
                   and([c], _in(10, _fractional([n], _general circulate))))
@@ -498,23 +498,23 @@ def: _central spin the windmill // should be 12 beats
 // "left" version is weird, only the centers work mirror
 def: left spin the windmill in(n=2)
   spoken: left spin the windmill in (but ends circulate <n=number>)?
-  call: _left spin the windmill(face in, [n])
+  call: left spin the windmill(face in, [n])
 def: left spin the windmill out(n=2)
   spoken: left spin the windmill out (but ends circulate <n=number>)?
-  call: _left spin the windmill(face out, [n])
+  call: left spin the windmill(face out, [n])
 def: left spin the windmill right(n=2)
   spoken: left spin the windmill right (but ends circulate <n=number>)?
-  call: _left spin the windmill(face right, [n])
+  call: left spin the windmill(face right, [n])
 def: left spin the windmill left(n=2)
   spoken: left spin the windmill left (but ends circulate <n=number>)?
-  call: _left spin the windmill(face left, [n])
+  call: left spin the windmill(face left, [n])
 def: left spin the windmill forward(n=2)
   spoken: left spin the windmill (forward | as you are) (but ends circulate <n=number>)?
-  call: _left spin the windmill(_in(2, nothing), [n])
+  call: left spin the windmill(_in(2, nothing), [n])
 def: left spin the windmill back(n=2)
   spoken: left spin the windmill back (but ends circulate <n=number>)?
-  call: _left spin the windmill(u turn back, [n])
-def: _left spin the windmill(c=face left, n=2)
+  call: left spin the windmill(u turn back, [n])
+def: left spin the windmill(c=face left, n=2)
   spoken: left spin the windmill <c=anything> (but ends circulate <n=number>)?
   call: _center 4(_central left spin the windmill,\
                   and([c], _in(10, _fractional([n], _general circulate))))
