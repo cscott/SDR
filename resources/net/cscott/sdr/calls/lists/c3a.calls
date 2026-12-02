@@ -54,7 +54,7 @@ def: grand mix
 
 def: grand swing and mix
   option: LEFT
-  call: _maybe touch(_grand quarter mix(1/2), 3)
+  call: _maybe touch(_grand quarter mix(1/2))
 def: grand left swing and mix
   call: mirror(grand swing and mix)
 

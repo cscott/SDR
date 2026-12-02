@@ -1832,19 +1832,10 @@ def: swing thru
   option: LEFT
   in: 6
   // XXX DEFINE ME: also from alamo ring
-  call: _maybe touch(_quarter thru(1/2), 2)
+  call: _maybe touch(_quarter thru(1/2))
 
-def: _maybe touch(c, n=1)
-  from: ANY
-    call: [c]
-  from: ANY
-    call: _blend first internal(_blended touch([c], [n]))
-def: _blended touch(c, n=1)
-  from: ANY
-    part: 0
-      call: _mixed touch
-    part: [n]
-      call: [c]
+def: _maybe touch(c)
+  call: _maybe blend first(_mixed touch, [c])
 
 // callerlab #40: RUN FAMILY
 

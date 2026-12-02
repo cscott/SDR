@@ -452,7 +452,7 @@ def: follow your neighbor
 def: grand swing thru
   option: LEFT
   in: 6 // assume same timing as swing thru
-  call: _maybe touch(_grand quarter thru(1/2), 2)
+  call: _maybe touch(_grand quarter thru(1/2))
 def: grand left swing thru
   call: mirror(grand swing thru)
 
