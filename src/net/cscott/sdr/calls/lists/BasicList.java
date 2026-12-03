@@ -44,6 +44,9 @@ import net.cscott.sdr.calls.grm.Grm;
 import net.cscott.sdr.calls.grm.Rule;
 import net.cscott.sdr.calls.lists.C1List.ConcentricEvaluator;
 import net.cscott.sdr.calls.lists.C1List.ConcentricType;
+import net.cscott.sdr.calls.transform.AllButLastPart;
+import net.cscott.sdr.calls.transform.Finish.PartSelectorCall;
+import net.cscott.sdr.calls.transform.FirstPart;
 import net.cscott.sdr.calls.transform.Fractional;
 import net.cscott.sdr.util.Fraction;
 import net.cscott.sdr.util.Point;
@@ -394,6 +397,21 @@ public abstract class BasicList {
         }
         @Override
         public int getMinNumberOfArguments() { return 2; }
+    };
+
+    public static final Call _FIRST_PART = new PartSelectorCall
+            ("_first part", Program.BASIC, null /* not on any list */) {
+        @Override
+        protected FirstPart getPartsVisitor(DanceState ds) {
+            return new FirstPart(ds);
+        }
+    };
+    public static final Call _ALL_BUT_LAST_PART = new PartSelectorCall
+            ("_all but last part", Program.BASIC, null /* not on any list */) {
+        @Override
+        protected AllButLastPart getPartsVisitor(DanceState ds) {
+            return new AllButLastPart(ds);
+        }
     };
 
     /**

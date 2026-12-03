@@ -41,23 +41,23 @@ sdr> /checkBeats(10, "all four couples chase right", STATIC_SQUARE_FACING_OUT)
 sdr> /checkBeats(10, "all four couples right and left thru", STATIC_SQUARE)
 sdr> /checkBeats( 6, "all four couples star thru",           STATIC_SQUARE)
 sdr> /checkBeats( 6, "all four couples touch 1/4",           STATIC_SQUARE)
-sdr> /checkBeats( 8, "all eight dixie style to a wave",      STATIC_SQUARE)
-sdr> /checkBeats(10, "all eight mix", [THAR, WRONG_WAY_THAR])
 sdr> /checkBeats( 8, "all eight swing thru", WRONG_WAY_THAR)
+sdr> /checkBeats( 8, "all eight dixie style to a wave",      STATIC_SQUARE)
 sdr> /checkBeats(2+6, "girls u turn back ; all eight walk and dodge",
    >                                                         STATIC_SQUARE)
+sdr> /checkBeats(10, "all eight mix", [THAR, WRONG_WAY_THAR])
 sdr> /checkBeats(10, "checkmate the column", [RH_COLUMN, LH_COLUMN])
-sdr> /checkBeats(10, "diamond chain thru", [RH_TWIN_DIAMONDS,LH_TWIN_DIAMONDS])
-sdr> /checkBeats( 4, "hourglass circulate", [RH_HOURGLASS, LH_HOURGLASS])
 sdr> /checkBeats( 6, "cut the hourglass",   [RH_HOURGLASS, LH_HOURGLASS])
+sdr> /checkBeats(10, "diamond chain thru", [RH_TWIN_DIAMONDS,LH_TWIN_DIAMONDS])
 sdr> /checkBeats( 4, "flip the hourglass",  [RH_HOURGLASS, LH_HOURGLASS])
+sdr> /checkBeats( 4, "hourglass circulate", [RH_HOURGLASS, LH_HOURGLASS])
 sdr> /checkBeats( 4, "in roll circulate",
-   >                 [PARALLEL_RH_WAVES, PARALLEL_RH_TWO_FACED_LINES])
-sdr> /checkBeats( 6, "out roll circulate",
    >                 [PARALLEL_RH_WAVES, PARALLEL_RH_TWO_FACED_LINES])
 sdr> /checkBeats( 6, "mini busy", [PARALLEL_RH_TWO_FACED_LINES,
    >                               PARALLEL_LH_TWO_FACED_LINES])
 sdr> /checkBeats(16, "motivate", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
+sdr> /checkBeats( 6, "out roll circulate",
+   >                 [PARALLEL_RH_WAVES, PARALLEL_RH_TWO_FACED_LINES])
 sdr> /checkBeats(10, "pass and roll", EIGHT_CHAIN_THRU)
 sdr> /checkBeats(12, "pass and roll your neighbor", EIGHT_CHAIN_THRU)
 sdr> /checkBeats( 4, "peel and trail", [DOUBLE_PASS_THRU,

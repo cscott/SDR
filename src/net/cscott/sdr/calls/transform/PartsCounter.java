@@ -39,7 +39,7 @@ import net.cscott.jdoctest.Doctests;
  *  js> importPackage(net.cscott.sdr.calls)
  *  js> ds = new DanceState(new DanceProgram(Program.PLUS), Formation.SQUARED_SET); undefined;
  *  js> call = CallDB.INSTANCE.lookup("swing thru")
- *  swing thru[basic]
+ *  swing thru[mainstream]
  *  js> comp = call.getEvaluator(null, java.util.Arrays.asList()).simpleExpansion(); undefined
  *  js> comp.accept(new PartsCounter(ds), null).toProperString()
  *  2

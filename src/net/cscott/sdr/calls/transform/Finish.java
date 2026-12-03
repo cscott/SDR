@@ -38,7 +38,7 @@ import net.cscott.sdr.util.Fraction;
  * Removes the first part of the call.
  * @author C. Scott Ananian
  * @see net.cscott.sdr.calls.lists.C4List#LIKE_A
- * @see net.cscott.sdr.calls.lists.C4List#_FIRST_PART
+ * @see net.cscott.sdr.calls.lists.BasicList#_FIRST_PART
  * @doc.test
  *  Use Finish class to evaluate FINISH SWING THRU and FINISH FINISH SWING THRU:
  *  js> importPackage(net.cscott.sdr.calls)
@@ -48,7 +48,7 @@ import net.cscott.sdr.util.Fraction;
  *  js> callname="swing thru"
  *  swing thru
  *  js> call = net.cscott.sdr.calls.CallDB.INSTANCE.lookup(callname)
- *  swing thru[basic]
+ *  swing thru[mainstream]
  *  js> comp = call.getEvaluator(null, java.util.Arrays.asList()).simpleExpansion()
  *  (In '6 (Seq (Apply (Expr _maybe touch (Expr _quarter thru '1/2)))))
  *  js> fst = comp.accept(new Finish(ds), null)

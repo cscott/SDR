@@ -37,8 +37,6 @@ sdr> /function checkBeats(count, calls, formations) {
    >   }
    > }
 sdr> /////////// start call list ////////////////
-sdr> /checkBeats( 4, "acey deucey", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
-sdr> /checkBeats(10, "all eight spin the top", WRONG_WAY_THAR)
 sdr> /// "<anything> and roll" adds 2 beats to the timing of <anything>
 sdr> /// (according to callerlab) -- but we add just 1, 2 is visually excessive
 sdr> /checkBeats(6+1, "swing thru and roll", PARALLEL_RH_WAVES)
@@ -48,7 +46,16 @@ sdr> /// BUT for calls which end in waves (like follow your neighbor) we
 sdr> /// can blend the spread to take 0 additional time.
 sdr> /checkBeats(6+0, "follow your neighbor and spread", PARALLEL_RH_WAVES)
 sdr> /checkBeats(6+2, "ferris wheel and spread", PARALLEL_RH_TWO_FACED_LINES)
+sdr> /checkBeats( 4, "acey deucey", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
+sdr> /checkBeats(10, "all eight spin the top", WRONG_WAY_THAR)
 sdr> /checkBeats( 6, "chase right", [LINES_FACING_OUT, TRADE_BY])
+sdr> /checkBeats( 8, "circle to a line",       [FACING_LINES, EIGHT_CHAIN_THRU])
+sdr> /// "clover and <anything>" timing is "greater of 4 or the call"
+sdr> /checkBeats( 4, "clover and pass thru", TRADE_BY)
+sdr> /checkBeats( 8, "clover and square thru", TRADE_BY)
+sdr> /// "6-8 beats from completed double pass thru"
+sdr> /checkBeats( 6, "cloverleaf", COMPLETED_DOUBLE_PASS_THRU)
+sdr> /// XXX: "cloverleaf is 6 beats if called for only four people"
 sdr> /checkBeats( 8, "coordinate", [RH_COLUMN, LH_COLUMN])
 sdr> /checkBeats( 6, "cross fire", [PARALLEL_RH_TWO_FACED_LINES,
    >                       PARALLEL_LH_TWO_FACED_LINES, ENDS_IN_INVERTED_LINES,
@@ -56,15 +63,17 @@ sdr> /checkBeats( 6, "cross fire", [PARALLEL_RH_TWO_FACED_LINES,
 sdr> /checkBeats( 6, "cut the diamond", [RH_TWIN_DIAMONDS, LH_TWIN_DIAMONDS])
 sdr> /checkBeats( 3, "diamond circulate", [RH_TWIN_DIAMONDS, LH_TWIN_DIAMONDS])
 sdr> /checkBeats( 6, "dixie grand", [DOUBLE_PASS_THRU, RH_QUARTER_TAG])
+sdr> /checkBeats( 6, "heads dixie style to an ocean wave", STATIC_SQUARE)
+sdr> /// XXX: "all four couples to the wave = 8"
+sdr> /checkBeats(16, "do paso", STATIC_SQUARE)
+sdr> /// XXX: separately check "do paso and <foo>" is 12 + <foo> beats.
+sdr> /checkBeats(20, "eight chain thru", EIGHT_CHAIN_THRU)
+sdr> /checkBeats(10, "eight chain 4", EIGHT_CHAIN_THRU)
 sdr> /checkBeats( 2, "explode", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES,
    >                        ENDS_IN_INVERTED_LINES, ENDS_OUT_INVERTED_LINES])
 sdr> /// "explode and <anything>" adds 2 beats to the timing of <anything>
 sdr> /checkBeats(2+2, "explode ; pass thru", PARALLEL_RH_WAVES)
 sdr> /checkBeats( 6, "explode the wave", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
-sdr> /checkBeats( 2, "extend", [DOUBLE_PASS_THRU,
-   >                            RH_QUARTER_TAG, LH_QUARTER_TAG,
-   >                            PARALLEL_RH_WAVES, PARALLEL_LH_WAVES,
-   >                            RH_THREE_QUARTER_TAG, LH_THREE_QUARTER_TAG])
 sdr> /checkBeats( 4, "fan the top", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES,
    >                  PARALLEL_RH_TWO_FACED_LINES, LH_TIDAL_TWO_FACED_LINE])
 sdr> /checkBeats( 3, "flip the diamond", [RH_TWIN_DIAMONDS, LH_TWIN_DIAMONDS])
@@ -74,24 +83,51 @@ sdr> /checkBeats( 6, "grand swing thru", [RH_TIDAL_WAVE, LH_TIDAL_WAVE])
 sdr> /// timing is "10-12" for linear cycle according to callerlab
 sdr> /checkBeats(10, "linear cycle", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
 sdr> /checkBeats(12, "load the boat", [FACING_LINES, ENDS_OUT_INVERTED_LINES])
+sdr> /checkBeats( 2, "pair off", [FACING_LINES, EIGHT_CHAIN_THRU])
+sdr> /checkBeats( 4, "heads pair off", STATIC_SQUARE)
+sdr> /checkBeats( 2, "partner hinge", [FACING_LINES, LINES_FACING_OUT])
+sdr> /checkBeats( 3, "partner tag", [FACING_LINES, LINES_FACING_OUT,
+   >                PARALLEL_RH_WAVES, PARALLEL_LH_WAVES, RH_COLUMN, LH_COLUMN])
+sdr> /checkBeats( 6, "pass the sea", [FACING_LINES, EIGHT_CHAIN_THRU])
+sdr> /// callerlab document is confusing, but I assume they mean 2 beats
+sdr> /// for dancers who just pass thru, and 6 beats for dancers who also have
+sdr> /// to trade.
+sdr> /checkBeats( 6, "pass to the center", EIGHT_CHAIN_THRU)
 sdr> /checkBeats( 4, "peel off", [DOUBLE_PASS_THRU, COMPLETED_DOUBLE_PASS_THRU,
    >                              RH_COLUMN, LH_COLUMN,
    >                              PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
 sdr> /checkBeats( 6, "peel the top", [RH_COLUMN, LH_COLUMN,
    >                                  PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
 sdr> /checkBeats( 6, "ping pong circulate", [RH_QUARTER_TAG, LH_QUARTER_TAG])
+sdr> /checkBeats( 6, "quarter thru",        PARALLEL_RH_WAVES)
+sdr> ///checkBeats( 6, "quarter thru",        LH_TWIN_FACING_DIAMONDS) // XXX
+sdr> /checkBeats( 8, "three quarter thru",  PARALLEL_RH_WAVES)
+sdr> ///checkBeats( 8, "three quarter thru",  LH_TWIN_FACING_DIAMONDS) // XXX
+sdr> /checkBeats( 6, "grand quarter thru", RH_COLUMN)
+sdr> /checkBeats( 8, "grand three quarter thru", RH_COLUMN)
 sdr> /checkBeats(20, "relay the deucey", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
-sdr> /checkBeats( 4, "single circle to a wave", [EIGHT_CHAIN_THRU,FACING_LINES])
+sdr> /checkBeats( 8, "scoot and dodge", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
+sdr> /checkBeats( 8, "see saw your own", STATIC_SQUARE)
+sdr> /checkBeats( 4, "shoot the star", [THAR, WRONG_WAY_THAR])
+sdr> /checkBeats( 8, "shoot the star full around", [THAR, WRONG_WAY_THAR])
+sdr> /checkBeats( 2, "slip the clutch", [THAR, WRONG_WAY_THAR])
 sdr> /checkBeats(26, "spin chain and exchange the gears",
    >                 [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
+sdr> /checkBeats(16, "spin chain thru", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
 sdr> /checkBeats(32, ["head ladies center for a teacup chain",
    >                  "side ladies center for a teacup chain"], STATIC_SQUARE)
-sdr> /checkBeats( 5, "tag the line 3/4",
-   >                 [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES,
-   >                  ENDS_IN_INVERTED_LINES, ENDS_OUT_INVERTED_LINES,
-   >                  PARALLEL_RH_TWO_FACED_LINES, PARALLEL_LH_TWO_FACED_LINES])
+sdr> /// "8 from the allemande left" (which takes 4 beats)
+sdr> /checkBeats( 8, "allemande left ; allemande thar", STATIC_SQUARE)
 sdr> /checkBeats( 8, "track two", COMPLETED_DOUBLE_PASS_THRU)
 sdr> /checkBeats( 6, "trade the wave",
    >                 [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES,
    >                  RH_TIDAL_WAVE, LH_TIDAL_WAVE])
+sdr> /checkBeats( 6, "triple scoot", [RH_COLUMN, LH_COLUMN])
+sdr> /checkBeats( 4, "triple trade", [RH_TIDAL_WAVE, LH_TIDAL_WAVE,
+   >                 RH_POINT_TO_POINT_DIAMONDS, LH_POINT_TO_POINT_DIAMONDS,
+   >                 RH_TIDAL_TWO_FACED_LINE, LH_TIDAL_TWO_FACED_LINE])
+sdr> /// "turn thru" = 4 "from point of contact"
+sdr> /checkBeats( 4, "turn thru", [PARALLEL_RH_WAVES, RH_TIDAL_WAVE])
+sdr> /checkBeats( 4, "walk and dodge", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
+sdr> /checkBeats( 8, "all around the corner", STATIC_SQUARE)
 sdr> /exit

@@ -1,46 +1,18 @@
 program: c2
 
-def: _catch(n)
-  spoken: catch <n=number>
-  call: square thru(_subtract num([n],1/2))
-  call: slip
-  call: step and fold
 
-// XXX: should suppress top-level breathing
-// XXX: should check for collisions
-def: press in
-  prim: in 1, 1, none
-  prim: in 1, 1, none
-def: press out
-  prim: out 1, 1, none
-  prim: out 1, 1, none
-def: press right
-  prim: 1, 1, none
-  prim: 1, 1, none
-def: press left
-  prim: -1, 1, none
-  prim: -1, 1, none
-
-def: cross concentric(c)
-  spoken: cross concentric <c=anything>
-  option: CONCEPT
-  call: _center 4([c], [c], _cross concentric)
-
+/* == Alter and Circulate == */
 def: alter and circulate
   call: quarter the alter and circulate(1/2, 3/4, 1/2)
 
+
+/* == Bounce the <anyone> ==
+ *    Single Bounce the <anyone>
+ */
 def: bounce(who)
   spoken: bounce the <who=anyone>
   from: CENTER HALF
     call: _with designated([who], _bounce designees)
-
-def: _bounce nobody
-  spoken: bounce ((no one)| nobody)
-  call: bounce(NONE)
-
-def: _bounce everyone
-  spoken: bounce (everyone | (every body))
-  call: bounce(ALL)
 
 def: _bounce designees
   call: as couples(step thru)
@@ -49,10 +21,10 @@ def: _bounce designees
 def: _designees u turn back in flow direction
   in: 2
   from: ANY
-    select: and(DESIGNATED, match(_SWEEP PATTERN(), "L"))
+    select: and(DESIGNATED, match(_SWEEP PATTERN(), L))
       prim: 0, 0, right
       prim: 0, 0, right
-    select: and(DESIGNATED, match(_SWEEP PATTERN(), "R"))
+    select: and(DESIGNATED, match(_SWEEP PATTERN(), R))
       prim: 0, 0, left
       prim: 0, 0, left
     select: DESIGNATED // XXX just to cover the bases
@@ -62,6 +34,24 @@ def: _designees u turn back in flow direction
       prim: 0, 0, none
       prim: 0, 0, none
 
+def: _bounce everyone
+  spoken: bounce (everyone | every body)
+  call: bounce(ALL)
+
+def: _bounce nobody
+  spoken: bounce (no one | nobody)
+  call: bounce(NONE)
+
+
+/* == Catch (1, 2, 3, 4) == */
+def: _catch(n)
+  spoken: catch <n=number>
+  call: square thru(_subtract num([n], 1/2))
+  call: slip
+  call: step and fold
+
+
+/* == Chain the Square == */
 def: chain the square
   option: LEFT
   from: EIGHT CHAIN THRU, PARALLEL RH WAVES
@@ -70,11 +60,18 @@ def: chain the square
     call: _courtesy turn(1/2)
     call: as couples(extend)
 
+
+/* == Chisel Thru == */
 def: chisel thru
   call: concentric(pass in)
   call: _center 4(pass out, pass in)
   call: pass in
 
+
+/* == Criss Cross Your Neighbor ==
+ *    Chase Your Criss Cross Neighbor
+ *    Pass and Roll Your Criss Cross Neighbor
+ */
 // see: criss cross the deucey (C3B)
 def: criss cross your neighbor
   from: 2x2
@@ -82,6 +79,7 @@ def: criss cross your neighbor
       call: _start criss cross
       call: _center 2(cast(3/4), _nothing preserve roll)
       call: _finish criss cross
+
 def: _start criss cross
   // leaders 1/2 box circ while trailers cross extend
   from: 2x2
@@ -91,15 +89,17 @@ def: _start criss cross
       prim: in 2, 1, none
   // vic thinks this is legit, see criss cross the deucey (C3B)
   from: ALAMO RING
-    select: match(_inout pattern(), "i")
+    select: match(_inout pattern(), i)
       prim: in 2, 3, none
-    select: match(_inout pattern(), "o")
+    select: match(_inout pattern(), o)
       prim: in 1, 0, in, sashay-start
+
 def: _finish criss cross
   from: GENERAL LINE
     call: cross run(END)
   from: ANY
     call: _from diamond(_finish criss cross from diamond)
+
 def: _finish criss cross from diamond
   select: POINT
     prim: in 2, 1, in
@@ -108,20 +108,58 @@ def: _finish criss cross from diamond
     prim: out 2, 0, none
     prim: in 1, 0, none
 
+
+/* == Cross Back / Grand Cross Back == */
 // keep this def in sync with 'and cross' (a1)
 def: cross back
   in: 2
-    from: 2x2
-      condition: or(PROGRAM AT LEAST(c1), NOT(TBONED(ALL))), \
-                 "T-boned formations not allowed below C1"
-      condition: MATCH(_INOUT PATTERN(), "iooi|oiio"), \
-                 "Must have diagonal trailers"
-      select: LEADER
-        prim: 0, 1, in, sashay-finish // make room for center miniwave (form z)
-        prim: in 1, 0, roll, sashay-start
-      select: TRAILER
-        prim: in 2, 1, none // pull by with outside hand
-        prim: 0, 1, none
+  from: 2x2
+    condition: or(PROGRAM AT LEAST(c1), NOT(TBONED(ALL))), \
+        "T-boned formations not allowed below C1"
+    condition: MATCH(_INOUT PATTERN(), "iooi|oiio"), \
+        "Must have diagonal trailers"
+    select: LEADER
+      prim: 0, 1, in, sashay-finish // make room for center miniwave (form z)
+      prim: in 1, 0, roll, sashay-start
+    select: TRAILER
+      prim: in 2, 1, none // pull by with outside hand
+      prim: 0, 1, none
+
+
+/* == Cross Concentric Concept == */
+def: cross concentric(c)
+  option: CONCEPT
+  spoken: cross concentric <c=anything>
+  call: _center 4([c], [c], _cross concentric)
+
+
+/* == Cross the K / The K == */
+def: the k
+  call: _center 4(trade, and(quarter out, roll))
+
+def: _anything the k(c)
+  spoken: <c=anything> the k
+  call: [c]
+  call: the k
+
+
+/* == Drop In / Out / Right / Left ==
+ *    Grand Drop <direction>
+ */
+def: drop in
+  call: _drop(face in)
+
+def: drop out
+  call: _drop(face out)
+
+def: drop back
+  call: _drop(u turn back)
+
+def: drop right
+  call: _drop(face right)
+
+def: drop left
+  call: _drop(face left)
 
 // XXX: grand cross back, from columns (keep in sync with triple cross (c1))
 
@@ -129,24 +167,14 @@ def: _drop(c)
   // XXX adjust 1/4 tag to single quarter tags
   in: 2
   ipart:
-    call: _from diamond or tag(_quasi concentric(nothing, [c])), _finish drop in
-
-def: drop in
-  call: _drop(face in)
-def: drop out
-  call: _drop(face out)
-def: drop back
-  call: _drop(u turn back)
-def: drop right
-  call: _drop(face right)
-def: drop left
-  call: _drop(face left)
+    call: _from diamond or tag(_quasi concentric(nothing, [c])), \
+        _finish drop in
 
 def: _finish drop in
   in: 2
   // centers must be in a miniwave
-  from: LH DIAMOND, LH FACING DIAMOND,\
-        LH SINGLE QUARTER TAG, LH SINGLE THREE QUARTER TAG
+  from: LH DIAMOND, LH FACING DIAMOND, LH SINGLE QUARTER TAG, \
+      LH SINGLE THREE QUARTER TAG
     call: mirror(_finish drop in)
   from: RH DIAMOND
     select: CENTER
@@ -169,9 +197,12 @@ def: _finish drop in
     select: END
       prim: 1, in 1, none, sashay-start
 
+
+/* == Exchange the Diamond (1/4, 1/2, 3/4, Full) == */
 def: exchange the diamond
-  spoken: exchange the ( diamond | diamonds )
+  spoken: exchange the (diamond | diamonds)
   call: _from two diamonds(_exchange the diamond after adjust)
+
 def: _exchange the diamond after adjust
   from: RH TWIN DIAMONDS, RH POINT-TO-POINT DIAMONDS
     part: 4 // control recursion when counting parts
@@ -184,7 +215,7 @@ def: _exchange the diamond after adjust
       prim: 2, 1, right
       prim: 1, 2, right
       prim: 2, 1, right
-    select: and(TRAILER,POINT)
+    select: and(TRAILER, POINT)
       prim: -2, 1, left
       prim: 3, 2, right
       prim: 2, 1, right
@@ -200,6 +231,25 @@ def: _exchange the diamond after adjust
       prim: -2, 1, left
       prim: 3, 2, right
 
+
+/* == Fascinate / Fascinating <anything> == */
+def: fascinate
+  call: fascinating(wheel and deal)
+
+def: fascinating(c)
+  spoken: fascinating <c=anything>
+  call: _center 4(and(cast(3/4), _center 2(trade)), 1 1/2(circulate))
+  call: _finish fascinating([c])
+
+// see "follow the yellow brick road" (C4)
+def: _finish fascinating(c)
+  call: _center 4( \
+      _center 2(_in(4, nothing), _in(4, _counter rotate 1/4)), \
+      [c], \
+      _concentric)
+
+
+/* == Grand Chain Eight == */
 def: grand chain eight
   option: LEFT
   from: DOUBLE PASS THRU, FACING LINES, EIGHT CHAIN THRU, ANY
@@ -209,6 +259,7 @@ def: grand chain eight
       // vic's alternative: "left touch 1/4 and leads u-turn back (roll twice)"
       call: _move along and left touch 1/4
       call: _leads roll twice from(2x4)
+
 def: _move along and left touch 1/4
   from: LINES FACING OUT
     call: bend the line // everyone 'move along'
@@ -218,14 +269,6 @@ def: _move along and left touch 1/4
     call: left(_touch(1/4))
   from: FACING COUPLES, ANY
     call: left(_touch(1/4)) // no 'move along' necessary
-def: _leads roll twice from(formation) // also used for 'split grand chain 8'
-  from: [formation]
-    select: LEADER
-      prim: 0, 0, roll
-      prim: 0, 0, roll
-    select: OTHERS
-      prim: 0, 0, none
-      prim: 0, 0, none
 
 def: split grand chain eight
   option: LEFT
@@ -236,21 +279,42 @@ def: split grand chain eight
     call: left(_touch(1/4))
     call: _leads roll twice from(2x2)
 
-def: here comes the judge
-  from: LINES FACING OUT, ENDS OUT INVERTED LINES, PARALLEL GENERAL LINES
-    condition: equal num(NUM DANCERS(and(END,LEADER)), 4), \
-      "Both ends in each line must be facing out."
-    call: _with designated(and(LEADER,END,BELLE), _designees out roll circulate)
-  // vic thinks you can do this from a general line of 4, as long as the
-  // ends are facing the same way
-  from: GENERAL LINE, GENERAL LINE OF 3
-    condition: MATCH(_FACING PATTERN(END), "vv|^^")
-    call: _with designated(MATCH GROUPS(_FACING PATTERN(), "(v).+v|^.+(^)"),\
-                           _designees out roll circulate)
+def: _leads roll twice from(formation) // also used for 'split grand chain 8'
+  from: [formation]
+    select: LEADER
+      prim: 0, 0, roll
+      prim: 0, 0, roll
+    select: OTHERS
+      prim: 0, 0, none
+      prim: 0, 0, none
 
+
+/* == Inlet / Outlet == */
+def: outlet
+  option: LEFT
+  ipart:
+    from: RH QUARTER TAG, RH QUARTER LINE, GENERAL QUARTER TAG
+      condition: MATCH(_FACING PATTERN(), ".v\\^..v\\^."), \
+          "Did you mean 'left outlet'?"
+      call: _center 4(_outlet veer)
+      call: split recycle
+
+def: _outlet veer
+  from: GENERAL LINE
+    select: END, MATCH GROUPS(_FACING PATTERN(), "v(v)..|\\^(\\^).."), \
+        MATCH GROUPS(_FACING PATTERN(), "..(v)v|..(\\^)\\^")
+      prim: in 2, 1, none, sashay-start sashay-finish
+    select: OTHERS // centers who are miniwaves with their end
+      prim: in 2, -1, none, sashay-start sashay-finish
+
+
+/* == Invert the Column ==
+ *    Cross Invert the Column
+ */
 def: invert the column(n=1)
-  spoken: invert the column (<n=fraction>)?
+  spoken: invert the column <n=fraction>?
   call: _fractional([n], _invert the column all the way)
+
 def: _invert the column all the way
   part: 4
     from: COLUMN
@@ -308,8 +372,9 @@ def: _invert the column all the way
         prim: out 1, 0, roll, sashay-start
 
 def: cross invert the column(n=1)
-  spoken: cross invert the column (<n=fraction>)?
+  spoken: cross invert the column <n=fraction>?
   call: _fractional([n], _cross invert the column all the way)
+
 def: _cross invert the column all the way
   part: 4
     from: COLUMN
@@ -366,17 +431,8 @@ def: _cross invert the column all the way
         prim: in 2, 3, in
         prim: 0, 0, roll
 
-def: fascinate
-  call: fascinating(wheel and deal)
-def: fascinating(c)
-  spoken: fascinating <c=anything>
-  call: _center 4(and(cast(3/4), _center 2(trade)), 1 1/2(circulate))
-  call: _finish fascinating([c])
-// see "follow the yellow brick road" (C4)
-def: _finish fascinating(c)
-  call: _center 4(_center 2(_in(4, nothing), _in(4, _counter rotate 1/4)),\
-                  [c], _concentric)
 
+/* == Kick Off / Cross Kick Off == */
 //see 'run' (BASIC)
 def: kick off(sel)
   spoken: <sel=anyone> kick off
@@ -384,6 +440,7 @@ def: kick off(sel)
   from: 1x4, 2x4, BOX, mixed(COUPLE, RH MINIWAVE, LH MINIWAVE), 1x2
     // do the select from the 1x4 and 2x4 so that 'centers' works right
     call: _with designated([sel], _designees kick off)
+
 def: _designees kick off
   // XXX definition is 'do your part' so should work from t-boned 2x2
   from: COUPLE, MINIWAVE, mixed(COUPLE, RH MINIWAVE, LH MINIWAVE)
@@ -396,6 +453,8 @@ def: _designees kick off
       prim: 0, 1, none
       prim: 0, 0, none // partner tagger can't roll
 
+
+/* == Lines <anything> Thru == */
 def: lines thru(c)
   // XXX GRAMMAR CONFLICT boo: can't parse 'lines swing thru' or 'lines
   // slide thru' because it can't decide whether the 'thru' goes with the
@@ -409,15 +468,8 @@ def: lines thru(c)
   spoken: lines thru <c=anything> // XXX
   call: _center 4([c], circulate)
 
-// "little more" has a controversial division into parts.  Are the
-// two parts "little" and "centers circulate" (as the callerlab definition
-// would seem to imply) or is the first part "centers step and fold while
-// ends quarter right" and the second part "centers circulate while ends
-// counter rotate 1/4"? (this definition times out better)
-def: little more
-  xpart: 2
-    call: little, anyone while others(CENTER, circulate, nothing)
 
+/* == Once Removed Concept == */
 // XXX this is a hack temporary definition, works from 2x4s only
 def: once removed(call)
   option: CONCEPT
@@ -425,178 +477,8 @@ def: once removed(call)
   from: 2x4
     call: stretch(stretched box([call]))
 
-def: outlet
-  option: LEFT
-  ipart:
-    from: RH QUARTER TAG, RH QUARTER LINE, GENERAL QUARTER TAG
-      condition: MATCH(_FACING PATTERN(), ".v\\^..v\\^."), \
-        "Did you mean 'left outlet'?"
-      call: _center 4(_outlet veer)
-      call: split recycle
-def: _outlet veer
-  from: GENERAL LINE
-    select: END,\
-            MATCH GROUPS(_FACING PATTERN(), "v(v)..|\\^(\\^).."),\
-            MATCH GROUPS(_FACING PATTERN(), "..(v)v|..(\\^)\\^")
-      prim: in 2, 1, none, sashay-start sashay-finish
-    select: OTHERS // centers who are miniwaves with their end
-      prim: in 2, -1, none, sashay-start sashay-finish
 
-def: relocate
-  call: _center 2(cast(3/4), _counter rotate 1/4)
-def: relocate the diamond
-  call: _from two diamonds(_blend last(relocate, _diamond adjust))
-def: relocate the hourglass
-  from: GENERAL HOURGLASS
-    call: relocate
-
-def: reverse cut the diamond
-  in: 6
-  ipart:
-    call: _blend last(_in(3, _from diamond(_center 2(trade))),\
-                      _in(3, _from diamond(_finish reverse cut the diamond)))
-def: _finish reverse cut the diamond
-  from: DIAMOND, GENERAL DIAMOND
-    select: POINT
-      prim: in 2, 1, in
-    select: CENTER
-      prim: out 2, 0, none, sashay-start sashay-finish
-
-def: reverse flip the diamond
-  in: 3
-  call: _from diamond(_reverse flip the diamond after adjust)
-def: _reverse flip the diamond after adjust
-  in: 3
-  ipart:
-    from: DIAMOND, GENERAL DIAMOND
-      select: CENTER
-        prim: 0, 0, out
-        prim: 0, 2, roll, sashay-finish
-      select: POINT
-        prim: 0, 0, none
-        prim: in 2, 1, in
-
-def: shazam
-  call: _maybe touch(_from(MINIWAVE, cast(1/4)))
-  call: u turn back
-
-def: sock it to me
-  call: mirror(here comes the judge)
-
-def: split swap
-  option: REVERSE
-  from: FACING COUPLES, 2x2
-    condition: ARE(ALL, TRAILER)
-    call: mirror(shake and rattle)
-
-def: stretched box(c)
-  option: CONCEPT
-  spoken: stretched box <c=anything>
-  call: _blend first(_from(2x4, _stretch), _from(2x2, [c]))
-def: stretched column(c)
-  option: CONCEPT
-  spoken: stretched (column (or line)? | line or column) <c=anything>
-  call: _blend first(_from(1x8, _stretch), _from(1x4, [c]))
-def: stretched line(c)
-  option: CONCEPT
-  spoken: stretched line <c=anything>
-  call: _blend first(_from(GENERAL TIDAL LINE, _stretch), _from(GENERAL LINE, [c]))
-def: stretched wave(c)
-  option: CONCEPT
-  spoken: stretched wave <c=anything>
-  call: _blend first(_from(TIDAL WAVE, _stretch), _from(OCEAN WAVE, [c]))
-def: _stretch
-  in: 2
-  from: 2x4
-    select: and(CENTER, match(_facing pattern(), "[v^]"))
-      prim: in 2, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    select: and(CENTER, match(_facing pattern(), "[<>]"))
-      prim: 0, in 2, none, preserve-roll preserve-sweep
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-  from: 1x8
-    from: CENTER 4
-      select: and(CENTER, match(_facing pattern(), "[v^]"))
-        prim: in 4, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-      select: and(CENTER, match(_facing pattern(), "[<>]"))
-        prim: 0, in 4, none, preserve-roll preserve-sweep
-      select: OTHERS
-        prim: 0, 0, none, preserve-roll preserve-sweep
-
-// vic sez: "The end result of Swap The Wave is as if everyone took a step
-// backward (to form Facing Couples) and then did a Swap Around."
-// in particular this definition has the centers *not* take hands; vic
-// believes the centers part is *not* an arm turn.
-def: swap the wave
-  ipart:
-    call: _blend first(_swap the wave adjust, swap around)
-def: _swap the wave adjust
-  from: OCEAN WAVE
-    select: CENTER
-      prim: 0, -1, none
-    select: END
-      prim: in 2, -1, none
-
-def: the k
-  call: _center 4(trade, and(quarter out, roll))
-
-def: _anything the k(c)
-  spoken: <c=anything> the k
-  call: [c]
-  call: the k
-
-def: truck
-  select: BOY
-    prim: -2, 0, none, sashay-start sashay-finish
-  select: GIRL
-    prim:  2, 0, none, sashay-start sashay-finish
-def: reverse truck
-  select: GIRL
-    prim: -2, 0, none, sashay-start sashay-finish
-  select: BOY
-    prim:  2, 0, none, sashay-start sashay-finish
-
-def: turn to a line
-  ipart:
-    call: zig zag
-    call: _blend last(_tandem step thru preserve roll, roll)
-def: _tandem step thru preserve roll
-  in: 2
-  from: BOX
-    prim: in 1, 2, none, preserve-roll
-
-// XXX: can be done from promenade
-def: wheel the ocean
-  call: _start wheel the, _finish wheel the ocean
-def: wheel the sea
-  call: _start wheel the, _finish wheel the sea
-
-def: _start wheel the
-  from: BACK-TO-BACK COUPLES
-    call: wheel around
-  from: TANDEM COUPLES
-    select: LEADER
-      call: wheel around
-    select: TRAILER
-      call: nothing
-
-def: _finish wheel the ocean
-  from: FACING COUPLES
-    select: BELLE
-      prim: in 2, 1, none
-      prim: 0, 1, none
-    // in our definition the beaus back up to make room for the belles:
-    // halfway, the belles are in a wave between the beaus, on
-    // RH SINGLE QUARTER ZEE spots. In reality, real dancers will just squish
-    // past / the beau will delay the last part of their 'wheel' to give the
-    // belles room.
-    select: BEAU
-      prim: 0, -1, none
-      prim: 0, 1, none
-
-def: _finish wheel the sea
-  call: walk others dodge(BELLE)
-
+/* == Peel / Trail to a Diamond == */
 // "trailers stingy trail off", more or less
 def: trail to a diamond
   in: 4
@@ -629,9 +511,10 @@ def: trail to a diamond
     // XXX probably from t-boned zees as well
     from: 2x2
       condition: TBONED(ALL), "Can't do trail to a diamond from this 2x2"
-      condition: PROGRAM AT LEAST(c1), "T-boned formations not allowed below C1"
+      condition: PROGRAM AT LEAST(c1), \
+          "T-boned formations not allowed below C1"
       condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
-                 "Trailers must step to a hand hold"
+          "Trailers must step to a hand hold"
       select: LEADER
         prim: 0, 1, none
         prim: in 1, 1, in
@@ -640,6 +523,7 @@ def: trail to a diamond
         prim: 0, 1, none
         prim: in 1, 1, in
         prim: 0, 0, none
+
 def: _zee trail to a diamond
   from: SINGLE THREE QUARTER ZEE
     select: LEADER
@@ -651,3 +535,213 @@ def: _zee trail to a diamond
 
 def: peel to a diamond
   call: 1/2(boomerang)
+
+
+/* == Press In / Out / Right / Left == */
+// XXX: should suppress top-level breathing
+// XXX: should check for collisions
+def: press in
+  prim: in 1, 1, none
+  prim: in 1, 1, none
+
+def: press out
+  prim: out 1, 1, none
+  prim: out 1, 1, none
+
+def: press right
+  prim: 1, 1, none
+  prim: 1, 1, none
+
+def: press left
+  prim: -1, 1, none
+  prim: -1, 1, none
+
+
+/* == Relocate the <formation> == */
+def: relocate
+  call: _center 2(cast(3/4), _counter rotate 1/4)
+
+def: relocate the diamond
+  call: _from two diamonds(_blend last(relocate, _diamond adjust))
+
+def: relocate the hourglass
+  from: GENERAL HOURGLASS
+    call: relocate
+
+
+/* == Reverse Cut / Flip the Diamond == */
+def: reverse cut the diamond
+  in: 6
+  ipart:
+    call: _blend last( \
+        _in(3, _from diamond(_center 2(trade))), \
+        _in(3, _from diamond(_finish reverse cut the diamond)))
+
+def: _finish reverse cut the diamond
+  from: DIAMOND, GENERAL DIAMOND
+    select: POINT
+      prim: in 2, 1, in
+    select: CENTER
+      prim: out 2, 0, none, sashay-start sashay-finish
+
+def: reverse flip the diamond
+  in: 3
+  call: _from diamond(_reverse flip the diamond after adjust)
+
+def: _reverse flip the diamond after adjust
+  in: 3
+  ipart:
+    from: DIAMOND, GENERAL DIAMOND
+      select: CENTER
+        prim: 0, 0, out
+        prim: 0, 2, roll, sashay-finish
+      select: POINT
+        prim: 0, 0, none
+        prim: in 2, 1, in
+
+
+/* == Scoot and Little More / Little More == */
+// "little more" has a controversial division into parts.  Are the
+// two parts "little" and "centers circulate" (as the callerlab definition
+// would seem to imply) or is the first part "centers step and fold while
+// ends quarter right" and the second part "centers circulate while ends
+// counter rotate 1/4"? (this definition times out better)
+def: little more
+  xpart: 2
+    call: little, anyone while others(CENTER, circulate, nothing)
+
+
+/* == Shazam == */
+def: shazam
+  call: _maybe touch(_from(MINIWAVE, cast(1/4)))
+  call: u turn back
+
+
+/* == Sock It To Me / Here Comes the Judge == */
+def: sock it to me
+  call: mirror(here comes the judge)
+
+def: here comes the judge
+  from: LINES FACING OUT, ENDS OUT INVERTED LINES, PARALLEL GENERAL LINES
+    condition: equal num(NUM DANCERS(and(END, LEADER)), 4), \
+        "Both ends in each line must be facing out."
+    call: _with designated( \
+        and(LEADER, END, BELLE), \
+        _designees out roll circulate)
+  // vic thinks you can do this from a general line of 4, as long as the
+  // ends are facing the same way
+  from: GENERAL LINE, GENERAL LINE OF 3
+    condition: MATCH(_FACING PATTERN(END), "vv|^^")
+    call: _with designated( \
+        MATCH GROUPS(_FACING PATTERN(), "(v).+v|^.+(^)"), \
+        _designees out roll circulate)
+
+
+/* == Split Swap Around / Reverse Split Swap == */
+def: split swap
+  option: REVERSE
+  from: FACING COUPLES, 2x2
+    condition: ARE(ALL, TRAILER)
+    call: mirror(shake and rattle)
+
+
+/* == Stretched <formation> Concept == */
+def: stretched box(c)
+  option: CONCEPT
+  spoken: stretched box <c=anything>
+  call: _blend first(_from(2x4, _stretch), _from(2x2, [c]))
+
+def: stretched column(c)
+  option: CONCEPT
+  spoken: stretched (column (or line)? | line or column) <c=anything>
+  call: _blend first(_from(1x8, _stretch), _from(1x4, [c]))
+
+def: stretched line(c)
+  option: CONCEPT
+  spoken: stretched line <c=anything>
+  call: _blend first( \
+      _from(GENERAL TIDAL LINE, _stretch), \
+      _from(GENERAL LINE, [c]))
+
+def: stretched wave(c)
+  option: CONCEPT
+  spoken: stretched wave <c=anything>
+  call: _blend first(_from(TIDAL WAVE, _stretch), _from(OCEAN WAVE, [c]))
+
+
+/* == Swap the Wave / Reverse Swap the Wave == */
+// vic sez: "The end result of Swap The Wave is as if everyone took a step
+// backward (to form Facing Couples) and then did a Swap Around."
+// in particular this definition has the centers *not* take hands; vic
+// believes the centers part is *not* an arm turn.
+def: swap the wave
+  ipart:
+    call: _blend first(_swap the wave adjust, swap around)
+
+def: _swap the wave adjust
+  from: OCEAN WAVE
+    select: CENTER
+      prim: 0, -1, none
+    select: END
+      prim: in 2, -1, none
+
+
+/* == Truck / Reverse Truck == */
+def: truck
+  select: BOY
+    prim: -2, 0, none, sashay-start sashay-finish
+  select: GIRL
+    prim: 2, 0, none, sashay-start sashay-finish
+
+def: reverse truck
+  select: GIRL
+    prim: -2, 0, none, sashay-start sashay-finish
+  select: BOY
+    prim: 2, 0, none, sashay-start sashay-finish
+
+
+/* == Turn to a Line == */
+def: turn to a line
+  ipart:
+    call: zig zag
+    call: _blend last(_tandem step thru preserve roll, roll)
+
+def: _tandem step thru preserve roll
+  in: 2
+  from: BOX
+    prim: in 1, 2, none, preserve-roll
+
+
+/* == Wheel the Ocean / Wheel the Sea == */
+// XXX: can be done from promenade
+def: wheel the ocean
+  call: _start wheel the, _finish wheel the ocean
+
+def: _finish wheel the ocean
+  from: FACING COUPLES
+    select: BELLE
+      prim: in 2, 1, none
+      prim: 0, 1, none
+    // in our definition the beaus back up to make room for the belles:
+    // halfway, the belles are in a wave between the beaus, on
+    // RH SINGLE QUARTER ZEE spots. In reality, real dancers will just squish
+    // past / the beau will delay the last part of their 'wheel' to give the
+    // belles room.
+    select: BEAU
+      prim: 0, -1, none
+      prim: 0, 1, none
+
+def: wheel the sea
+  call: _start wheel the, _finish wheel the sea
+
+def: _finish wheel the sea
+  call: walk others dodge(BELLE)
+
+def: _start wheel the
+  from: BACK-TO-BACK COUPLES
+    call: wheel around
+  from: TANDEM COUPLES
+    select: LEADER
+      call: wheel around
+    select: TRAILER
+      call: nothing

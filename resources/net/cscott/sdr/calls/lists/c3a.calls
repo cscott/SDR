@@ -1,76 +1,63 @@
 program: c3a
 
-def: keep busy
-  call: busy(and(_centers(hinge), flip the diamond, step and fold))
-  example: keep busy
-    before:
-    ! ^ ^
-    ! A a d D
-    ! ^ ^ v v
-    ! B b c C
-    !     v v
-    after:
-    ! ^   ^
-    ! C d D a
-    ! ^ v ^ v
-    ! c B b A
-    !   v   v
+
+/* == 1/4 (or 3/4) Mix == */
+def: quarter mix
+  option: LEFT
+  call: _quarter mix(1/4)
 
 def: _quarter mix(n)
   part:
     call: _those who can turn right not grand([n])
   part: 2
     call: mix
-def: _grand quarter mix(n)
-  part:
-    call: _those who can turn right([n])
-  part: 2
-    call: grand mix
 
-def: quarter mix
-  option: LEFT
-  call: _quarter mix(1/4)
 def: three quarter mix
   option: LEFT
   call: _quarter mix(3/4)
-def: grand quarter mix
-  option: LEFT
-  call: _grand quarter mix(1/4)
-def: grand three quarter mix
-  option: LEFT
-  call: _grand quarter mix(3/4)
 
-def: grand mix
-  in: 6 // ought to have same timing as mix
-  // this definition is a cheat
-  // in theory grand mix could be done from 6-dancer tidal lines as well.
-  from: GENERAL TIDAL LINE
-    ipart:
-      // "grand (working as centers) cross run"
-      call: and spread(triple trade)
-    part:
-      // "grand slip"
-      call: triple trade
 
-def: grand swing and mix
-  option: LEFT
-  call: _maybe touch(_grand quarter mix(1/2))
-def: grand left swing and mix
-  call: mirror(grand swing and mix)
+/* == 1/4 (or 3/4) the Deucey == */
+def: quarter the deucey
+  call: _quarter the deucey(1, 1, 1, 1)
 
+def: _quarter the deucey(i, j, k, l)
+  // xxx leads to grammar conflicts :(
+  //spoken: <i=number> <j=number> <k=number> <l=number> quarter the deucey
+  call: cast(_divide num([i], 4))
+  call: _center 4(cast(_divide num([j], 4)), 1/2(circulate))
+  // this is "_chain reaction part 3" except no trade on outside
+  call: _blend last( \
+      _center 4(_turn the star(_divide num([k], 4))), \
+      _center 6(_unsmash the star))
+  // this is "finish chain reaction" but parameterized
+  call: _blend last( \
+      _center 2(nothing, _center 4(cast(_divide num([l], 4)))), \
+      _like a coordinate)
+
+def: three quarter the deucey
+  call: _quarter the deucey(3, 3, 3, 3)
+
+
+/* == 1/4 (or 3/4) Wheel the Ocean / Sea == */
 def: quarter wheel the ocean
   from: LH TWO FACED LINE
     call: 1/2(wheel around), _finish wheel the ocean
+
 def: quarter wheel the sea
   from: LH TWO FACED LINE
     call: 1/2(wheel around), _finish wheel the sea
+
 def: three quarter wheel the ocean
   from: RH TWO FACED LINE
     call: 1 1/2(wheel around), _finish wheel the ocean
+
 def: three quarter wheel the sea
   from: RH TWO FACED LINE
     call: 1 1/2(wheel around), _finish wheel the sea
 
+
+/* == Bias Circulate == */
 def: bias circulate
   // Equivalent to: Leaders circulate as trailers diagonal box circulate
   // Equivalent to: Trapezoid Split Trade Circulate
@@ -78,36 +65,41 @@ def: bias circulate
     from: PARALLEL LH WAVES
       call: mirror(bias circulate)
     from: PARALLEL RH WAVES
-      select: and(LEADER,END)
+      select: and(LEADER, END)
         prim: in 3, 3, in
         prim: 0, 0, none, preserve-roll
         prim: in 3, 3, roll
-      select: and(LEADER,CENTER)
+      select: and(LEADER, CENTER)
         prim: in 1, 1, in
         prim: 0, 0, none, preserve-roll
         prim: in 1, 1, roll
-      select: and(TRAILER,END)
+      select: and(TRAILER, END)
         prim: in 2, 1, none
         prim: in 1, 1, right
         prim: 0, 1, left, force-roll-none
-      select: and(TRAILER,CENTER)
+      select: and(TRAILER, CENTER)
         prim: in 1, 0, in
         prim: in 1, 1, right
         prim: out 2, 1, none
 
+
+/* == Big Block Concept == */
 def: big block(c)
-  spoken: big block <c=anything>
   option: CONCEPT
-  call: _blend last internal(_with big block(\
-    _blend first(_start big block, [c]), \
-    _finish big block or stagger))
+  spoken: big block <c=anything>
+  call: _blend last internal( \
+      _with big block( \
+          _blend first(_start big block, [c]), \
+          _finish big block or stagger))
+
 def: _start big block
   ends in: formation(PARALLEL GENERAL LINES), \
-    "Must make lines after compressing the big block"
-    select: DESIGNATED
-      prim: 0, in 2, none, preserve-roll
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll
+      "Must make lines after compressing the big block"
+  select: DESIGNATED
+    prim: 0, in 2, none, preserve-roll
+  select: OTHERS
+    prim: 0, 0, none, preserve-roll
+
 def: _finish big block or stagger
   from: 2x4
     select: and(DESIGNATED, MATCH(_FACING PATTERN(), "[v^]"))
@@ -117,9 +109,12 @@ def: _finish big block or stagger
     select: OTHERS
       prim: 0, 0, none, preserve-roll
 
+
+/* == Couple Up / Like a Couple Up == */
 def: couple up
   call: _box circulate
   call: _like a couple up
+
 def: _like a couple up
   in: 2
   from: 2x2
@@ -130,6 +125,8 @@ def: _like a couple up
       prim: 0, 0, in
       prim: 0, 0, roll
 
+
+/* == Cross Chain Reaction == */
 def: cross chain reaction(n=1/4)
   spoken: cross chain reaction (but turn the star <n=fraction>)?
   from: QUARTER TAG, GENERAL QUARTER TAG
@@ -139,27 +136,14 @@ def: cross chain reaction(n=1/4)
       call: _chain reaction part 2
       call: _chain reaction part 3([n])
       call: _finish chain reaction
+
 def: _cross chain reaction part 1
-  call: _blend first(_very centers sashay, \
-                     _blend last(_chain reaction part 1, _very centers sashay))
-def: _very centers sashay
-  // (eg) after counterpoint, or after cross to a diamond
-  call: _maybe blend first(_qtag adjust, \
-          _maybe blend first(_diamond adjust, _very centers sashay no adjust))
+  call: _blend first( \
+      _very centers sashay, \
+      _blend last(_chain reaction part 1, _very centers sashay))
 
-def: _very centers sashay no adjust
-  from: GENERAL QUARTER TAG, \
-        TWIN GENERAL DIAMONDS, POINT-TO-POINT GENERAL DIAMONDS
-    select: VERY CENTER
-      prim: in 2, 0, none, sashay-start sashay-finish
-    select: OTHERS
-      prim: 0, 0, none
-  from: GENERAL COLUMNS // this variant is used for 'make a pass but' from 2x4s
-    select: CENTER
-      prim: in 2, 0, none, sashay-start sashay-finish
-    select: OTHERS
-      prim: 0, 0, none
 
+/* == Explode the Top == */
 def: explode the top(n=1/4)
   spoken: explode the top (but turn the star <n=fraction>)?
   part:
@@ -168,8 +152,10 @@ def: explode the top(n=1/4)
     call: _center 4(and(_touch(1/2), _center 2(cast(1/2))), 1/2(circulate))
     call: _explode the top form stars
     call: _turn the diamond([n])
-    call: _from(CENTER 2, _with designated(CENTER, \
-                _from diamond(_explode the top unwrap)))
+    call: _from( \
+        CENTER 2, \
+        _with designated(CENTER, _from diamond(_explode the top unwrap)))
+
 def: _explode the top form stars
   from: RH TIDAL WAVE
     select: OUTSIDE 2 // original end beau
@@ -184,6 +170,7 @@ def: _explode the top form stars
     select: OTHERS // going to lead "unwrap the star"
       prim: in 1, 2, none
       prim: 0, 0, none
+
 def: _explode the top unwrap
   from: RH DIAMOND
     select: and(CENTER, not(DESIGNATED)) // leader!
@@ -207,18 +194,9 @@ def: _explode the top unwrap
       prim: in 2, 1, in
       prim: in 2, -3, in, sashay-start
 
-def: hop(sel)
-  spoken: <sel=anyone> hop
-  call: walk others dodge([sel])
-  call: hinge
 
-def: latch on(n=1/4)
-  spoken: latch on <n=fraction>?
-  from: GENERAL TANDEM
-    ends in: formation(RH MINIWAVE)
-    call: right roll to a wave, right arm turn([n])
-
-def: finally(concept,call)
+/* == Finally Concept == */
+def: finally(concept, call)
   option: METACONCEPT
   spoken: finally <0=concept> <1=anything>
   part: _subtract num(num parts([call]), 1)
@@ -226,7 +204,53 @@ def: finally(concept,call)
   part:
     call: _apply([concept], like a([call]))
 
-def: initially(concept,call)
+
+/* == Grand Mix / Grand Swing and Mix / ==
+ *    Grand 1/4 (or 3/4) Mix
+ */
+def: grand mix
+  in: 6 // ought to have same timing as mix
+  // this definition is a cheat
+  // in theory grand mix could be done from 6-dancer tidal lines as well.
+  from: GENERAL TIDAL LINE
+    ipart:
+      // "grand (working as centers) cross run"
+      call: and spread(triple trade)
+    part:
+      // "grand slip"
+      call: triple trade
+
+def: grand swing and mix
+  option: LEFT
+  call: _maybe touch(_grand quarter mix(1/2))
+
+def: grand quarter mix
+  option: LEFT
+  call: _grand quarter mix(1/4)
+
+def: grand three quarter mix
+  option: LEFT
+  call: _grand quarter mix(3/4)
+
+def: grand left swing and mix
+  call: mirror(grand swing and mix)
+
+def: _grand quarter mix(n)
+  part:
+    call: _those who can turn right([n])
+  part: 2
+    call: grand mix
+
+
+/* == <anyone> Hop == */
+def: hop(sel)
+  spoken: <sel=anyone> hop
+  call: walk others dodge([sel])
+  call: hinge
+
+
+/* == Initially Concept == */
+def: initially(concept, call)
   option: METACONCEPT
   spoken: initially <0=concept> <1=anything>
   from: condition(has parts([call]))
@@ -241,33 +265,84 @@ def: initially(concept,call)
     xpart:
       call: finish([call])
 
+
+/* == Keep Busy == */
+def: keep busy
+  call: busy(and(_centers(hinge), flip the diamond, step and fold))
+  example: keep busy
+    before:
+    ! ^ ^
+    ! A a d D
+    ! ^ ^ v v
+    ! B b c C
+    !     v v
+    after:
+    ! ^   ^
+    ! C d D a
+    ! ^ v ^ v
+    ! c B b A
+    !   v   v
+
+
+/* == Latch On (<fraction>) == */
+def: latch on(n=1/4)
+  spoken: latch on <n=fraction>?
+  from: GENERAL TANDEM
+    ends in: formation(RH MINIWAVE)
+    call: right roll to a wave, right arm turn([n])
+
+
+/* == Mini-Chase == */
 def: mini chase
   option: LEFT
   from: 2x2
     condition: ARE(ALL, LEADER), "All must be leaders"
-      call: short and sweet
+    call: short and sweet
 
+
+/* == Open Up the Column / Open Up and <anything> == */
 def: open up the column
   call: open up and(cast(3/4)), extend
 
 def: open up and(c)
   spoken: open up and <c=anything>
-  call: _transfer([c], _start trans trail and peel, \
-                       _finish trans trail and peel)
+  call: _transfer( \
+      [c], \
+      _start trans trail and peel, \
+      _finish trans trail and peel)
 
-def: quarter the deucey
-  call: _quarter the deucey(1,1,1,1)
-def: three quarter the deucey
-  call: _quarter the deucey(3,3,3,3)
+// the 'trail and peel' and 'peel and trail' cases result in outside
+// dancers back-to-back after the _start action.
+def: _start trans trail and peel
+  from: ANY
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 1)
+      prim: in 4, 2, in
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 2)
+      prim: out 2, 4, out
+    select: OTHERS
+      prim: 0, 0, none
 
+// move the outside dancers to the appropriate column spots
+def: _finish trans trail and peel // or peel and trail
+  prim: in 2, 0, roll, sashay-start
+  prim: 0, 0, roll
+
+
+/* == Release <anything> == */
 def: release(c)
   option: CONCEPT
   spoken: release <c=anything>
   ipart:
     call: _start release // end of the center 4 press ahead
     call: _finish release(c)
+
 def: _start release
   call: not yet implemented
+
 // Vic sez: "Phantoms that end between the Outside dancers and the
 // Center are removed at the end of the call unless the anything call
 // involves a concept which specifically includes phantoms (e.g., Release
@@ -284,26 +359,53 @@ def: _finish release(c)
   from: ANY
     call: breathe after(triple line([c]))
 
+
+/* == Single Calls ==
+ *    Single Checkmate
+ *    Single Ferris Wheel
+ *    Single Polly Wally / Reverse Single Polly Wally
+ *    Single Rotary Spin
+ *    Single Shakedown
+ *    Single Turn and Deal
+ *    Single Turn to a Line
+ */
+def: single turn and deal
+  in: 4
+  from: GENERAL PARTNERS
+    call: face in, _middle part single turn and deal, roll
+
+def: _middle part single turn and deal // touch, but preserve toll
+  in: 2
+  ipart:
+    from: FACING DANCERS
+      prim: -1, 1, none, preserve-roll
+
 // see 'turn to a line' (c2)
 def: single turn to a line
   ipart:
     from: TANDEM, FACING DANCERS, BACK-TO-BACK DANCERS
       call: _blend last(zig zag, _step thru preserve roll)
       call: roll
+
 def: _step thru preserve roll
   in: 2
   from: MINIWAVE
     prim: in 1, 1, none, preserve-roll
 
 
+/* == Spin Chain the Line == */
 def: spin chain the line
   call: _maybe touch(_wave swing)
   call: _center 6(_center 2(trade, cast(3/4)))
   call: _from diamond(and(_smash diamond, _center 2(cast(3/4))))
 
+
+/* == Swing Chain Thru == */
 def: swing chain thru
   call: spin chain thru(1/4)
 
+
+/* == The Gamut / Swing the Gamut == */
 def: swing the gamut but(c=cut the diamond)
   spoken: swing the gamut (but <c=anything>)?
   part:
@@ -316,10 +418,14 @@ def: the gamut but(c=cut the diamond)
   call: _center 4(and(cast(3/4), slip, trade the wave), 2(circulate))
   call: [c]
 
+
+/* == Trade the Deucey == */
 def: trade the deucey
   ipart:
     call: _blend last(acey deucey, _spread)
 
+
+/* == Travel Thru == */
 def: travel thru
   call: pass thru
   call: as couples(quarter right)
@@ -327,17 +433,19 @@ def: travel thru
 def: left travel thru
   call: mirror(travel thru) // left shoulder pass
 
+
+/* == Triple Diamond Concept == */
 // this is tricky because we have to insert the phantoms simultaneous with
 // recognizing which distorted diamond we have.  see plus '_from diamond'
 // helper
 def: triple diamond(c)
-  spoken: triple diamond <c=anything>
   option: CONCEPT
+  spoken: triple diamond <c=anything>
   // breathing.  let's hope we're symmetric
   // xxx also asym diamonds?
   from: use phantoms(TRIPLE GENERAL DIAMONDS), \
-        use phantoms(TRIPLE GENERAL TALL DIAMONDS), \
-        use phantoms(TRIPLE GENERAL ASYM DIAMONDS), \
-        use phantoms(TRIPLE POINT TO POINT GENERAL DIAMONDS), \
-        use phantoms(TRIPLE POINT TO POINT GENERAL TALL DIAMONDS)
+      use phantoms(TRIPLE GENERAL TALL DIAMONDS), \
+      use phantoms(TRIPLE GENERAL ASYM DIAMONDS), \
+      use phantoms(TRIPLE POINT TO POINT GENERAL DIAMONDS), \
+      use phantoms(TRIPLE POINT TO POINT GENERAL TALL DIAMONDS)
     call: _from diamond([c])

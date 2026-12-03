@@ -1,139 +1,10 @@
 program: plus
 
-// adjust a variety of formations to diamond spots.  The points of a
-// "tall" diamond move in toward the centers; the points of a diamond on
-// quarter tag spots (an "asym" diamond) move across, in front of the
-// centers.  Points facing across their direction of travel sashay; points
-// facing along it step forward or back.
-def: _diamond adjust
- from: mixed(TALL DIAMOND SPOTS, ASYM DIAMOND SPOTS, DIAMOND SPOTS)
-  from: TALL DIAMOND SPOTS
-    select: and(POINT, match(_facing pattern(), "[<>-]"))
-      prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    select: and(POINT, match(_facing pattern(), "[v^|]"))
-      prim: 0, in 1, none, preserve-roll preserve-sweep
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-  from: ASYM DIAMOND SPOTS
-    select: and(POINT, match(_facing pattern(), "[v^|]"))
-      prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    select: and(POINT, match(_facing pattern(), "[<>-]"))
-      prim: 0, in 1, none, preserve-roll preserve-sweep
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-  from: DIAMOND SPOTS
-    prim: 0, 0, none, preserve-roll preserve-sweep
 
-// the reverse: adjust from diamond (or tall diamond, or tall quarter tag)
-// spots to quarter tag spots, so that the outside four are in front of the
-// centers of the center line, one spot away.  This has to look at all eight dancers, since "in" is
-// toward the center of the whole quarter tag.  Outsides facing toward or
-// away from the center line sashay in; those facing across step in.
-def: _qtag adjust
-  call: _maybe blend first(_single qtag adjust to twin diamond spots, \
-                           _qtag adjust no adjust)
-
-def: _qtag adjust no adjust
-  from: TWIN DIAMOND SPOTS
-    select: and(OUTSIDE 4, match(_facing pattern(), "[v^]"))
-      prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    select: and(OUTSIDE 4, match(_facing pattern(), "[<>]"))
-      prim: 0, in 1, none, preserve-roll preserve-sweep
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-  from: TWIN TALL DIAMOND SPOTS
-    select: and(OUTSIDE 4, match(_facing pattern(), "[v^]"))
-      prim: in 1, in 1, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    select: and(OUTSIDE 4, match(_facing pattern(), "[<>]"))
-      prim: in 1, in 1, none, preserve-roll preserve-sweep
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-  from: TALL QUARTER TAG SPOTS
-    select: and(OUTSIDE 4, match(_facing pattern(), "[v^]"))
-      prim: 0, in 1, none, preserve-roll preserve-sweep
-    select: and(OUTSIDE 4, match(_facing pattern(), "[<>]"))
-      prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-
-def: _single qtag adjust to twin diamond spots
-  ends in: formation(TWIN DIAMOND SPOTS)
-  call: _single qtag adjust
-
-def: _single qtag adjust
-  from: mixed(RH SINGLE ZEE SPOTS, LH SINGLE ZEE SPOTS,\
-	      DIAMOND SPOTS, TALL DIAMOND SPOTS)
-    from: RH SINGLE ZEE SPOTS, LH SINGLE ZEE SPOTS
-      select: CENTER
-        prim: 0, 0, none, preserve-roll preserve-sweep
-      select: OTHERS
-        prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    from: TALL DIAMOND SPOTS
-      select: CENTER
-        prim: 0, 0, none, preserve-roll preserve-sweep
-      select: OTHERS
-        prim: 0, in 1, none, preserve-roll preserve-sweep
-    from: DIAMOND SPOTS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-
-def: _diamond to star
-  from: GENERAL DIAMOND
-    select: POINT
-      prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
-    select: OTHERS
-      prim: 0, 0, none, preserve-roll preserve-sweep
-
-def: _smash diamond
-  from: GENERAL DIAMOND
-    select: POINT
-      prim: in 1, 0, none, sashay-start sashay-finish
-    select: CENTER
-      prim: out 1, 0, none, sashay-start sashay-finish
-
-def: _from diamond(c)
-  from: GENERAL DIAMOND
-    call: [c]
-  from: mixed(GENERAL TALL DIAMOND, GENERAL ASYM DIAMOND, GENERAL DIAMOND)
-    call: _blend first(_diamond adjust, [c])
-
-def: _from two diamonds(c)
-  from: TWIN GENERAL DIAMONDS, POINT-TO-POINT GENERAL DIAMONDS
-    call: [c]
-  from: ANY
-    call: _blend first(_diamond adjust, [c])
-
-def: _from(f, c)
-  from: [f]
-    call: [c]
-
-def: _from single tag(c)
-  from: GENERAL SINGLE QUARTER TAG
-    call: [c]
-  from: mixed(GENERAL ASYM SINGLE QUARTER TAG, GENERAL SINGLE QUARTER TAG)
-    call: _blend first(_diamond adjust, [c])
-
-def: _from diamond or tag(c)
-  from: GENERAL SINGLE QUARTER TAG, GENERAL DIAMOND
-    call: [c]
-  from: mixed(GENERAL TALL DIAMOND, GENERAL ASYM DIAMOND, GENERAL DIAMOND,\
-              GENERAL ASYM SINGLE QUARTER TAG, GENERAL SINGLE QUARTER TAG)
-    call: _blend first(_diamond adjust, [c])
-
-
-def: acey deucey
-  from: ANY
-    call: _center 4(_in(4, trade), _acey circulate, _o concentric)
-  // allow trailers to circulate only if they are ends of waves
-  // (from 2x4 where the ends are facing N/S, or from diamonds)
-  from: ANY
-    call: _from two diamonds(_center 4(_in(4, trade), _in(4, _box circulate)))
-
-def: _acey circulate
-  in: 4
-  from: use phantoms(2x4)
-    condition: match(_facing pattern(), "[<v^]..[v^>][<v^]..[v^>]"),\
-               "Circulate is not allowed to cross the center"
-    call: _center 4(nothing, _box circulate)
+/* == 1. (Anything) & Roll == */
+def: and roll(c)
+  spoken: [-10] <c=anything> and roll
+  call: _roll([c])
 
 // XXX: ALL 8 SPIN THE TOP
 // XXX: reformulate as application of "all 8" concept
@@ -144,16 +15,9 @@ def: roll
   spoken: [-10] roll
   from: ANY
     call: _roll
-def: and roll(c)
-  spoken: [-10] <c=anything> and roll
-  call: _roll([c])
 
-// (anything) & spread
-// XXX: missing case 1: "heads star thru & spread", heads spread,
-//                      *even if they are trailers*
-def: spread
-  call: _spread
 
+/* == 2. (Anything) & Spread == */
 def: and spread(c)
   spoken: [-10] <c=anything> and spread
   from: ANY
@@ -197,14 +61,46 @@ def: _spread
   from: GENERAL COLUMNS
     call: slim down
 
-def: chase left
-  spoken: chase left | left chase
-  call: mirror(chase right)
+// fractionalizable into halves
+def: _miniwave spread
+  from: RH MINIWAVE
+    prim: 1, -1, none, sashay-start sashay-finish
+    prim: 1, 1, none, sashay-start sashay-finish
+  from: LH MINIWAVE
+    prim: -1, -1, none, sashay-start sashay-finish
+    prim: -1, 1, none, sashay-start sashay-finish
+
+// (anything) & spread
+// XXX: missing case 1: "heads star thru & spread", heads spread,
+//                      *even if they are trailers*
+def: spread
+  call: _spread
+
+
+/* == 3. Acey Deucey == */
+def: acey deucey
+  from: ANY
+    call: _center 4(_in(4, trade), _acey circulate, _o concentric)
+  // allow trailers to circulate only if they are ends of waves
+  // (from 2x4 where the ends are facing N/S, or from diamonds)
+  from: ANY
+    call: _from two diamonds(_center 4(_in(4, trade), _in(4, _box circulate)))
+
+def: _acey circulate
+  in: 4
+  from: use phantoms(2x4)
+    condition: match(_facing pattern(), "[<v^]..[v^>][<v^]..[v^>]"), \
+        "Circulate is not allowed to cross the center"
+    call: _center 4(nothing, _box circulate)
+
+
+/* == 5. Chase Right == */
 def: chase right
   in: 6
   ipart:
     from: BACK-TO-BACK COUPLES
       call: _start chase right, _box circulate, _box circulate
+
 def: _start chase right
   in: 4 // so it's the same length as the box circulates
   from: COUPLE
@@ -215,12 +111,65 @@ def: _start chase right
       prim: 0, 0, none
       prim: 0, 0, none
 
+def: chase left
+  spoken: chase left | left chase
+  call: mirror(chase right)
+
+
+/* == 7. Clover and (Anything) == */
+def: clover and(call)
+  option: SUPERCALL
+  spoken: clover and <call=anything>
+  ipart:
+    call: _maybe start clover( \
+        _center 4([call], _finish clover, _o concentric))
+
+def: _maybe start clover(c)
+  from: 2x4
+    condition: match(_facing pattern(not(CENTER)), "<><>"), \
+        "Ends must be facing out"
+    call: [c]
+  from: ANY
+    call: slim down, [c]
+
+def: _finish clover
+  in: 4
+  from: use phantoms(COMPLETED DOUBLE PASS THRU)
+    select: LEADER
+      prim: out 2, 2, out
+      prim: in 2, 2, roll
+      prim: in 2, 2, roll
+    select: OTHERS
+      prim: 0, 0, none
+      prim: 0, 0, none
+      prim: 0, 0, none
+
+
+/* == 8. Cloverleaf == */
+// XXX: missing 4-person variant
+def: cloverleaf
+  in: 6
+  call: tandem(_single cloverleaf)
+
+def: _single cloverleaf
+  in: 4
+  from: BACK-TO-BACK COUPLES // XXX suppress breathing
+    ipart:
+      prim: 0, 1, none    // 1,1,n -> 1,2,n "first step forward"
+      prim: out 1, 1, out // 1,2,n -> 2,3,e
+      prim: in 1, 1, in   // 2,3,e -> 3,2,s
+      prim: in 1, 1, in   // 3,2,s -> 2,1,w
+      prim: 0, 1, none    // 2,1,w -> 1,1,w
+
+
+/* == 9. Coordinate == */
 def: coordinate
   // 4 parts
   call: _in(2, circulate)
   call: _in(1, 1/2(circulate))
   call: _in(3, triple trade)
   call: _in(2, _like a coordinate)
+
 def: _like a coordinate
   in: 2
   from: GENERAL SPINDLE
@@ -236,8 +185,11 @@ def: _like a coordinate
     select: OUTSIDE 2
       prim: in 4, 2, in
     select: OTHERS
-      prim: in 1, 0, none, sashay-start sashay-finish preserve-roll preserve-sweep
+      prim: in 1, 0, none, \
+          sashay-start sashay-finish preserve-roll preserve-sweep
 
+
+/* == 10. Crossfire == */
 def: cross fire
   in: 6
   ipart:
@@ -255,6 +207,7 @@ def: cross fire
     from: ANY // facing diamond
       call: _from diamond(_center 2(trade))
       call: _from diamond(_finish cross fire)
+
 def: _finish cross fire
   from: TWO-FACED LINE
     select: END
@@ -271,19 +224,22 @@ def: _finish cross fire
       prim: 0, 0, none
       prim: 0, 1, none
   from: SINGLE INVERTED LINE // was one-faced line before the centers traded
-    select: and(END,BELLE)
+    select: and(END, BELLE)
       prim: in 3, 2, in
       prim: in 1, 1, roll
-    select: and(END,BEAU) // pass right shoulders w/ belle
+    select: and(END, BEAU) // pass right shoulders w/ belle
       prim: in 3, 4, in
       prim: in 3, 1, roll
     select: CENTER
       prim: 0, 0, none
       prim: 0, 1, none
 
+
+/* == 11. Cut the Diamond == */
 def: cut the diamond
   in: 6
   call: _from diamond(and(_cut the diamond part 1, _cut the diamond part 2))
+
 def: _cut the diamond part 1
   in: 2
   from: DIAMOND, GENERAL DIAMOND
@@ -291,14 +247,18 @@ def: _cut the diamond part 1
       prim: in 1, 0, none, sashay-start sashay-finish
     select: CENTER
       prim: in 1, 3, in
+
 def: _cut the diamond part 2
   in: 4
   from: LINE, GENERAL LINE
     call: _quasi concentric(trade, nothing)
 
+
+/* == 12. Diamond Circulate == */
 def: diamond circulate
   in: 3
   call: _from diamond(_diamond circulate after adjust)
+
 def: _diamond circulate after adjust
   from: DIAMOND, GENERAL DIAMOND
     select: POINT
@@ -306,11 +266,14 @@ def: _diamond circulate after adjust
     select: CENTER
       prim: in 1, 2, in
 
+
+/* == 13. Dixie Grand == */
 def: dixie grand
   // 3 parts
   call: _maybe circle adjust(_start dixie grand)
   call: _maybe circle adjust(mirror(_dixie pull by))
   call: _maybe circle adjust(_dixie pull by)
+
 def: _start dixie grand
   // "those who can right pull by"
   from: RH QUARTER TAG, RH THREE QUARTER TAG
@@ -321,48 +284,129 @@ def: _start dixie grand
     call: right pull by
   from: allow unmatched(FACING DANCERS, RH MINIWAVE)
     call: right pull by
+
 // this is a "pull by and adjust to o spots"
 def: _dixie pull by
   in: 2
   from: TRADE BY
     select: and(CENTER, BEAU)
       prim: -2, 1, none, sashay-start
-      prim:  0, 1, none
+      prim: 0, 1, none
     select: and(CENTER, BELLE)
-      prim:  0, 1, none
-      prim:  2, 1, none, sashay-finish
+      prim: 0, 1, none
+      prim: 2, 1, none, sashay-finish
     select: and(END, BEAU)
-      prim:  1, 0, right
-      prim:  0, 1, none
+      prim: 1, 0, right
+      prim: 0, 1, none
     select: and(END, BELLE)
       prim: -1, -2, left
-      prim:  2, 1, none, sashay-finish
+      prim: 2, 1, none, sashay-finish
   from: FACING DANCERS
     call: right pull by
 
-def: three quarter tag
-  option: LEFT
-  call: _tag the line(3/4)
 
+/* == 14. Dixie Style to an Ocean Wave == */
+def: dixie style
+  option: REVERSE
+  spoken: dixie style (to (a | an ocean) wave)?
+  in: 4 // trust callerlab that "dixie style" from squared set = 6
+  from: SINGLE DOUBLE PASS THRU
+    part: 2
+      call: _dixie style
+  from: ANY
+    part: 0
+      // "The right hand dancer steps forward and to the left to become the
+      //  lead dancer in a tandem"
+      call: _in(2, single shuffle)
+    part: 2
+      call: _in(4, _dixie style)
+
+def: _dixie style
+  in: 6
+  from: SINGLE DOUBLE PASS THRU
+    call: _centers(right pull by)
+    call: left(_touch(1/4))
+
+
+/* == 15. Do Paso == */
+// XXX: how do we do the 'no courtesy turn' version in the text ui?
+//      in the game UI, we'd have a special 'call waiting' predicate.
+// XXX: WRITE ME
+def: _do paso(last=courtesy turn)
+  spoken: do paso
+  // SS from start to finish of courtesy turn 16 to next call 12
+  ipart:
+    in: 12
+    call: _do paso face and left touch
+    call: left(turn thru)
+    call: mirror(left allemande)
+  part:
+    call: [last]
+
+
+/* == 16. Eight Chain Thru/Eight Chain 1, 2, 3, etc == */
+def: eight chain thru
+  call: eight chain(8)
+
+def: eight chain(n)
+  spoken: eight chain <n=number>
+  in: _multiply num([n], 20/8)
+  part: [n]
+    call: _fractional(_divide num([n], 8), _eight chain 8)
+
+def: _eight chain 8
+  call: _eight chain odd
+  call: _eight chain even
+  call: _eight chain odd
+  call: _eight chain even
+  call: _eight chain odd
+  call: _eight chain even
+  call: _eight chain odd
+  call: _eight chain even
+
+def: _eight chain odd
+  // XXX removed ends in, because it interferes with fractionalization
+  //ends in: formation(TRADE BY), "Can't Eight Chain from here"
+  condition: EQUAL NUM(NUM DANCERS(), 8)
+  call: right pull by
+
+def: _eight chain even
+  in: 3
+  from: TRADE BY
+    call: _quasi concentric( \
+        _in(3, left(pull by)), \
+        _in(3, _courtesy turn(1/2)))
+
+
+/* == 17. Explode & (Anything) (From Waves Only) == */
 // see definition of 'reverse explode' (c1)
 def: explode
   from: OCEAN WAVE, SINGLE INVERTED LINE
     call: _explode
   from: GENERAL LINE
     condition: PROGRAM AT LEAST(A1), \
-               "Explode from general line not allowed below A1"
-      call: _explode
+        "Explode from general line not allowed below A1"
+    call: _explode
+
 def: _explode
   in: 2
   from: GENERAL LINE
     select: CENTER
       prim: 0, 1, in
     // select "ends of miniwaves"
-    select: formation(mixed(RH MINIWAVE,LH MINIWAVE,COUPLE NO TAGS), \
-                      OR(BEAU,BELLE))
+    select: formation( \
+        mixed(RH MINIWAVE, LH MINIWAVE, COUPLE NO TAGS), \
+        OR(BEAU, BELLE))
       prim: in 2, 1, in
     select: OTHERS // "ends of couples"
       prim: in 2, -1, in
+
+
+/* == 18. Explode the Wave == */
+def: explode the wave
+  in: 6
+  from: OCEAN WAVE, SINGLE INVERTED LINE
+    call: _explode and(right pull by)
 
 def: _explode and(call)
   option: SUPERCALL
@@ -370,11 +414,8 @@ def: _explode and(call)
   //spoken: explode and <call=anything>
   call: explode, [call]
 
-def: explode the wave
-  in: 6
-  from: OCEAN WAVE, SINGLE INVERTED LINE
-    call: _explode and(right pull by)
 
+/* == 19. Fan the Top == */
 def: fan the top // "own the ends, counter rotate by centers cast off 3/4"
   option: LEFT
   in: 4
@@ -390,58 +431,64 @@ def: _fan the top
     select: CENTER
       //call: cast off 3/4 // it's "concentric" cast off 3/4, use a prim for now
       part:
-       prim: in 1,1,in
+        prim: in 1, 1, in
       part:
-       prim: 0,1,in 1/8
-       prim: in 1/2, 1/2, in 1/8
+        prim: 0, 1, in 1/8
+        prim: in 1/2, 1/2, in 1/8
       part:
-       prim: in 1,1,in
+        prim: in 1, 1, in
     select: END
       //call: counter rotate 1/4   // we'll use a primitive for simplicity
       prim: 0, 3, in 1/8
       prim: in 1 1/2, 1 1/2, in 1/8
   from: ANY // XXX actually from 'SPLIT 4' which is 4 dancers on each side
     ipart:
-      call: _from diamond(_quasi concentric(_in(4, cast(3/4)), _in(4, cast(1/4))))
+      call: _from diamond( \
+          _quasi concentric(_in(4, cast(3/4)), _in(4, cast(1/4))))
 
+
+/* == 20. Flip the Diamond == */
 def: flip the diamond
   in: 3
   call: _from diamond(_flip the diamond after adjust)
-def: _flip the diamond after adjust
- in: 3
- ipart:
-  from: DIAMOND, GENERAL DIAMOND
-    select: POINT
-      prim: 0, 0, in
-      prim: 0, 1, roll, sashay-finish
-    select: CENTER
-      prim: 0, 0, none
-      prim: in 1, 3, in
 
+def: _flip the diamond after adjust
+  in: 3
+  ipart:
+    from: DIAMOND, GENERAL DIAMOND
+      select: POINT
+        prim: 0, 0, in
+        prim: 0, 1, roll, sashay-finish
+      select: CENTER
+        prim: 0, 0, none
+        prim: in 1, 3, in
+
+
+/* == 21. Follow Your Neighbor == */
 // see the definition for 'scoot back'
 def: follow your neighbor
   option: LEFT
   in: 6
   from: BOX, 2x2
     condition: or(PROGRAM AT LEAST(c1), NOT(TBONED(ALL))), \
-               "T-boned formations not allowed below C1"
+        "T-boned formations not allowed below C1"
     condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
-               "Must have diagonal trailers"
+        "Must have diagonal trailers"
     select: TRAILER
       ipart:
-        prim: 0,1,none  // extend
-        prim: in 1,1,in // arm turn 1/4
-        prim: in 1,1,in // arm turn 1/4
-        prim: in 1,1,in // arm turn 1/4
-    select: and(LEADER,BEAU)
+        prim: 0, 1, none  // extend
+        prim: in 1, 1, in // arm turn 1/4
+        prim: in 1, 1, in // arm turn 1/4
+        prim: in 1, 1, in // arm turn 1/4
+    select: and(LEADER, BEAU)
       ipart:
-        prim: in 1,2,right
+        prim: in 1, 2, right
         prim: 0, 0, none // make the timing work out
         prim: 0, 0, right
         prim: 0, 0, right
-    select: and(LEADER,BELLE)
+    select: and(LEADER, BELLE)
       ipart:
-        prim: in 1,2,left
+        prim: in 1, 2, left
         prim: 0, 0, none // make the timing work out
         prim: 0, 0, left
         prim: 0, 0, left
@@ -449,20 +496,40 @@ def: follow your neighbor
   from: ANY
     call: _from single tag(_from(SINGLE QUARTER TAG, _extend)), cast off(3/4)
 
+
+/* == 22. Grand Swing Thru == */
 def: grand swing thru
   option: LEFT
   in: 6 // assume same timing as swing thru
   call: _maybe touch(_grand quarter thru(1/2))
+
 def: grand left swing thru
   call: mirror(grand swing thru)
 
+
+/* == 23. Linear Cycle (From Waves Only) == */
 // callerlab says "10-12" beats and 4 parts
 def: linear cycle
-  call: _four person call(and(\
-    hinge, \
-    _linear cycle part 2, \
-    _linear cycle part 3, \
-    _linear cycle part 4 ))
+  call: _four person call( \
+      and(hinge, \
+          _linear cycle part 2, \
+          _linear cycle part 3, \
+          _linear cycle part 4))
+
+def: _four person call(c)
+  call: _n person call(4, [c])
+
+def: _n person call(n, c)
+  from: ANY
+    condition: equal num(NUM DANCERS(), [n]), \
+        "Not the right number of dancers"
+    call: [c]
+  from: condition(greater(NUM DANCERS(), [n]))
+    from: SPLIT TALL
+      call: [c]
+    from: SPLIT WIDE
+      call: [c]
+
 def: _linear cycle part 2
   in: 2
   // "leaders fold"
@@ -473,9 +540,11 @@ def: _linear cycle part 2
     select: OTHERS
       prim: 0, 0, none
       prim: 0, 0, none
+
 def: _linear cycle part 3
   from: use phantoms(DOUBLE PASS THRU)
     call: double pass thru
+
 def: _linear cycle part 4
   in: 2
   // "peel off in direction of shoulder pass"
@@ -486,6 +555,55 @@ def: _linear cycle part 4
     prim: 0, 0, in
     prim: 0, 0, roll
 
+
+/* == 25. Pair Off == */
+def: pair off
+  in: 2
+  from: ANY // center of the formation
+    prim: 0, 0, out
+
+
+/* == 26. Partner Hinge == */
+def: partner hinge
+  from: MINIWAVE, COUPLE
+    ends in: formation(MINIWAVE)
+    call: 1/2(trade)
+
+
+/* == 27. Partner Tag == */
+def: partner tag
+  in: 3
+  from: mixed(COUPLE, RH MINIWAVE, LH MINIWAVE)
+    ends in: formation(BACK-TO-BACK DANCERS)
+    call: _quarter in no hands, pass thru
+
+
+/* == 28. Pass the Sea == */
+def: pass the sea
+  part: 2
+    call: _in(4, _start pass the)
+  part:
+    call: _in(2, left(step to a wave))
+
+
+/* == 29. Pass to the Center == */
+def: pass to the center
+  option: LEFT
+  call: pass thru
+  call: _finish pass to the center
+
+def: _finish pass to the center
+  condition: EQUAL NUM(NUM DANCERS(), 8)
+  // very generous definition here, but note that I don't use
+  // quasi-concentric; I want 'outsides', not "ends of lines"
+  from: CENTER HALF
+    select: CENTER
+      call: nothing
+    select: OTHERS
+      call: trade
+
+
+/* == 30. Peel Off == */
 def: peel off
   in: 4
   ipart:
@@ -514,9 +632,10 @@ def: peel off
     // XXX probably from t-boned zees as well
     from: 2x2
       condition: TBONED(ALL), "Can't do peel off from this 2x2"
-      condition: PROGRAM AT LEAST(c1), "T-boned formations not allowed below C1"
+      condition: PROGRAM AT LEAST(c1), \
+          "T-boned formations not allowed below C1"
       condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
-                 "Trailers must step to a hand hold"
+          "Trailers must step to a hand hold"
       select: LEADER
         prim: 0, 0, out
         prim: in 1, 2, roll
@@ -524,10 +643,12 @@ def: peel off
         prim: 0, 1, out, sashay-finish
         prim: 0, 0, roll
 
+
+/* == 31. Peel the Top == */
 def: peel the top
   in: 6
-    call: _in(2, _peel and step)
-    call: _in(4, fan the top)
+  call: _in(2, _peel and step)
+  call: _in(4, fan the top)
 
 def: _peel and step
   in: 4
@@ -557,9 +678,10 @@ def: _peel and step
     // XXX probably from t-boned zees as well
     from: 2x2
       condition: TBONED(ALL), "Can't do peel off from this 2x2"
-      condition: PROGRAM AT LEAST(c1), "T-boned formations not allowed below C1"
+      condition: PROGRAM AT LEAST(c1), \
+          "T-boned formations not allowed below C1"
       condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
-                 "Trailers must step to a hand hold"
+          "Trailers must step to a hand hold"
       select: LEADER
         prim: 0, 0, out
         prim: in 1, 2, roll
@@ -567,19 +689,56 @@ def: _peel and step
         prim: 0, 1, none
         prim: 0, 0, none
 
+
+/* == 33. Quarter Thru / Three-Quarter Thru / Grand Quarter Thru / Grand Three- Quarter Thru == */
+def: quarter thru
+  option: LEFT
+  call: _quarter thru(1/4)
+
+def: grand quarter thru
+  option: LEFT
+  call: _grand quarter thru(1/4)
+
+def: three quarter thru
+  option: LEFT
+  call: _quarter thru(3/4)
+
+def: grand left quarter thru
+  call: mirror(grand quarter thru)
+
+def: grand three quarter thru
+  option: LEFT
+  call: _grand quarter thru(3/4)
+
+def: grand left three quarter thru
+  call: mirror(grand three quarter thru)
+
+
+/* == 36. See Saw == */
+def: see saw
+  spoken: see saw (your own)?
+  in: 8
+  call: mirror(all around the corner)
+
+
+/* == 39. Spin Chain & Exchange the Gears == */
 def: spin chain and exchange the gears(n=3/4)
   // 26 beats if you turn the star 3/4
   spoken: spin chain and exchange the gears (but turn the star <n=fraction>)?
   part:
     call: _maybe touch(_wave swing) // 3 beats
   xpart:
-    call: _in(4, _from(GENERAL LINE, _quasi concentric(cast(3/4), u turn back)))
+    call: _in( \
+        4, \
+        _from(GENERAL LINE, _quasi concentric(cast(3/4), u turn back)))
     call: _in(2, _from(CENTER 2, _quasi concentric(trade, nothing)))
-    call: _fractional(_multiply num(4,[n]), diamond circulate)  // 3 beats/qtr
-    call: _not yet functional // exchange the diamond doesn't work yet
+    call: _fractional(_multiply num(4, [n]), diamond circulate) // 3 beats/qtr
+    call: _not yet functional                                   // exchange the diamond doesn't work yet
     call: _in(5, _fractional(3/4, exchange the diamond))
     //call: _in(3, interlocked flip the diamond)
 
+
+/* == 40. Spin Chain the Gears == */
 // keep this in sync with 'spin chain and circulate the gears' (c4)
 // and 'swing chain the gears' (c4)
 def: spin chain the gears(n=3/4)
@@ -588,24 +747,33 @@ def: spin chain the gears(n=3/4)
   part:
     call: _maybe touch(_wave swing) // 3 beats
   xpart:
-    call: _in(4, _from(GENERAL LINE, _quasi concentric(cast(3/4), u turn back)))
+    call: _in( \
+        4, \
+        _from(GENERAL LINE, _quasi concentric(cast(3/4), u turn back)))
     call: _in(2, _from(CENTER 2, _quasi concentric(trade, nothing)))
-    call: _fractional(_multiply num(4,[n]), diamond circulate)  // 3 beats/qtr
+    call: _fractional(_multiply num(4, [n]), diamond circulate) // 3 beats/qtr
     call: _in(2, _from(CENTER 2, _quasi concentric(trade, nothing)))
     call: _in(4, _from(CENTER 4, _quasi concentric(cast(3/4), u turn back)))
 
-def: trade the wave
-  in: 6
-  from: OCEAN WAVE
-    call: cross run(ALL)
 
+/* == 41. Spin Chain Thru == */
+def: spin chain thru(n=3/4)
+  in: 16
+  // "native" timing: 3+6+3+6=18.  Reduce to 16 by shortening swing/slip.
+  part:
+    call: _in(2, _maybe touch(_wave swing))
+  part: 3
+    call: _centers(and(cast([n]), _in(2, slip), cast([n])))
+
+
+/* == 44. Track 2 == */
 // track(n) is c3b, but track(2) is plus.
 def: track(n)
   spoken: track <n=number>
-  condition: not(or(greater(0,[n]),greater([n],4))), \
-             "Can't track less than 0 or greater than 4"
-  condition: or(PROGRAM AT LEAST(c3b),equal num([n],2)), \
-             "Only track 2 is allowed below C3B"
+  condition: not(or(greater(0, [n]), greater([n], 4))), \
+      "Can't track less than 0 or greater than 4"
+  condition: or(PROGRAM AT LEAST(c3b), equal num([n], 2)), \
+      "Only track 2 is allowed below C3B"
   from: COMPLETED DOUBLE PASS THRU
     call: _tag(_in(6, tandem(partner trade)), _multiply num([n], 1/4))
   example: track(0)
@@ -649,3 +817,86 @@ def: track(n)
     after:
     ! <c <d  B> A>
     ! <C <D  b> a>
+
+
+/* == 45. Trade the Wave == */
+def: trade the wave
+  in: 6
+  from: OCEAN WAVE
+    call: cross run(ALL)
+
+
+/* == 47. Triple Trade == */
+def: triple trade
+  from: CENTER 6
+    part:
+      call: _quasi concentric(trade, nothing)
+
+
+/* == 48. Turn Thru == */
+def: turn thru
+  option: LEFT
+  in: 4
+  call: _maybe touch(_turn thru from miniwave)
+
+def: _turn thru from miniwave
+  in: 4
+  ipart:
+    from: RH MINIWAVE
+      call: right arm turn(1/2), step thru
+
+
+/* == 49. Walk and Dodge == */
+def: walk and dodge
+  in: 4
+  call: walk others dodge(TRAILER)
+
+def: walk others dodge(sel)
+  spoken: <sel=anyone> walk (others | <anyone>) dodge
+  in: 4
+  from: BOX, 2x2
+    // First the smooth "one part" definition
+    condition: ARE([sel], TRAILER), "Named dancers can't walk!"
+    select: [sel]
+      prim: 0, 2, none
+    select: OTHERS
+      prim: in 2, 0, none, sashay-start sashay-finish
+  // If someone insists on "half a walk and dodge" then the dodgers need
+  // to back up slightly to make room for the miniwave of walkers in the center
+  from: BOX, 2x2
+    condition: ARE([sel], TRAILER), "Named dancers can't walk!"
+    select: [sel]
+      prim: 0, 1, none
+      prim: 0, 1, none
+    select: OTHERS
+      select: BEAU
+        prim: 1, -1, none, sashay-start sashay-finish
+        prim: 1, 1, none, sashay-start sashay-finish
+      select: BELLE
+        prim: -1, -1, none, sashay-start sashay-finish
+        prim: -1, 1, none, sashay-start sashay-finish
+
+
+/* == Helpers used by several calls in this program == */
+def: _grand quarter thru(n=1/4)
+  in: _add num(5, _multiply num(4, [n]))
+  // XXX: check that one of these calls involves a pair of dancers
+  //      spanning the centerline so that we don't allow (e.g.)
+  //      a 'grand swing thru' from parallel ocean waves
+  from: condition(not(partial()))
+    ipart: 2
+      call: _with designated( \
+          formation(allow unmatched(RH MINIWAVE), BEAU), \
+          and(_those who can turn right([n]), \
+              _those who can turn left(1/2, DESIGNATED)))
+  from: condition(partial()) // only use this when fractionalizing
+    call: _those who can turn right([n])
+    call: _those who can turn left(1/2)
+
+def: _those who can turn left(n, who=ALL)
+  call: mirror(_those who can turn right([n], [who]))
+
+def: _those who can turn right(n, who=ALL)
+  from: allow unmatched(RH MINIWAVE)
+    condition: not(ARE([who], NONE)), [2] "Dancers must meet"
+    call: right arm turn([n])

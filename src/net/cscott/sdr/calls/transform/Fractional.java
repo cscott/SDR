@@ -43,7 +43,7 @@ import net.cscott.sdr.util.Fraction;
  *  js> callname="dosado"
  *  dosado
  *  js> call = net.cscott.sdr.calls.CallDB.INSTANCE.lookup(callname)
- *  dosado[basic]
+ *  dosado[mainstream]
  *  js> comp = call.getEvaluator(null, java.util.Arrays.asList()).simpleExpansion()
  *  (In '6 (Opt (From 'RH MINIWAVE (Seq (Part 'INDIVISIBLE '1 (Seq (Apply '_finish dosado))))) (From 'ANY (Seq (Part 'INDIVISIBLE '1 (Seq (Apply (Expr _maybe circle adjust '_mixed touch)))) (Part 'DIVISIBLE '3 (Seq (Apply '_finish dosado)))))))
  *  js> comp.accept(new Fractional(ds), Fraction.ONE_QUARTER)

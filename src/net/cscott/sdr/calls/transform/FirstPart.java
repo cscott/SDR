@@ -24,7 +24,7 @@ import net.cscott.sdr.util.Fraction;
 
 /**
  * Transformation implementing
- * {@link net.cscott.sdr.calls.lists.C4List#_FIRST_PART} (not on any list).
+ * {@link net.cscott.sdr.calls.lists.BasicList#_FIRST_PART} (not on any list).
  * Extracts just the first part of the call.
  * Equivalent to "like a reverse order".
  * @author C. Scott Ananian

@@ -4,14 +4,8 @@ import java.util.Collections;
 import java.util.List;
 
 import net.cscott.sdr.calls.Call;
-import net.cscott.sdr.calls.DanceState;
-import net.cscott.sdr.calls.Evaluator;
 import net.cscott.sdr.calls.Program;
-import net.cscott.sdr.calls.Selector;
 import net.cscott.sdr.calls.ast.Expr;
-import net.cscott.sdr.calls.grm.Rule;
-import net.cscott.sdr.calls.lists.C1List.ConcentricEvaluator;
-import net.cscott.sdr.calls.lists.C1List.ConcentricType;
 
 /**
  * The <code>C2List</code> class contains complex call
@@ -39,20 +33,4 @@ public abstract class C2List {
             return Collections.emptyList();
         }
     }
-
-    public static final Call CROSS_CONCENTRIC = new C2Call("_cross concentric") {
-        @Override
-        public int getMinNumberOfArguments() { return 2; }
-        @Override
-        public Rule getRule() { return null; /* internal call */ }
-        @Override
-        public Evaluator getEvaluator(DanceState ds, List<Expr> args)
-            throws EvaluationException {
-            assert args.size() == 2 || args.size() == 3;
-            Selector who  = (args.size()==3) ?
-                args.get(2).evaluate(Selector.class, ds) : null;
-            return new ConcentricEvaluator(args.get(0), args.get(1), who,
-                                           ConcentricType.CROSS);
-        }
-    };
 }

@@ -1,174 +1,132 @@
 program: mainstream
 
-// callerlab #52: CLOVERLEAF
-// XXX: missing 4-person variant
-def: cloverleaf
+
+/* == 1. Arm Turn Family ==
+ *    a. Right/Left Arm Turn
+ *    b. Allemande Left/Right
+ */
+def: arm turn(n)
+  spoken: arm turn <n=fraction>
+  from: MINIWAVE
+    call: _in(_multiply num([n], 4), cast([n]))
+
+def: left arm turn(n)
+  spoken: left arm turn <n=fraction>
+  from: LH MINIWAVE
+    call: arm turn([n])
+
+def: right arm turn(n)
+  spoken: right arm turn <n=fraction>
+  from: RH MINIWAVE
+    call: arm turn([n])
+
+// XXX in circle choreo, boys prefer turning to the left, girls to the right
+//     (callerlab case 2)
+def: allemande left
+  spoken: allemande left | left allemande
+  in: 4 // half
+  ipart:
+    from: THAR, WRONG WAY THAR, LH MINIWAVE
+      call: trade, step thru
+    from: ANY
+      call: mirror(_turn and touch), allemande left
+    from: ANY
+      // eg from the pinwheel after a swing: the boys face left to face
+      // the girl they allemande with, and everyone steps into a thar
+      call: _step to a thar, allemande left
+
+// boys face left and everyone takes a half-step forward, in one
+// primitive so the half-step isn't breathed away
+def: _step to a thar
+  in: 2
+  // From a "compact" pinwheel where the center four dancers are in a
+  // t-boned box.
+  from: ANY
+    ends in: formation(THAR), "Didn't end in a thar"
+    select: BOY
+      prim: 0, 0, left
+      prim: 0, 1, none
+    select: GIRL
+      prim: 0, 0, none
+      prim: 0, 1, none
+  // From an "as couples" pinwheel where each couple is lined
+  // up with the center of a t-boned couple.
+  from: ANY
+    ends in: formation(THAR), "Didn't end in a thar"
+    select: BOY
+      prim: 0, 1, left
+      prim: 0, 1, none
+    select: GIRL
+      prim: 0, 1, none
+      prim: 0, 1, none
+
+
+/* == 2. Bend the Line == */
+// see 'retreat the line' (C4)
+def: bend the line
+  in: 4
+  call: as couples(_single bend)
+
+def: _single bend
+  from: COUPLE, MINIWAVE
+    prim: 0, 0, in
+
+def: bend the big line
   in: 6
-  call: tandem(_single cloverleaf)
+  call: as couples(bend the line)
 
-def: _single cloverleaf
+
+/* == 3. Box the Gnat == */
+def: box the gnat
   in: 4
-  from: BACK-TO-BACK COUPLES // XXX suppress breathing
-    ipart:
-      prim: 0, 1, none    // 1,1,n -> 1,2,n "first step forward"
-      prim: out 1, 1, out // 1,2,n -> 2,3,e
-      prim: in 1, 1, in   // 2,3,e -> 3,2,s
-      prim: in 1, 1, in   // 3,2,s -> 2,1,w
-      prim: 0, 1, none    // 2,1,w -> 1,1,w
-def: _single cross cloverleaf
-  in: 10
-  from: BACK-TO-BACK COUPLES // XXX suppress breathing
-    ipart:
-      select: BEAU
-                            // -1,1,n-> 0,1,n "half of a half sashay"
-        prim: 1, 0, none, sashay-start sashay-finish
-        prim: 1, 1, none    // 0,1,n -> 1,2,n "first step forward"
-        prim: out 1, 1, out // 1,2,n -> 2,3,e
-        prim: in 1, 1, in   // 2,3,e -> 3,2,s
-        prim: in 1, 1, in   // 3,2,s -> 2,1,w
-        prim: 0, 1, none    // 2,1,w -> 1,1,w
-      select: BELLE
-                            // 1,1,n  -> 0,3,n "half of a half sashay"
-        prim: -1, 2, none, sashay-finish
-                            // 0,3,n  -> -1,3,n "first step forward"
-        prim: -1, 0, none, sashay-start sashay-finish
-                            // -1,3,n -> -2,3,w
-        prim: -1, 0, out, sashay-start
-        prim: in 1, 1, in   // -2,3,w -> -3,2,s
-        prim: in 1, 1, in   // -3,2,s -> -2,1,e
-        prim: 0, 1, none    // -2,1,e -> -1,1,e
+  call: _maybe circle adjust(_maybe touch(_box the gnat from miniwave))
 
-// callerlab #53: TURN THRU
-
-def: turn thru
-  option: LEFT
-  in: 4
-  call: _maybe touch(_turn thru from miniwave)
-def: _turn thru from miniwave
+def: _box the gnat from miniwave
   in: 4
   ipart:
     from: RH MINIWAVE
-      call: right arm turn(1/2), step thru
+      condition: not(or(ALL(BOY), ALL(GIRL))), "Same sex boxing!"
+      select: BOY
+        prim: in 1, 1, right
+        prim: 0, 0, right
+      select: GIRL
+        prim: in 1, 1, left, sashay-finish
+        prim: 0, 0, left
 
-// callerlab #54: EIGHT CHAIN THRU / EIGHT CHAIN 1, 2, 3
-def: eight chain thru
-  call: eight chain(8)
 
-def: eight chain(n)
-  spoken: eight chain <n=number>
-  in: _multiply num([n], 20/8)
-  part: [n]
-    call: _fractional(_divide num([n], 8), _eight chain 8)
+/* == 4. California Twirl == */
+def: california twirl
+  in: 4
+  from: COUPLE
+    condition: ARE(BEAU, BOY), "Boys must be beaus"
+    condition: ARE(BELLE, GIRL), "Girls must be belles"
+    call: partner trade // apart from styling, that is.
 
-def: _eight chain 8
-  call: _eight chain odd
-  call: _eight chain even
-  call: _eight chain odd
-  call: _eight chain even
-  call: _eight chain odd
-  call: _eight chain even
-  call: _eight chain odd
-  call: _eight chain even
 
-def: _eight chain odd
-  // XXX removed ends in, because it interferes with fractionalization
-  //ends in: formation(TRADE BY), "Can't Eight Chain from here"
-  condition: EQUAL NUM(NUM DANCERS(), 8)
-  call: right pull by
-
-def: _eight chain even
-  in: 3
-  from: TRADE BY
-    call: _quasi concentric(_in(3, left(pull by)), _in(3, _courtesy turn(1/2)))
-
-// callerlab #55: PASS TO THE CENTER
-def: pass to the center
-  option: LEFT
-  call: pass thru
-  call: _finish pass to the center
-
-def: _finish pass to the center
-  condition: EQUAL NUM(NUM DANCERS(), 8)
-  // very generous definition here, but note that I don't use
-  // quasi-concentric; I want 'outsides', not "ends of lines"
-  from: CENTER HALF
-    select: CENTER
-      call: nothing
-    select: OTHERS
-      call: trade
-
-// callerlab #56: SINGLE HINGE / COUPLES HINGE
-
-def: _hinge
-  in: 2
-  call: 1/2(trade)
-def: hinge
-  from: THAR, WRONG WAY THAR, mixed(RH MINIWAVE, LH MINIWAVE)
-    call: _hinge
-  from: mixed(RH MINIWAVE, LH MINIWAVE, COUPLE)
-    condition: PROGRAM AT LEAST(A1), "Partner hinge not allowed below A1"
-    call: _hinge
-def: left hinge
-  from: mixed(LH MINIWAVE, COUPLE)
-    call: mirror(_hinge)
-
-def: couples hinge
-  in: 3
-  call: as couples(_hinge)
-
-def: couples left hinge
-  call: left(couples hinge)
-
-// callerlab #57: CENTERS IN
-def: centers in
-  spoken: (put)? centers in
-  in: 2
-  call: _with designated(MATCH(_INOUT PATTERN(), "o"), _designees in)
-
-def: _designees in
-  in: 2
-  from: 2x2
-    condition: equal num(2, NUM DANCERS(and(DESIGNATED, TRAILER))), \
-               "The centers must be a couple"
-    from: 2x2
-      condition: MATCH(_FACING PATTERN(DESIGNATED, TRAILER), "[<>]+"), "EW"
-      select: and(DESIGNATED, TRAILER)
-        prim: 0, 2, none
-      select: MATCH(_FACING PATTERN(), "[<>]") // same as designees
-        prim: out 2, 0, none, sashay-start sashay-finish
-      select: MATCH(_FACING PATTERN(), "[v^]") // t-boned to designees
-        prim: 0, out 2, none
-    from: 2x2
-      condition: MATCH(_FACING PATTERN(DESIGNATED, TRAILER), "[v^]+"), "NS"
-      select: and(DESIGNATED, TRAILER)
-        prim: 0, 2, none
-      select: MATCH(_FACING PATTERN(), "[v^]") // same as designees
-        prim: out 2, 0, none, sashay-start sashay-finish
-      select: MATCH(_FACING PATTERN(), "[<>]") // t-boned to designees
-        prim: 0, out 2, none
-
-// callerlab #58: CAST OFF THREE QUARTERS
-
+/* == 5. Cast Off 3/4 == */
 // cast 3/4 is mainstream -- what level is "cast 1/4"
 // and/or "cast 1/2"?  We'll follow SD in calling these
 // mainstream as well.
 def: cast(n)
-  spoken: cast (off)? <n=fraction>
+  spoken: cast off? <n=fraction>
   from: ANY
     condition: formation(mixed(GENERAL LINE, RH MINIWAVE, LH MINIWAVE)), \
-               "Need to be in miniwave or line of 4"
+        "Need to be in miniwave or line of 4"
     from: condition(equal num(_fraction(_multiply num([n], 4)), 0))
       call: _fractional([n], _cast 4/4)
     from: condition(greater(1/4, [n]))
-      call: _fractional(_multiply num(2, _fraction(_multiply num([n], 4))), \
-                        _cast 1/8)
+      call: _fractional( \
+          _multiply num(2, _fraction(_multiply num([n], 4))), \
+          _cast 1/8)
     from: ANY
       // cast off some number of 1/4s, plus an extra 1/8 (or portion) at the end
       // if needed
-      call: _fractional(_divide num(_floor(_multiply num([n], 4)), 4), \
-                        _cast 4/4)
-      call: _fractional(_multiply num(2, _fraction(_multiply num([n], 4))), \
-                        _cast 1/8)
+      call: _fractional( \
+          _divide num(_floor(_multiply num([n], 4)), 4), \
+          _cast 4/4)
+      call: _fractional( \
+          _multiply num(2, _fraction(_multiply num([n], 4))), \
+          _cast 1/8)
 
 def: _cast 1/8
   in: 1
@@ -177,19 +135,7 @@ def: _cast 1/8
       call: _miniwave cast 1/8
     from: GENERAL LINE
       call: _with designated(END, _designated end cast 1/8)
-// 1/8 casts end on 1/8-rotated spots, as Position.rotateAroundOrigin
-// would put them, so they set the rot8 flag
-def: _miniwave cast 1/8
-  in: 1
-  from: MINIWAVE
-    prim: 0, 1, in 1/8, rot8
-def: _beau cast 1/8
-  in: 1
-  from: COUPLE
-    select: BEAU // pivot
-      prim: 0, 0, left 1/8, rot8
-    select: BELLE // pusher
-      prim: 0, 2, left 1/8, rot8
+
 def: _designated end cast 1/8
   in: 1
   from: mixed(RH MINIWAVE, LH MINIWAVE, COUPLE)
@@ -202,95 +148,467 @@ def: _designated end cast 1/8
       condition: ARE(DESIGNATED, BELLE)
       call: mirror(_beau cast 1/8)
 
-def: _cast 4/4
-  from: MINIWAVE, mixed(GENERAL LINE, RH MINIWAVE, LH MINIWAVE)
-    from: MINIWAVE
-      call: _miniwave cast 4/4
-    from: GENERAL LINE
-      call: _with designated(END, _designated end cast 4/4)
-def: _miniwave cast 4/4
-  in: 8
+// 1/8 casts end on 1/8-rotated spots, as Position.rotateAroundOrigin
+// would put them, so they set the rot8 flag
+def: _miniwave cast 1/8
+  in: 1
   from: MINIWAVE
-    prim: in 1,1,in, no-outside-hand
-    prim: in 1,1,in, no-outside-hand
-    prim: in 1,1,in, no-outside-hand
-    prim: in 1,1,in, no-outside-hand
-def: _beau cast 4/4
-  in: 8
+    prim: 0, 1, in 1/8, rot8
+
+def: _beau cast 1/8
+  in: 1
   from: COUPLE
     select: BEAU // pivot
-      prim: 0,0,left, no-left-hand
-      prim: 0,0,left, no-left-hand
-      prim: 0,0,left, no-left-hand
-      prim: 0,0,left, no-left-hand
+      prim: 0, 0, left 1/8, rot8
     select: BELLE // pusher
-      prim: -2,2,left, no-outside-hand
-      prim: -2,2,left, no-outside-hand
-      prim: -2,2,left, no-outside-hand
-      prim: -2,2,left, no-outside-hand
-def: _designated end cast 4/4
-  in: 8
-  from: mixed(RH MINIWAVE, LH MINIWAVE, COUPLE)
-    from: MINIWAVE
-      call: _miniwave cast 4/4
-    from: COUPLE
-      condition: ARE(DESIGNATED, BEAU)
-      call: _beau cast 4/4
-    from: COUPLE
-      condition: ARE(DESIGNATED, BELLE)
-      call: mirror(_beau cast 4/4)
+      prim: 0, 2, left 1/8, rot8
 
-// callerlab #59: SPIN THE TOP
-def: spin the top
-  option: LEFT
-  in: 8 // from wave
-  call: _maybe touch(_wave swing), fan the top
 
-// callerlab #60: WALK AND DODGE
-def: walk and dodge
-  in: 4
-  call: walk others dodge(TRAILER)
+/* == 6. Centers In == */
+def: centers in
+  spoken: put? centers in
+  in: 2
+  call: _with designated(MATCH(_INOUT PATTERN(), o), _designees in)
 
-def: walk others dodge(sel)
-  spoken: <sel=anyone> walk (others|<anyone>) dodge
-  in: 4
-  from: BOX, 2x2
-    // First the smooth "one part" definition
-    condition: ARE([sel], TRAILER), "Named dancers can't walk!"
-    select: [sel]
-      prim: 0,2,none
-    select: OTHERS
-      prim: in 2,0,none,sashay-start sashay-finish
-  // If someone insists on "half a walk and dodge" then the dodgers need
-  // to back up slightly to make room for the miniwave of walkers in the center
-  from: BOX, 2x2
-    condition: ARE([sel], TRAILER), "Named dancers can't walk!"
-    select: [sel]
-      prim: 0,1,none
-      prim: 0,1,none
-    select: OTHERS
+
+/* == 7. Circle Family ==
+ *    a. Circle Left/Right (1/4, 1/2, 3/4, Full)
+ *    b. Circle of 4 Left/Right (1/4, 1/2, 3/4, Full)
+ *    c. Single Circle Left/Right (1/4, 1/2, 3/4, Full)
+ */
+def: circle four(n)
+  spoken: circle four <n=fraction>
+  from: FACING COUPLES, SINGLE STATIC SQUARE
+    call: _fractional(_multiply num([n], 4), _circle left 1/4)
+
+def: circle four half way
+  call: circle four(1/2)
+
+def: circle four full around
+  call: circle four(4/4)
+
+def: circle two(n)
+  // "single circle" wording is "improper"
+  spoken: single circle <n=fraction>
+  from: FACING DANCERS
+    call: _fractional(_multiply num([n], 4), _circle left 1/4)
+
+def: circle left(n)
+  spoken: circle (to the)? left <n=fraction>
+  call: _fractional(_multiply num([n], 4), _circle left 1/4)
+
+def: circle right(n)
+  spoken: circle (to the)? right <n=fraction>
+  call: mirror(circle left([n]))
+
+def: circle left half way
+  spoken: circle (to the)? left half way
+  call: circle left(1/2)
+
+def: circle right half way
+  spoken: circle (to the)? right half way
+  call: circle right(1/2)
+
+def: circle left full around
+  call: circle left(4/4)
+
+def: circle right full around
+  call: circle right(4/4)
+
+// for interactive use: these will keep circling until another call is given
+def: circle left forever
+  spoken: circle left
+  call: _if( \
+      match(_property(call-pending, true), true), \
+      circle left(1/4), \
+      and(circle left(1/4), circle left forever))
+
+def: circle right forever
+  spoken: circle right
+  call: _if( \
+      match(_property(call-pending, true), true), \
+      circle right(1/4), \
+      and(circle right(1/4), circle right forever))
+
+def: _circle left 1/4
+  call: _maybe blend first(_centers back out, _circle left 1/4 no adjust)
+
+def: _circle left 1/4 no adjust
+  from: STATIC SQUARE
+    in: 4
+    part:
       select: BEAU
-        prim: 1,-1,none,sashay-start sashay-finish
-        prim: 1,1,none,sashay-start sashay-finish
+        prim: -2, 2, right, sashay-start sashay-finish
+        prim: -2, 0, none, sashay-start sashay-finish force-roll-right
       select: BELLE
-        prim: -1,-1,none,sashay-start sashay-finish
-        prim: -1,1,none,sashay-start sashay-finish
+        prim: -2, 0, none, sashay-start sashay-finish force-roll-right
+        prim: -2, 2, right, sashay-start sashay-finish
+  from: SINGLE STATIC SQUARE
+    in: 2
+    prim: -2, 2, right, sashay-start sashay-finish
+  from: FACING COUPLES
+    in: 2
+    ipart:
+      select: BEAU
+        prim: 0, 2, right, sashay-start sashay-finish
+      select: BELLE
+        prim: -2, 0, right, sashay-start sashay-finish
+  from: FACING DANCERS
+    in: 2 // not well specified
+    prim: -1, 1, right, sashay-start sashay-finish
 
-// callerlab #61: SLIDE THRU
 
-// I've seen 1/2 slide thru, and 'finish a slide thru' called, so
-// pretend that slide thru has two parts.
-def: slide thru
+/* == 8. Circulate Family ==
+ *    a. Couples Circulate
+ *    b. (Named Dancers) Circulate
+ *    c. All Eight Circulate
+ *    d. Single File (Column) Circulate
+ *    e. Box/Split Circulate
+ */
+/// XXX "lines of 6, bend the line"
+
+// XXX from t-boned columns, the #3 dancer split circs instead of column cir.
+//     definition should be FROM: 2x4
+def: circulate // all-8
+  spoken: (all eight)? circulate
   in: 4
-  part:
-    call: pass thru
-  part:
-    select: BOY
-      call: face right
-    select: GIRL
-      call: face left
+  from: condition(equal num(NUM DANCERS(), 8))
+    from: PARALLEL GENERAL LINES
+      call: concentric(_box circulate)
+    from: GENERAL COLUMNS
+      call: column circulate
+    from: 2x4
+      select: match groups(_facing pattern(), "([v>])......."), \
+          match groups(_facing pattern(), ".([<>v])......"), \
+          match groups(_facing pattern(), "..([<>v])....."), \
+          match groups(_facing pattern(), "...([<v])...."), \
+          match groups(_facing pattern(), "....([>^])..."), \
+          match groups(_facing pattern(), ".....([<>^]).."), \
+          match groups(_facing pattern(), "......([<>^])."), \
+          match groups(_facing pattern(), ".......([<^])")
+        prim: 0, 1, none
+        prim: 0, 1, none
+      select: match groups(_facing pattern(), "(<)......."), \
+          match groups(_facing pattern(), ".(\\^)......"), \
+          match groups(_facing pattern(), "..(\\^)....."), \
+          match groups(_facing pattern(), "...(>)...."), \
+          match groups(_facing pattern(), "....(<)..."), \
+          match groups(_facing pattern(), ".....(v).."), \
+          match groups(_facing pattern(), "......(v)."), \
+          match groups(_facing pattern(), ".......(>)")
+        prim: in 1, 1, in
+        prim: in 1, 1, in
+      select: match groups(_facing pattern(), "(\\^)......."), \
+          match groups(_facing pattern(), "...(\\^)...."), \
+          match groups(_facing pattern(), "....(v)..."), \
+          match groups(_facing pattern(), ".......(v)")
+        prim: in 3, 2, in
+        prim: in 2, 3, in
+  from: condition(equal num(NUM DANCERS(), 4))
+    from: 2x2
+      call: _box circulate
 
-// callerlab #62: FOLD FAMILY
+def: _box circulate
+  // for internal use: this is the 2x2 version of circulate
+  in: 4 // not official
+  from: BOX, FACING COUPLES, BACK-TO-BACK COUPLES, 2x2
+    select: LEADER
+      prim: in 1, 2, in
+      prim: in 2, 1, roll
+    select: TRAILER
+      prim: 0, 1, none
+      prim: 0, 1, none
+
+def: column circulate
+  from: COLUMN, EIGHT CHAIN THRU, TRADE BY, GENERAL COLUMNS
+    select: NUMBER 1
+      call: _lead circ
+    select: OTHERS
+      call: _trail circ
+
+def: _lead circ // leaders part of a box/column circulate
+  prim: in 1, 1, in
+  prim: in 1, 1, in
+
+def: _trail circ // trailers part of a box/column circulate
+  from: ANY
+    ipart: 2
+      prim: 0, 2, none
+  from: ANY
+    prim: 0, 1, none
+    prim: 0, 1, none
+
+/*
+  // old definition; this is less reliable w/ our current wonky semantics
+  // for 'select'
+  from: BOX, FACING COUPLES, BACK-TO-BACK COUPLES, 2x2
+    select: LEADER
+      call: _lead circ
+    select: TRAILER
+      call: _trail circ
+*/
+
+def: couples circulate
+  call: as couples(circulate)
+
+def: single file circulate
+  call: column circulate
+
+def: split circulate
+  from: PARALLEL GENERAL LINES, GENERAL COLUMNS, ANY
+    call: _box circulate // on each side.
+
+def: box circulate
+  condition: equal num(NUM DANCERS(), 4), \
+      "Perhaps you mean to say CENTERS box circulate?"
+  call: _box circulate
+
+
+/* == 9. Courtesy Turn == */
+// XXX DEFINE ME: "gents or ladies backtrack"
+
+// Note that definition says that 'courtesy turn' without a fraction means
+// "turn to the center of the formation in which it is working"
+def: courtesy turn
+  ipart:
+    from: ANY
+      condition: formation(COUPLE)
+      call: _continue courtesy turn
+    from: ANY
+      call: _start courtesy turn
+      call: _continue courtesy turn
+
+// here we evaluate the "formation in which we are working" and choose an
+// appropriate amount to turn -- right now we just try to turn 1/4,
+// 1/2, and 3/4 and see which one ends with everyone facing in,
+// but we might also try to match subformations and then repeat the
+// process.
+def: _continue courtesy turn
+  from: ANY
+    call: _continue courtesy turn to center
+  from: 2x2
+    call: _continue courtesy turn to center
+
+def: _continue courtesy turn to center
+  from: ANY
+    call: _courtesy turn finishing facing in(1/4)
+  from: ANY
+    call: _courtesy turn finishing facing in(1/2)
+  from: ANY
+    call: _courtesy turn finishing facing in(3/4)
+
+def: _courtesy turn finishing facing in(n)
+  ends in: MATCH(_INOUT PATTERN(), "i+")
+  call: _fractional([n], _courtesy turn 4/4)
+
+def: _courtesy turn(n)
+  spoken: courtesy turn <n=fraction>
+  from: FACING DANCERS
+    ipart:
+      call: _in( \
+          _multiply num([n], 8), \
+          and(_start courtesy turn, _courtesy turn([n])))
+  from: COUPLE
+    call: _fractional([n], _courtesy turn 4/4)
+
+def: _start courtesy turn
+  in: 1
+  from: mixed(FACING DANCERS, COUPLE)
+    from: FACING DANCERS
+      select: BOY
+        prim: 0, 0, left
+      select: GIRL
+        prim: 0, 0, right
+    from: COUPLE
+      prim: 0, 0, none, preserve-roll preserve-sweep
+
+def: _courtesy turn 4/4
+  in: 8
+  from: COUPLE
+    condition: or(PROGRAM AT LEAST(PLUS), ARE(BOY, BEAU)), \
+        "Courtesy turn must be from normal couples at mainstream or basic"
+    call: 2(wheel around) // modulo hand hold
+
+
+/* == 10. Dive Thru == */
+// XXX: callerlab says, "the couple whose back is to the center of the square
+//      (unless a specific couple is directed) makes an arch..."
+//      Are there other formations this can be done from?  Should we support
+//      <anyone> dive thru?
+def: dive thru
+  from: EIGHT CHAIN THRU
+    // total 6 beats, but only 2 for the couple diving.
+    // (how can we express the overlap?)
+    call: _in(2, pass thru), _in(4, _ends(california twirl))
+
+
+/* == 11. Dosado == */
+def: dosado
+  option: LEFT
+  in: 6
+  from: RH MINIWAVE
+    ipart: // how many parts does dosado have, if from miniwave?
+      call: _finish dosado
+  from: ANY
+    ipart:
+      call: _maybe circle adjust(_mixed touch)
+    part: 3
+      call: _finish dosado
+
+def: _finish dosado
+  in: 6
+  from: RH MINIWAVE
+    prim: 1, 1, none, sashay-finish
+    prim: 1, -1, none, sashay-start
+    prim: -1, -1, none, sashay-finish
+
+
+/* == 12. Double Pass Thru == */
+// xxx write test case: "double pass to a diamond" from quarter tag
+def: double pass thru
+  in: 4
+  from: ANY
+    call: tandem(pass thru)
+  from: ANY // "ocean wave rule"
+    call: _from single tag(_double pass thru from quarter tag)
+
+def: _double pass thru from quarter tag
+  from: RH SINGLE QUARTER TAG // "ocean wave rule"
+    call: _centers(pass thru), pass thru, _centers(pass thru)
+
+
+/* == 13. Extend == */
+def: extend
+  // don't allow the "step to a wave" or "step thru" cases
+  // (Bill gave me a hard time about this)
+  condition: not(formation(FACING DANCERS)), "Use 'step to a wave' from here"
+  condition: not(and(formation(MINIWAVE), not(formation(BOX)))), \
+      "Use 'step thru' from here"
+  from: ANY
+    call: _extend
+
+def: left extend
+  from: ANY
+    // don't allow "left extend" from right-handed formations
+    condition: formation( \
+        or(SINGLE DOUBLE PASS THRU, \
+           LH BOX, \
+           LH QUARTER TAG, \
+           LH THREE QUARTER TAG, \
+           LH SINGLE QUARTER TAG, \
+           LH SINGLE THREE QUARTER TAG)), "Not a left-handed formation"
+    call: mirror(extend)
+
+
+/* == 14. Ferris Wheel == */
+// ferris wheel should be: call: ferris(wheel and deal)
+// but ferris is a hard concept to program, and c3b and/or c4 to boot.
+// XXX: we'll use the simpler stretch definition for now.
+def: ferris wheel
+  in: 6
+  //call: stretch(wheel and deal)
+  call: as couples(_single ferris wheel)
+  example: ferris wheel
+    before:
+    !  ^ ^
+    !  A a c C
+    !  ^ ^ v v
+    !  B b d D
+    !      v v
+    after:
+    !  a A
+    !  v v
+    !  b B
+    !  v v
+    !  ^ ^
+    !  C c
+    !  ^ ^
+    !  D d
+
+def: _single ferris wheel
+  ipart:
+    call: and roll(_start single ferris wheel)
+
+def: _start single ferris wheel
+  in: 5
+  from: BOX
+    select: LEADER
+      prim: 0, 1, none
+      prim: in 1, 1, in
+    select: TRAILER
+      prim: 0, 1, none
+      prim: in 1, 1, in
+
+
+/* == 15. First Couple Go Left/Right, Next Couple Go Right/Left == */
+def: first couple go left next couple go left
+  // ends in promenade
+  in: 6
+  from: COMPLETED DOUBLE PASS THRU
+    call: as couples(_single go left left)
+
+def: _single go left left
+  ipart:
+    from: COMPLETED SINGLE DOUBLE PASS THRU
+      // ends in: single promenade
+      select: END         // starts at 0, 3 ; ends at -2,0
+        prim: -1, 1, left // to -1, 4
+        prim: -2, 1, left // to -2, 2
+        prim: 0, 2, none, force-roll-left
+      select: CENTER       // starts at 0, 1 ; ends at  0,2
+        prim: 0, 1/2, none // to 0, 1 1/2
+        prim: 0, 1/2, none // to 0, 2
+        prim: 0, 0, left   // to 0,2
+
+def: first couple go left next couple go right
+  // ends in facing lines
+  in: 6
+  from: COMPLETED DOUBLE PASS THRU
+    call: as couples(_single go left right)
+
+def: _single go left right
+  ipart:
+    from: COMPLETED SINGLE DOUBLE PASS THRU
+      // ends in: facing couple
+      select: END         // starts at 0, 3 ; ends at -1, 1
+        prim: -1, 1, left // to -1, 4
+        prim: -2, 1, left // to -2, 2
+        prim: -1, 1, none, force-roll-left
+      select: CENTER      // starts at 0, 1 ; ends at  1, 1
+        prim: 1, 1, right // to 1, 2
+        prim: 1, 1, right // to 2, 1
+        prim: 1, 0, none, force-roll-right sashay-start sashay-finish
+
+def: first couple go right next couple go right
+  call: mirror(first couple go left next couple go left)
+
+def: first couple go right next couple go left
+  call: mirror(first couple go left next couple go right)
+
+
+/* == 16. Flutterwheel / Reverse Flutterwheel == */
+def: flutterwheel
+  option: REVERSE
+  in: 8
+  from: FACING COUPLES
+    ipart:
+      call: _start a flutterwheel
+      call: counter rotate(1/4)
+      call: mirror(1/2(wheel around))
+      call: circle left(1/4) // make sure we end with sweep
+
+def: _start a flutterwheel
+  in: 3 // arbitrary just sets fraction relative to rest of flutterwheel
+  from: FACING COUPLES
+    select: BEAU
+      prim: 1, -1, none
+      prim: 0, -1, left, sashay-finish
+    select: BELLE
+      prim: -2, 1, none
+      prim: 1, 1, right
+
+
+/* == 17. Fold / Cross Fold == */
 // XXX: see notes; definition says we can fold from anyplace where we've
 //      got a shoulder to another dancer.  we probably want to implement
 //      this as 'from: [ALLOW UNMATCHED] GENERAL COUPLE' with some way
@@ -301,23 +619,25 @@ def: fold(sel)
   from: GENERAL LINE, COUPLE, MINIWAVE
     // line 'run', we do a line select so that 'centers fold' works right
     call: _with designated([sel], _designees fold)
+
 def: _designees fold
   from: GENERAL LINE, COUPLE, MINIWAVE
     select: DESIGNATED
       select: BEAU
-        prim: 1,3,right
-        prim: 1,1,right
+        prim: 1, 3, right
+        prim: 1, 1, right
       select: BELLE
-        prim: -1,3,left
-        prim: -1,1,left
+        prim: -1, 3, left
+        prim: -1, 1, left
     select: OTHERS
-      prim: 0,0,none
+      prim: 0, 0, none
 
 def: cross fold(sel)
   spoken: <sel=anyone> cross fold
   in: 4
   from: GENERAL LINE
     call: _with designated([sel], _designees cross fold)
+
 def: _designees cross fold
   from: GENERAL LINE
     select: DESIGNATED
@@ -328,124 +648,775 @@ def: _designees cross fold
         prim: -2, 3, left
         prim: -1, 2, left
     select: OTHERS
-      prim: 0,0,none
+      prim: 0, 0, none
 
-// callerlab #63: DIXIE STYLE TO AN OCEAN WAVE (2 parts)
-def: dixie style
+
+/* == 18. Grand Square == */
+def: grand square(n=24)
+  spoken: grand square (<n=number> steps)?
+  from: STATIC SQUARE
+    condition: FALSE(), "Who should face in?"
+    call: nothing
+  from: O DOUBLE PASS THRU
+    call: _fractional( \
+        _multiply num([n], 1/24), \
+        _grand square(nothing, nothing))
+
+def: face grand square(sel, n=24)
+  // XXX boys face grand square, etc?
+  spoken: <sel=heads_or_sides> face grand square (<n=number> steps)?
+  call: _fractional( \
+      _multiply num([n], 1/24), \
+      _grand square(_grand square face([sel]), _grand square face([sel])))
+
+def: _grand square face(sel)
+  in: 1
+  select: [sel]
+    prim: 0, 0, in
+  select: OTHERS
+    prim: 0, 0, none
+
+def: _grand square(first, last)
+  ipart:
+    call: _in(4, and([first], _grand square 1/4(face in)))
+  ipart:
+    call: _grand square 1/4(face in)
+  ipart:
+    call: _grand square 1/4(face in)
+  ipart:
+    call: _grand square 1/4(nothing)
+  ipart:
+    call: _grand square 1/4(face in)
+  ipart:
+    call: _grand square 1/4(face in)
+  ipart:
+    call: _grand square 1/4(face in)
+  ipart:
+    call: _grand square 1/4([last])
+
+def: _grand square 1/4(face)
+  in: 4
+  ipart:
+    from: O DOUBLE PASS THRU, BUTTERFLY DOUBLE PASS THRU
+      select: CENTER
+        call: _in(3, _back 2), _in(1, [face])
+      select: END
+        call: _in(3, _forward 2), _in(1, [face])
+
+def: _back 2
+  in: 3
+  prim: 0, -2, none
+
+def: _forward 2
+  in: 3
+  prim: 0, 2, none
+
+
+/* == 19. Half Sashay Family ==
+ *    a. Half Sashay
+ *    b. Rollaway
+ *    c. Ladies In, Men Sashay
+ */
+def: half sashay
   option: REVERSE
-  spoken: dixie style (to (a|an ocean) wave)?
-  in: 4 // trust callerlab that "dixie style" from squared set = 6
-  from: SINGLE DOUBLE PASS THRU
-    part: 2
-      call: _dixie style
+  in: 4
+  from: COUPLE
+    select: BEAU
+      prim: 1, -1, none, sashay-start sashay-finish no-hands
+      prim: 1, 1, none, sashay-start sashay-finish
+    select: BELLE
+      prim: -1, 1, none, sashay-start sashay-finish no-hands
+      prim: -1, -1, none, sashay-start sashay-finish
+
+// semi-legal alternatives to "roll away" to make it clearer who's
+// doing what -- usually called when it's (unusually) the boys rolling
+// away.  Note that we get a grammar conflict if this is just
+// <anyone> roll away: consider for instance "boys roll away" with the
+// boys the centers of right-hand two-faced lines.  Do you mean "centers
+// roll away (each other)" or "ends roll away the centers".  So we don't
+// allow that form, preferring the "<anyone> roll away the <anyone>" where
+// the ambiguity is resolved.
+def: _roll away(sel1, sel2)
+  // Not reversable: the call would be "boys reverse roll away", not
+  //                 "reverse boys roll away"
+  // (also "reversable" messes with the precedence level)
+  spoken: <sel1=anyone> roll (the | that) <sel2=anyone> away
+  from: COUPLE, TWO-FACED LINE /* allows "ends roll away the centers" */
+    condition: ARE([sel1], BEAU), "Those doing the rolling must be beaus"
+    condition: ARE([sel2], BELLE), "Those rolling away must be belles"
+    call: roll away   // ignore the selectors
+  from: STATIC SQUARE // circle choreo
+    condition: ARE([sel1], BELLE)
+    condition: ARE([sel2], BEAU)
+    call: _in(4, and(_circle adjust, roll away))
+
+def: _reverse roll away(sel1, sel2)
+  spoken: <sel1=anyone> reverse roll (the | that) <sel2=anyone> away
+  from: COUPLE, TWO-FACED LINE /* allows "centers reverse roll away the ends" */
+    condition: ARE([sel1], BELLE), "Those doing the rolling must be belles"
+    condition: ARE([sel2], BEAU), "Those rolling away must be beaus"
+    call: reverse(roll away) // ignore the selectors
+  from: STATIC SQUARE        // circle choreo
+    condition: ARE([sel1], BEAU)
+    condition: ARE([sel2], BELLE)
+    call: _in(4, and(_circle adjust, reverse(roll away)))
+
+def: roll away
+  option: REVERSE
+  in: 4
+  from: COUPLE
+    select: BEAU
+      ipart:
+        prim: 1, 0, none, sashay-start sashay-finish
+        prim: 0, 0, none
+      ipart:
+        prim: 1, 0, none, sashay-start sashay-finish
+        prim: 0, 0, none
+    select: BELLE
+      ipart:
+        prim: -1, 2, left
+        prim: 0, 0, left
+      ipart:
+        prim: 1, 2, left, sashay-start sashay-finish
+        prim: 0, 0, left
+  // old definition, doesn't animate well =(
+  from: COUPLE
+    select: BEAU
+      ipart:
+        prim: 1/2, 0, none, sashay-start sashay-finish
+        prim: 1/2, 0, none, sashay-start sashay-finish
+      ipart:
+        prim: 1/2, 0, none, sashay-start sashay-finish
+        prim: 1/2, 0, none, sashay-start sashay-finish
+    select: BELLE
+      ipart:
+        prim: -1/2, 1, left
+        prim: 1, 1/2, left, sashay-finish
+      ipart:
+        prim: 1/2, 1, left, sashay-start sashay-finish
+        prim: 1, -1/2, left, sashay-start
+
+def: ladies in men sashay(sel)
+  spoken: <sel=anyone> in (<anyone> | others) sashay
+  condition: MATCH(_SWEEP PATTERN(), "(L+)|(R+)"), \
+      "Sweep direction must be consistent"
+  in: 4
+  // handle all the right-sweep cases at once
+  from: condition(MATCH(_SWEEP PATTERN(), "R+"))
+    call: mirror(ladies in men sashay([sel]))
+  from: condition(MATCH(_SWEEP PATTERN(), "L+"))
+    from: SINGLE STATIC SQUARE
+      call: _single ladies in men sashay left([sel])
+    from: FACING COUPLES
+      part: 0
+        call: _adjust to single static square
+      part:
+        call: _single ladies in men sashay left([sel])
+    from: STATIC SQUARE
+      call: _ladies in men sashay left([sel])
+
+def: _single ladies in men sashay left(sel)
+  in: 4
+  from: SINGLE STATIC SQUARE
+    condition: MATCH(_SELECTION PATTERN([sel]), "_xx_|x__x"), \
+        "Selected dancers are adjacent"
+    ipart:
+      select: [sel]
+        prim: 0, 0, none, preserve-sweep
+        prim: 0, 0, none, preserve-sweep
+      select: OTHERS
+        prim: -2, 0, none, force-roll-right sashay-start sashay-finish
+        prim: -2, 2, right, sashay-start sashay-finish
+    ipart:
+      select: [sel]
+        prim: 0, 0, none, preserve-sweep
+        prim: 0, 0, none, preserve-sweep
+      select: OTHERS
+        prim: -2, 2, right, sashay-start sashay-finish
+        prim: -2, 0, none, force-roll-right sashay-start sashay-finish
+
+def: _adjust to single static square
+  //ends in: formation(SINGLE STATIC SQUARE) // XXX breathing screws this up
+  from: ANY
+    condition: MATCH(_SWEEP PATTERN(), "LLLL|RRRR"), \
+        "Sweep direction must be consistent"
+    from: FACING COUPLES
+      condition: MATCH(_SWEEP PATTERN(), LLLL)
+      select: BEAU
+        prim: -1, 1, right, sashay-start sashay-finish
+      select: BELLE
+        prim: -1, 0, none, force-roll-right sashay-start sashay-finish
+    from: FACING COUPLES
+      condition: MATCH(_SWEEP PATTERN(), RRRR)
+      call: mirror(_adjust to single static square)
+
+def: _ladies in men sashay left(sel)
+  from: ANY
+    call: _ladies in men sashay left beaus in([sel])
+  from: ANY
+    call: _ladies in men sashay left belles in([sel])
+
+def: _ladies in men sashay left beaus in(sel)
+  in: 4
+  from: STATIC SQUARE
+    condition: MATCH(_SELECTION PATTERN([sel]), _xx__xx_) // beaus in
+    part: 0
+      call: _circle adjust
+    part:
+      // note we split 'beaus in' and 'belles in' to control recursion
+      call: _ladies in men sashay left belles in([sel])
+
+def: _ladies in men sashay left belles in(sel)
+  in: 4
+  from: STATIC SQUARE
+    condition: MATCH(_SELECTION PATTERN([sel]), x__xx__x) // belles in
+    select: [sel]
+      prim: -1, 1, none, force-roll-right preserve-sweep sashay-finish
+      prim: 1, -1, none, force-roll-right preserve-sweep sashay-start
+    select: OTHERS
+      prim: -3, 3, right, preserve-sweep sashay-start sashay-finish
+      prim: -1, 1, none, \
+          force-roll-right preserve-sweep sashay-start sashay-finish
+
+
+/* == 20. Hinge Family ==
+ *    a. Single Hinge
+ *    b. Couples Hinge
+ */
+def: hinge
+  from: THAR, WRONG WAY THAR, mixed(RH MINIWAVE, LH MINIWAVE)
+    call: _hinge
+  from: mixed(RH MINIWAVE, LH MINIWAVE, COUPLE)
+    condition: PROGRAM AT LEAST(A1), "Partner hinge not allowed below A1"
+    call: _hinge
+
+def: _hinge
+  in: 2
+  call: 1/2(trade)
+
+def: left hinge
+  from: mixed(LH MINIWAVE, COUPLE)
+    call: mirror(_hinge)
+
+def: couples left hinge
+  call: left(couples hinge)
+
+def: couples hinge
+  in: 3
+  call: as couples(_hinge)
+
+
+/* == 21. Ladies Chain Family ==
+ *    a. Ladies Chain / Ladies Chain 3/4
+ *    b. Four Ladies Chain / Four Ladies Chain 3/4
+ *    c. Chain Down the Line
+ */
+def: two ladies chain(sel)
+  spoken: two <sel=genders> chain // 'two ladies chain'
+  in: 8
+  from: FACING COUPLES
+    condition: ARE([sel], BELLE), "Named dancers must be belles"
+    call: 1/2(wheel around), chain down the line
+
+def: four ladies chain(sel, n=1/2)
+  spoken: four <sel=genders> chain <n=fraction>?
+  // timing = 4 + 2 per 1/4
+  in: _add num(4, _multiply num(8, [n]))
+  ipart:
+    from: STATIC SQUARE // XXX or circle (adjust?)
+      condition: ARE([sel], BELLE), "Named dancers must be belles"
+      condition: NOT(GREATER(1/4, [n])), "Must chain at least 1/4"
+      call: _start belles chain
+      call: _middle belles chain([n])
+      call: _blend first( \
+          _finish belles chain, \
+          _in(1 1/2, _courtesy turn(1/2)))
+    from: 2x4
+      call: _blend first(_centers back out, four ladies chain([sel], [n]))
+
+def: _start belles chain
+  in: 1 1/2
+  from: STATIC SQUARE
+    select: BELLE
+      prim: in 1, 2, left
+    select: BEAU
+      prim: in 1, 0, none, sashay-start sashay-finish
+
+def: _middle belles chain(n)
+  in: _multiply num(8, [n])
+  from: condition(greater([n], 1/4))
+    call: _in( \
+        _multiply num(8, _subtract num([n], 1/4)), \
+        _centers(reverse(_single star promenade(_subtract num([n], 1/4)))))
+    call: _middle belles chain(1/4)
+  from: condition(equal num([n], 1/4), CENTER HALF)
+    call: _quasi concentric( \
+        reverse(_single star promenade(1/4)), \
+        _in(2, face left))
+
+def: _finish belles chain
+  // belle at 0, -1; beau at 0, -3
+  // want    -1, -3          1, -3
+  in: 1
+  from: WRONG WAY STAR PROMENADE
+    select: CENTER
+      prim: -2, 1, left //, sashay-start sashay-finish
+    select: OTHERS
+      prim: 0, -1, left //, sashay-start sashay-finish
+
+def: chain down the line
+  in: 8
+  from: RH TWO-FACED LINE
+    call: _centers(right arm turn(1/2)), _courtesy turn(3/4)
+  from: LH OCEAN WAVE
+    call: _quasi concentric(right arm turn(1/2), u turn back)
+    call: _courtesy turn(3/4)
+
+
+/* == 22. Lead Right/Left == */
+def: lead right
+  in: 4
+  call: as couples(_single lead right)
+
+def: _single lead right
+  from: FACING DANCERS
+    // as couples, the beaus of the two couples are side by side halfway
+    prim: 1, 0, right 1/8, no-left-hand
+    prim: -1/2, 1/2, right 1/8
+
+def: lead left
+  call: mirror(lead right)
+
+
+/* == 23. Ocean Wave Family ==
+ *    a. Step to a Wave
+ *    b. Dosado to a Wave
+ *    c. Single Circle to a Wave
+ *    d. Alamo Style
+ *    e. Balance
+ */
+def: step to a left hand wave
+  call: mirror(step to a wave)
+
+def: step to a wave
+  in: 2 // not official
+  from: FACING DANCERS
+    call: _extend // the general case
+
+// XXX add <anything> to a wave production here, and enforce that
+//     <anything> is dosado below the true level of 'to a wave'
+def: dosado to a wave
+  in: 6
+  call: dosado, step to a wave
+
+def: balance
+  in: 4
+  prim: 0, 1/2, none
+  prim: 0, -1/2, none // modulo styling -- and breathing?
+
+
+/* == 24. Pass the Ocean == */
+def: pass the ocean
+  condition: or(PROGRAM AT LEAST(PLUS), formation(FACING COUPLES)), \
+      "Ocean wave rule not allowed here below plus"
+  part: 2
+    call: _in(2, _start pass the)
+  part:
+    call: _in(2, step to a wave)
+
+def: _start pass the
+  in: 4
+  // definition is:
+  //   call: pass thru, quarter in
+  // but looks better if we blend the quarter in
+  from: ANY
+    ipart: 2
+      call: _blend last(pass thru, _quarter in no hands)
+  from: ANY // fall back to real definition if fractionalizing
+    call: pass thru, _quarter in no hands
+
+def: _quarter in no hands
+  in: 2
+  from: 2x2 // into your 2x2
+    prim: 0, 0, in, no-hands
+  from: condition(equal num(NUM DANCERS(), 2))
+    prim: 0, 0, in, no-hands
+
+
+/* == 25. Pass Thru == */
+def: pass thru
+  option: LEFT
+  in: 2
+  // define the common case first: we've got two parts there
+  // dancers don't take hands as they pass each other halfway
+  from: FACING DANCERS
+    prim: 0, 1, none, no-hands
+    prim: 0, 1, none
+  // from mixed formation, this is indivisible
+  from: mixed(FACING DANCERS, RH MINIWAVE)
+    xpart: 2
+      from: FACING DANCERS
+        prim: 0, 1, none, no-hands
+        prim: 0, 1, none
+      from: RH MINIWAVE
+        call: step thru // "rear back and..."
+
+// Same as 'pass thru' except there's a hand-hold in the middle
+def: pull by
+  option: LEFT
+  in: 2
+  // define the common case first: we've got two parts there
+  // dancers don't take hands as they pass each other halfway
+  from: FACING DANCERS
+    prim: 0, 1, none
+    prim: 0, 1, none
+  // from mixed formation, this is indivisible
+  from: mixed(FACING DANCERS, RH MINIWAVE)
+    xpart: 2
+      from: FACING DANCERS
+        prim: 0, 1, none
+        prim: 0, 1, none
+      from: RH MINIWAVE
+        call: step thru // "rear back and..."
+
+def: right pull by
+  call: pull by
+
+
+/* == 26. Promenade Family ==
+ *    a. Couples Promenade
+ *    b. Single File Promenade
+ *    c. Star Promenade
+ *    d. Wrong Way Promenade
+ */
+def: promenade home
+  call: _promenade home(BEAU) // promenade until couple 1 is a beau
+
+def: promenade half way
+  option: REVERSE
+  in: 8
+  ipart:
+    call: _promenade(1/2), 1/2(wheel around)
+
+def: wrong way star promenade home
+  spoken: (reverse | wrong way) star promenade home
+  call: mirror(_star promenade home(BELLE))
+
+def: wrong way star promenade(n)
+  spoken: wrong way star promenade <n=fraction>
+  call: mirror(star promenade([n]))
+
+def: wrong way star promenade half way
+  call: wrong way star promenade(1/2)
+
+def: wrong way star promenade full around
+  call: wrong way star promenade(4/4)
+
+def: reverse single file promenade home
+  spoken: reverse single file promenade home?
+  call: mirror(_single file promenade home(_______x))
+
+def: promenade inside(sel)
+  // we'll say that this ends in couples promenade
+  spoken: four <sel=genders> promenade inside
+  ipart: // 8 beats total
+    call: _in(1, _start promenade inside([sel]))
+    call: _in(5, _centers(_single promenade(3/4)))
+    call: _in(2, _finish promenade inside)
+
+def: _start promenade inside(sel)
+  condition: match(_selection pattern([sel]), "x__xx__x|_xx__xx_"), \
+      "Only one in each couple can promenade inside"
+  in: 2
+  from: STATIC SQUARE
+    select: [sel]
+      prim: in 1, 1, right, sashay-finish
+    select: OTHERS
+      prim: in 1, -1, none, sashay-start sashay-finish
+
+def: _finish promenade inside
+  in: 2
+  from: CENTER HALF
+    select: CENTER
+      prim: -2, 2, left
+    select: OTHERS
+      prim: 0, 0, right
+
+def: reverse promenade inside(sel)
+  spoken: four <sel=genders> reverse promenade inside
+  call: mirror(promenade inside([sel]))
+
+def: _single file promenade(n)
+  spoken: single file promenade <n=fraction>
+  call: _fractional(_multiply num([n], 8), _single file promenade 1/8)
+
+def: single file promenade home
+  spoken: single file promenade home?
+  call: _single file promenade home(______x_)
+
+def: star promenade(n)
+  spoken: star promenade <n=fraction>
+  call: as couples(_single star promenade([n]))
+
+def: star promenade half way
+  call: star promenade(1/2)
+
+def: star promenade full around
+  call: star promenade(4/4)
+
+def: star promenade home
+  call: _star promenade home(BEAU)
+
+def: wrong way promenade home
+  spoken: (wrong way | reverse) promenade home?
+  call: mirror(_promenade home(BELLE))
+
+// as basic defs say, we always go at least 1/4
+def: _promenade home(sel)
+  ipart:
+    from: ANY // use ANY to guarantee no rotation
+      // only successful if we end at home
+      call: _finish at home([sel], and(_promenade(1/4), as couples(roll)))
+    from: ANY // use ANY to guarantee no rotation
+      // only successful if we end at home
+      call: _finish at home([sel], and(_promenade(3/8), as couples(roll)))
+    from: ANY
+      call: _promenade(1/4)
+      call: _promenade check(PROMENADE, [sel], _promenade home([sel]))
+
+def: _promenade(n)
+  from: STATIC SQUARE
+    part: 0
+      call: 1/2(reverse(wheel around))
+    part:
+      call: _promenade([n])
   from: ANY
     part: 0
-      // "The right hand dancer steps forward and to the left to become the
-      //  lead dancer in a tandem"
-      call: _in(2, single shuffle)
-    part: 2
-      call: _in(4, _dixie style)
-def: _dixie style
-  in: 6
-  from: SINGLE DOUBLE PASS THRU
-    call: _centers(right pull by)
-    call: left(_touch(1/4))
+      call: _start promenade
+    part:
+      call: _as couples single promenade([n])
+  from: ANY // PROMENADE, STAR PROMENADE, as couples diamonds, etc.
+    call: _as couples single promenade([n])
 
-// callerlab #64: SPIN CHAIN THRU
-def: spin chain thru(n=3/4)
-  in: 16
-  // "native" timing: 3+6+3+6=18.  Reduce to 16 by shortening swing/slip.
-  part:
-    call: _in(2, _maybe touch(_wave swing))
-  part: 3
-    call: _centers(and(cast([n]), _in(2, slip), cast([n])))
-
-// callerlab #65: TAG THE LINE
-
-def: _tag(atc, n)
-  ipart:
-    call: [atc], _finish tag([n])
-def: _finish tag(n)
-  // End on quarter tag spots if you can.
+def: _start promenade
   from: ANY
-    call: _blend last(_finish tag no adjust([n]), _qtag adjust)
-  from: ANY
-    call: _finish tag no adjust([n])
-def: _finish tag no adjust(n)
-  from: SINGLE DOUBLE PASS THRU
-    from: condition(EQUAL NUM([n], 0))
-      call: nothing
-    from: condition(GREATER([n], 0))
-      call: _fractional(_multiply num(4,[n]), _in(1, _extend))
-// or else: n=0->atc; else fractional(n, part(atc,extend), part(extend), part(extend), part(extend))
+    // circle adjust for 1/8 rotated version (circle choreo)
+    call: _maybe circle adjust(_start promenade from facing)
+  from: TRADE BY
+    call: _quasi concentric(nothing, face in), _start promenade from facing
+  from: 2x4
+    condition: and(tboned(ALL), not(tboned(CENTER)), not(tboned(END)))
+    condition: match(_inout pattern(), oooooooo)
+    call: _quasi concentric(nothing, face in), _start promenade from facing
 
-def: _atc tag
+// this is used for 'dosado, promenade': the dosado leaves you facing
+def: _start promenade from facing
   in: 2
-  from: GENERAL LINE
-    prim: 0, 0, in
+  from: FACING DANCERS
+    condition: and(not(ALL(BOY)), not(ALL(GIRL))), "Same sex promenade"
+    select: BOY
+      prim: -1, 1, none
+      prim: 0, 0, none
+    select: GIRL
+      prim: -1, 1, right
+      prim: 0, 0, right
 
-// half tag = mainstream
-// 3/4 tag = plus
-def: tag the line
-  option: LEFT
-  spoken: tag the line (all the way (through)?)?
-  call: _tag(_atc tag, 1)
-def: _tag the line(n)
-  option: LEFT
-  spoken: tag the line <n=fraction>
-  condition: GREATER(1, [n])
-  call: _tag(_atc tag, [n])
+// XXX odd bug here: we need to breathe after the _start promenade
+//     and before the 'as couples', otherwise we'll fail with 'No COUPLE
+//     dancers' (eg see first sequence in 'dixie-grand' test case)
+//     so we do a 'from: breathed()' just to get the breathing done.
+def: _as couples single promenade(n)
+  from: breathed() /* breath (HACK) */
+    call: as couples(_single promenade([n]))
 
-def: tag the line in
-  spoken: tag the line (face)? in
-  call: tag the line, face in
-def: tag the line out
-  spoken: tag the line (face)? out
-  call: tag the line, face out
-def: tag the line right
-  spoken: tag the line (face)? right
-  call: tag the line, face right
-def: tag the line left
-  spoken: tag the line (face)? left
-  call: tag the line, face left
-
-// callerlab #66: HALF TAG
-
-def: half tag
-  spoken: half tag (the line)?
-  option: LEFT
-  call: _tag the line(1/2)
-
-// callerlab #67: SCOOT BACK
-
-def: scoot back
-  option: LEFT
-  in: 6
-  from: BOX, 2x2
-    condition: or(PROGRAM AT LEAST(c1), NOT(TBONED(ALL))), \
-               "T-boned formations not allowed below C1"
-    condition: MATCH(_INOUT PATTERN(), "iooi|oiio"), \
-               "Must have diagonal trailers"
-    select: TRAILER
-      prim: in 1, 2, in
-      prim: in 2, 1, roll, force-roll-none // "extend"
-    select: LEADER
-      prim: in 1, 2, in
-      prim: in 2, 1, roll
+// promenade some number of 1/4s, plus an extra 1/8 at the end if needed.
+def: _single promenade(n)
+  from: condition(equal num(_fraction(_multiply num([n], 4)), 0))
+    call: _fractional(_multiply num([n], 4), _single promenade 1/4)
+  from: condition(greater(1/4, [n]))
+    call: _fractional( \
+        _multiply num(2, _fraction(_multiply num([n], 4))), \
+        _single promenade 1/8)
   from: ANY
-    call: _from single tag(_from(SINGLE QUARTER TAG, _extend)), trade, _extend
+    call: _fractional(_floor(_multiply num([n], 4)), _single promenade 1/4)
+    call: _fractional( \
+        _multiply num(2, _fraction(_multiply num([n], 4))), \
+        _single promenade 1/8)
 
-// callerlab #68: RECYCLE
+def: _single promenade 1/4
+  in: 4
+  from: LH SINGLE PROMENADE
+    prim: -2, 2, left
+  from: LH DIAMOND
+    select: POINT
+      prim: -2, 2, left
+    select: CENTER
+      prim: -1, 2, left
+  // all other formations ought to end in LH SINGLE PROMENADE
+  // all roll directions should be left
+  // XXX: enforce with 'ends in'?
+  from: LH STAR
+    prim: -1, 2, left
+  from: LH BOX
+    select: LEADER
+      prim: -1, 1, left
+    select: TRAILER
+      prim: 1, 1, none, sashay-start force-roll-left
+  from: LH SINGLE QUARTER TAG
+    select: CENTER
+      prim: -1, 2, left
+    select: END
+      prim: 2, 2, none, sashay-start force-roll-left
+  from: LH SINGLE THREE QUARTER TAG
+    ipart:
+      select: CENTER
+        prim: 1, 0, none, sashay-start sashay-finish force-roll-left
+        prim: -2, 2, left
+      select: END
+        prim: 0, 0, left
+        prim: -2, 2, left
+  from: LH SINGLE QUARTER ZEE
+    select: LEADER
+      prim: -1, 2, left
+    select: TRAILER
+      prim: 1, 2, none, force-roll-left
+  from: LH SINGLE THREE QUARTER ZEE
+    ipart:
+      call: _zee adjust to promenade, _single promenade 1/4
+  from: LH IN PINWHEEL, LH OUT PINWHEEL
+    ipart:
+      call: _pinwheel adjust to promenade, _single promenade 1/4
+
+// split out into a separate call to get the timing right (real quick)
+def: _zee adjust to promenade
+  from: LH SINGLE THREE QUARTER ZEE
+    in: 1
+    select: LEADER
+      prim: -1, 0, left, sashay-start
+    select: TRAILER
+      prim: 1, 0, none, sashay-start sashay-finish force-roll-left
+
+// split out into a separate call to get the timing right (real quick)
+def: _pinwheel adjust to promenade
+  from: LH IN PINWHEEL, LH OUT PINWHEEL
+    in: 1
+    prim: out 1, 1, none, sashay-start sashay-finish force-roll-left
+
+// this is the four-person call.
+def: _single promenade 1/8
+  in: 2
+  from: LH SINGLE PROMENADE
+    prim: 0, 2, left 1/8
+
+// we always go at least 1/4, like for promenade home
+def: _star promenade home(sel)
+  ipart:
+    from: ANY // use ANY to guarantee no rotation
+      call: _finish at home([sel], and(star promenade(1/4), as couples(roll)))
+    from: ANY // use ANY to guarantee no rotation
+      call: _finish at home([sel], and(star promenade(3/8), as couples(roll)))
+    from: ANY
+      call: star promenade(1/4)
+      call: _promenade check( \
+          STAR PROMENADE, \
+          [sel], \
+          _star promenade home([sel]))
+
+// do a call *only if it leaves us at home*
+// this is how we implement the base case of promenade home, etc.
+def: _finish at home(who, what)
+  // we're going to the head beau's (belle's) home.
+  ends in: MATCH( \
+      _SELECTION PATTERN( \
+          and(formation(STATIC SQUARE, [who]), or(DANCER 1, DANCER 2))), \
+      "______(_x|x_)")
+  ends in: MATCH(_FACING PATTERN(), "vv......")
+  call: [what]
+
+// Continue to 'promenade home' (or whatever) after checking to ensure
+// dancer 1 or 2 is a beau (or belle).  This ensures that our recursion
+// will terminate!
+def: _promenade check(formation, who, what)
+  // could use 'from: {NO SUB} [formation]' here.
+  // if we were to do a sub-formation match, it would scramble the rotation
+  // of the formation, and we need the rotation to know when we're home.
+  condition: OR( \
+      ARE(DANCER 1, formation([formation], [who])), \
+      ARE(DANCER 2, formation([formation], [who]))), "Whose home?"
+  call: [what]
+
+def: _single file promenade home(pattern)
+  ipart:
+    from: ANY // use ANY to guarantee no rotation
+      in: 4
+      call: _finish single file promenade home([pattern])
+    from: ANY // use ANY to guarantee no rotation
+      in: 4
+      call: _blend first( \
+          _circle adjust, \
+          _finish single file promenade home([pattern]))
+    from: ANY
+      call: _single file promenade 1/8, _single file promenade home([pattern])
+
+// we always go at least 1/4, like for promenade home
+def: _finish single file promenade home(pattern)
+  // we're going to the head *boys'* home, since beau/belle is meaningless
+  // for single file promenade
+  ends in: MATCH(_SELECTION PATTERN(DANCER 1), [pattern])
+  ends in: MATCH(_FACING PATTERN(DANCER 1), "\\^")
+  call: and roll(_fractional(2, _single file promenade 1/8))
+
+// this is the eight-person call.
+def: _single file promenade 1/8
+  in: 2
+  call: _maybe blend first( \
+      _centers back out, \
+      _single file promenade 1/8 no adjust)
+
+def: _single file promenade 1/8 no adjust
+  from: SINGLE FILE PROMENADE
+    select: LEADER /* a little bogus, but we'll live */
+      prim: -2, 2, left
+    select: TRAILER
+      prim: 0, 2, none, force-roll-left
+  // all other formations ought to end in SINGLE FILE PROMENADE
+  // all roll directions should be left
+  // XXX: enforce with 'ends in'?
+  from: LH COLUMN
+    select: NUMBER 1
+      prim: -2, 0, left, sashay-start
+    select: NUMBER 2
+      prim: 0, 2, left, sashay-finish
+    select: NUMBER 3, NUMBER 4
+      prim: 2, 2, none, force-roll-left
+
+
+/* == 27. Recycle (From Waves Only) == */
+def: recycle
+  from: ANY
+    call: _wave recycle
+  from: FACING COUPLES
+    condition: PROGRAM AT LEAST(A2), "Facing recycle not allowed below A2"
+    call: split recycle
+  from: GENERAL COLUMNS // "or other unambiguous formations"
+    condition: PROGRAM AT LEAST(C1), "Split recycle not allowed below C1"
+    call: split recycle
 
 def: _wave recycle
   in: 4
   from: OCEAN_WAVE
-    ipart: 3 // CHEAT DEFINITION
+    ipart: 3                                        // CHEAT DEFINITION
       call: hinge, _box circulate, _recycle face in // CHEAT DEFINITION
-  from: ANY // REAL DEFINITION
+  from: ANY                                         // REAL DEFINITION
     // (lower priority: this case accepts any formation)
-    condition: PROGRAM AT LEAST(C1), [1/2] "Fractional recycle not allowed below C1"
+    condition: PROGRAM AT LEAST(C1), \
+        [1/2] "Fractional recycle not allowed below C1"
     call: _start wave recycle, _box counter rotate(1/4), roll
+
+def: _recycle face in // used in recycle cheat
+  in: 2
+  from: 2x2
+    prim: 0, 0, in, preserve-sweep
 
 def: _start wave recycle
   in: 2
@@ -458,38 +1429,897 @@ def: _start wave recycle
         prim: in 2, 1, none
         prim: 0, 0, none
 
-def: _recycle face in // used in recycle cheat
-  in: 2
-  from: 2x2
-   prim: 0, 0, in, preserve-sweep
+def: _box counter rotate(n=1/4)
+  from: 2x2 // just "counter rotate" if not in a box
+    call: counter rotate([n])
 
-def: recycle
+
+/* == 28. Right and Left Grand Family ==
+ *    a. Right and Left Grand
+ *    b. Weave the Ring
+ *    c. Wrong Way Grand
+ */
+def: right and left grand
+  call: _right and left grand(BOY)
+
+def: left and right grand
+  call: mirror(wrong way grand)
+
+def: weave the ring
+  call: _no hands(right and left grand)
+
+def: wrong way grand
+  call: _right and left grand(GIRL)
+
+def: _right and left grand(centers)
+  in: 10
+  ipart:
+    from: ANY // try no adjustment
+      call: _start right and left grand
+      call: _finish right and left grand([centers])
+    from: ANY // try 'touch' adjustment
+      call: _turn and touch
+      call: _start right and left grand
+      call: _finish right and left grand([centers])
+
+def: _start right and left grand
+  in: 4
+  ends in: formation(RIGHT AND LEFT GRAND)
+  from: RIGHT AND LEFT GRAND
+    select: CENTER
+      prim: 2, 4, left 1/8  // from 2,0 to 4,4
+      prim: -3, 1, left 1/8 // from 4,4 to 0,2
+    select: OTHERS
+      prim: 2, 2, right 1/8 // from 4,0 to 2,-2
+      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
+  from: WRONG WAY THAR
+    select: CENTER
+      prim: 3, 4, left 1/8  // from 1,0 to 4,4
+      prim: -3, 1, left 1/8 // from 4,4 to 0,2
+    select: OTHERS
+      prim: 1, 2, right 1/8 // from 3,0 to 2,-2
+      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
+  // diamond-like starting formation
+  from: RIGHT AND LEFT GRAND DIAMOND
+    select: and(CENTER, POINT)
+      prim: 2, 4, left 1/8  // from 2,0 to 4,4
+      prim: -3, 1, left 1/8 // from 4,4 to 0,2
+    select: CENTER          // not a point
+      prim: 3, 4, left 1/8  // from 1,0 to 4,4
+      prim: -3, 1, left 1/8 // from 4,4 to 0,2
+    select: POINT
+      prim: 2, 2, right 1/8 // from 4,0 to 2,-2
+      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
+    select: OTHERS          // not a center, not a point
+      prim: 1, 2, right 1/8 // from 3,0 to 2,-2
+      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
   from: ANY
-    call: _wave recycle
-  from: FACING COUPLES
-    condition: PROGRAM AT LEAST(A2), "Facing recycle not allowed below A2"
-    call: split recycle
-  from: GENERAL COLUMNS // "or other unambiguous formations"
-    condition: PROGRAM AT LEAST(C1), "Split recycle not allowed below C1"
-    call: split recycle
+    call: _from lines(_start right and left grand from waves)
 
+def: _start right and left grand from waves
+  from: PARALLEL RH WAVES
+    select: and(CENTER, TRAILER)
+      prim: 3, 1, none      // from 1,-1 to 4,0
+      prim: -2, 2, left 1/8 // from 4,0 to 2,2
+    select: and(CENTER, LEADER)
+      prim: -1, 3, left     // from 1,1 to 0,4
+      prim: -2, 2, left 1/8 // from 0,4 to 2,-2
+    select: and(END, TRAILER)
+      prim: 1, 1, none       // from 3,1 to 2,0
+      prim: -2, 4, right 1/8 // from 2,0 to 4,-4
+    select: and(END, LEADER)
+      prim: 3, 1, right      // from 3,-1 to 0,-2
+      prim: -2, 4, right 1/8 // from 0,-2 to -4,-4
+
+def: _finish right and left grand(who)
+  in: 4
+  from: RIGHT AND LEFT GRAND
+    condition: ARE(CENTER, [who]), "Wrong way!"
+    select: CENTER
+      prim: 2, 4, left 1/8  // from 0,2 to -4,4
+      prim: -2, 1, left 1/8 // from -4,4 to -3,1
+    select: OTHERS
+      prim: 2, 2, right 1/8 // from 0,-4 to -2,-2
+      prim: 0, 1, right 1/8 // from -2,-2 to -3, -1
+
+
+/* == 29. Right and Left Thru == */
+def: right and left thru
+  in: 6
+  call: right pull by, _finish right and left thru(1/2)
+
+def: right and left thru and a quarter more
+  in: 8
+  call: right pull by, _finish right and left thru(3/4)
+
+def: right and left thru full turn
+  spoken: right and left thru full turn around?
+  in: 10
+  call: right pull by, _finish right and left thru(4/4)
+
+def: left and right thru
+  call: left(right and left thru)
+
+def: left and right thru and a quarter more
+  call: left(right and left thru and a quarter more)
+
+def: left and right thru full turn
+  spoken: left and right thru full turn around?
+  call: left(right and left thru full turn)
+
+def: _finish right and left thru(n=1/2)
+  from: BACK-TO-BACK COUPLES
+    call: _courtesy turn([n])
+
+
+/* == 30. Run / Cross Run == */
+// NOTE THAT 'leads run' = 'IN YOUR BOX, leads run'
+// NOTE THAT 'boys run' = 'IN YOUR COUPLES, boys run'
+// ie, we need to select a formation to get dancers tagged first.
+// see 'kick off' (C2)
+def: run(sel)
+  spoken: <sel=anyone> run
+  in: 4
+  from: 1x4, 2x4, BOX, mixed(COUPLE, RH MINIWAVE, LH MINIWAVE), 1x2
+    // do the select from the 1x4 and 2x4 so that 'centers' works right
+    call: _with designated([sel], _designees run)
+
+// we can't use in/out in primitives here because (1) centers of waves
+// run out, while ends of waves run in, and (2) the "run-around" dancer
+// stands on the centerline of the formation at one point.
+// XXX: we really want a "designated and the dancer they are next to"
+//      matcher here, to handle certain complex t-boned runs with
+//      otherwise ambiguous 1x2 matches.
+def: _designees run
+  from: mixed(COUPLE, RH MINIWAVE, LH MINIWAVE), 1x2
+    from: ANY
+      // unlike kickoff, if no one is designated, no one does anything
+      condition: ARE(DESIGNATED, NONE), "Run w/ no designated dancers"
+      call: nothing
+    from: 1x2
+      condition: not(ARE(DESIGNATED, NONE)), "Run w/ designated dancers"
+      condition: ARE(DESIGNATED, not(or(TRAILER, LEADER))), \
+          "Designated dancers must be in lines"
+      // designated must be "in lines" (ie EW) so must match BEAU or BELLE
+      select: and(DESIGNATED, BEAU)
+        prim: 1, 1, right, no-outside-hand
+        prim: 1, 1, right
+      select: and(DESIGNATED, BELLE)
+        prim: -1, 1, left, no-outside-hand
+        prim: -1, 1, left
+      select: BEAU
+        prim: 1, 0, none, no-hands sashay-start sashay-finish
+        prim: 1, 0, none, sashay-start sashay-finish
+      select: BELLE
+        prim: -1, 0, none, no-hands sashay-start sashay-finish
+        prim: -1, 0, none, sashay-start sashay-finish
+      select: LEADER
+        prim: 0, -1, none
+        prim: 0, -1, none
+      select: TRAILER
+        prim: 0, 1, none
+        prim: 0, 1, none
+
+def: cross run(sel)
+  spoken: <sel=anyone> cross run
+  in: 6
+  from: 1x4
+    call: _with designated([sel], _designees cross run)
+
+def: _designees cross run
+  from: 1x4
+    condition: not(or(ARE(DESIGNATED, TRAILER), ARE(DESIGNATED, LEADER))), \
+        "Designated dancers must be in lines"
+    // in order for "do half of everyone cross run" to end in a tidal wave
+    // (as JYAW says it should), we do a big step/small step thing, with
+    // centers taking the small step first and ends taking the big step 1st
+    select: and(DESIGNATED, CENTER)
+      prim: in 1, 1, in, no-outside-hand
+      prim: in 1, 3, in
+    select: and(DESIGNATED, END)
+      prim: in 3, 1, in, no-outside-hand
+      prim: in 1, 1, in
+    // now the non-designated dancers (who slide into the spot)
+    select: and(END, MATCH(_FACING PATTERN(), "[<>]"))
+      prim: 0, in 1, none
+      prim: 0, in 1, none
+    select: and(END, MATCH(_FACING PATTERN(), "[v^]"))
+      prim: in 1, 0, none, no-hands sashay-start sashay-finish
+      prim: in 1, 0, none, sashay-start sashay-finish
+    select: and(CENTER, MATCH(_FACING PATTERN(), "[<>]"))
+      prim: 0, out 1, none
+      prim: 0, out 1, none
+    select: and(CENTER, MATCH(_FACING PATTERN(), "[v^]"))
+      prim: out 1, 0, none, no-hands sashay-start sashay-finish
+      prim: out 1, 0, none, sashay-start sashay-finish
+
+
+/* == 31. Scoot Back == */
+def: scoot back
+  option: LEFT
+  in: 6
+  from: BOX, 2x2
+    condition: or(PROGRAM AT LEAST(c1), NOT(TBONED(ALL))), \
+        "T-boned formations not allowed below C1"
+    condition: MATCH(_INOUT PATTERN(), "iooi|oiio"), \
+        "Must have diagonal trailers"
+    select: TRAILER
+      prim: in 1, 2, in
+      prim: in 2, 1, roll, force-roll-none // "extend"
+    select: LEADER
+      prim: in 1, 2, in
+      prim: in 2, 1, roll
+  from: ANY
+    call: _from single tag(_from(SINGLE QUARTER TAG, _extend)), trade, _extend
+
+
+/* == 33. Slide Thru == */
+// I've seen 1/2 slide thru, and 'finish a slide thru' called, so
+// pretend that slide thru has two parts.
+def: slide thru
+  in: 4
+  part:
+    call: pass thru
+  part:
+    select: BOY
+      call: face right
+    select: GIRL
+      call: face left
+
+
+/* == 34. Spin the Top == */
+def: spin the top
+  option: LEFT
+  in: 8 // from wave
+  call: _maybe touch(_wave swing), fan the top
+
+def: _wave swing // specifically not a partner swing
+  in: 3
+  from: GENERAL LINE
+    condition: AND( \
+        NOT(TBONED(ALL)), \
+        MATCH(_SELECTION PATTERN(BEAU), "____|__xx|xx__|xxxx")), \
+        "End and adjacent center must be in mini-wave"
+    call: trade
+
+
+/* == 36. Square Thru / Left Square Thru == */
+// XXX: "see saw (full | all the way) around"
+
+// timing of square thru is "2 beats per hand"
+def: square thru(n=4)
+  option: LEFT
+  spoken: square thru (<n=number> (hands (around | round)?)?)?
+  from: condition(and(greater([n], 0), not(greater([n], 1))))
+    call: _fractional([n], _in(2, pull by))
+  from: condition(greater([n], 1))
+    part: // does square thru N have N distinct parts?
+      call: _in(2, _square thru part)
+    part: _ceil(_subtract num([n], 1))
+      call: left(square thru(_subtract num([n], 1)))
+
+def: _square thru part
+  // definition is:
+  //  call: pull by, quarter in
+  // but looks better if we blend the quarter in
+  in: 2
+  ipart:
+    from: FACING COUPLES
+      prim: 0, 1, none
+      prim: 0, 1, in, no-hands
+    from: RH OCEAN WAVE
+      select: CENTER
+        prim: 0, 1, in, no-hands
+      select: END
+        prim: in 2, 1, in, no-hands
+    from: ANY // fall back to real definition, so "rear back and..." works
+      call: pull by, _quarter in no hands
+
+
+/* == 38. Star Thru == */
+def: star thru
+  in: 4
+  from: FACING DANCERS
+    // when the same sex face, say so, rather than "No one is facing" or
+    // "No opposite gender facing dancers" (priority 1)
+    condition: not(or(ALL(BOY), ALL(GIRL))), [2] "Same sex star thru!"
+    call: slide thru // modulo styling
+  from: ANY
+    condition: FALSE(), "No opposite gender facing dancers"
+    call: nothing
+
+
+/* == 39. Sweep a Quarter == */
+def: sweep(n)
+  spoken: [-10] sweep <n=fraction>
+  condition: AND(GREATER([n], 0), GREATER(1, [n])), \
+      "Must sweep some number of quarters"
+  // two beats per quarter
+  call: _in( \
+      _multiply num([n], 8), \
+      as couples(_fractional(_multiply num([n], 4), _single sweep 1/4)))
+
+def: _single sweep 1/4
+  from: FACING DANCERS
+    from: condition(MATCH(_SWEEP PATTERN(), RR)) // right sweep
+      prim: 1, 1, left
+    from: condition(MATCH(_SWEEP PATTERN(), LL)) // left sweep
+      prim: -1, 1, right
+    from: condition(MATCH(_SWEEP PATTERN(), "_.|._")) // missing sweep
+      condition: FALSE(), [2] "No sweep direction"    // override 'mismatched' msg
+      call: nothing
+    from: ANY
+      condition: FALSE(), "Mismatched sweep direction"
+      call: nothing
+
+def: and sweep(c, n)
+  spoken: [-10] <c=anything> and sweep <n=fraction>
+  part: num parts([c])
+    call: [c]
+  part:
+    call: sweep([n])
+
+
+/* == 40. Swing == */
+// ambiguity with A2 swing, we'll try to tell by program
+// level and starting formation which is meant.
+def: swing
+  from: GENERAL LINE, FACING COUPLES
+    condition: PROGRAM AT LEAST(A2), "Only partner swing allowed below A2"
+    call: _maybe touch(_wave swing)
+  from: ANY
+    call: partner swing
+
+// XXX: we end in couples facing in, is that right?
+def: partner swing
+  spoken: partner swing | swing your partner | swing (the | your) corner
+  in: 6
+  ipart:
+    from: ANY
+      // _cast to wall always goes at least 3/8
+      call: _swing to wall, _finish swing
+    from: ANY
+      // start with turn and touch if necessary
+      call: _in(1, _turn and touch), _swing to wall, _finish swing
+
+// turn 1/2 or 3/8, whichever will leave you aligned to a wall.
+// this also ensures that we always swing at least 3/8 around
+def: _swing to wall
+  call: cast(1/2) // extra cast to ensure everyone swings all the way around
+  call: _with designated( \
+      MATCH(_FACING PATTERN(), "[<>^v]"), \
+      _designees swing to wall)
+
+def: _designees swing to wall
+  in: 4
+  ends in: MATCH(_FACING PATTERN(), "[v^<>]+"), [0] "Should end facing a wall"
+  from: RH MINIWAVE
+    // same-sex swinging not allowed: how would we know who spins out at
+    // the end?
+    condition: not(or(are(ALL, BOY), are(ALL, GIRL))), "Same-sex swing"
+    from: ANY
+      condition: are(ALL, DESIGNATED)
+      call: cast(1/2)
+    from: ANY
+      call: cast(3/8)
+
+def: _finish swing
+  condition: equal num(NUM DANCERS(), 8)
+  ipart:
+    from: ANY
+      // in RH MINIWAVE, but don't break into subformations
+      condition: formation(RH MINIWAVE)
+      from: ANY
+        call: _swing a quarter, _finish swing
+      from: ANY
+        call: _finish break out from swing
+
+// each couple swings another quarter, if it can; fails if no couple swings
+def: _swing a quarter
+  ends in: MATCH(_ROLL PATTERN(), ".*R.*"), "Nobody swings"
+  from: RH MINIWAVE
+    from: ANY
+      // keep swinging until the boy faces "in" (in the whole set, not
+      // just in his miniwave)...
+      condition: not(MATCH(_AT TOP LEVEL(_INOUT PATTERN(BOY)), i))
+      call: cast(1/4)
+    from: ANY
+      // ...and then as long as he still faces in at the end of it; this
+      // leaves the couples in a pinwheel in certain formations
+      ends in: MATCH(_AT TOP LEVEL(_INOUT PATTERN(BOY)), i)
+      call: cast(1/4)
+    from: ANY
+      call: nothing
+
+def: _finish break out from swing
+  in: 1
+  from: RH MINIWAVE
+    condition: not(or(are(ALL, BOY), are(ALL, GIRL))), "Same-sex swing"
+    select: GIRL
+      prim: 0, 0, right
+      prim: 0, 0, right
+    select: BOY
+      prim: 0, 0, none
+
+
+/* == 41. Swing Thru / Left Swing Thru == */
+// grand swing thru is on the plus list
+def: swing thru
+  option: LEFT
+  in: 6
+  // XXX DEFINE ME: also from alamo ring
+  call: _maybe touch(_quarter thru(1/2))
+
+// this definition is trickier, because we need to stay in our 4-person
+// formation
+// XXX from RH wave-based triangles, etc.
+def: _quarter thru(n=1/4)
+  in: _add num(5, _multiply num(4, [n]))
+  from: condition(not(partial()))
+    ipart: 2
+      call: _with designated( \
+          formation(not grand(allow unmatched(RH MINIWAVE)), BEAU), \
+          and(_those who can turn right not grand([n]), \
+              _those who can turn left not grand(1/2, DESIGNATED)))
+  from: condition(partial()) // only use this when fractionalizing
+    call: _those who can turn right not grand([n])
+    call: _those who can turn left not grand(1/2)
+
+def: _those who can turn left not grand(n, who=ALL)
+  call: mirror(_those who can turn right not grand([n], [who]))
+
+def: _those who can turn right not grand(n, who=ALL)
+  from: not grand(allow unmatched(RH MINIWAVE))
+    condition: not(ARE([who], NONE)), [2] "Dancers must meet"
+    call: right arm turn([n])
+
+
+/* == 42. Tag the Line Family ==
+ *    a. Tag the Line (In / Out / Left / Right)
+ *    b. Fraction (1/4, 1/2, 3/4) Tag
+ */
+// half tag = mainstream
+// 3/4 tag = plus
+def: tag the line
+  option: LEFT
+  spoken: tag the line (all the way through?)?
+  call: _tag(_atc tag, 1)
+
+def: _tag(atc, n)
+  ipart:
+    call: [atc], _finish tag([n])
+
+def: _finish tag(n)
+  // End on quarter tag spots if you can.
+  from: ANY
+    call: _blend last(_finish tag no adjust([n]), _qtag adjust)
+  from: ANY
+    call: _finish tag no adjust([n])
+
+def: _finish tag no adjust(n)
+  from: SINGLE DOUBLE PASS THRU
+    from: condition(EQUAL NUM([n], 0))
+      call: nothing
+    from: condition(GREATER([n], 0))
+      call: _fractional(_multiply num(4, [n]), _in(1, _extend))
+
+def: _tag the line(n)
+  option: LEFT
+  spoken: tag the line <n=fraction>
+  condition: GREATER(1, [n])
+  call: _tag(_atc tag, [n])
+
+def: tag the line in
+  spoken: tag the line face? in
+  call: tag the line, face in
+
+def: tag the line out
+  spoken: tag the line face? out
+  call: tag the line, face out
+
+def: tag the line right
+  spoken: tag the line face? right
+  call: tag the line, face right
+
+def: tag the line left
+  spoken: tag the line face? left
+  call: tag the line, face left
+
+def: half tag
+  option: LEFT
+  spoken: half tag (the line)?
+  call: _tag the line(1/2)
+
+def: three quarter tag
+  option: LEFT
+  call: _tag the line(3/4)
+
+// or else: n=0->atc; else fractional(n, part(atc,extend), part(extend), part(extend), part(extend))
+
+def: _atc tag
+  in: 2
+  from: GENERAL LINE
+    prim: 0, 0, in
+
+
+/* == 43. Touch a Quarter == */
+def: touch
+  option: LEFT
+  in: 2
+  call: step to a wave
+
+def: _touch(n) // touch 3/4 is mainstream, not basic
+  // timing: 2 per quarter
+  option: LEFT
+  spoken: touch <n=fraction>
+  condition: or(equal num([n], 1/4), program at least(MAINSTREAM)), \
+      "Only touch 1/4 is allowed at Basic"
+  call: _in(_multiply num([n], 8), and(touch, _fractional([n], _cast 4/4)))
+
+
+/* == 44. Trade Family ==
+ *    a. Couples Trade
+ *    b. (Named Dancers) Trade
+ *    c. Right/Left Hand Trade
+ *    d. Partner Trade
+ */
+def: trade
+  // might have to adjust diamond spots to quarter tag spots
+  call: _maybe blend first(_qtag adjust, _trade no adjust)
+
+def: _trade no adjust
+  // eg couples on the sides of a column of miniwaves may be spread out
+  // (after an 'extend', say): breathe them in to find who to trade with
+  from: breathed()
+    from: THAR, WRONG WAY THAR
+      select: CENTER
+        prim: out 2, 1, out
+        prim: in 1, 0, roll
+      select: END
+        prim: 0, 1, in
+        prim: in 1, 2, roll
+    from: mixed(COUPLE, RH MINIWAVE, LH MINIWAVE)
+      from: COUPLE
+        call: partner trade
+      from: MINIWAVE
+        call: _miniwave trade
+
+def: _miniwave trade
+  // halfway, the dancers have let go of the hands they didn't trade by
+  from: MINIWAVE
+    in: 4
+    prim: in 1, 1, in, no-outside-hand
+    prim: in 1, 1, in
+
+def: couples trade
+  in: 6
+  call: as couples(trade)
+
+def: trade down the line(sel)
+  spoken: <sel=anyone> trade down the line
+  in: 4
+  from: 1x4
+    condition: AND( \
+        MATCH(_SELECTION PATTERN([sel]), "_x_x|x_x_"), \
+        NOT(TBONED([sel])))
+    select: [sel]
+      prim: in 2, 2, in
+      prim: in 2, 2, in
+    select: OTHERS
+      prim: 0, 0, none
+      prim: 0, 0, none
+  from: 1x4
+    condition: AND(MATCH(_SELECTION PATTERN([sel]), x__x), NOT(TBONED([sel])))
+    select: [sel]
+      prim: in 3, 3, in
+      prim: in 3, 3, in
+    select: OTHERS
+      prim: 0, 0, none
+      prim: 0, 0, none
+  // XXX: these cases are really "trade" not "trade down the line"
+  // but this solves some problems while 'do your part' isn't implemented
+  from: 1x4
+    condition: AND( \
+        MATCH(_SELECTION PATTERN([sel]), "xx__|__xx"), \
+        NOT(TBONED([sel])))
+    from: 1x2
+      select: [sel]
+        call: trade
+      select: OTHERS
+        call: nothing
+  from: 1x4
+    condition: AND(MATCH(_SELECTION PATTERN([sel]), _xx_), NOT(TBONED([sel])))
+    call: _centers(trade)
+
+def: partner trade
+  from: COUPLE
+    in: 4
+    // halfway, the partners don't hold hands
+    select: BEAU
+      prim: in 1, 2, in, no-hands
+      prim: 2, 1, roll
+    select: BELLE
+      prim: in 1, 0, in, sashay-start no-hands
+      prim: 0, 1, roll, sashay-finish
+
+
+/* == 45. Trade By == */
+// XXX: callerlab says "any formation in which two couples are facing each
+//                      other and the other two are facing out"
+// obvious candidates: TRADE BY, RH 3/4 TAG
+def: trade by
+  option: LEFT
+  in: 4
+  from: CENTER HALF
+    call: _quasi concentric(pass thru, _finish trade by)
+
+def: _finish trade by
+  condition: MATCH(_INOUT PATTERN(), oooo), "Outside couples must face out"
+  call: partner trade
+
+
+/* == 46. Turn Back Family ==
+ *    a. U-Turn Back
+ *    b. Backtrack
+ */
+// XXX: from a single quarter tag, currently no one can roll
+//      what should happen is that the miniwave rolls toward the
+//      handhold, and only the ends have an undefined roll
+// XXX: same general idea holds for t-boned formations.
+def: u turn back
+  in: 2
+  from: 2x2, 1x2 // XXX use 'allow unmatched dancers'
+    select: BEAU
+      prim: 0, 0, right
+      prim: 0, 0, right
+    select: BELLE
+      prim: 0, 0, left
+      prim: 0, 0, left
+  // we can u-turn back from other formations, too: turn toward
+  // the center in that case.
+  from: ANY
+    prim: 0, 0, in     // fails for dancers on centerline.
+    call: _in(1, roll) // ie, continue in the same direction
+  from: SINGLE DANCER  // if all else fails
+    prim: 0, 0, right, force-roll-none
+    prim: 0, 0, right, force-roll-none
+
+
+/* == 47. Veer Left/Right == */
+// XXX: callerlab definition permits this from facing dancers?!
+def: veer left
+  in: 2
+  call: as couples(_single veer left)
+
+def: _single veer left
+  from: FACING DANCERS, LH MINIWAVE
+    call: _extend
+
+def: veer right
+  call: mirror(veer left)
+
+
+/* == 48. Wheel and Deal == */
+def: wheel and deal
+  in: 4
+  call: as couples(single wheel)
+
+
+/* == 49. Wheel Around / Reverse Wheel Around == */
+def: wheel around
+  option: REVERSE
+  in: 4
+  call: 2(_quarter wheel)
+
+def: _quarter wheel
+  in: 2
+  from: COUPLE
+    select: BEAU
+      prim: 1, -1, left
+    select: BELLE
+      prim: -1, 1, left
+
+
+/* == 50. Zoom == */
+def: zoom
+  in: 4
+  from: BOX, TANDEM COUPLES
+    select: LEADER
+      ipart:
+        prim: out 1, 1, out
+        prim: in 2, 1, roll
+      ipart:
+        prim: in 1, 2, in
+        prim: in 1, 1, roll
+    select: TRAILER
+      ipart:
+        prim: 0, 1, none
+      ipart:
+        prim: 0, 1, none
+
+
+/* == Calls which aren't on the mainstream list == */
 ////////// NOL //////////////
 // "ends divide" is not an any list, and appears to be partly an invention
 // of Bill Ackerman's SD.  But it's useful!  And Vic lists it at mainstream.
 def: ends divide
   ipart:
     call: _center 4(nothing, _ends divide, _o concentric)
+
 def: _ends divide
   from: use phantoms(2x4)
     select: CENTER
       prim: 0, 0, none
       prim: 0, 0, none
-    select: and(END, match(_facing pattern(), "[v^]"),\
-                     match(_inout pattern(), "o"))
+    select: and( \
+        END, \
+        match(_facing pattern(), "[v^]"), \
+        match(_inout pattern(), o))
       prim: 0, 0, none
       prim: in 2, 2, in
     select: and(END, match(_facing pattern(), "[<>]"))
       prim: 0, 0, out
       prim: in 2, 2, in
+
+
+/* == Helpers used by several calls in this program == */
+def: _cast 4/4
+  from: MINIWAVE, mixed(GENERAL LINE, RH MINIWAVE, LH MINIWAVE)
+    from: MINIWAVE
+      call: _miniwave cast 4/4
+    from: GENERAL LINE
+      call: _with designated(END, _designated end cast 4/4)
+
+def: _designated end cast 4/4
+  in: 8
+  from: mixed(RH MINIWAVE, LH MINIWAVE, COUPLE)
+    from: MINIWAVE
+      call: _miniwave cast 4/4
+    from: COUPLE
+      condition: ARE(DESIGNATED, BEAU)
+      call: _beau cast 4/4
+    from: COUPLE
+      condition: ARE(DESIGNATED, BELLE)
+      call: mirror(_beau cast 4/4)
+
+def: _beau cast 4/4
+  in: 8
+  from: COUPLE
+    select: BEAU // pivot
+      prim: 0, 0, left, no-left-hand
+      prim: 0, 0, left, no-left-hand
+      prim: 0, 0, left, no-left-hand
+      prim: 0, 0, left, no-left-hand
+    select: BELLE // pusher
+      prim: -2, 2, left, no-outside-hand
+      prim: -2, 2, left, no-outside-hand
+      prim: -2, 2, left, no-outside-hand
+      prim: -2, 2, left, no-outside-hand
+
+def: _miniwave cast 4/4
+  in: 8
+  from: MINIWAVE
+    prim: in 1, 1, in, no-outside-hand
+    prim: in 1, 1, in, no-outside-hand
+    prim: in 1, 1, in, no-outside-hand
+    prim: in 1, 1, in, no-outside-hand
+
+// promenade some number of 1/4s, plus an extra 1/8 at the end if needed.
+def: _single star promenade(n)
+  from: condition(equal num(_fraction(_multiply num([n], 4)), 0))
+    call: _fractional(_multiply num([n], 4), _single star promenade 1/4)
+  from: ANY
+    call: _fractional( \
+        _floor(_multiply num([n], 4)), \
+        _single star promenade 1/4)
+    call: _fractional( \
+        _multiply num(2, _fraction(_multiply num([n], 4))), \
+        _single star promenade 1/8)
+
+def: _single star promenade 1/4
+  in: 3
+  from: LH STAR
+    prim: -1, 1, left
+  // all other formations ought to end in LH STAR
+  // all roll directions should be left
+  // XXX: enforce with 'ends in'?
+  from: LH SINGLE PROMENADE
+    prim: -2, 1, left
+  from: LH DIAMOND
+    select: POINT
+      prim: -2, 1, left
+    select: CENTER
+      prim: -1, 1, left
+
+// another 4-person promenade
+def: _single star promenade 1/8
+  in: 1 1/2
+  from: LH STAR
+    prim: 0, 1, left 1/8
+
+def: _turn and touch
+  in: 2
+  ends in: formation(RH MINIWAVE), "Didn't end right"
+  from: TRADE BY // special case 'cuz mixed(FACING DANCERS, COUPLE) is ambiguous
+    call: _quasi concentric(touch, _hinge)
+  from: RH THREE QUARTER TAG
+    from: mixed(COUPLE, RH MINIWAVE)
+      from: RH MINIWAVE
+        call: nothing
+      from: COUPLE // gender doesn't matter here, only one obvious partner
+        call: _hinge
+  from: FACING LINES
+    condition: match(_selection pattern(BOY), _x_xx_x_)
+    call: _hinge
+  from: FACING LINES
+    condition: match(_selection pattern(BOY), x_x__x_x)
+    call: _quasi concentric(_hinge, touch)
+  from: 2x4
+    condition: and(tboned(ALL), not(tboned(CENTER)), not(tboned(END)))
+    from: ANY
+      // example:
+      //| 1G^  1B<  4G>  4B^
+      //|
+      //| 2Bv  2G<  3B>  3Gv
+      condition: match(_inout pattern(), oooooooo)
+      from: 2x4 // need "centers" defined for quasi concentric
+        call: _quasi concentric(nothing, face in), touch
+    from: ANY
+      // example: (and mirror version of this, for allemande left)
+      //| 4B>  3Gv  3Bv  2G<
+      //|
+      //| 4G>  1B^  1G^  2B<
+      condition: match(_inout pattern(), iiiiiiii)
+      // gender specific: boys prefer parter to their right
+      //  (or left, for allemande left)
+      from: ANY
+        condition: match(_selection pattern(BOY), x_x__x_x)
+        call: face in, touch
+      from: ANY
+        condition: match(_selection pattern(GIRL), x_x__x_x)
+        from: 2x4 // need "centers" defined for quasi concentric
+          call: _quasi concentric(face out, nothing), touch
+  from: condition(not(formation(FACING LINES)))
+    call: _maybe circle adjust(_2 dancer turn and touch)
+
+def: _2 dancer turn and touch
+  from: mixed(FACING DANCERS, RH MINIWAVE)
+    from: FACING DANCERS
+      call: touch
+    from: RH MINIWAVE
+      call: nothing
+  from: mixed(FACING DANCERS, RH MINIWAVE, COUPLE)
+    from: FACING DANCERS
+      call: touch
+    from: RH MINIWAVE
+      call: nothing
+    from: COUPLE
+      condition: and(are(BOY, BEAU), are(GIRL, BELLE))
+      call: 1/2(partner trade)
+
+
+/* == Helpers which aren't used by any call in the call files == */
+def: _single cross cloverleaf
+  in: 10
+  from: BACK-TO-BACK COUPLES // XXX suppress breathing
+    ipart:
+      select: BEAU
+        // -1,1,n-> 0,1,n "half of a half sashay"
+        prim: 1, 0, none, sashay-start sashay-finish
+        prim: 1, 1, none    // 0,1,n -> 1,2,n "first step forward"
+        prim: out 1, 1, out // 1,2,n -> 2,3,e
+        prim: in 1, 1, in   // 2,3,e -> 3,2,s
+        prim: in 1, 1, in   // 3,2,s -> 2,1,w
+        prim: 0, 1, none    // 2,1,w -> 1,1,w
+      select: BELLE
+        // 1,1,n  -> 0,3,n "half of a half sashay"
+        prim: -1, 2, none, sashay-finish
+        // 0,3,n  -> -1,3,n "first step forward"
+        prim: -1, 0, none, sashay-start sashay-finish
+        // -1,3,n -> -2,3,w
+        prim: -1, 0, out, sashay-start
+        prim: in 1, 1, in // -2,3,w -> -3,2,s
+        prim: in 1, 1, in // -3,2,s -> -2,1,e
+        prim: 0, 1, none  // -2,1,e -> -1,1,e
 
 ////////// end of mainstream list //////////////

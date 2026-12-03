@@ -3,7 +3,7 @@
  * types and interfaces required to communicate with it.
  *
  * @doc.test Test basic call database functionality:
- *  js> CallDB.INSTANCE.parse(Program.BASIC, "couples trade").
+ *  js> CallDB.INSTANCE.parse(Program.MAINSTREAM, "couples trade").
  *    >     evaluator(null).simpleExpansion()
  *  (In '6 (Seq (Apply (Expr as couples 'trade))))
  *
@@ -11,7 +11,7 @@
  *  js> importPackage(net.cscott.sdr.util) // for Fraction
  *  js> importPackage(net.cscott.sdr.calls.ast) // for Apply
  *  js> sqthr = CallDB.INSTANCE.lookup("square thru")
- *  square thru[basic]
+ *  square thru[mainstream]
  *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
  *  js> def = sqthr.getEvaluator(ds, java.util.Arrays.asList(Expr.literal("1 1/2"))).simpleExpansion()
  *  (Opt (From (Expr condition (Expr and (Expr greater '1 1/2 '0) (Expr not (Expr greater '1 1/2 '1)))) (Seq (Apply (Expr _fractional '1 1/2 (Expr _in '2 'pull by))))) (From (Expr condition (Expr greater '1 1/2 '1)) (Seq (Part 'DIVISIBLE '1 (Seq (Apply (Expr _in '2 '_square thru part)))) (Part 'DIVISIBLE (Expr _ceil (Expr _subtract num '1 1/2 '1)) (Seq (Apply (Expr left (Expr square thru (Expr _subtract num '1 1/2 '1)))))))))

@@ -1,31 +1,88 @@
 program: a2
 
-def: box counter rotate(n=1/4)
-  spoken: box counter rotate (<n=fraction>)?
-  condition: equal num(NUM DANCERS(), 4), \
-             "Perhaps you mean to say CENTERS box counter rotate?"
-  call: _box counter rotate([n])
-def: _box counter rotate(n=1/4)
-  from: 2x2 // just "counter rotate" if not in a box
-    call: counter rotate([n])
 
+/* == Diamond Chain Thru == */
 def: diamond chain thru
   call: _chain thru(_in(2, diamond circulate))
 
-def: split counter rotate(n=1/4)
-  spoken: split counter rotate (<n=fraction>)?
-  // really, what we should be doing is determining the long axis of the
-  // formation, and splitting it in the middle of that axis.
-  from: 2x4
-    from: 2x2
-      call: counter rotate([n])
-  from: 1x8
-    from: 1x4
-      call: counter rotate([n])
-  from: TWIN DIAMONDS, TWIN FACING DIAMONDS, \
-        POINT TO POINT DIAMONDS, POINT TO POINT FACING DIAMONDS
-    call: _from diamond(counter rotate([n]))
+// No spoken form, due to ambiguities.  This is also different from
+// <atc> chain thru!
+def: _chain thru(c)
+  from: ANY
+    call: [c]
+    call: _center 2(_in(2, trade))
+    call: _center 4(cast(3/4))
 
+
+/* == Hourglass Formation: ==
+ *    Hourglass Circulate
+ *    Cut / Flip the Hourglass
+ */
+def: hourglass circulate
+  in: 4
+  from: GENERAL HOURGLASS
+    select: and(CENTER, POINT)
+      prim: in 1, 3, in
+    select: and(END, MATCH(_INOUT PATTERN(), o)) // LEADERS
+      prim: in 3, 1, in
+    select: and(CENTER, VERY CENTER)
+      prim: out 2, 1, none, sashay-start sashay-finish
+    select: and(END, MATCH(_INOUT PATTERN(), i)) // TRAILERS
+      prim: in 2, 1, none, sashay-start sashay-finish
+
+
+/* == In / Out Roll Circulate == */
+// XXX vic would like to define this from parallel lines of 3 as well
+def: out roll circulate
+  in: 6
+  from: PARALLEL WAVES, PARALLEL TWO-FACED LINES, PARALLEL GENERAL LINES
+    call: _with designated(and(LEADER, END), _designees out roll circulate)
+
+// also used for sock it to me/here comes the judge:
+def: _designees out roll circulate
+  from: GENERAL LINE, GENERAL LINE OF 3
+    in: _multiply num(num dancers(), 2)
+    condition: equal num(NUM DANCERS(DESIGNATED), 1), \
+        "Exactly one end in each line must be facing out."
+    from: condition(MATCH(_SELECTION PATTERN(DESIGNATED), "X__+"))
+      select: and(DESIGNATED, condition(equal num(num dancers(), 4)))
+        prim: in 3, 2, in
+        prim: in 2, 3, roll
+      select: and(DESIGNATED, condition(equal num(num dancers(), 3)))
+        prim: in 2, 2, in
+        prim: in 2, 2, roll
+      select: MATCH(_FACING PATTERN(), v)
+        prim: 1, 0, right
+        prim: 0, 1, roll
+      select: OTHERS
+        prim: -1, 0, left
+        prim: 0, 1, roll
+    from: condition(MATCH(_SELECTION PATTERN(DESIGNATED), "__+X"))
+      call: mirror(_designees out roll circulate)
+
+// XXX vic would like to define this from parallel lines of 3 as well
+def: in roll circulate
+  in: 4
+  from: PARALLEL WAVES, PARALLEL TWO-FACED LINES, PARALLEL GENERAL LINES
+    condition: equal num(NUM DANCERS(and(END, TRAILER)), 2), \
+        "Exactly one end in each line must be facing in."
+    from: condition( \
+        MATCH(_SELECTION PATTERN(and(END, TRAILER)), "X_+X"), \
+        PARALLEL GENERAL LINES)
+      select: and(TRAILER, END)
+        prim: out 1, 1, none
+        prim: in 1, 1, none
+      select: TRAILER
+        prim: 1, 0, right
+        prim: 0, 1, roll
+      select: OTHERS
+        prim: -1, 0, left
+        prim: 0, 1, roll
+    from: condition(MATCH(_SELECTION PATTERN(and(END, TRAILER)), "_+XX_+"))
+      call: mirror(in roll circulate)
+
+
+/* == Mini-Busy == */
 // mini busy isn't really strongly related to keep busy: the leaders part
 // is very different.
 def: mini busy
@@ -52,6 +109,7 @@ def: _start mini busy
           prim: 0, 1, none
       select: LEADER
         prim: 0, 1, in, sashay-finish
+
 /* XXX _use phantoms not yet implemented
 def: _middle mini busy
   ipart:
@@ -63,267 +121,29 @@ def: _finish mini busy
     from: CENTER HALF // does this include center diamond?
       call: _quasi concentric(flip the diamond, quarter in)
 
-// XXX vic would like to define this from parallel lines of 3 as well
-def: in roll circulate
-  in: 4
-  from: PARALLEL WAVES, PARALLEL TWO-FACED LINES, PARALLEL GENERAL LINES
-    condition: equal num(NUM DANCERS(and(END,TRAILER)), 2), \
-      "Exactly one end in each line must be facing in."
-    from: condition(MATCH(_SELECTION PATTERN(and(END,TRAILER)), "X_+X"),\
-                    PARALLEL GENERAL LINES)
-      select: and(TRAILER,END)
-        prim: out 1, 1, none
-        prim:  in 1, 1, none
-      select: TRAILER
-        prim: 1, 0, right
-        prim: 0, 1, roll
-      select: OTHERS
-        prim: -1, 0, left
-        prim: 0, 1, roll
-    from: condition(MATCH(_SELECTION PATTERN(and(END,TRAILER)), "_+XX_+"))
-      call: mirror(in roll circulate)
 
-// XXX vic would like to define this from parallel lines of 3 as well
-def: out roll circulate
-  in: 6
-  from: PARALLEL WAVES, PARALLEL TWO-FACED LINES, PARALLEL GENERAL LINES
-    call: _with designated(and(LEADER,END), _designees out roll circulate)
-// also used for sock it to me/here comes the judge:
-def: _designees out roll circulate
-  from: GENERAL LINE, GENERAL LINE OF 3
-    in: _multiply num(num dancers(), 2)
-    condition: equal num(NUM DANCERS(DESIGNATED), 1), \
-      "Exactly one end in each line must be facing out."
-    from: condition(MATCH(_SELECTION PATTERN(DESIGNATED), "X__+"))
-      select: and(DESIGNATED, condition(equal num(num dancers(), 4)))
-        prim: in 3, 2, in
-        prim: in 2, 3, roll
-      select: and(DESIGNATED, condition(equal num(num dancers(), 3)))
-        prim: in 2, 2, in
-        prim: in 2, 2, roll
-      select: MATCH(_FACING PATTERN(), "v")
-        prim: 1, 0, right
-        prim: 0, 1, roll
-      select: OTHERS
-        prim: -1, 0, left
-        prim: 0, 1, roll
-    from: condition(MATCH(_SELECTION PATTERN(DESIGNATED), "__+X"))
-      call: mirror(_designees out roll circulate)
-
-def: remake
-  option: LEFT
-  part: 2
-    call: quarter thru
-  part:
-    from: not grand(allow unmatched(RH MINIWAVE))
-      call: _in(4, right arm turn(3/4))
-
-def: grand remake
-  part: 2
-    call: grand quarter thru
-  part:
-    call: _in(4, _those who can turn right(3/4))
-
-def: grand left remake
-  call: mirror(grand remake)
-
-def: single wheel
-  in: 4
-  ipart:
-    call: and roll(_hinge)
-
-def: slide
-  in: 3
-  from: GENERAL LINE
-    from: GENERAL PARTNERS
-      condition: formation(MINIWAVE),\
-        "End and adjacent center must form miniwave"
-      call: _miniwave spread
-
-def: slither
-  in: 3
-  from: GENERAL LINE
-    call: _quasi concentric(_slither check, nothing)
-  // vic sez: legal from miniwave columns (but gimmicky)
-  from: 2x4
-    call: _quasi concentric(_miniwave spread, nothing)
-def: _slither check
-  condition: formation(MINIWAVE),\
-    "Centers must form miniwave"
-  call: _miniwave spread
-
-// fractionalizable into halves
-def: _miniwave spread
-  from: RH MINIWAVE
-    prim: 1, -1, none, sashay-start sashay-finish
-    prim: 1,  1, none, sashay-start sashay-finish
-  from: LH MINIWAVE
-    prim: -1, -1, none, sashay-start sashay-finish
-    prim: -1,  1, none, sashay-start sashay-finish
-
-def: slip
-  // "from general lines with centers forming a miniwave only"
-  in: 3
-  from: 1x4
-    call: _quasi concentric(_miniwave trade, nothing)
-  // vic sez: legal from miniwave columns (but gimmicky)
-  from: 2x4
-    call: _quasi concentric(_miniwave trade, nothing)
-
-/* 'swing' is defined in basic.calls */
-
-// putting 'swing and mix' on A2 list, as per Vic Ceder
-def: swing and mix // 3 part call
-  part:
-    call: _in(2, _maybe touch(_wave swing))
-  part: 2
-    call: mix
-
-// Vic notes this can be done from more exotic formations as well,
-// including asymmetric inverted lines, two-faced lines of 3, and
-// t-boned couples
-def: trade circulate
-  in: 6
-  from: PARALLEL LH WAVES
-    select: and(LEADER, END)
-      prim: in 2,1,left
-      prim: in 1,2,roll
-    select: and(LEADER, CENTER)
-      prim: in 2,1,right
-      prim: in 1,2,roll
-    select: and(TRAILER, END)
-      prim: in 2,1,none
-      prim: 0,1,none
-    select: and(TRAILER, CENTER)
-      prim: 0,1,none
-      prim: out 2,1,none
-  from: PARALLEL RH TWO FACED LINES
-    select: and(LEADER, END)
-      prim: 1,1,right
-      prim: 1,1,roll
-    select: and(LEADER, CENTER)
-      prim: -1,1,left
-      prim: -1,1,roll
-    select: TRAILER
-      prim: 2,1,none
-      prim: 2,1,none
-  from: PARALLEL RH WAVES, PARALLEL LH TWO FACED LINES
-    call: left(trade circulate, "not mirror")
-
-def: transfer and(c)
-  spoken: transfer and <c=anything>
-  call: _transfer([c], _start trans trail and trail, \
-                       _finish trans trail and trail)
-// used for transfer and (a2), open up and (c3a), etc.
-def: _transfer(c, start, end)
-  ipart:
-    // designate the "non-leaders" so that the _o concentric is guaranteed
-    // to operate on the right 'centers'.  Otherwise we can have funny
-    // cases where some of the 'trailers' are actually further out than the
-    // leading tandem, and the normalize is applied to the wrong people.
-    // See the 'trans grand chain eight' example in the 'trans' test case.
-    call: _with designated( \
-            formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
-                      or(NUMBER 1, NUMBER 2)), \
-            and(_in(3, [start]), \
-                _in(2, _o concentric(_trans normalize, [end], not(DESIGNATED)))\
-          ))
-  part:
-    call: _center 4([c], _in(3, nothing))
-
-// the 'trail and trail' and 'peel and peel' cases result in an outside
-// tandem after the _start action.
-def: _start trans trail and trail
-  // note that we don't match against TRANS COLUMN so as not to
-  // trigger breathing
-  from: ANY
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 1)
-      prim: in 4, 2, in
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 2)
-      prim: in 2, 4, in
-    select: OTHERS
-      prim: 0, 0, none
-def: _start trans peel and peel
-  from: ANY
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 1)
-      prim: out 2, 2, out
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 2)
-      prim: 0, 4, out
-    select: OTHERS
-      prim: 0, 0, none
-// move the outside tandem to appropriate spots
-def: _finish trans trail and trail // or peel and peel
-  select: formation(TANDEM, LEADER)
-    prim: in 4, 0, roll
-    prim: 0, 0, roll
-  select: OTHERS
-    prim: in 2, 2, roll
-    prim: 0, 0, roll
-
-// the 'trail and peel' and 'peel and trail' cases result in outside
-// dancers back-to-back after the _start action.
-def: _start trans trail and peel
-  from: ANY
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 1)
-      prim: in 4, 2, in
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 2)
-      prim: out 2, 4, out
-    select: OTHERS
-      prim: 0, 0, none
-def: _start trans peel and trail
-  from: ANY
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 1)
-      prim: out 2, 2, out
-    select: formation(allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN),\
-            NUMBER 2)
-      prim: in 4, 4, in
-    select: OTHERS
-      prim: 0, 0, none
-// move the outside dancers to the appropriate column spots
-def: _finish trans trail and peel // or peel and trail
-  prim: in 2, 0, roll, sashay-start
-  prim: 0, 0, roll
-
-// "move forward to a compact formation"
-// we define several amounts of "moving forward" and then check for various
-// compact formations
-def: _trans normalize
-  from: ANY
-    ends in: formation(2x2)
-    prim: 0, 2, none
-  from: ANY
-    ends in: formation(GENERAL LINE)
-    prim: 0, 1, none
-  from: ANY
-    call: _blend last(_trans normalize to tall diamond, _diamond adjust)
-def: _trans normalize to tall diamond
-  // xxx really ends in tall diamond, but right now we have an implicit breathe
-  // on the formation match, which makes it match GENERAL DIAMOND instead.
-  ends in: formation(or(GENERAL TALL DIAMOND, GENERAL DIAMOND))
-    prim: 0, 1, none
-
+/* == Peel and Trail == */
 // a2 timing doc says peel and trail from tandem couples is 4 beats
 // while peel and trail from waves or zees is 6 beats
 // ...but I'm guessing from a 3/4 zee (where trailers are already holding
 // hands) it should also be 4 beats
 def: peel and trail
   ipart:
-    from: 2x2, mixed(RH SINGLE QUARTER ZEE, LH SINGLE QUARTER ZEE, \
-                     RH SINGLE THREE QUARTER ZEE, LH SINGLE THREE QUARTER ZEE)
+    from: 2x2, \
+        mixed( \
+            RH SINGLE QUARTER ZEE, \
+            LH SINGLE QUARTER ZEE, \
+            RH SINGLE THREE QUARTER ZEE, \
+            LH SINGLE THREE QUARTER ZEE)
       call: _start peel and trail  // 2 or 4 beats
       call: _finish peel and trail // 2 beats
+
 def: _start peel and trail
   from: TANDEM COUPLES, SINGLE THREE QUARTER ZEE
     call: _in(2, _start peel and step)
   from: ANY
     call: _in(4, _start peel and step)
+
 def: _start peel and step
   in: 2
   from: mixed(RH BOX, LH BOX, TANDEM COUPLES)
@@ -347,11 +167,12 @@ def: _start peel and step
     condition: TBONED(ALL), "Can't do peel off from this 2x2"
     condition: PROGRAM AT LEAST(c1), "T-boned formations not allowed below C1"
     condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
-               "Trailers must step to a hand hold"
+        "Trailers must step to a hand hold"
     select: LEADER
       prim: out 2, -1, out, sashay-start sashay-finish
     select: TRAILER
       prim: 0, 1, none, force-roll-none
+
 def: _finish peel and trail
   // this should already be in the 4-dancer formation
   // (due to the 'from: 2x2' in the 'peel and trail' definition)
@@ -359,6 +180,284 @@ def: _finish peel and trail
   from: CENTER HALF
     call: _quasi concentric(_in(2, trade), _in(2, roll))
 
+
+/* == Remake Family ==
+ *    Remake
+ *    Grand Remake
+ *    Remake the Thar
+ */
+def: remake
+  option: LEFT
+  part: 2
+    call: quarter thru
+  part:
+    from: not grand(allow unmatched(RH MINIWAVE))
+      call: _in(4, right arm turn(3/4))
+
+def: grand remake
+  part: 2
+    call: grand quarter thru
+  part:
+    call: _in(4, _those who can turn right(3/4))
+
+def: grand left remake
+  call: mirror(grand remake)
+
+
+/* == Single Wheel == */
+def: single wheel
+  in: 4
+  ipart:
+    call: and roll(_hinge)
+
+
+/* == Slip / Slide / Swing / Slither == */
+def: slip
+  // "from general lines with centers forming a miniwave only"
+  in: 3
+  from: 1x4
+    call: _quasi concentric(_miniwave trade, nothing)
+  // vic sez: legal from miniwave columns (but gimmicky)
+  from: 2x4
+    call: _quasi concentric(_miniwave trade, nothing)
+
+def: slide
+  in: 3
+  from: GENERAL LINE
+    from: GENERAL PARTNERS
+      condition: formation(MINIWAVE), \
+          "End and adjacent center must form miniwave"
+      call: _miniwave spread
+
+def: slither
+  in: 3
+  from: GENERAL LINE
+    call: _quasi concentric(_slither check, nothing)
+  // vic sez: legal from miniwave columns (but gimmicky)
+  from: 2x4
+    call: _quasi concentric(_miniwave spread, nothing)
+
+def: _slither check
+  condition: formation(MINIWAVE), "Centers must form miniwave"
+  call: _miniwave spread
+
+
+/* == Spin the Windmill == */
+def: spin the windmill(c=face left, n=2)
+  spoken: spin the windmill <c=anything> (but ends circulate <n=number>)?
+  call: _center 4( \
+      _central spin the windmill, \
+      and([c], _in(10, _fractional([n], _general circulate))))
+
+def: _central spin the windmill // should be 12 beats
+  call: _in(3, _maybe touch(cast(1/2)))
+  call: _in(3, _center 2(trade))
+  call: cast(3/4)
+
+def: spin the windmill in(n=2)
+  spoken: spin the windmill in (but ends circulate <n=number>)?
+  call: spin the windmill(face in, [n])
+
+def: spin the windmill out(n=2)
+  spoken: spin the windmill out (but ends circulate <n=number>)?
+  call: spin the windmill(face out, [n])
+
+def: spin the windmill right(n=2)
+  spoken: spin the windmill right (but ends circulate <n=number>)?
+  call: spin the windmill(face right, [n])
+
+def: spin the windmill left(n=2)
+  spoken: spin the windmill left (but ends circulate <n=number>)?
+  call: spin the windmill(face left, [n])
+
+def: spin the windmill forward(n=2)
+  spoken: spin the windmill (forward | as you are) \
+      (but ends circulate <n=number>)?
+  call: spin the windmill(_in(2, nothing), [n])
+
+def: spin the windmill back(n=2)
+  spoken: spin the windmill back (but ends circulate <n=number>)?
+  call: spin the windmill(u turn back, [n])
+
+// "left" version is weird, only the centers work mirror
+def: left spin the windmill in(n=2)
+  spoken: left spin the windmill in (but ends circulate <n=number>)?
+  call: left spin the windmill(face in, [n])
+
+def: left spin the windmill out(n=2)
+  spoken: left spin the windmill out (but ends circulate <n=number>)?
+  call: left spin the windmill(face out, [n])
+
+def: left spin the windmill right(n=2)
+  spoken: left spin the windmill right (but ends circulate <n=number>)?
+  call: left spin the windmill(face right, [n])
+
+def: left spin the windmill left(n=2)
+  spoken: left spin the windmill left (but ends circulate <n=number>)?
+  call: left spin the windmill(face left, [n])
+
+def: left spin the windmill forward(n=2)
+  spoken: left spin the windmill (forward | as you are) \
+      (but ends circulate <n=number>)?
+  call: left spin the windmill(_in(2, nothing), [n])
+
+def: left spin the windmill back(n=2)
+  spoken: left spin the windmill back (but ends circulate <n=number>)?
+  call: left spin the windmill(u turn back, [n])
+
+def: left spin the windmill(c=face left, n=2)
+  spoken: left spin the windmill <c=anything> (but ends circulate <n=number>)?
+  call: _center 4( \
+      _central left spin the windmill, \
+      and([c], _in(10, _fractional([n], _general circulate))))
+
+def: _central left spin the windmill
+  from: LH OCEAN WAVE, FACING COUPLES
+    call: mirror(_central spin the windmill)
+
+def: _general circulate
+  from: ANY
+    call: circulate // try "normal circulate" first
+  from: ANY
+    call: _from diamond(diamond circulate)
+  from: RH STAR, LH STAR
+    in: 4
+    prim: in 1, 1, in
+  from: RH SINGLE PROMENADE, LH SINGLE PROMENADE
+    in: 4
+    prim: in 2, 2, in
+
+
+/* == Split / Box Counter Rotate == */
+def: box counter rotate(n=1/4)
+  spoken: box counter rotate <n=fraction>?
+  condition: equal num(NUM DANCERS(), 4), \
+      "Perhaps you mean to say CENTERS box counter rotate?"
+  call: _box counter rotate([n])
+
+def: split counter rotate(n=1/4)
+  spoken: split counter rotate <n=fraction>?
+  // really, what we should be doing is determining the long axis of the
+  // formation, and splitting it in the middle of that axis.
+  from: 2x4
+    from: 2x2
+      call: counter rotate([n])
+  from: 1x8
+    from: 1x4
+      call: counter rotate([n])
+  from: TWIN DIAMONDS, TWIN FACING DIAMONDS, POINT TO POINT DIAMONDS, \
+      POINT TO POINT FACING DIAMONDS
+    call: _from diamond(counter rotate([n]))
+
+
+/* == Swing and Mix == */
+/* 'swing' is defined in basic.calls */
+
+// putting 'swing and mix' on A2 list, as per Vic Ceder
+def: swing and mix // 3 part call
+  part:
+    call: _in(2, _maybe touch(_wave swing))
+  part: 2
+    call: mix
+
+
+/* == Switch the Wave == */
+def: switch the wave
+  from: OCEAN WAVE
+    call: _switch the line
+
+def: _switch the line
+  in: 6
+  part:
+    from: ONE-FACED LINE, RH TWO-FACED LINE // ensure right shoulder pass
+      call: hinge, _finish switch the line
+    from: LH TWO-FACED LINE // ensure proper shoulder passes
+      select: CENTER
+        prim: 0, 2, out // right shoulder pass
+        prim: in 2, 1, roll
+        prim: out 1, 0, none, preserve-roll
+      select: END
+        prim: in 2, 0, in               // right shoulder pass
+        prim: 1, 1, none, preserve-roll // left shoulder pass
+        prim: in 1, 1, roll
+    from: OCEAN WAVE, GENERAL LINE
+      select: CENTER
+        prim: out 1, 0, out
+        prim: 0, 1, roll
+      select: END
+        prim: in 3, 1, in
+        prim: in 1, 1, roll
+
+def: _finish switch the line
+  from: BOX
+    select: LEADER
+      prim: in 1, 1, roll
+      prim: out 1, 0, none, preserve-roll
+    select: TRAILER
+      prim: 0, 1, none, preserve-roll
+      prim: in 1, 1, roll
+
+
+/* == Switch to a Diamond / Hourglass (waves only) == */
+def: switch to a diamond
+  in: 4
+  from: OCEAN WAVE, GENERAL LINE
+    select: CENTER
+      prim: out 1, 0, out
+      prim: 0, 0, roll
+    select: END
+      prim: in 3, 1, in
+      prim: 0, 0, none
+
+// XXX use _blend and snake, etc?
+def: switch to an hourglass
+  in: 4
+  from: PARALLEL WAVES, PARALLEL GENERAL LINES
+    select: CENTER
+      prim: out 2, 0, out
+      prim: 0, 0, roll
+    select: and(END, TRAILER)
+      prim: in 2, 1, none
+      prim: 0, 0, none
+    select: and(END, LEADER)
+      prim: in 3, 1, in
+      prim: 0, 0, none
+
+
+/* == Trade Circulate == */
+// Vic notes this can be done from more exotic formations as well,
+// including asymmetric inverted lines, two-faced lines of 3, and
+// t-boned couples
+def: trade circulate
+  in: 6
+  from: PARALLEL LH WAVES
+    select: and(LEADER, END)
+      prim: in 2, 1, left
+      prim: in 1, 2, roll
+    select: and(LEADER, CENTER)
+      prim: in 2, 1, right
+      prim: in 1, 2, roll
+    select: and(TRAILER, END)
+      prim: in 2, 1, none
+      prim: 0, 1, none
+    select: and(TRAILER, CENTER)
+      prim: 0, 1, none
+      prim: out 2, 1, none
+  from: PARALLEL RH TWO FACED LINES
+    select: and(LEADER, END)
+      prim: 1, 1, right
+      prim: 1, 1, roll
+    select: and(LEADER, CENTER)
+      prim: -1, 1, left
+      prim: -1, 1, roll
+    select: TRAILER
+      prim: 2, 1, none
+      prim: 2, 1, none
+  from: PARALLEL RH WAVES, PARALLEL LH TWO FACED LINES
+    call: left(trade circulate, "not mirror")
+
+
+/* == Trail Off == */
 // left shoulder passes
 def: trail off
   in: 6
@@ -390,9 +489,10 @@ def: trail off
     // XXX probably from t-boned zees as well
     from: 2x2
       condition: TBONED(ALL), "Can't do peel off from this 2x2"
-      condition: PROGRAM AT LEAST(c1), "T-boned formations not allowed below C1"
+      condition: PROGRAM AT LEAST(c1), \
+          "T-boned formations not allowed below C1"
       condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
-                 "Trailers must step to a hand hold"
+          "Trailers must step to a hand hold"
       select: LEADER
         prim: 0, 1, none
         prim: in 1, 1, in
@@ -401,6 +501,7 @@ def: trail off
         prim: 0, 1, none
         prim: in 1, 1, in
         prim: in 1, 1, roll
+
 def: _zee trail off
   from: mixed(RH SINGLE THREE QUARTER ZEE, LH SINGLE THREE QUARTER ZEE)
     select: LEADER
@@ -410,199 +511,123 @@ def: _zee trail off
       prim: in 1, 1, in
       prim: in 1, 1, roll
 
-def: _trail and step
-  in: 4
+
+/* == Transfer and (Anything) == */
+def: transfer and(c)
+  spoken: transfer and <c=anything>
+  call: _transfer( \
+      [c], \
+      _start trans trail and trail, \
+      _finish trans trail and trail)
+
+// used for transfer and (a2), open up and (c3a), etc.
+def: _transfer(c, start, end)
   ipart:
-    from: TANDEM COUPLES
-      select: LEADER
-        select: BEAU
-          prim: in 1, 1, in, pass-left
-          prim: 2, 3, roll
-        select: BELLE
-          prim: in 1, 3, in, pass-left
-          prim: -4, 3, roll
-      select: TRAILER
-        prim: 0, 1, none
-        prim: 0, 0, none
-    from: mixed(RH BOX, LH BOX)
-      call: 1/2(press ahead)
-      call: _zee trail and step
-    from: mixed(RH SINGLE QUARTER ZEE, LH SINGLE QUARTER ZEE)
-      call: press ahead
-      call: _zee trail and step
-    from: mixed(RH SINGLE THREE QUARTER ZEE, LH SINGLE THREE QUARTER ZEE)
-      call: _zee trail and step
-    // possible from a t-bone 2x2 set up, see ceder.net
-    // XXX probably from t-boned zees as well
-    from: 2x2
-      condition: TBONED(ALL), "Can't do peel off from this 2x2"
-      condition: PROGRAM AT LEAST(c1), "T-boned formations not allowed below C1"
-      condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
-                 "Trailers must step to a hand hold"
-      select: LEADER
-        prim: 0, 1, none
-        prim: in 1, 0, in
-        prim: in 2, 3, roll
-      select: TRAILER
-        prim: 0, 1, none
-        prim: 0, 0, none
-        prim: 0, 0, none
-def: _zee trail and step
-  from: mixed(RH SINGLE THREE QUARTER ZEE, LH SINGLE THREE QUARTER ZEE)
-    select: LEADER
-      prim: in 1, 0, in
-      prim: in 2, 3, roll
-    select: TRAILER
-      prim: 0, 0, none
-      prim: 0, 0, none
-
-def: hourglass circulate
-  in: 4
-  from: GENERAL HOURGLASS
-    select: and(CENTER, POINT)
-      prim: in 1, 3, in
-    select: and(END, MATCH(_INOUT PATTERN(), "o")) // LEADERS
-      prim: in 3, 1, in
-    select: and(CENTER, VERY CENTER)
-      prim: out 2, 1, none, sashay-start sashay-finish
-    select: and(END, MATCH(_INOUT PATTERN(), "i")) // TRAILERS
-      prim: in 2, 1, none, sashay-start sashay-finish
-
-def: spin the windmill in(n=2)
-  spoken: spin the windmill in (but ends circulate <n=number>)?
-  call: spin the windmill(face in, [n])
-def: spin the windmill out(n=2)
-  spoken: spin the windmill out (but ends circulate <n=number>)?
-  call: spin the windmill(face out, [n])
-def: spin the windmill right(n=2)
-  spoken: spin the windmill right (but ends circulate <n=number>)?
-  call: spin the windmill(face right, [n])
-def: spin the windmill left(n=2)
-  spoken: spin the windmill left (but ends circulate <n=number>)?
-  call: spin the windmill(face left, [n])
-def: spin the windmill forward(n=2)
-  spoken: spin the windmill (forward | as you are) (but ends circulate <n=number>)?
-  call: spin the windmill(_in(2, nothing), [n])
-def: spin the windmill back(n=2)
-  spoken: spin the windmill back (but ends circulate <n=number>)?
-  call: spin the windmill(u turn back, [n])
-def: spin the windmill(c=face left, n=2)
-  spoken: spin the windmill <c=anything> (but ends circulate <n=number>)?
-  call: _center 4(_central spin the windmill,\
-                  and([c], _in(10, _fractional([n], _general circulate))))
-def: _central spin the windmill // should be 12 beats
-  call: _in(3, _maybe touch(cast(1/2)))
-  call: _in(3, _center 2(trade))
-  call: cast(3/4)
-
-// "left" version is weird, only the centers work mirror
-def: left spin the windmill in(n=2)
-  spoken: left spin the windmill in (but ends circulate <n=number>)?
-  call: left spin the windmill(face in, [n])
-def: left spin the windmill out(n=2)
-  spoken: left spin the windmill out (but ends circulate <n=number>)?
-  call: left spin the windmill(face out, [n])
-def: left spin the windmill right(n=2)
-  spoken: left spin the windmill right (but ends circulate <n=number>)?
-  call: left spin the windmill(face right, [n])
-def: left spin the windmill left(n=2)
-  spoken: left spin the windmill left (but ends circulate <n=number>)?
-  call: left spin the windmill(face left, [n])
-def: left spin the windmill forward(n=2)
-  spoken: left spin the windmill (forward | as you are) (but ends circulate <n=number>)?
-  call: left spin the windmill(_in(2, nothing), [n])
-def: left spin the windmill back(n=2)
-  spoken: left spin the windmill back (but ends circulate <n=number>)?
-  call: left spin the windmill(u turn back, [n])
-def: left spin the windmill(c=face left, n=2)
-  spoken: left spin the windmill <c=anything> (but ends circulate <n=number>)?
-  call: _center 4(_central left spin the windmill,\
-                  and([c], _in(10, _fractional([n], _general circulate))))
-def: _central left spin the windmill
-  from: LH OCEAN WAVE, FACING COUPLES
-    call: mirror(_central spin the windmill)
-
-def: _general circulate
-  from: ANY
-    call: circulate // try "normal circulate" first
-  from: ANY
-    call: _from diamond(diamond circulate)
-  from: RH STAR, LH STAR
-    in: 4
-    prim: in 1, 1, in
-  from: RH SINGLE PROMENADE, LH SINGLE PROMENADE
-    in: 4
-    prim: in 2, 2, in
-
-def: switch to a diamond
-  in: 4
-  from: OCEAN WAVE, GENERAL LINE
-    select: CENTER
-      prim: out 1, 0, out
-      prim: 0, 0, roll
-    select: END
-      prim: in 3, 1, in
-      prim: 0, 0, none
-
-// XXX use _blend and snake, etc?
-def: switch to an hourglass
-  in: 4
-  from: PARALLEL WAVES, PARALLEL GENERAL LINES
-    select: CENTER
-      prim: out 2, 0, out
-      prim: 0, 0, roll
-    select: and(END, TRAILER)
-      prim: in 2, 1, none
-      prim: 0, 0, none
-    select: and(END, LEADER)
-      prim: in 3, 1, in
-      prim: 0, 0, none
-
-def: switch the wave
-  from: OCEAN WAVE
-    call: _switch the line
-def: _switch the line
-  in: 6
+    // designate the "non-leaders" so that the _o concentric is guaranteed
+    // to operate on the right 'centers'.  Otherwise we can have funny
+    // cases where some of the 'trailers' are actually further out than the
+    // leading tandem, and the normalize is applied to the wrong people.
+    // See the 'trans grand chain eight' example in the 'trans' test case.
+    call: _with designated( \
+        formation( \
+            allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+            or(NUMBER 1, NUMBER 2)), \
+        and(_in(3, [start]), \
+            _in(2, _o concentric(_trans normalize, [end], not(DESIGNATED)))))
   part:
-    from: ONE-FACED LINE, RH TWO-FACED LINE // ensure right shoulder pass
-      call: hinge, _finish switch the line
-    from: LH TWO-FACED LINE // ensure proper shoulder passes
-      select: CENTER
-        prim: 0, 2, out // right shoulder pass
-        prim: in 2, 1, roll
-        prim: out 1, 0, none, preserve-roll
-      select: END
-        prim: in 2, 0, in // right shoulder pass
-        prim: 1, 1, none, preserve-roll // left shoulder pass
-        prim: in 1, 1, roll
-    from: OCEAN WAVE, GENERAL LINE
-      select: CENTER
-        prim: out 1, 0, out
-        prim: 0, 1, roll
-      select: END
-        prim: in 3, 1, in
-        prim: in 1, 1, roll
-def: _finish switch the line
-  from: BOX
-    select: LEADER
-      prim: in 1, 1, roll
-      prim: out 1, 0, none, preserve-roll
-    select: TRAILER
-      prim: 0, 1, none, preserve-roll
-      prim: in 1, 1, roll
+    call: _center 4([c], _in(3, nothing))
 
+// "move forward to a compact formation"
+// we define several amounts of "moving forward" and then check for various
+// compact formations
+def: _trans normalize
+  from: ANY
+    ends in: formation(2x2)
+    prim: 0, 2, none
+  from: ANY
+    ends in: formation(GENERAL LINE)
+    prim: 0, 1, none
+  from: ANY
+    call: _blend last(_trans normalize to tall diamond, _diamond adjust)
+
+def: _trans normalize to tall diamond
+  // xxx really ends in tall diamond, but right now we have an implicit breathe
+  // on the formation match, which makes it match GENERAL DIAMOND instead.
+  ends in: formation(or(GENERAL TALL DIAMOND, GENERAL DIAMOND))
+  prim: 0, 1, none
+
+// the 'trail and trail' and 'peel and peel' cases result in an outside
+// tandem after the _start action.
+def: _start trans trail and trail
+  // note that we don't match against TRANS COLUMN so as not to
+  // trigger breathing
+  from: ANY
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 1)
+      prim: in 4, 2, in
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 2)
+      prim: in 2, 4, in
+    select: OTHERS
+      prim: 0, 0, none
+
+// move the outside tandem to appropriate spots
+def: _finish trans trail and trail // or peel and peel
+  select: formation(TANDEM, LEADER)
+    prim: in 4, 0, roll
+    prim: 0, 0, roll
+  select: OTHERS
+    prim: in 2, 2, roll
+    prim: 0, 0, roll
+
+
+/* == Zig Zag and variations == */
 def: zig zag
-  call: _zz(face right,face left)
+  call: _zz(face right, face left)
+
 def: zag zig
   call: _zz(face left, face right)
+
 def: zig zig
-  call: _zz(face right,face right)
+  call: _zz(face right, face right)
+
 def: zag zag
   call: _zz(face left, face left)
+
 def: _zz(lead, trail)
   in: 2
   from: GENERAL TANDEM
-    select: MATCH(_INOUT PATTERN(), "o") // LEADER
+    select: MATCH(_INOUT PATTERN(), o) // LEADER
       call: [lead]
-    select: MATCH(_INOUT PATTERN(), "i") // TRAILER
+    select: MATCH(_INOUT PATTERN(), i) // TRAILER
       call: [trail]
+
+
+/* == Helpers which aren't used by any call in the call files == */
+def: _start trans peel and peel
+  from: ANY
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 1)
+      prim: out 2, 2, out
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 2)
+      prim: 0, 4, out
+    select: OTHERS
+      prim: 0, 0, none
+
+def: _start trans peel and trail
+  from: ANY
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 1)
+      prim: out 2, 2, out
+    select: formation( \
+        allow unmatched(TRANS RH COLUMN, TRANS LH COLUMN), \
+        NUMBER 2)
+      prim: in 4, 4, in
+    select: OTHERS
+      prim: 0, 0, none

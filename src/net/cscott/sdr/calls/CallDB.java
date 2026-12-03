@@ -49,7 +49,7 @@ public class CallDB {
      *  js> db = CallDB.INSTANCE
      *  net.cscott.sdr.calls.CallDB@1d66e22
      *  js> db.lookup("square thru")
-     *  square thru[basic]
+     *  square thru[mainstream]
      * @doc.test
      *  Check that exceptions are properly thrown for bogus calls:
      *  js> try {
@@ -121,18 +121,18 @@ public class CallDB {
      * @doc.test Simple examples:
      *  js> db = CallDB.INSTANCE
      *  net.cscott.sdr.calls.CallDB@1d66e22
-     *  js> db.parse(Program.BASIC, "double pass thru")
+     *  js> db.parse(Program.MAINSTREAM, "double pass thru")
      *  (Apply 'double pass thru)
-     *  js> db.parse(Program.BASIC, "square thru three and a half")
+     *  js> db.parse(Program.MAINSTREAM, "square thru three and a half")
      *  (Apply (Expr square thru '3 1/2))
      * @doc.test As a convenience, we also allow numbers specified with digits
      *  (even though this is never produced by the spoken language recognizer):
      *  js> db = CallDB.INSTANCE ; undefined
-     *  js> db.parse(Program.BASIC, "square thru 3 1/2")
+     *  js> db.parse(Program.MAINSTREAM, "square thru 3 1/2")
      *  (Apply (Expr square thru '3 1/2))
      * @doc.test We use a precedence grammar to resolve some ambiguities:
      *  js> db = CallDB.INSTANCE ; undefined
-     *  js> db.parse(Program.BASIC, "do one half of a trade")
+     *  js> db.parse(Program.MAINSTREAM, "do one half of a trade")
      *  (Apply (Expr _fractional '1/2 'trade))
      *  js> db.parse(Program.PLUS, "do one half of a trade and roll")
      *  (Apply (Expr and roll (Expr _fractional '1/2 'trade)))

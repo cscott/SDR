@@ -1,72 +1,10 @@
 program: c3b
 
-/* concepts */
-def: oddly(concept,call)
-  option: METACONCEPT
-  spoken: oddly <0=concept> <1=anything>
-  from: condition(equal num(num parts([call]), 2))
-    part:
-      call: _apply([concept], _first part([call]))
-    part: _subtract num(num parts([call]), 1)
-      call: finish([call])
-  from: condition(greater(num parts([call]), 2))
-    part:
-      call: _apply([concept], _first part([call]))
-    part: _subtract num(num parts([call]), 1)
-      call: evenly([concept], finish([call]))
 
-def: evenly(concept,call)
-  option: METACONCEPT
-  spoken: evenly <0=concept> <1=anything>
-  from: condition(equal num(num parts([call]), 2))
-    part:
-      call: _first part([call])
-    part: _subtract num(num parts([call]), 1)
-      call: _apply([concept], finish([call]))
-  from: condition(greater(num parts([call]), 2))
-    part:
-      call: _first part([call])
-    part: _subtract num(num parts([call]), 1)
-      call: oddly([concept], finish([call]))
-
-def: secondly(concept,call)
-  option: METACONCEPT
-  spoken: secondly <0=concept> <1=anything>
-  condition: greater(num parts([call]), 1), "Call must have at least two parts"
-  from: condition(equal num(num parts([call]), 2))
-    part:
-      call: _first part([call])
-    part:
-      call: _apply([concept], finish([call]))
-  from: ANY
-    part:
-      call: _first part([call])
-    part: _subtract num(num parts([call]), 1)
-      call: initially([concept], finish([call]))
-
-def: thirdly(concept,call)
-  option: METACONCEPT
-  spoken: thirdly <0=concept> <1=anything>
-  condition: greater(num parts([call]), 2),"Call must have at least three parts"
-  part:
-    call: _first part([call])
-  part: _subtract num(num parts([call]), 1)
-    call: secondly([concept], finish([call]))
-
-def: fourthly(concept,call)
-  option: METACONCEPT
-  spoken: fourthly <0=concept> <1=anything>
-  condition: greater(num parts([call]), 3), "Call must have at least four parts"
-  part:
-    call: _first part([call])
-  part: _subtract num(num parts([call]), 1)
-    call: thirdly([concept], finish([call]))
-
+/* == Bingo == */
 // Vic sez: "Also possible, but rarely used: Fifthly, Sixthly,
 // Seventhly (e.g., Seventhly Twisted Eight Chain Thru). There are
 // very few calls that have more than 4 parts."
-
-/* ... */
 
 /*
 def: _steps at a time(n)
@@ -75,9 +13,6 @@ def: _steps at a time(n)
   // lead dancers do an Nx(4-n) peel off, press ahead, as-couples-of-N quarter in (3 parts)
   // other dancers circulate (n/2) times, trade, roll (3 parts)
 */
-
-/* ... */
-
 
 def: bingo
   from: RH BOX, LH BOX, 2x2
@@ -130,6 +65,8 @@ def: bingo
     !  v
     !  <C
 
+
+/* == Boomerang == */
 def: boomerang
   from: TANDEM COUPLES
     select: LEADER
@@ -210,6 +147,8 @@ def: boomerang
     ! <c C>
     ! <A a>
 
+
+/* == Busy <anything> == */
 // XXX vic provides a more general definition which involves "make a compact
 //     formation".  We're using the standard def.
 def: busy(c)
@@ -259,72 +198,22 @@ def: _finish busy(c)
   from: CENTER HALF
     call: _concentric([c], counter rotate(1/4))
 
-// XXX: allow "<anything> by golly"?
-def: by golly
-  // this alternate definition for by golly is borrowed by vic ceder
-  // it's more general than the "standard" definition and allows by golly
-  // following couple up, r&l thru, etc.
-  from: FACING COUPLES
-    // all selected dancers can roll right
-    condition: MATCH(_ROLL PATTERN(), RRRR)
-    ipart:
-      call: veer left
-      call: half tag
-  from: FACING COUPLES
-    // all selected dancers can roll left
-    condition: MATCH(_ROLL PATTERN(), LLLL)
-    ipart:
-      call: veer right
-      call: left(half tag)
-  example: recycle, by golly
-    before:
-    ! ^   ^
-    ! A a c C
-    !   v   v
-    after:
-    ! C> c>
-    !<a <A
-  example: bend the line, by golly
-    before:
-    ! ^ ^
-    ! A a c C
-    !     v v
-    after:
-    ! ^
-    ! c A
-    ! ^ v
-    ! C a
-    !   v
-  example: ferris wheel, centers(by golly)
-    before:
-    ! ^ ^
-    ! A a c C
-    ! ^ ^ v v
-    ! B b d D
-    !     v v
-    after: // XXX haven't done the by golly yet
-    ! a A
-    ! v v
-    ! b B
-    ! v v
-    ! ^ ^
-    ! C c
-    ! ^ ^
-    ! D d
 
-/* .... */
-
+/* == <fraction> Cast And Relay == */
 def: _cast and relay(n)
   spoken: <n=fraction> cast and relay
   call: _relay the top([n], 3/4, [n], 3/4)
 
-/* .... */
 
+/* == Change Lanes == */
 def: change lanes
   call: _blend last(retain your lane, spread)
 
+
+/* == Change The Centers | Wave == */
 def: change the centers
   call: change the(slip)
+
 def: change the wave
   call: change the(swing)
 
@@ -336,8 +225,13 @@ def: change the(c) // XXX NOL Vic Ceder 1992
   spoken: change the <c=anything>
   call: _maybe touch(_wave swing), slip, cross run(CENTER), [c]
 
-/* .... */
 
+/* == Contour The Line == */
+def: contour the line
+  call: hinge, split circulate, split circulate, hinge
+
+
+/* == Criss Cross The Deucey == */
 // see: criss cross your neighbor (C2)
 // XXX vic wants to define this from O spots as well.
 def: criss cross the deucey
@@ -345,11 +239,13 @@ def: criss cross the deucey
     call: _start criss cross
     call: _center 4(_middle criss cross the deucey)
     call: _finish criss cross the deucey
+
 def: _middle criss cross the deucey
   from: STAR
     call: 3(_counter rotate 1/4)
   from: MINIWAVE
     call: cast(3/4)
+
 def: _finish criss cross the deucey
   from: PARALLEL GENERAL LINES
     call: and spread(_center 4(nothing, circulate))
@@ -360,12 +256,13 @@ def: _finish criss cross the deucey
       prim: out 2, 0, none
     select: OTHERS
       prim: in 3, 1, in
+
 def: _finish criss cross the deucey from diamonds
   from: TWIN GENERAL DIAMONDS
-    select: and(POINT, match(_inout pattern(), "o"))
+    select: and(POINT, match(_inout pattern(), o))
       prim: 0, 0, in
       prim: out 1, 3, roll
-    select: and(POINT, match(_inout pattern(), "i"))
+    select: and(POINT, match(_inout pattern(), i))
       prim: 0, 0, none
       prim: in 1, 5, none
     select: VERY CENTER
@@ -375,6 +272,8 @@ def: _finish criss cross the deucey from diamonds
       prim: 0, 0, none
       prim: out 2, 0, none, sashay-start sashay-finish
 
+
+/* == Cross Cycle, (Single File) == */
 def: cross cycle
   in: 4
   from: TWO FACED LINE
@@ -389,6 +288,8 @@ def: cross cycle
     ipart: 3
       call: box recycle, slither
 
+
+/* == Cross Flip The Line <fraction> == */
 // see "flip the line" (C1)
 def: cross flip the line(n=1)
   spoken: cross flip the line <n=fraction>?
@@ -396,6 +297,7 @@ def: cross flip the line(n=1)
     call: _tag(_cross flip the line, [n])
   from: LH TWO-FACED LINE
     call: mirror(_tag(_cross flip the line, [n]))
+
 def: _cross flip the line // to zero tag
   from: RH TWO-FACED LINE
     select: CENTER
@@ -407,8 +309,26 @@ def: _cross flip the line // to zero tag
       prim: in 1, 1, none
       prim: 0, 0, none
 
-/* .... */
 
+/* == Echo Concept, (Reverse) == */
+def: echo(concept, call)
+  option: METACONCEPT
+  spoken: echo <0=concept> <1=anything>
+  part:
+    call: _apply([concept], [call])
+  part:
+    call: [call]
+
+def: reverse echo(concept, call)
+  option: METACONCEPT
+  spoken: reverse echo <0=concept> <1=anything>
+  part:
+    call: [call]
+  part:
+    call: _apply([concept], [call])
+
+
+/* == Explode The Diamond == */
 def: explode the diamond
   from: TWIN DIAMONDS, TWIN FACING DIAMONDS
     //ends in: ENDS IN INVERTED LINES
@@ -424,41 +344,126 @@ def: explode the diamond
     select: END
       call: trade // couple up (not actually concentric, like acey-deucey)
   // XXX: "from other applicable formations" (what might they be?)
-    
-/* .... */
 
+
+/* == Oddly | Evenly <any concept> <anything> Concept == */
+def: oddly(concept, call)
+  option: METACONCEPT
+  spoken: oddly <0=concept> <1=anything>
+  from: condition(equal num(num parts([call]), 2))
+    part:
+      call: _apply([concept], _first part([call]))
+    part: _subtract num(num parts([call]), 1)
+      call: finish([call])
+  from: condition(greater(num parts([call]), 2))
+    part:
+      call: _apply([concept], _first part([call]))
+    part: _subtract num(num parts([call]), 1)
+      call: evenly([concept], finish([call]))
+
+def: evenly(concept, call)
+  option: METACONCEPT
+  spoken: evenly <0=concept> <1=anything>
+  from: condition(equal num(num parts([call]), 2))
+    part:
+      call: _first part([call])
+    part: _subtract num(num parts([call]), 1)
+      call: _apply([concept], finish([call]))
+  from: condition(greater(num parts([call]), 2))
+    part:
+      call: _first part([call])
+    part: _subtract num(num parts([call]), 1)
+      call: oddly([concept], finish([call]))
+
+
+/* == Reactivate, (Cross) == */
 def: reactivate
-    from: QUARTER TAG, GENERAL QUARTER TAG
-      call: _chain reaction part 1
-      call: _reactivate part 2
-      call: _like a coordinate
+  from: QUARTER TAG, GENERAL QUARTER TAG
+    call: _chain reaction part 1
+    call: _reactivate part 2
+    call: _like a coordinate
+
 def: cross reactivate
-    from: QUARTER TAG, GENERAL QUARTER TAG
-      call: _cross chain reaction part 1
-      call: _reactivate part 2
-      call: _like a coordinate
+  from: QUARTER TAG, GENERAL QUARTER TAG
+    call: _cross chain reaction part 1
+    call: _reactivate part 2
+    call: _like a coordinate
+
 def: _reactivate part 2
   condition: equal num(NUM DANCERS(), 8)
   from: CENTER 6
     call: _quasi concentric(_in(4, trade), _in(4, counter rotate))
 
-/* .... */
+
+/* == Reset == */
 def: reset(n=1)
-  spoken: reset (<n=number>)?
+  spoken: reset <n=number>?
   call: _fractional([n], _reset)
+
 def: _reset
   call: 1/2(zoom), hinge, 1/2(zoom), hinge
 
 // cross replace the column (c4) is defined in terms of cross reset
 def: cross reset(n=1)
-  spoken: cross reset (<n=number>)?
+  spoken: cross reset <n=number>?
   call: _fractional([n], _cross reset)
+
 def: _cross reset
   call: _cross reset 1/4, hinge, _cross reset 1/4, hinge
+
 def: _cross reset 1/4
   call: _trail and step
 
-/* .... */
+def: _trail and step
+  in: 4
+  ipart:
+    from: TANDEM COUPLES
+      select: LEADER
+        select: BEAU
+          prim: in 1, 1, in, pass-left
+          prim: 2, 3, roll
+        select: BELLE
+          prim: in 1, 3, in, pass-left
+          prim: -4, 3, roll
+      select: TRAILER
+        prim: 0, 1, none
+        prim: 0, 0, none
+    from: mixed(RH BOX, LH BOX)
+      call: 1/2(press ahead)
+      call: _zee trail and step
+    from: mixed(RH SINGLE QUARTER ZEE, LH SINGLE QUARTER ZEE)
+      call: press ahead
+      call: _zee trail and step
+    from: mixed(RH SINGLE THREE QUARTER ZEE, LH SINGLE THREE QUARTER ZEE)
+      call: _zee trail and step
+    // possible from a t-bone 2x2 set up, see ceder.net
+    // XXX probably from t-boned zees as well
+    from: 2x2
+      condition: TBONED(ALL), "Can't do peel off from this 2x2"
+      condition: PROGRAM AT LEAST(c1), \
+          "T-boned formations not allowed below C1"
+      condition: MATCH(_SELECTION PATTERN(TRAILER), "x__x|_xx_"), \
+          "Trailers must step to a hand hold"
+      select: LEADER
+        prim: 0, 1, none
+        prim: in 1, 0, in
+        prim: in 2, 3, roll
+      select: TRAILER
+        prim: 0, 1, none
+        prim: 0, 0, none
+        prim: 0, 0, none
+
+def: _zee trail and step
+  from: mixed(RH SINGLE THREE QUARTER ZEE, LH SINGLE THREE QUARTER ZEE)
+    select: LEADER
+      prim: in 1, 0, in
+      prim: in 2, 3, roll
+    select: TRAILER
+      prim: 0, 0, none
+      prim: 0, 0, none
+
+
+/* == Reverse The Pass == */
 def: reverse the pass
   from: TANDEM COUPLES
     //ends in: formation(TANDEM COUPLES) // XXX breaks fractionalization
@@ -490,6 +495,8 @@ def: _designated leaders reverse the pass
   call: pass thru
   call: _anyone(not(DESIGNATED), trade)
 
+
+/* == Reverse The Top == */
 def: reverse the top
   ends in: formation(or(RH OCEAN WAVE, LH OCEAN WAVE)) // XXX breaks fractionalization
   call: fan the top, _wave swing
@@ -502,119 +509,8 @@ def: reverse the top
     ! a C A c
     !   v   v
 
-def: revolve to a wave
-  // XXX: this is a cheat!
-  from: 2x2 // XXX: non-T-bone 2x2
-  ipart:
-    call: leaders(twice(quarter right)) // XXX nothing if no leaders.
-    call: facing recycle
-  example: revolve to a wave
-    before:
-    ! ^ ^
-    ! A c
-    ! ^ ^
-    ! a C
-    after:
-    ! ^   ^
-    ! C a c A
-    !   v   v
-  example: revolve to a wave
-    before:
-    ! A c
-    ! v v
-    ! ^ ^
-    ! a C
-    after:
-    ! ^   ^
-    ! C a c A
-    !   v   v
-  example: revolve to a wave
-    before:
-    ! ^
-    ! A c
-    !   v
-    !   ^
-    ! a C
-    ! v
-    after:
-    ! ^   ^
-    ! C a c A
-    !   v   v
 
-def: rip off
-  in: 4
-  from: TANDEM COUPLES, BOX, INVERTED BOX, 2x2
-    select: and(BEAU, LEADER)
-      // "run"
-      ipart:
-        prim: 0,0,none
-        prim: in 1, 1, right, sashay-start
-      ipart:
-        prim: in 1, 1, roll, sashay-finish
-        prim: 0,0,none, preserve-roll preserve-sweep
-    select: and(BELLE, LEADER)
-      // "zoom"
-      ipart:
-        prim: 0,0,right
-        prim: in 1,0,roll
-      ipart:
-        prim: 0, 1, roll
-        prim: 0, 0, roll
-    // "trailers, beau walk belle dodge"
-    select: and(BEAU, TRAILER)
-      ipart:
-        prim: 0,0,none
-        prim: 0,1,none
-      ipart:
-        prim: 0,1,none
-        prim: 0,0,none, preserve-sweep
-    select: and(BELLE, TRAILER)
-      ipart:
-        prim: 0,0,none
-        prim: -1,-1,none,sashay-start sashay-finish
-      ipart:
-        prim: -1,1,none,sashay-start sashay-finish
-        prim: 0,0,none, preserve-sweep
-  example: rip off
-    before:
-    ! ^ ^
-    ! A a
-    ! ^ ^
-    ! C c
-    after:
-    ! ^ ^
-    ! C A
-    ! ^ ^
-    ! c a
-  example: rip off
-    before:
-    ! ^  
-    ! A c
-    !   v
-    !   ^
-    ! a C
-    ! v
-    after:
-    ! a A
-    ! v v
-    ! ^  
-    ! C c
-    !   v
-  example: and roll(rip off)
-    before:
-    ! ^  
-    ! A c
-    !   v
-    !   ^
-    ! a C
-    ! v
-    after:
-    !<a<A
-    ! ^  
-    ! C c
-    !   v
-
-/* ... */
+/* == Scramble == */
 def: scramble
   select: END
     call: ends bend // does this work from select?
@@ -657,8 +553,70 @@ def: scramble
     !  B><c 
     !  b><C
 
-/* ... */
 
+/* == Secondly | Thirdly | Fourthly <any concept> <anything> Concept == */
+def: secondly(concept, call)
+  option: METACONCEPT
+  spoken: secondly <0=concept> <1=anything>
+  condition: greater(num parts([call]), 1), \
+      "Call must have at least two parts"
+  from: condition(equal num(num parts([call]), 2))
+    part:
+      call: _first part([call])
+    part:
+      call: _apply([concept], finish([call]))
+  from: ANY
+    part:
+      call: _first part([call])
+    part: _subtract num(num parts([call]), 1)
+      call: initially([concept], finish([call]))
+
+def: thirdly(concept, call)
+  option: METACONCEPT
+  spoken: thirdly <0=concept> <1=anything>
+  condition: greater(num parts([call]), 2), \
+      "Call must have at least three parts"
+  part:
+    call: _first part([call])
+  part: _subtract num(num parts([call]), 1)
+    call: secondly([concept], finish([call]))
+
+def: fourthly(concept, call)
+  option: METACONCEPT
+  spoken: fourthly <0=concept> <1=anything>
+  condition: greater(num parts([call]), 3), \
+      "Call must have at least four parts"
+  part:
+    call: _first part([call])
+  part: _subtract num(num parts([call]), 1)
+    call: thirdly([concept], finish([call]))
+
+
+/* == Shake And Rattle, (Single) == */
+def: shake and rattle
+  from: TANDEM COUPLES, FACING COUPLES, BACK-TO-BACK COUPLES, BOX, \
+      INVERTED BOX, 2x2
+    select: LEADER
+      select: BEAU
+        prim: 2, 0, right, sashay-finish
+        prim: 0, 0, roll
+        prim: 0, 0, roll
+      select: BELLE
+        prim: 0, -2, right, sashay-start
+        prim: 0, 0, roll
+        prim: 0, 0, roll
+    select: TRAILER
+      select: BEAU
+        prim: 0, 2, none
+        prim: 0, 0, left
+        prim: 0, 0, none, preserve-roll preserve-sweep
+      select: BELLE
+        prim: -2, 0, none, sashay-start sashay-finish
+        prim: 0, 0, left
+        prim: 0, 0, none, preserve-roll preserve-sweep
+
+
+/* == Sidetrack, (Single | Split) == */
 def: sidetrack
   call: zig zag
   call: counter rotate(1/4)
@@ -676,36 +634,18 @@ def: split sidetrack
     call: split counter rotate(1/4)
     call: roll
 
-/* ... */
 
-def: shake and rattle
-  from: TANDEM COUPLES, FACING COUPLES, BACK-TO-BACK COUPLES, BOX, \
-        INVERTED BOX, 2x2
-    select: LEADER
-      select: BEAU
-        prim: 2, 0, right, sashay-finish
-        prim: 0, 0, roll
-        prim: 0, 0, roll
-      select: BELLE
-        prim: 0,-2, right, sashay-start
-        prim: 0, 0, roll
-        prim: 0, 0, roll
-    select: TRAILER
-      select: BEAU
-        prim: 0, 2, none
-        prim: 0, 0, left
-        prim: 0, 0, none, preserve-roll preserve-sweep
-      select: BELLE
-        prim: -2, 0, none, sashay-start sashay-finish
-        prim: 0, 0, left
-        prim: 0, 0, none, preserve-roll preserve-sweep
+/* == Trade The Diamond == */
+// see 'criss cross the diamond' (C4)
+def: trade the diamond
+  call: trade the deucey
+  call: _center 4(hinge)
+  call: _from diamond(diamond circulate)
+  call: _center 4(hinge)
 
 
-/* ... */
-
+/* == Turn The Key | <anything> The Key == */
 /* track(n) is defined at Plus */
-
-/* ... */
 
 def: turn the key
   call: trade
@@ -753,13 +693,8 @@ def: split turn the key
   call: split counter rotate
   call: hinge
 
-// see 'criss cross the diamond' (C4)
-def: trade the diamond
-  call: trade the deucey
-  call: _center 4(hinge)
-  call: _from diamond(diamond circulate)
-  call: _center 4(hinge)
 
+/* == Turnstyle == */
 def: turnstyle
   spoken: turn style
   select: CENTER
@@ -803,6 +738,8 @@ def: turnstyle
     ! ^   v   v ^
     ! d         C
 
+
+/* == Wave The <anyone> == */
 def: wave the(sel)
   spoken: wave the <sel=anyone>
   ipart:
@@ -831,19 +768,7 @@ def: wave the(sel)
     ! ^     v
     ! b A>a>D
     !       v
-def: wave nobody
-  call: wave the(NOBODY)
-  example: wave nobody
-    before:
-    !   ^ ^
-    ! A>B b<c
-    ! a>d D<C
-    !   v v
-    after:
-    ! <b  B>
-    !  a><C
-    !  A> <c
-    ! <D  d>
+
 def: wave everybody
   call: wave the(EVERYBODY)
   example: wave everybody
@@ -864,6 +789,22 @@ def: wave everybody
     ! v  v
     ! D><d
 
+def: wave nobody
+  call: wave the(NOBODY)
+  example: wave nobody
+    before:
+    !   ^ ^
+    ! A>B b<c
+    ! a>d D<C
+    !   v v
+    after:
+    ! <b  B>
+    !  a><C
+    !  A> <c
+    ! <D  d>
+
+
+/* == With Confidence == */
 def: with confidence
   part:
     select: END

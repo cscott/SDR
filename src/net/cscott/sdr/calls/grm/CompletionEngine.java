@@ -100,6 +100,11 @@ import net.cscott.sdr.util.Tools;
  *  trade the wave and sweep <fraction>
  *  trade the wave <times>
  *  trade <times>
+ *  triple trade
+ *  triple trade and roll
+ *  triple trade and spread
+ *  triple trade and sweep <fraction>
+ *  triple trade <times>
  *  js> c("trade")
  *  trade
  *  trade and roll

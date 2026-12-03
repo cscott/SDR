@@ -20,7 +20,7 @@ import net.cscott.sdr.util.Fraction;
 
 /**
  * Transformation implementing
- * {@link net.cscott.sdr.calls.lists.C4List#_ALL_BUT_LAST_PART}
+ * {@link net.cscott.sdr.calls.lists.BasicList#_ALL_BUT_LAST_PART}
  * (not on any list).
  * Skips just the last part of the call.
  * Equivalent to "reverse order finish reverse order".

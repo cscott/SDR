@@ -1,4 +1,4 @@
-Tests of mainstream calls 52-62.
+Tests of (2017) mainstream calls 52-62.
 
 sdr> /program = MAINSTREAM
 MAINSTREAM
@@ -14,6 +14,8 @@ sdr> heads lead right while the sides u-turn back
 | 4B<  1G<  1B>  4G>
 | 
 | 2G<  3B<  3G>  2B>
+sdr> /program=PLUS // these calls were moved to Plus in 2026
+PLUS
 sdr> cloverleaf
 | 1Gv  1Bv
 | 
@@ -54,6 +56,8 @@ sdr> pass to the center
 | 1B^  1G^
 | 
 | 4B^  4G^
+sdr> /program=MAINSTREAM
+MAINSTREAM
 sdr> face right
 | 2G<  2B<
 | 
@@ -142,6 +146,8 @@ sdr> spin the top twice
 | 3G^  3Bv  2G^  2Bv
 | 
 | 4B^  4Gv  1B^  1Gv
+sdr> /program=PLUS // these calls were moved to Plus in 2026
+PLUS
 sdr> boys walk girls dodge
 | 4B^  3G^  1B^  2G^
 | 
@@ -150,6 +156,8 @@ sdr> trade
 | 3Gv  4Bv  2Gv  1Bv
 | 
 | 3B^  4G^  2B^  1G^
+sdr> /program=MAINSTREAM
+MAINSTREAM
 sdr> step to a wave
 | 3B^  3Gv  4G^  4Bv  2B^  2Gv  1G^  1Bv
 sdr> slide thru

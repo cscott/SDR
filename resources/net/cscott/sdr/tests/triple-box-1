@@ -98,8 +98,8 @@ sdr> hinge
 | 1B<
 | 
 | 2G>
-sdr> /program=C3B
-C3B
+sdr> /program=C4
+C4
 sdr> /// or "triple box shake and rattle"
 sdr> triple box rip off
 | 3B>  4G<
