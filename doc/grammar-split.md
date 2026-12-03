@@ -154,10 +154,16 @@ paper, "Marpa, a practical general parser: the recognizer"
 (arXiv:1910.08129), not just Earley (1970).  "Marpa" here means the
 algorithm, in our own Java; we don't use libmarpa.  What the paper adds
 to Earley:
-- Leo's optimization, so right recursion (`as couples as couples …`,
-  `<c> and <c>`) stays linear;
+- Leo's optimization, so unambiguous right recursion stays linear.
+  (In our grammar it seldom applies: the suffix rules wait for
+  `<anything>` wherever a prefix rule does.  Nested prefixes alone,
+  `as couples as couples …`, are linear anyway, because their chain
+  completes once, at the end.  Prefixes nested with suffixes are
+  quadratic because the grammar is ambiguous there: each suffix can
+  attach at any level.)
 - Aycock and Horspool's handling of nullable symbols (`(and)? <c>`,
-  `(while the <sel> <c>)?`);
+  `(while the <sel> <c>)?`).  We expand the optional parts into
+  separate rules instead, so no symbol is nullable;
 - the parse is complete after each word ("eagerness"), which is what
   completion and the complete and extendable flags need;
 - the recognizer can be asked which words it expects next, and can be

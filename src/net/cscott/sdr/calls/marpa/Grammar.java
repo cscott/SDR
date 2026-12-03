@@ -132,6 +132,24 @@ public final class Grammar {
         lhs.rules.add(r);
         return r;
     }
+    /** Add a rule written as a string, with no precedence slots:
+     *  {@code <name>} is a nonterminal, {@code INT} an integer, anything
+     *  else a word. */
+    public Rule rule(String lhs, String rhs, Action action, int level) {
+        List<Symbol> syms = new ArrayList<>();
+        List<Slot> slots = new ArrayList<>();
+        for (String w : rhs.trim().split("\\s+")) {
+            if (w.startsWith("<") && w.endsWith(">"))
+                syms.add(nonterminal(w.substring(1, w.length()-1)));
+            else if (w.equals("INT"))
+                syms.add(terminal(Token.INT));
+            else
+                syms.add(terminal(w));
+            slots.add(Slot.NONE);
+        }
+        return addRule(nonterminal(lhs), syms, slots, action, level, false,
+                       lhs+" ::= "+rhs);
+    }
     public void setStart(Symbol start) { this.start = start; }
     public Symbol start() { return start; }
     public List<Rule> rules() { return Collections.unmodifiableList(rules); }

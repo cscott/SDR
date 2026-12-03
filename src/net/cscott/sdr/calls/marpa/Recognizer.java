@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import net.cscott.jdoctest.Doctests;
 import net.cscott.sdr.calls.marpa.Grammar.Rule;
 import net.cscott.sdr.calls.marpa.Grammar.Symbol;
 
@@ -23,11 +24,53 @@ import net.cscott.sdr.calls.marpa.Grammar.Symbol;
  * was reached.  The {@link Forest} reads the parses from those.
  * </p><p>
  * The grammar has no nullable symbols (see {@link Grammar}), which is
- * the effect of Aycock and Horspool's rewriting.  Leo's optimization for
- * right recursion is not implemented yet: calls are short, so the
- * quadratic cost of long right-recursive chains doesn't matter.
+ * the effect of Aycock and Horspool's rewriting.  This makes completion
+ * simple: a rule always ends after it starts, so the Earley set where it
+ * started is finished, and the items waiting there for its symbol are
+ * advanced once for each new {@link Node}.
+ * </p><p>
+ * <b>Leo's optimization.</b>  Without it, right recursion costs
+ * quadratic time: in "tandem tandem ... trade and roll and roll ...",
+ * each "roll" completes every pending "tandem".  Following Leo (1991)
+ * and Marpa, if exactly one item of set <i>i</i> waits for symbol
+ * <i>A</i>, and <i>A</i> is the last symbol of its rule, completing
+ * <i>A</i> from <i>i</i> would complete that rule, and perhaps a chain
+ * of such rules above it.  A {@link Leo} item for <i>A</i> in set
+ * <i>i</i> remembers that chain, and completing <i>A</i> adds only the
+ * item at its top, with a link which names the chain.  The
+ * {@link Forest} builds the items and nodes in between when it needs
+ * them.  The recognizer is then linear for every LR-regular grammar.
+ * </p><p>
+ * In the call grammar Leo's optimization seldom applies.  Where
+ * {@code <anything>} is predicted, so are the suffix rules
+ * ({@code <anything> and roll}), and they wait for {@code <anything>}
+ * too, so no item waits for it alone.  And the grammar is ambiguous on
+ * purpose: in "tandem tandem trade and roll and roll", each "and roll"
+ * can attach at any level, so there is a node for each (start, end)
+ * pair, and nested prefixes with suffixes cost quadratic time however
+ * they are parsed.  Nested prefixes alone, nested suffixes alone, and
+ * {@code ;} lists are linear: the first completes its chain once, at
+ * the end, and the others are left recursive.
  * </p>
+ * @doc.test Leo's optimization makes right recursion linear, and the
+ *  forest builds the chain it skipped:
+ *  js> importPackage(net.cscott.sdr.calls.marpa)
+ *  js> g = new Grammar("S"); undefined
+ *  js> g.rule("S", "a <S>", function(k) { return "(a"+k[1]+")"; }, 0); undefined
+ *  js> g.rule("S", "a", function(k) { return "a"; }, 0); undefined
+ *  js> g.setStart(g.nonterminal("S"))
+ *  js> function run(n) {
+ *    >   var a = []; for (var i=0; i<n; i++) a.push("a");
+ *    >   return new Recognizer(g, Token.tokenize(a.join(" ")));
+ *    > }
+ *  js> [run(10).size(), run(20).size(), run(40).size()]
+ *  51,101,201
+ *  js> run(40).leoItems()
+ *  39
+ *  js> new Forest(run(5), 8).parses().get(0).value()
+ *  (a(a(a(aa))))
  */
+@Doctests
 public final class Recognizer {
     /** An Earley item: {@code rule} with {@code dot} symbols of its
      *  right-hand side read, started at {@code origin}, in the set of
@@ -59,8 +102,34 @@ public final class Recognizer {
     }
     /** One way of reaching an item: from {@code predecessor} (the same
      *  rule, one symbol earlier), by reading a token ({@code token} is its
-     *  index) or a completed nonterminal ({@code node}). */
-    record Link(Item predecessor, int token, Node node) { }
+     *  index) or a completed nonterminal ({@code node}).  If {@code leo}
+     *  is not null, {@code node} is the bottom of the chain {@code leo}
+     *  names, and the node for {@code predecessor}'s symbol is built from
+     *  it (see {@link Forest}). */
+    record Link(Item predecessor, int token, Node node, Leo leo) { }
+
+    /** A Leo item: in some Earley set, {@code penult} is the only item
+     *  waiting for {@code symbol}, and {@code symbol} is the last symbol
+     *  of its rule.  {@code next} is the Leo item for {@code penult}'s
+     *  own symbol in the set where {@code penult} started, if there is
+     *  one: the next link up the chain. */
+    static final class Leo {
+        final Symbol symbol;
+        final Item penult;
+        final Leo next;
+        Leo(Symbol symbol, Item penult, Leo next) {
+            this.symbol = symbol;
+            this.penult = penult;
+            this.next = next;
+        }
+        /** The item at the top of the chain, which is completed when the
+         *  bottom is. */
+        Item top() {
+            Leo l = this;
+            while (l.next != null) l = l.next;
+            return l.penult;
+        }
+    }
 
     /** All the completed items for {@code symbol} from {@code start} to
      *  {@code end}: the ways of reading those tokens as that symbol. */
@@ -87,7 +156,11 @@ public final class Recognizer {
         /** Completed nodes ending here, by symbol and start. */
         final Map<Long,Node> nodes = new HashMap<>();
         final Set<Symbol> predicted = new java.util.HashSet<>();
+        /** Leo items, by symbol; null where there is none. */
+        final Map<Symbol,Leo> leo = new HashMap<>();
     }
+    /** Marks a Leo item under construction, to stop unit-rule cycles. */
+    private static final Leo IN_PROGRESS = new Leo(null, null, null);
 
     public final Grammar grammar;
     public final List<Token> tokens;
@@ -124,7 +197,7 @@ public final class Recognizer {
                     predict(set, j, x);
                 } else if (tok != null && x.name.equals(tok.terminal())) {
                     add(nextSet, item.rule, item.dot+1, item.origin, j+1)
-                        .links.add(new Link(item, j, null));
+                        .links.add(new Link(item, j, null, null));
                 }
             }
             if (tok == null) break;
@@ -165,11 +238,39 @@ public final class Recognizer {
         node.items.add(item);
         if (!fresh) return; // the waiting items have been advanced already
         // No rule is empty, so origin < j, and the set at origin is final.
+        Leo leo = leo(item.origin, lhs);
+        if (leo != null) {
+            Item top = leo.top();
+            add(set, top.rule, top.dot+1, top.origin, j).links.add
+                (new Link(top, -1, node, leo.next == null ? null : leo));
+            return;
+        }
         List<Item> waiting = sets.get(item.origin).waiting.get(lhs);
         if (waiting == null) return;
         for (Item w : waiting)
             add(set, w.rule, w.dot+1, w.origin, j)
-                .links.add(new Link(w, -1, node));
+                .links.add(new Link(w, -1, node, null));
+    }
+    /** The Leo item for {@code x} in the finished set {@code i}, or
+     *  null. */
+    private Leo leo(int i, Symbol x) {
+        EarleySet set = sets.get(i);
+        if (set.leo.containsKey(x)) {
+            Leo l = set.leo.get(x);
+            return l == IN_PROGRESS ? null : l;
+        }
+        Leo result = null;
+        List<Item> waiting = set.waiting.get(x);
+        if (waiting != null && waiting.size() == 1 &&
+            waiting.get(0).dot == waiting.get(0).rule.rhs.size() - 1) {
+            Item penult = waiting.get(0);
+            // In a cycle of unit rules, the chain stops where it meets
+            // itself: it is shorter, and still right.
+            set.leo.put(x, IN_PROGRESS);
+            result = new Leo(x, penult, leo(penult.origin, penult.rule.lhs));
+        }
+        set.leo.put(x, result);
+        return result;
     }
 
     /** The number of tokens read: the length of the input, unless there
@@ -199,6 +300,13 @@ public final class Recognizer {
             if (x != null && x.terminal) result.add(x.name);
         }
         return result;
+    }
+    /** The number of Leo items, for statistics. */
+    public int leoItems() {
+        int n = 0;
+        for (EarleySet s : sets)
+            for (Leo l : s.leo.values()) if (l != null) n++;
+        return n;
     }
     /** The number of Earley items, for statistics. */
     public int size() {

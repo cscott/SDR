@@ -256,22 +256,8 @@ public final class CallGrammar {
 
     // ---- the hand-written rules (antlr-v3.skel) ----
 
-    /** Add a rule written as a string: {@code <name>} is a nonterminal,
-     *  {@code INT} an integer, anything else a word. */
     private void rule(String lhs, String rhs, Action action) {
-        List<Symbol> syms = new ArrayList<>();
-        List<Slot> slots = new ArrayList<>();
-        for (String w : rhs.trim().split("\\s+")) {
-            if (w.startsWith("<") && w.endsWith(">"))
-                syms.add(g.nonterminal(w.substring(1, w.length()-1)));
-            else if (w.equals("INT"))
-                syms.add(g.terminal(Token.INT));
-            else
-                syms.add(g.terminal(w));
-            slots.add(Slot.NONE);
-        }
-        g.addRule(g.nonterminal(lhs), syms, slots, action, highest, false,
-                  "skeleton: "+lhs);
+        g.rule(lhs, rhs, action, highest);
     }
     private void literal(String lhs, String rhs, String value) {
         Expr e = Expr.literal(value);
