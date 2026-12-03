@@ -12,7 +12,7 @@ import net.cscott.sdr.calls.grm.Grm.Terminal;
 /** Emit an ANTLRv3 "natural language" grammar for calls. */
 public class EmitANTLRv3 extends AbstractEmit {
     // productions above this size will be broken up
-    private static int MAXIMUM_ALTERNATES = 250;
+    private static int MAXIMUM_ALTERNATES = 120;
 
     private NumberParams np=null;
     private EmitANTLRv3() { }
@@ -46,8 +46,10 @@ public class EmitANTLRv3 extends AbstractEmit {
                 sb.append(" { "+ra.action+" }");
                 if (g[1] != null) { // suffix part here, special treatment
                     sb.append(NL);
-                    sb.append("\t  ( rr=");
+                    // a suffix goes to the innermost loop which can take
+                    // it; the predicate looks as far ahead as that needs
                     String suf = ((Grm.Nonterminal) g[1]).ruleName;
+                    sb.append("\t  ( ("+suf+"[null])=> rr=");
                     sb.append(suf);
                     sb.append("[r] { r=rr; })*");
                 }

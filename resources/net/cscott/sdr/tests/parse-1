@@ -79,4 +79,24 @@ sdr> /parse('as couples trade and roll')
 as couples(and roll(trade))
 sdr> /parse('as couples swing and mix')
 as couples(swing and mix)
+sdr> ///
+sdr> /// a concept inside 'do half of a' (these need safe precedence:
+sdr> /// the concept binds looser than the call it is applied to, but
+sdr> /// it can still be the operand of a tighter one)
+sdr> /parse('do half of a tandem trade')
+_half(tandem(trade))
+sdr> /parse('do half of a those facing trade')
+_half(those facing(trade))
+sdr> /parse('do half of a as couples trade')
+_half(as couples(trade))
+sdr> /parse('do half of a tandem trade and roll')
+_half(tandem(and roll(trade)))
+sdr> /parse('do half of a tandem trade twice')
+_half(tandem(_fractional(2, trade)))
+sdr> /parse('centers all trade')
+anyone while others(CENTER, anyone while others(ALL, trade, nothing), nothing)
+sdr> ///
+sdr> /// a dangling 'while' attaches to the outer selector
+sdr> /parse('heads boys run while the sides girls run')
+anyone while others(HEAD, run(BOY), run(GIRL))
 sdr> /exit
