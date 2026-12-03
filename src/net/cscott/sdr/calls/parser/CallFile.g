@@ -205,6 +205,10 @@ tokens {
       *  1.7: ":"
       *  1.9: "basic"
       *  1.14: <EOF>
+      *  js> new CallFileLexer("don't", false).tokensToString() // apostrophe
+      *  1.0: <INITIAL_WS>""
+      *  1.0: "don't"
+      *  1.5: <EOF>
       * @doc.test Indent processing with spaces:
       *  js> new CallFileLexer("program: basic\n def: foo").tokensToString()
       *  1.0: "program"
@@ -842,7 +846,8 @@ NONE:      {afterPrim}?=> 'none';
 
 IDENT
   : {afterIndent}?=>
-    ('_'|'a'..'z'|'A'..'Z') ('_'|'a'..'z'|'A'..'Z'|'0'..'9'|'-')*
+    // an apostrophe, as in "don't", but not at the start of a word
+    ('_'|'a'..'z'|'A'..'Z') ('_'|'a'..'z'|'A'..'Z'|'0'..'9'|'-'|'\'')*
   | {afterIndent}?=>
     '"' ((~('\\'|'"'))|('\\' . ))* '"'
         { setText(unescapeJava(getText().substring(1,getText().length()-1))); }

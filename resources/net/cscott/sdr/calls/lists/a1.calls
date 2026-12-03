@@ -184,7 +184,7 @@ def: chain reaction(n=1/4)
       call: _chain reaction part 3([n])
       call: _finish chain reaction
 def: chain reaction no star
-  spoken: chain reaction but dont turn the star
+  spoken: chain reaction but don't turn the star
   call: chain reaction(0)
 // XXX this animates oddly, we probably want to tweak it eventually
 def: _chain reaction part 1

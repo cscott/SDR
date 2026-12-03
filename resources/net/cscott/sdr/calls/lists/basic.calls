@@ -56,7 +56,7 @@ def: bow to your partner
 
 // XXX: singing call progression?
 def: at home
-  spoken: (at | (you are) | "you're" ) home
+  spoken: (at | (you are) | you're) home
   in: 4
   from: STATIC SQUARE
     condition: MATCH(_SELECTION PATTERN(BOY), "_XX__XX_"), \
