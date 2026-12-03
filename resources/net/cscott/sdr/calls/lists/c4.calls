@@ -1114,7 +1114,7 @@ def: dixie chain
       call: _finish dixie chain
 def: _finish dixie chain
   from: GENERAL COLUMN
-    call: left pull by
+    call: left(pull by)
     call: _center 2(right pull by)
 
 def: split dixie chain

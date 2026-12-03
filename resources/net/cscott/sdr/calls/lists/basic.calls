@@ -1053,12 +1053,25 @@ def: pass thru
       from: RH MINIWAVE
         call: step thru // "rear back and..."
 
+// Same as 'pass thru' except there's a hand-hold in the middle
 def: pull by
-  call: pass thru // at least until i implement hand holds
+  option: LEFT
+  in: 2
+  // define the common case first: we've got two parts there
+  // dancers don't take hands as they pass each other halfway
+  from: FACING DANCERS
+    prim: 0, 1, none
+    prim: 0, 1, none
+  // from mixed formation, this is indivisible
+  from: mixed(FACING DANCERS, RH MINIWAVE)
+    xpart: 2
+      from: FACING DANCERS
+        prim: 0, 1, none
+        prim: 0, 1, none
+      from: RH MINIWAVE
+        call: step thru // "rear back and..."
 def: right pull by
   call: pull by
-def: left pull by
-  call: left(pull by)
 
 
 // callerlab #11: HALF SASHAY FAMILY
