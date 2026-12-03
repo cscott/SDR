@@ -1972,13 +1972,8 @@ def: extend
              "Use 'step to a wave' from here"
   condition: not(and(formation(MINIWAVE), not(formation(BOX)))), \
              "Use 'step thru' from here"
-  // at basic/mainstream, extend is from 1/4 tag only, ending in waves
   from: ANY
-    ends in: formation(PARALLEL GENERAL LINES)
-      call: _extend
-  from: ANY
-    condition: PROGRAM AT LEAST(PLUS), "Not allowed below Plus"
-      call: _extend
+    call: _extend
 
 def: left extend
   from: ANY
