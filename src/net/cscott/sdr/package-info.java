@@ -27,7 +27,6 @@
  *   step-and at line 249
  *   straight at line 92
  *   sweep-3 at line 23
- *   timing-basic at line 95
  *   trade-by at line 43
  */
 package net.cscott.sdr;

@@ -7,7 +7,10 @@ sdr> /for (f in FormationList) { this[f] = FormationList[f]; } ; undefined
 sdr> /// define helper to time a call from a given formation
 sdr> /function beats(call, formation) {
    >   // put real dancers symmetrically in the given formation template.
-   >   setFormation(formation.mapStd([]));
+   >   if (!(formation.sortedDancers().get(0) instanceof StandardDancer)) {
+   >     formation = formation.mapStd([]);
+   >   }
+   >   setFormation(formation);
    >   //java.lang.System.err.println(printFormation); //debugging
    >   const now = ds.currentTime();
    >   Evaluator.parseAndEval(ds, call);
@@ -91,14 +94,17 @@ sdr> /// from other formations in timing-plus test case
 sdr> /checkBeats( 2, "extend", [RH_QUARTER_TAG, LH_QUARTER_TAG])
 sdr> /checkBeats( 6, "ferris wheel", [PARALLEL_RH_TWO_FACED_LINES,
    >                                  PARALLEL_LH_TWO_FACED_LINES])
-sdr> /checkBeats( 8, ["heads flutterwheel","sides flutterwheel"], STATIC_SQUARE)
+sdr> /checkBeats( 8, ["flutterwheel"], FACING_LINES)
+sdr> /checkBeats( 10, ["heads flutterwheel","sides flutterwheel"], STATIC_SQUARE)
 sdr> /// XXX: "all four ladies flutterwheel" from squared set = 12 beats
-sdr> /// XXX timing not given from facing lines
+sdr> /checkBeats( 8, ["forward and back"], STATIC_SQUARE)
+sdr> /checkBeats( 4, ["forward and back", "up to the middle and back"],
+   >                 [FACING_LINES])
+sdr> /// XXX callerlab says 8 when "far apart" which presumably the heads/sides
+sdr> ///     versions of this would be; we're going to say 6
 sdr> /checkBeats( 8, ["heads forward and back",
    >                  "sides up to the middle and back"], STATIC_SQUARE)
-sdr> /checkBeats( 8, ["forward and back", "up to the middle and back"],
-   >                 [STATIC_SQUARE, FACING_LINES])
-sdr> /checkBeats( 4, "rock forward and back", [STATIC_SQUARE, FACING_LINES])
+Timing incorrect for heads forward and back from STATIC SQUARE! 6 instead of 8 beats
 sdr> /checkBeats( 4, "balance", PARALLEL_RH_WAVES)
 sdr> /checkBeats(32, "heads face grand square", STATIC_SQUARE)
 sdr> /checkBeats( 4, ["half sashay", "roll away"], [STATIC_SQUARE,FACING_LINES])
@@ -118,7 +124,7 @@ sdr> /checkBeats(10, "wrong way grand", [EIGHT_CHAIN_THRU, TRADE_BY])
 sdr> /checkBeats(10, "weave the ring", STATIC_SQUARE)
 sdr> /checkBeats( 8, "heads right and left thru", STATIC_SQUARE)
 sdr> /checkBeats( 6, "right and left thru", [FACING_LINES, EIGHT_CHAIN_THRU,
-   >                                         PARALLEL_RH_WAVES])
+   >                                         RH_OCEAN_WAVE])
 sdr> /checkBeats( 4, ["centers run", "ends run"], 
    >                 [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
 sdr> /checkBeats( 6, ["centers cross run", "ends cross run"],

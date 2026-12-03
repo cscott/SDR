@@ -358,9 +358,13 @@ def: heads back out
 // callerlab #2: FORWARD AND BACK
 def: forward and back
   spoken: (forward and back) | (up to the middle and back)
-  in: 8
-  from: FACING COUPLES, STATIC SQUARE // XXX: SUPPRESS BREATHING
-    call: _forward 1/2, _pause, _back 1/2, _pause
+  // XXX: SUPPRESS BREATHING
+  from: FACING COUPLES
+    in: 4
+      call: _forward 1/2, _pause, _back 1/2, _pause
+  from: STATIC SQUARE
+    in: 8
+      call: _forward 1/2, _pause, _back 1/2, _pause
 def: _forward 1/2
   in: 3
   prim: 0, 1/2, none
