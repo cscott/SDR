@@ -64,10 +64,17 @@ sdr> /checkBeats( 6, "cut the diamond", [RH_TWIN_DIAMONDS, LH_TWIN_DIAMONDS])
 sdr> /checkBeats( 3, "diamond circulate", [RH_TWIN_DIAMONDS, LH_TWIN_DIAMONDS])
 sdr> /checkBeats( 6, "dixie grand", [DOUBLE_PASS_THRU, RH_QUARTER_TAG])
 sdr> /checkBeats( 6, "heads dixie style to an ocean wave", STATIC_SQUARE)
-sdr> /// XXX: "all four couples to the wave = 8"
+sdr> /checkBeats( 8, "all four couples dixie style to an ocean wave",
+   >                 STATIC_SQUARE)
 sdr> /checkBeats(16, "do paso", STATIC_SQUARE)
 sdr> /// XXX: separately check "do paso and <foo>" is 12 + <foo> beats.
 sdr> /checkBeats(20, "eight chain thru", EIGHT_CHAIN_THRU)
+sdr> /// eight chain <n>: "each odd-numbered part: 2, each even-numbered part 3"
+sdr> /checkBeats( 2, "eight chain 1", EIGHT_CHAIN_THRU)
+Timing incorrect for eight chain 1 from EIGHT CHAIN THRU! 2 1/2 instead of 2 beats
+sdr> /checkBeats( 5, "eight chain 2", EIGHT_CHAIN_THRU)
+sdr> /checkBeats( 7, "eight chain 3", EIGHT_CHAIN_THRU)
+Timing incorrect for eight chain 3 from EIGHT CHAIN THRU! 7 1/2 instead of 7 beats
 sdr> /checkBeats(10, "eight chain 4", EIGHT_CHAIN_THRU)
 sdr> /checkBeats( 2, "explode", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES,
    >                        ENDS_IN_INVERTED_LINES, ENDS_OUT_INVERTED_LINES])
@@ -113,9 +120,12 @@ sdr> /checkBeats( 8, "shoot the star full around", [THAR, WRONG_WAY_THAR])
 sdr> /checkBeats( 2, "slip the clutch", [THAR, WRONG_WAY_THAR])
 sdr> /checkBeats(26, "spin chain and exchange the gears",
    >                 [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
+sdr> /checkBeats(24, "spin chain the gears", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
 sdr> /checkBeats(16, "spin chain thru", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES])
 sdr> /checkBeats(32, ["head ladies center for a teacup chain",
    >                  "side ladies center for a teacup chain"], STATIC_SQUARE)
+sdr> /checkBeats( 2, "allemande thar", LH_ALAMO_RING)
+sdr> /checkBeats( 2, "wrong way thar", RH_ALAMO_RING)
 sdr> /// "8 from the allemande left" (which takes 4 beats)
 sdr> /checkBeats( 8, "allemande left ; allemande thar", STATIC_SQUARE)
 sdr> /checkBeats( 8, "track two", COMPLETED_DOUBLE_PASS_THRU)

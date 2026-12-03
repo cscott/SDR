@@ -81,6 +81,9 @@ sdr> /checkBeats( 2, ["quarter in", "quarter out"], LINES_FACING_OUT)
 sdr> /// timing is "4 & 2"
 sdr> /checkBeats( 4, ["right roll to a wave", "left roll to a wave"],
    >                 [LINES_FACING_OUT, TRADE_BY, PARALLEL_RH_TWO_FACED_LINES])
+sdr> /checkBeats( 2, ["right roll to a wave", "left roll to a wave"],
+   >                 [FACING_LINES, EIGHT_CHAIN_THRU])
+Timing incorrect for right roll to a wave from FACING LINES! 4 instead of 2 beats
 sdr> /checkBeats( 4, "six two acey deucey",[RH_TWIN_DIAMONDS, LH_TWIN_DIAMONDS,
    >                 RH_POINT_TO_POINT_DIAMONDS, LH_POINT_TO_POINT_DIAMONDS])
 sdr> /// XXX also 6-2 acey deucey from hourglass, H, quarter tag spots, etc.
@@ -104,6 +107,8 @@ sdr> /checkBeats( 4, "step and slide", [LINES_FACING_OUT,
 sdr> /checkBeats( 4, ["swap around", "reverse swap around"],
    >                 [FACING_LINES, EIGHT_CHAIN_THRU])
 sdr> /checkBeats(10, "transfer the column", [RH_COLUMN, LH_COLUMN])
+sdr> /checkBeats( 4, "triple cross", [RH_COLUMN, LH_COLUMN])
+sdr> /checkBeats( 3, "double cross", [RH_COLUMN, LH_COLUMN])
 sdr> /checkBeats(4+10, "ends roll away ; triple star thru", DOUBLE_PASS_THRU)
 sdr> /checkBeats( 4, "turn and deal", [PARALLEL_RH_TWO_FACED_LINES,
    >                                   PARALLEL_LH_WAVES, LINES_FACING_OUT])

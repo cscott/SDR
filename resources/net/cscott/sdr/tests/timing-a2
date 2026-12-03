@@ -38,6 +38,8 @@ sdr> /function checkBeats(count, calls, formations) {
    > }
 sdr> /////////// start call list ////////////////
 sdr> /checkBeats(10, "all four couples chase right", STATIC_SQUARE_FACING_OUT)
+sdr> /checkBeats(10, "all four couples cross trail thru",    STATIC_SQUARE)
+sdr> /checkBeats( 8, "all four couples pass thru",           STATIC_SQUARE)
 sdr> /checkBeats(10, "all four couples right and left thru", STATIC_SQUARE)
 sdr> /checkBeats( 6, "all four couples star thru",           STATIC_SQUARE)
 sdr> /checkBeats( 6, "all four couples touch 1/4",           STATIC_SQUARE)
@@ -73,7 +75,8 @@ sdr> /checkBeats( 4, "peel and trail", [RH_SINGLE_THREE_QUARTER_ZEE,
 sdr> /checkBeats( 6, "recycle", [FACING_LINES, EIGHT_CHAIN_THRU])
 sdr> /checkBeats(10, "remake", PARALLEL_RH_WAVES)
 sdr> ///checkBeats(10, "remake", LH_TWIN_FACING_DIAMONDS)         // XXX
-sdr> ///checkBeats(12, "remake", [RH_ALAMO_RING, LH_ALAMO_RING])  // XXX
+sdr> /checkBeats(12, "remake", [RH_ALAMO_RING, LH_ALAMO_RING])
+* remake/RH ALAMO RING: Invalid formation (ANY (Invalid formation (ANY (Invalid formation (RH MINIWAVE (no matches))))), NONE (NONE matcher used))
 sdr> /checkBeats(10, "grand remake", RH_COLUMN)
 sdr> /checkBeats(10, "remake the thar", [THAR, WRONG_WAY_THAR])
 sdr> /checkBeats(10, "scoot and weave", [PARALLEL_RH_WAVES, PARALLEL_LH_WAVES,
