@@ -85,7 +85,7 @@ public class EmitANTLRv3 extends AbstractEmit {
             for (RuleAndAction ra : rhs2) {
                 Rule r = ra.rule;
                 rules.add(nlhs, new RuleAndAction
-                          (new Rule(nlhs, r.rhs, r.prec, r.options),
+                          (r.with(nlhs, r.rhs),
                            ra.action));
             }
         }

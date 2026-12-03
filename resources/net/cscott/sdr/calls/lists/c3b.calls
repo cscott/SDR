@@ -212,6 +212,8 @@ def: change lanes
 
 /* == Change The Centers | Wave == */
 def: change the centers
+  // the call's own name, before change the(centers ...)
+  spoken: [0, 1] change the centers
   call: change the(slip)
 
 def: change the wave

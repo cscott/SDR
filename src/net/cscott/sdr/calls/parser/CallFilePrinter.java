@@ -332,8 +332,12 @@ public class CallFilePrinter {
     private void spoken(Tree s, int indent) {
         StringBuilder sb = new StringBuilder("spoken: ");
         int i = 0;
-        if (s.getChild(0).getType() == NUMBER)
-            sb.append('[').append(s.getChild(i++).getText()).append("] ");
+        if (s.getChild(0).getType() == NUMBER) {
+            sb.append('[').append(s.getChild(i++).getText());
+            if (s.getChild(i).getType() == NUMBER)
+                sb.append(", ").append(s.getChild(i++).getText());
+            sb.append("] ");
+        }
         clause(s, indent, new Seq(new Text(sb.toString()), grmDoc(s.getChild(i))));
         dangling(s, indent + INDENT);
     }

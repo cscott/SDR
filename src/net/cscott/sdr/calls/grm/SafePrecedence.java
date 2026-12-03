@@ -2,6 +2,7 @@ package net.cscott.sdr.calls.grm;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -65,12 +66,19 @@ import net.cscott.sdr.calls.grm.Grm.Terminal;
  * the outermost rule, and the choice needs only one word of lookahead.
  * <p>
  * The {@code <anything>} before a tail is on the right edge of the rule
- * whether or not the tail is there, so a suffix which binds more loosely
- * than the rule can't come before the tail:
- * {@code boys run and individually roll while the others trade} doesn't
- * parse.  An ANTLR grammar which allows it needs a syntactic predicate
+ * whether or not the tail is there, so a suffix which binds no tighter
+ * than the rule can't come before the tail.  In the call lists today the
+ * only such suffix is {@code and individually roll}, at the level of
+ * {@code <sel> <c> (while the others <c>)?}, and it is meant to follow
+ * a concept.  An ANTLR grammar which allows it needs a syntactic predicate
  * which looks past the {@code <anything>}, and ANTLR's analysis of that
  * doesn't finish.
+ * <p>
+ * Where precedence leaves two parses, the {@link Rule#priority} chooses:
+ * ANTLR takes the first alternative which matches, so the alternatives
+ * of {@code anything_base_F} and of the suffix rules are in order of
+ * priority.  A rule with a priority isn't a closed call in
+ * {@code anything_atom}, but an alternative of its own.
  */
 class SafePrecedence {
     /** The nonterminal for closed calls. */
@@ -135,7 +143,7 @@ class SafePrecedence {
             expand(r, without, family, tailed, result);
             return;
         }
-        Rule nr = new Rule(r.lhs, concat(seq), r.prec, r.options);
+        Rule nr = r.with(r.lhs, concat(seq));
         forms.put(nr, new Form(family, tailed));
         result.add(nr);
     }
@@ -240,10 +248,9 @@ class SafePrecedence {
         for (int i=0; i<result.size()-1; i++) {
             RuleAndAction ra = result.get(i);
             if (hasAnything(ra.rule.rhs))
-                ra.rule = new Rule(ra.rule.lhs,
-                                   refs(ra.rule.rhs, -1, Pos.MIDDLE, null,
-                                        null, ctx),
-                                   ra.rule.prec, ra.rule.options);
+                ra.rule = ra.rule.with(ra.rule.lhs,
+                                       refs(ra.rule.rhs, -1, Pos.MIDDLE,
+                                            null, null, ctx));
         }
         // the tails which a prefix has: a closed rule with one of these
         // depends on F, as a prefix does
@@ -255,13 +262,25 @@ class SafePrecedence {
         List<Leveled> dependent = new ArrayList<>();
         for (RuleAndAction ra : closed) {
             Form f = forms.get(ra.rule);
-            if (f != null && prefixTails.contains(f.family))
+            if ((f != null && prefixTails.contains(f.family)) ||
+                ra.rule.priority != 0)
+                // ordered by priority among the prefixes
                 dependent.add(new Leveled(ra, -1));
             else if (f == null || f.family == null || f.tailed)
                 // the form without the tail is the same, less its tail
                 result.add(rewrite(ra, ATOM, -1, Set.of(), ctx));
         }
         dependent.addAll(prefixes);
+        // ANTLR resolves an ambiguity in favor of the first alternative,
+        // so a higher priority goes first.  At the same priority a prefix
+        // comes before a closed rule, so that a rule with a priority
+        // takes all the words it can: heads down the middle and roll is
+        // down the middle(heads, roll), not (heads down the middle) and
+        // roll.
+        dependent.sort(Comparator.<Leveled>comparingInt
+                       (l -> -l.ra.rule.priority)
+                       .thenComparing(l -> l.level < 0));
+        suffixes.sort(Comparator.comparingInt(l -> -l.ra.rule.priority));
         // the levels, as they are asked for
         Set<String> done = new LinkedHashSet<>();
         while (!ctx.work.isEmpty()) {
@@ -279,20 +298,24 @@ class SafePrecedence {
                 ctx.need(Ctx.TOP, n.forbid);
                 continue;
             }
-            // anything_base_F.  The closed calls come first, so that ANTLR
-            // gives the words to a call's own name when they are also a
-            // composition: change the centers the difference is
-            // (change the centers) the difference, not
-            // change the (centers (the difference)).
-            result.add(new RuleAndAction(new Rule(name,
-                new Nonterminal(ATOM, null, 0), null), "r=a;"));
+            // anything_base_F, by priority.  The closed calls, of priority
+            // 0, come before the other rules of priority 0.
+            boolean atom = false;
             for (Leveled l : dependent) {
+                if (!atom && l.ra.rule.priority <= 0) {
+                    result.add(new RuleAndAction(new Rule(name,
+                        new Nonterminal(ATOM, null, 0), null), "r=a;"));
+                    atom = true;
+                }
                 Form f = forms.get(l.ra.rule);
                 if (f != null && f.family != null &&
                     f.tailed == n.forbid.contains(f.family.tag))
                     continue; // the other form of this rule is the one here
                 result.add(rewrite(l.ra, name, l.level, n.forbid, ctx));
             }
+            if (!atom)
+                result.add(new RuleAndAction(new Rule(name,
+                    new Nonterminal(ATOM, null, 0), null), "r=a;"));
         }
         // suffix rules: their tails, which take the left <anything> as 'a'
         for (int i : suffixLevels)
@@ -302,7 +325,8 @@ class SafePrecedence {
                     Grm tail = refs(concat(seq.subList(1, seq.size())),
                                     -1, Pos.MIDDLE, null, null, ctx);
                     result.add(new RuleAndAction
-                               (new Rule(suffixName(i), tail, null),
+                               (new Rule(suffixName(i), tail, null,
+                                         l.ra.rule.priority, null),
                                 l.ra.action));
                 }
         return result;
@@ -314,7 +338,8 @@ class SafePrecedence {
                                   Set<String> forbid, Ctx ctx) {
         Form f = forms.get(ra.rule);
         return new RuleAndAction(new Rule(lhs,
-            refs(ra.rule.rhs, level, null, forbid, f, ctx), null), ra.action);
+            refs(ra.rule.rhs, level, null, forbid, f, ctx), null,
+            ra.rule.priority, null), ra.action);
     }
     private static boolean isTailed(Form f) {
         return f != null && f.tailed;

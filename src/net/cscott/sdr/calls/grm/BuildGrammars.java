@@ -125,7 +125,7 @@ public class BuildGrammars {
                 assert r.options.size()==1;
                 String new_lhs = r.options.contains(Rule.Option.LEFT) ?
                     "leftable_anything" : "reversable_anything";
-                r = new Rule(new_lhs, r.rhs, r.prec, r.options);
+                r = r.with(new_lhs, r.rhs);
             }
             // handle concepts & supercalls
             if (r.options.contains(Rule.Option.CONCEPT) ||
@@ -160,7 +160,7 @@ public class BuildGrammars {
                         // okay! munge this production!
                         g = new Grm.Concat(c.sequence.subList
                                            (0, c.sequence.size()-1));
-                        return new Rule("concept", g, r.prec, r.options);
+                        return r.with("concept", g);
                     }
                 }
             }
@@ -245,7 +245,7 @@ public class BuildGrammars {
     private static List<Rule> splitTopLevelAlt(Rule r) {
         List<Rule> l = new ArrayList<>(2);
         for (Grm g : splitTopLevelAlt(SimplifyGrm.simplify(r.rhs), new ArrayList<>(2)))
-            l.add(new Rule(r.lhs, g, r.prec, r.options));
+            l.add(r.with(r.lhs, g));
         return l;
     }
     private static List<Grm> splitTopLevelAlt(Grm g, List<Grm> l) {

@@ -8,20 +8,37 @@ import java.util.Set;
 import net.cscott.sdr.util.Fraction;
 
 /** Grammar rule: a right-hand side, left-hand side,
- *  a precedence level, and a set of {@link Option}s. */
+ *  a precedence level, a priority, and a set of {@link Option}s.
+ *  <p>
+ *  The precedence level says how tightly the rule binds; a higher level
+ *  binds tighter.  The priority chooses between two parses of the same
+ *  words which precedence allows, as "heads down the middle and roll":
+ *  the parse whose outermost differing rule has the higher priority
+ *  wins.  It is 0 unless the {@code spoken:} line gives it, as
+ *  {@code spoken: [prec, priority] ...}. */
 public class Rule {
     public final String lhs;
     public final Grm rhs;
     public final Fraction prec; // precedence level
+    public final int priority; // chooses between parses; higher wins
     public final Set<Option> options;
 
-    public Rule(String lhs, Grm rhs, Fraction prec,
+    public Rule(String lhs, Grm rhs, Fraction prec, int priority,
                 Collection<Option> options) {
         this.lhs = lhs;
         this.rhs = rhs;
         this.prec = prec;
+        this.priority = priority;
         this.options = EnumSet.noneOf(Option.class);
         if (options!=null) { this.options.addAll(options); }
+    }
+    public Rule(String lhs, Grm rhs, Fraction prec,
+                Collection<Option> options) {
+        this(lhs, rhs, prec, 0, options);
+    }
+    /** This rule, with a new left- and right-hand side. */
+    public Rule with(String lhs, Grm rhs) {
+        return new Rule(lhs, rhs, prec, priority, options);
     }
     // helper constructor
     public Rule(String lhs, Grm rhs, Fraction prec, Option... options) {
@@ -29,7 +46,8 @@ public class Rule {
     }
 
     public String toString() {
-        return lhs+" -> "+rhs+(prec==null?"":" // prec "+prec.toProperString());
+        return lhs+" -> "+rhs+(prec==null?"":" // prec "+prec.toProperString())+
+            (priority==0?"":" priority "+priority);
     }
 
     /** Rule options: these describe variants of the rule which should

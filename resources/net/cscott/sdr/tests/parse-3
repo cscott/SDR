@@ -12,4 +12,7 @@ sdr> /parse('initially do one half swing thru')
 initially(_curry(_fractional, 1/2, _arg(0)), swing thru)
 sdr> /parse('change the centers the difference')
 _anything the difference(change the centers)
+sdr> /// 'change the centers' has a priority over change the <anything>
+sdr> /parse('change the centers the k')
+_anything the k(change the centers)
 sdr> /exit

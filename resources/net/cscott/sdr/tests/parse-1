@@ -55,6 +55,11 @@ sdr> /parse("sides down the middle")
 down the middle(SIDE, nothing)
 sdr> /parse("heads down the middle and as couples touch 1/4")
 down the middle(HEAD, as couples(_touch(1/4)))
+sdr> /// 'down the middle' has a priority: it takes the words which follow
+sdr> /parse("heads down the middle and roll")
+down the middle(HEAD, roll)
+sdr> /parse("heads down the middle the k")
+down the middle(HEAD, the k)
 sdr> ///
 sdr> /// precedence of mirror
 sdr> /parse("mirror tandem trade")

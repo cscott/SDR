@@ -97,7 +97,7 @@ public final class CallGrammar {
             r.options.contains(Rule.Option.REVERSE)) {
             String lhs = r.options.contains(Rule.Option.LEFT) ?
                 "leftable_anything" : "reversable_anything";
-            r = new Rule(lhs, r.rhs, r.prec, r.options);
+            r = r.with(lhs, r.rhs);
         }
         if (r.options.contains(Rule.Option.CONCEPT) ||
             r.options.contains(Rule.Option.SUPERCALL)) {
@@ -402,7 +402,7 @@ public final class CallGrammar {
     private static List<Rule> splitTopLevelAlt(Rule r) {
         List<Rule> l = new ArrayList<>(2);
         for (Grm alt : splitTopLevelAlt(SimplifyGrm.simplify(r.rhs), new ArrayList<>()))
-            l.add(new Rule(r.lhs, alt, r.prec, r.options));
+            l.add(r.with(r.lhs, alt));
         return l;
     }
     private static List<Grm> splitTopLevelAlt(Grm g, List<Grm> l) {

@@ -15,6 +15,8 @@
  *  (def (ITEM foo) (option REVERSE) (spoken 10 foo) (SEQ (call (EXPR (ITEM bar)))))
  *  js> cp("def: foo\n spoken: [10] foo\n option: REVERSE\n call: bar()")
  *  (def (ITEM foo) (option REVERSE) (spoken 10 foo) (SEQ (call (EXPR (ITEM bar) ())))
+ *  js> cp("def: foo\n spoken: [-20, 1] foo\n call: bar")
+ *  (def (ITEM foo) (spoken -20 1 foo) (SEQ (call (EXPR (ITEM bar)))))
  * @doc.test Example and figure clauses:
  *  js> function cp(s) { return new CallFileParser(s).def().getTree().toStringTree() }
  *  js> cp("def: foo\n call: bar\n example: foo\n  before:\n  ! diagram here\n  after:\n  ! more diagram")
@@ -531,8 +533,9 @@ option
 spoken
     : SPOKEN^ COLON! (priority)? grm_rule
     ;
+// [prec] or [prec, priority]: see Rule
 priority
-    : LBRACK! number RBRACK!
+    : LBRACK! number (COMMA! number)? RBRACK!
     ;
 example
     : EXAMPLE^ COLON! and_body_seq

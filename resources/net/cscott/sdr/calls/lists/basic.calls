@@ -158,7 +158,7 @@ def: _extend no adjust // the general case
         _from(or(SINGLE QUARTER TAG, SINGLE THREE QUARTER TAG), _extend))
 
 def: down the middle(sel, c=nothing)
-  spoken: [-20] <sel=heads_or_sides> down the middle (and? <c=anything>)?
+  spoken: [-20, 1] <sel=heads_or_sides> down the middle (and? <c=anything>)?
   from: STATIC SQUARE
     call: _anyone while others static square([sel], [c], nothing)
   from: 2x4
