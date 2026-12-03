@@ -907,6 +907,19 @@ def: _start right and left grand
     select: OTHERS // not a center, not a point
       prim: 1, 2, right 1/8 // from 3,0 to 2,-2
       prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
+  from: ANY
+    call: _from lines(_start right and left grand from waves)
+
+def: _from lines(c)
+  from: ANY
+    call: [c]
+  // offset variants of parallel lines
+  from: ANY
+    call: _blend first(_remove offset from triple lines, [c])
+  from: ANY
+    call: _blend first(_remove offset from clumps, [c])
+
+def: _start right and left grand from waves
   from: PARALLEL RH WAVES
     select: and(CENTER, TRAILER)
       prim: 3, 1, none // from 1,-1 to 4,0
@@ -920,18 +933,13 @@ def: _start right and left grand
     select: and(END, LEADER)
       prim: 3, 1, right 1/4 // from 3,-1 to 0,-2
       prim: -2, 4, right 1/8 // from 0,-2 to -4,-4
-  // offset variants of parallel waves
-  from: ANY
-    call: _blend first(_remove offset from triple lines, \
-                       _start right and left grand)
-  from: ANY
-    call: _blend first(_remove offset from clumps, \
-                       _start right and left grand)
+
 def: _remove offset from clumps
   ends in: formation(PARALLEL GENERAL LINES)
   from: condition(not(formation(PARALLEL GENERAL LINES)))
     select: ALL
       prim: 0, in 2, none
+
 def: _remove offset from triple lines
   ends in: formation(PARALLEL GENERAL LINES)
   from: condition(not(formation(PARALLEL GENERAL LINES)))
