@@ -156,7 +156,7 @@ public class Fractional extends PartsVisitor<Fraction> {
      That is, "1/2(as couples(swing thru))" == "as couples(1/2(swing thru))". */
     static Set<String> safeConcepts = new HashSet<>(Arrays.asList(
             "as couples","tandem","_with designated","_anyone",
-            "reverse", "left", "mirror", "_with handhold",
+            "reverse", "left", "mirror", "_with handhold", "_no hands",
             "_quasi concentric", "_o concentric",
             "_concentric", "_cross concentric",
             "concentric", "cross concentric"

@@ -394,6 +394,26 @@ public class DanceState {
     }
 
     /**
+     * Add the given flags to the end of the given dancer's
+     * {@code i}th movement (counting from zero, as in
+     * {@link #movements(Dancer)}).
+     */
+    public void addFlags(Dancer d, int i, Position.Flag... flags) {
+        NavigableMap<Fraction,DancerPath> dmove = this.movements.get(d);
+        Fraction key = new ArrayList<>(dmove.keySet()).get(i);
+        DancerPath dp = dmove.get(key);
+        Position to = dp.to.addFlags(flags);
+        dmove.put(key, dp.translate(dp.from, to));
+        // the dancer is at 'to' until the end of their next movement
+        Fraction next = dmove.higherKey(key);
+        for (Map.Entry<Fraction, Formation> me: (next == null ?
+                 this.formations.tailMap(key) :
+                 this.formations.subMap(key, next)).entrySet()) {
+            me.setValue(me.getValue().move(d, to));
+        }
+    }
+
+    /**
      * Add "do nothing" actions as necessary so that every dancer's next
      * action will occur at the same time.
      */

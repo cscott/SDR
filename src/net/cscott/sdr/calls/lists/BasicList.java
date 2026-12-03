@@ -438,6 +438,84 @@ public abstract class BasicList {
     };
 
     /**
+     * Don't take hands during a call: add the
+     * {@link Position.Flag#NO_LEFT_HAND} and
+     * {@link Position.Flag#NO_RIGHT_HAND} flags to the end of every
+     * movement each dancer makes during the call, except the last.  The
+     * dancers take hands as usual where the call ends.  This is the
+     * inverse of {@link #_WITH_HANDHOLD}: it makes "pull by" into
+     * "pass thru", and "right and left grand" into "weave the ring".
+     * @doc.test Halfway through a pull by, the dancers hold hands in a wave;
+     *  with no hands, they don't, as in a pass thru.  At the end, each
+     *  couple takes hands:
+     *  js> importPackage(net.cscott.sdr.calls)
+     *  js> importPackage(net.cscott.sdr.calls.ast)
+     *  js> function hands(ds, t) {
+     *    >   for (let d of ds.dancers()) {
+     *    >     let h = ds.handholds(d, net.cscott.sdr.util.Fraction.valueOf(t));
+     *    >     print(d + ": L=" + h.left() + " R=" + h.right());
+     *    >   }
+     *    > }
+     *  js> ds = new DanceState(new DanceProgram(Program.C4),
+     *    >                     FormationList.FACING_COUPLES.mapStd()); undefined;
+     *  js> Evaluator.parseAndEval(ds, "pull by");
+     *  js> hands(ds, 1)
+     *  COUPLE 3 GIRL: L=COUPLE 1 GIRL R=COUPLE 1 BOY
+     *  COUPLE 3 BOY: L=null R=COUPLE 1 GIRL
+     *  COUPLE 1 BOY: L=null R=COUPLE 3 GIRL
+     *  COUPLE 1 GIRL: L=COUPLE 3 GIRL R=COUPLE 3 BOY
+     *  js> ds = new DanceState(new DanceProgram(Program.C4),
+     *    >                     FormationList.FACING_COUPLES.mapStd()); undefined;
+     *  js> comp = AstNode.valueOf("(Seq (Apply (Expr _no hands 'pull by)))");
+     *  (Seq (Apply (Expr _no hands 'pull by)))
+     *  js> new Evaluator.Standard(comp).evaluateAll(ds);
+     *  js> hands(ds, 1)
+     *  COUPLE 3 GIRL: L=null R=null
+     *  COUPLE 3 BOY: L=null R=null
+     *  COUPLE 1 BOY: L=null R=null
+     *  COUPLE 1 GIRL: L=null R=null
+     *  js> hands(ds, 2)
+     *  COUPLE 3 GIRL: L=COUPLE 3 BOY R=null
+     *  COUPLE 3 BOY: L=null R=COUPLE 3 GIRL
+     *  COUPLE 1 BOY: L=null R=COUPLE 1 GIRL
+     *  COUPLE 1 GIRL: L=COUPLE 1 BOY R=null
+     */
+    public static final Call _NO_HANDS = new BasicCall("_no hands") {
+        @Override
+        public int getMinNumberOfArguments() { return 1; }
+        @Override
+        public Evaluator getEvaluator(DanceState ds, List<Expr> args) {
+            assert args.size()==1;
+            final Expr arg = args.get(0);
+            return new Evaluator() {
+                private Evaluator next = null;
+                private Map<Dancer,Integer> moves = null;
+                @Override
+                public Evaluator evaluate(DanceState ds) {
+                    if (this.moves == null) {
+                        // first part: note how far each dancer has moved
+                        this.moves = new HashMap<>();
+                        for (Dancer d : ds.dancers())
+                            moves.put(d, ds.movements(d).size());
+                        this.next = new Apply(arg).evaluator(ds);
+                    }
+                    this.next = next.evaluate(ds);
+                    if (this.next != null)
+                        return this;
+                    // we're done with the subcall: drop hands along the way
+                    for (Dancer d : ds.dancers()) {
+                        int last = ds.movements(d).size() - 1;
+                        for (int i = moves.get(d); i < last; i++)
+                            ds.addFlags(d, i, Position.Flag.NO_LEFT_HAND,
+                                        Position.Flag.NO_RIGHT_HAND);
+                    }
+                    return null;
+                }
+            };
+        }
+    };
+
+    /**
      * Adjust circle to its other orientation.  Used for 'circle choreography'
      * like allemande left, swing thru from an alamo ring, etc.
      *

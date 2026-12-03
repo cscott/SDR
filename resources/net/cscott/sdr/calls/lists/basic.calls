@@ -1039,7 +1039,7 @@ def: wrong way grand
   call: _right and left grand(GIRL)
 
 def: weave the ring
-  call: right and left grand // modulo hand-holds
+  call: _no hands(right and left grand)
 
 def: left and right grand
   call: mirror(wrong way grand)
