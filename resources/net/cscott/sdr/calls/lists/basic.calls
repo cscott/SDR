@@ -2282,7 +2282,7 @@ def: _maybe blend last(c1, c2)
 
 def: _maybe blend both(c1, c2, c3)
   from: ANY
-    call: _blend last(_blend first([c1], [c2]), [c3])
+    call: _blend both([c1], [c2], [c3])
   from: ANY
     call: _blend first([c1], [c2])
   from: ANY

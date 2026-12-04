@@ -329,12 +329,12 @@ def: _reverse explode
 def: butterfly(c)
   spoken: butterfly <c=anything>
   option: CONCEPT
-  call: _blend first(_start butterfly, _blend last([c], _finish butterfly))
+  call: _blend both(_start butterfly, [c], _finish butterfly)
 
 def: o(c)
   spoken: o <c=anything>
   option: CONCEPT
-  call: _blend first(_start o, _blend last([c], _finish o))
+  call: _blend both(_start o, [c], _finish o)
 
 def: _start butterfly
   from: GENERAL BUTTERFLY
