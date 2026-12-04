@@ -47,7 +47,7 @@ import net.cscott.jdoctest.Doctests;
  *  js> show(CallFilePrinter.format(
  *    >   "program:basic\n"+
  *    >   "def: foo( a,b=1 ) // the foo call\n"+
- *    >   "    spoken: foo (<0=anything>|bar (bat|baz)?)\n"+
+ *    >   "    spoken: foo (<0=anything>|bar (bat|\"don't\")?)\n"+
  *    >   "    option: LEFT\n"+
  *    >   "    from: COUPLE,MINIWAVE\n"+
  *    >   "        part: 1\n"+
@@ -61,7 +61,7 @@ import net.cscott.jdoctest.Doctests;
  *  (blank)
  *  def: foo(a, b=1) // the foo call
  *    option: LEFT
- *    spoken: foo (<0=anything> | bar (bat | baz)?)
+ *    spoken: foo (<0=anything> | bar (bat | don't)?)
  *    from: COUPLE, MINIWAVE
  *      part:
  *        prim: in 1, 1, right, force-arc
@@ -493,7 +493,7 @@ public class CallFilePrinter {
     static String word(Tree t) {
         String s = t.getText();
         if (t.getType() == NUMBER || t.getType() == INTEGER) return s;
-        if (s.matches("[_A-Za-z][_A-Za-z0-9-]*")) return s;
+        if (s.matches("[_A-Za-z][_A-Za-z0-9'-]*")) return s;
         return quote(s);
     }
     static String quote(String s) {
