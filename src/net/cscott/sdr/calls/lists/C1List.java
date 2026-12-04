@@ -123,6 +123,26 @@ public abstract class C1List {
         }
     };
 
+    public static final Call DESIGNATED_SOLID = new C1Call("_designated solid") {
+        @Override
+        public int getMinNumberOfArguments() { return 3; }
+        @Override
+        public Rule getRule() {
+	    return null;
+        }
+        @Override
+        public Evaluator getEvaluator(DanceState ds, List<Expr> args) {
+            assert args.size() == 3;
+	    // First arg is the name
+	    String name = args.get(0).evaluate(String.class, ds);
+	    // Second arg is the matcher
+	    Matcher solidMatcher = args.get(1).evaluate(Matcher.class, ds);
+	    // Third arg is the subcall
+            return new SolidEvaluator(args.get(2), name, solidMatcher,
+				      SolidType.SOLID);
+        }
+    };
+
     public static final Call SIAMESE = new C1Call("siamese") {
         @Override
         public int getMinNumberOfArguments() { return 1; }

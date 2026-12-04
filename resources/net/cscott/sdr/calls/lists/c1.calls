@@ -786,6 +786,12 @@ def: triple wave(c)
     from: RH OCEAN WAVE, LH OCEAN WAVE // 1x4
       call: [c]
 
+def: some tandem(who, c)
+  spoken: <who=anyone> are tandem <c=anything>
+  call: _with designated([who], _designated tandem([c]))
+def: _designated tandem(c)
+  condition: formation(
+  call: _designated solid("tandem", condition(...,allow unmatched(TANDEM)), [c])
 
 /* == Twist the Line / Twist and <anything> == */
 def: twist the line
