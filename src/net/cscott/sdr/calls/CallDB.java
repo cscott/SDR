@@ -1,7 +1,6 @@
 package net.cscott.sdr.calls;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.util.Collection;
@@ -10,7 +9,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import net.cscott.jdoctest.Doctests;
-import net.cscott.sdr.DevSettings;
 import net.cscott.sdr.calls.ast.Apply;
 import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.calls.lists.A1List;
@@ -23,14 +21,8 @@ import net.cscott.sdr.calls.lists.C3bList;
 import net.cscott.sdr.calls.lists.C4List;
 import net.cscott.sdr.calls.lists.MainstreamList;
 import net.cscott.sdr.calls.lists.PlusList;
+import net.cscott.sdr.calls.marpa.MarpaParser;
 import net.cscott.sdr.calls.transform.CallFileLoader;
-
-import org.antlr.runtime.ANTLRStringStream;
-import org.antlr.runtime.CharStream;
-import org.antlr.runtime.CommonTokenStream;
-import org.antlr.runtime.Lexer;
-import org.antlr.runtime.Parser;
-import org.antlr.runtime.TokenStream;
 
 /** CallDB holds all the calls and concepts we know about.
  * It is a singleton class; its static constructor loads
@@ -171,33 +163,9 @@ public class CallDB {
      *    > } catch (e) {
      *    >   print(e.javaException)
      *    > }
-     *  net.cscott.sdr.calls.BadCallException: Not on list: trade and roll
+     *  net.cscott.sdr.calls.BadCallException: Not on list: trade and roll (saw "roll", expected "sweep")
      */
     public Apply parse(Program program, String s) {
-        if (program!=Program.C4 && DevSettings.ONLY_C4_GRAMMAR)
-            program=Program.C4; // speed up compilation during development
-        String pkgName = "net.cscott.sdr.calls.lists.";
-        String baseName = program.toTitleCase()+"Grammar";
-        String parserName = baseName+"Parser";
-        String lexerName = baseName+"Lexer";
-        Expr result=null;
-
-        try {
-            Lexer lexer = (Lexer) Class.forName(pkgName+lexerName)
-                .getConstructor(CharStream.class).newInstance
-                (new ANTLRStringStream(s.replace('-',' ').toLowerCase()));
-            CommonTokenStream tokens = new CommonTokenStream(lexer);
-            Parser parser = (Parser) Class.forName(pkgName+parserName)
-                .getConstructor(TokenStream.class).newInstance(tokens);
-            Method m = parser.getClass().getMethod("start");
-            result = (Expr) m.invoke(parser);
-            if (lexer.getNumberOfSyntaxErrors() > 0 ||
-                parser.getNumberOfSyntaxErrors() > 0 ||
-                result == null)
-                throw new Exception();
-        } catch (Exception e) {
-            throw new BadCallException("Not on list: "+s);
-        }
-        return new Apply(result);
+        return MarpaParser.parse(program, s);
     }
 }
