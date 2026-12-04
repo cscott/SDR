@@ -26,7 +26,7 @@ def: allemande left
   spoken: allemande left | left allemande
   in: 4 // half
   ipart:
-    from: THAR, WRONG WAY THAR, LH MINIWAVE
+    from: THAR, LH MINIWAVE
       call: trade, step thru
     from: ANY
       call: mirror(_turn and touch), allemande left
@@ -124,6 +124,13 @@ def: _step to a thar
     ends in: formation(THAR), "Didn't end in a thar"
     prim: in 1, 0, none, sashay-start sashay-finish
 
+// This version includes a wrong-way thar
+def: _step to any thar
+  from: ANY
+    call: _step to a thar
+  from: ANY
+    call: mirror(_step to a thar)
+
 
 /* == 2. Bend the Line == */
 // see 'retreat the line' (C4)
@@ -164,6 +171,7 @@ def: california twirl
   from: COUPLE
     condition: ARE(BEAU, BOY), "Boys must be beaus"
     condition: ARE(BELLE, GIRL), "Girls must be belles"
+    // XXX This would be a good use of a GRAB_INSIDE_HAND flag
     call: partner trade // apart from styling, that is.
 
 
@@ -240,23 +248,6 @@ def: centers in
  *    b. Circle of 4 Left/Right (1/4, 1/2, 3/4, Full)
  *    c. Single Circle Left/Right (1/4, 1/2, 3/4, Full)
  */
-def: circle four(n)
-  spoken: circle four <n=fraction>
-  from: FACING COUPLES, SINGLE STATIC SQUARE
-    call: _fractional(_multiply num([n], 4), _circle left 1/4)
-
-def: circle four half way
-  call: circle four(1/2)
-
-def: circle four full around
-  call: circle four(4/4)
-
-def: circle two(n)
-  // "single circle" wording is "improper"
-  spoken: single circle <n=fraction>
-  from: FACING DANCERS
-    call: _fractional(_multiply num([n], 4), _circle left 1/4)
-
 def: circle left(n)
   spoken: circle (to the)? left <n=fraction>
   call: _fractional(_multiply num([n], 4), _circle left 1/4)
@@ -280,6 +271,7 @@ def: circle right full around
   call: circle right(4/4)
 
 // for interactive use: these will keep circling until another call is given
+// XXX should be similar for 'turn the star' from a star promenade
 def: circle left forever
   spoken: circle left
   call: _if( \
@@ -294,10 +286,37 @@ def: circle right forever
       circle right(1/4), \
       and(circle right(1/4), circle right forever))
 
+def: circle four(n)
+  spoken: circle four <n=fraction>
+  from: FACING COUPLES, SINGLE STATIC SQUARE
+    call: _fractional(_multiply num([n], 4), _circle left 1/4)
+
+def: circle four half way
+  call: circle four(1/2)
+
+def: circle four full around
+  call: circle four(4/4)
+
+def: single circle(n)
+  spoken: single circle left? <n=fraction>
+  from: FACING DANCERS
+    call: _fractional(_multiply num([n], 4), _circle left 1/4)
+
+def: single circle full around
+  call: single circle(1)
+
+def: single circle right full around
+  call: single circle right(1)
+
+def: single circle right(n)
+  spoken: single circle right <n=fraction>
+  call: mirror(single circle([n]))
+
 def: _circle left 1/4
   call: _maybe blend first(_centers back out, _circle left 1/4 no adjust)
 
 def: _circle left 1/4 no adjust
+  // XXX a GRAB HANDS flag could be used here
   from: STATIC SQUARE
     in: 4
     part:
@@ -1073,6 +1092,13 @@ def: step to a wave
 def: dosado to a wave
   in: 6
   call: dosado, step to a wave
+
+def: single circle to a wave(n=1/2)
+  spoken: single circle <n=fraction>? to a wave
+  ipart:
+    from: FACING DANCERS
+      call: single circle([n])
+      call: _single veer left
 
 def: balance
   in: 4
@@ -2100,6 +2126,16 @@ def: trade down the line(sel)
   from: 1x4
     condition: AND(MATCH(_SELECTION PATTERN([sel]), _xx_), NOT(TBONED([sel])))
     call: _centers(trade)
+
+def: trade by the right
+  call: _maybe blend first( \
+      _circle adjust, \
+      _from(RH MINIWAVE, _miniwave trade))
+
+def: trade by the left
+  call: _maybe blend first( \
+      _circle adjust, \
+      _from(LH MINIWAVE, _miniwave trade))
 
 def: partner trade
   from: COUPLE
