@@ -189,6 +189,9 @@ public class MatcherList {
     public static final Matcher GENERAL_TRIANGLE =
         OR("GENERAL TRIANGLE",
            GENERAL_WAVE_BASED_TRIANGLE, GENERAL_TANDEM_BASED_TRIANGLE);
+    public static final Matcher TRIANGLE_SPOTS =
+        Tagger.autotag2
+            (GeneralFormationMatcher.makeMatcher(FormationList.TRIANGLE_SPOTS));
 
     // 4-person matchers
     public static final Matcher GENERAL_LINE =

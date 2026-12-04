@@ -127,6 +127,11 @@ abstract class FormationListSlow {
                d(-1, 1, "|"),
                d( 1, 0, "|", POINT),
                d(-1,-1, "|"));
+    public static final NamedTaggedFormation TRIANGLE_SPOTS =
+        create("TRIANGLE SPOTS",
+               d(-1, 1, "+"),
+               d( 1, 0, "+", POINT),
+               d(-1,-1, "+"));
     // 4-person formations
     public static final NamedTaggedFormation GENERAL_LINE =
         create("GENERAL LINE", f("||||"), WhetherTagger.NO_AUTO_TAGS,
