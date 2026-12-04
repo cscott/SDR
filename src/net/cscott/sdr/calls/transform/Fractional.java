@@ -155,7 +155,7 @@ public class Fractional extends PartsVisitor<Fraction> {
     /** A list of concepts which it is safe to hoist fractionalization through.
      That is, "1/2(as couples(swing thru))" == "as couples(1/2(swing thru))". */
     static Set<String> safeConcepts = new HashSet<>(Arrays.asList(
-            "as couples","tandem","_with designated","_anyone",
+            "as couples","tandem","some tandem","_with designated","_anyone",
             "reverse", "left", "mirror", "_with handhold", "_no hands",
             "_quasi concentric", "_o concentric",
             "_concentric", "_cross concentric",

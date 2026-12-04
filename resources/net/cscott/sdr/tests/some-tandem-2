@@ -1,0 +1,22 @@
+"Boys are tandem" when the solids and individuals have to be breathed
+together.
+
+sdr> /program = C1
+C1
+sdr> /// the girls should u turn back in place
+sdr> /setFormation(Formation.parse(["1B^  1Gv", "", "2B^  2Gv", "", "4G^  4Bv", "", "3G^  3Bv"]))
+| 1B^  1Gv
+| 
+| 2B^  2Gv
+| 
+| 4G^  4Bv
+| 
+| 3G^  3Bv
+sdr> boys are tandem u turn back
+| 2Bv  1G^
+| 
+| 1Bv  2G^
+| 
+| 4Gv  3B^
+| 
+| 3Gv  4B^
