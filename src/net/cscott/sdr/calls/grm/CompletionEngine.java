@@ -107,6 +107,18 @@ import net.cscott.sdr.util.Tools;
  *  trade by and spread
  *  trade by and sweep <fraction>
  *  trade by and <anything>
+ *  trade by the left
+ *  trade by the left and roll
+ *  trade by the left and spread
+ *  trade by the left and sweep <fraction>
+ *  trade by the left and <anything>
+ *  trade by the left <times>
+ *  trade by the right
+ *  trade by the right and roll
+ *  trade by the right and spread
+ *  trade by the right and sweep <fraction>
+ *  trade by the right and <anything>
+ *  trade by the right <times>
  *  trade by <times>
  *  trade the wave
  *  trade the wave and roll
@@ -132,6 +144,18 @@ import net.cscott.sdr.util.Tools;
  *  trade by and spread
  *  trade by and sweep <fraction>
  *  trade by and <anything>
+ *  trade by the left
+ *  trade by the left and roll
+ *  trade by the left and spread
+ *  trade by the left and sweep <fraction>
+ *  trade by the left and <anything>
+ *  trade by the left <times>
+ *  trade by the right
+ *  trade by the right and roll
+ *  trade by the right and spread
+ *  trade by the right and sweep <fraction>
+ *  trade by the right and <anything>
+ *  trade by the right <times>
  *  trade by <times>
  *  trade the wave
  *  trade the wave and roll
