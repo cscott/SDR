@@ -736,6 +736,17 @@ def: switch to an interlocked diamond
   call: _blend last(switch to a diamond, _very centers sashay)
 
 
+/* == Tandem Concept == */
+// only the designated dancers are tandem (with each other); everyone
+// else does the call as an individual, even if they are tandem too
+def: some tandem(who, c)
+  option: CONCEPT
+  spoken: <who=anyone> are tandem <c=anything>
+  call: _with designated( \
+      [who], \
+      _designated solid(designated tandem, only(DESIGNATED, TANDEM), [c]))
+
+
 /* == Triangle Formation / Triangle Circulate ==
  *    Inside / Outside Triangles
  *    Inpoint / Outpoint Triangles

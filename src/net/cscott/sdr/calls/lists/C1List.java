@@ -123,6 +123,29 @@ public abstract class C1List {
         }
     };
 
+    /** Do a call with each match of a matcher as a solid, as
+     *  {@link #TANDEM} does with tandems.  The arguments are the name of
+     *  the solid (for error messages), the matcher, and the call.  Dancers
+     *  left unmatched dance as individuals: with
+     *  {@code only(DESIGNATED, TANDEM)} as the matcher, this is
+     *  "&lt;anyone&gt; are tandem".
+     *  @see MatcherList#_ONLY */
+    public static final Call DESIGNATED_SOLID = new C1Call("_designated solid") {
+        @Override
+        public int getMinNumberOfArguments() { return 3; }
+        @Override
+        public Rule getRule() { return null; /* internal call */ }
+        @Override
+        public Evaluator getEvaluator(DanceState ds, List<Expr> args)
+            throws EvaluationException {
+            assert args.size() == 3;
+            String name = args.get(0).evaluate(String.class, ds);
+            Matcher solidMatcher = args.get(1).evaluate(Matcher.class, ds);
+            return new SolidEvaluator(args.get(2), name, solidMatcher,
+                                      SolidType.SOLID);
+        }
+    };
+
     public static final Call SIAMESE = new C1Call("siamese") {
         @Override
         public int getMinNumberOfArguments() { return 1; }
