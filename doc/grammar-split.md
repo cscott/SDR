@@ -138,12 +138,16 @@ program separately, because a priority added at a higher program can
 hide a conflict at a lower one.  Without the priorities on `down the
 middle` and `change the centers` it finds 8 conflicts; with them, none.
 
-We may also use a pause in speech (written with a comma) to choose
-between parses.  "Tandem trade, and roll" is `and roll(tandem(trade))`,
-while "tandem, trade and roll" is `tandem(and roll(trade))`.  The pause
-will probably be a token.  A continuation might count as one too:
-"tandem trade ... and roll" could mean "tandem trade, and roll" if the
-continuation comes late enough.
+A pause in speech, written with a comma, chooses between parses: it is
+a one-sided parenthesis.  "Tandem trade, and roll" is
+`and roll(tandem(trade))`, while "tandem, trade and roll" is
+`tandem(and roll(trade))`.  With two pauses the suffix attaches
+outside, since the dancers have begun the call by the second: "tandem,
+trade, and roll" is `and roll(tandem(trade))`.  `SafePrecedence` makes
+a paused form of every prefix and suffix rule, at a level below all the
+others, and the parser reads "," as a word.  A continuation might count
+as a pause too: "tandem trade ... and roll" could mean "tandem trade,
+and roll" if the continuation comes late enough.
 
 ## Continuations: parse again, then repair
 

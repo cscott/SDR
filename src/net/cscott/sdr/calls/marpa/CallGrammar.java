@@ -116,11 +116,14 @@ public final class CallGrammar {
                     rules.add(callRule(c, r, r));
                     continue;
                 }
-                for (Rule form : sp.expand(r))
+                for (Rule form : sp.expand(r)) {
                     rules.add(callRule(c, form, r));
+                    Rule paused = sp.paused(form);
+                    if (paused != null) rules.add(callRule(c, paused, r));
+                }
             }
         }
-        Map<RuleAndAction,Integer> level = SafePrecedence.levels(rules);
+        Map<RuleAndAction,Integer> level = sp.levels(rules);
         for (RuleAndAction ra : rules)
             info(ra).level = level.get(ra);
         rules = sp.rewrite(rules, level);

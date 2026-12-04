@@ -13,6 +13,8 @@ import net.cscott.sdr.util.Fraction;
  *  js> importPackage(net.cscott.sdr.calls.marpa)
  *  js> Token.tokenize("Tag-the-Line; 1/2 (U Turn Back)")
  *  [tag, the, line, ;, <INT>(1), /, <INT>(2), (, u, turn, back, )]
+ *  js> Token.tokenize("tandem trade, and roll")
+ *  [tandem, trade, ,, and, roll]
  */
 @Doctests
 public record Token(String terminal, Object value, String text) {
@@ -25,7 +27,7 @@ public record Token(String terminal, Object value, String text) {
     }
 
     /** Split a call into tokens: lowercase it,
-     *  treat {@code -} as a space, and make {@code ; / ( )} and runs of
+     *  treat {@code -} as a space, and make {@code ; / ( ) ,} and runs of
      *  digits tokens of their own. */
     public static List<Token> tokenize(String s) {
         s = s.replace('-', ' ').toLowerCase();
@@ -35,7 +37,7 @@ public record Token(String terminal, Object value, String text) {
             char c = s.charAt(i);
             if (Character.isWhitespace(c)) {
                 i++;
-            } else if (c == ';' || c == '/' || c == '(' || c == ')') {
+            } else if (";/(),".indexOf(c) >= 0) {
                 String t = String.valueOf(c);
                 result.add(new Token(t, t, t));
                 i++;
@@ -48,7 +50,7 @@ public record Token(String terminal, Object value, String text) {
             } else {
                 int j = i;
                 while (j < n && !Character.isWhitespace(s.charAt(j)) &&
-                       ";/()".indexOf(s.charAt(j)) < 0 &&
+                       ";/(),".indexOf(s.charAt(j)) < 0 &&
                        !(s.charAt(j) >= '0' && s.charAt(j) <= '9'))
                     j++;
                 String t = s.substring(i, j);

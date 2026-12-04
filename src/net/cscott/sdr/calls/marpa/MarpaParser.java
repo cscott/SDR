@@ -50,6 +50,22 @@ import net.cscott.sdr.calls.marpa.Forest.Parse;
  *  _anything the k(change the centers)
  *  js> p("change the centers swing thru")
  *  change the(anyone while others(CENTER, swing thru, nothing))
+ * @doc.test A pause (a comma) is a one-sided parenthesis:
+ *  js> importPackage(net.cscott.sdr.calls)
+ *  js> importPackage(net.cscott.sdr.calls.marpa)
+ *  js> function p(s) {
+ *    >   return MarpaParser.parse(Program.C4, s).call.simplify().toShortString();
+ *    > }
+ *  js> p("tandem trade, and roll")
+ *  and roll(tandem(trade))
+ *  js> p("do half of a, trade and roll")
+ *  _half(and roll(trade))
+ *  js> p("tandem, trade, and roll")
+ *  and roll(tandem(trade))
+ *  js> p("trade and circulate, and roll")
+ *  and roll(and(trade, circulate))
+ *  js> p("trade and circulate and roll")
+ *  and(trade, and roll(circulate))
  * @doc.test The state after each word:
  *  js> importPackage(net.cscott.sdr.calls)
  *  js> importPackage(net.cscott.sdr.calls.marpa)

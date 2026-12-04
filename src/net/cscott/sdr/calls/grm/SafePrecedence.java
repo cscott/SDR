@@ -2,6 +2,7 @@ package net.cscott.sdr.calls.grm;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -77,6 +78,24 @@ import net.cscott.sdr.util.Fraction;
  * {@code <sel> <c> (while the others <c>)?}, and it is meant to follow
  * a concept.
  * <p>
+ * A pause, written {@code ,}, is a one-sided parenthesis: the
+ * {@code <anything>} next to it takes any call.  {@link #paused} makes a
+ * paused form of each prefix and suffix, at level 0, below every other:
+ * <ul>
+ * <li>A paused prefix ({@code tandem , <c>}) takes every suffix after it,
+ *     whatever its level: "tandem, trade and roll" is {@code
+ *     tandem(and roll(trade))}.  The {@code <anything>} on its right edge
+ *     is a loop of level 1, which leaves it open, so no suffix but a
+ *     paused one can follow it.
+ * <li>A paused suffix ({@code <c> , and roll}) goes to the loop of level
+ *     0, the outermost, after every prefix: "tandem trade, and roll" is
+ *     {@code and roll(tandem(trade))}.  So "tandem, trade, and roll" is
+ *     too: the dancers have begun the call before the second pause.
+ * </ul>
+ * The right {@code <anything>} of {@code <a> and <b>} is at level 1 as
+ * well, so "trade and circulate, and roll" is {@code and roll(and(trade,
+ * circulate))}.
+ * <p>
  * Where precedence leaves two parses, the {@link Rule#priority} chooses;
  * the parser ranks the parses by the priorities of the rules they use
  * (see {@link net.cscott.sdr.calls.marpa.Forest}).
@@ -98,6 +117,15 @@ public class SafePrecedence {
     private record Form(Family family, boolean tailed) { }
 
     private final Map<Rule,Form> forms = new IdentityHashMap<>();
+    /** The rules {@link #paused} made. */
+    private final Set<Rule> pausedRules =
+        Collections.newSetFromMap(new IdentityHashMap<>());
+
+    /** The word for a pause. */
+    public static final String PAUSE = ",";
+    /** The level of a paused rule, and of the start symbol; every other
+     *  rule's level is above it. */
+    private static final int PAUSED = 0;
     private final Map<String,Family> families = new LinkedHashMap<>();
 
     /**
@@ -198,18 +226,45 @@ public class SafePrecedence {
         return true;
     }
 
+    /**
+     * The paused form of a form which {@link #expand} made, or null if it
+     * is closed: a pause after the {@code <anything>} which begins a
+     * suffix ({@code <c> , and roll}), or before the one which ends a
+     * prefix ({@code tandem , <c>}).  Its level is below every other's.
+     */
+    public Rule paused(Rule form) {
+        List<Grm> seq = seq(form.rhs);
+        if (seq.size() < 2) return null;
+        Form f = forms.get(form);
+        List<Grm> out = new ArrayList<>(seq);
+        int right = seq.size() - (isTailed(f) ? 2 : 1);
+        if (isAnything(seq.get(0)))
+            out.add(1, new Terminal(PAUSE));
+        else if (isAnything(seq.get(right)))
+            out.add(right, new Terminal(PAUSE));
+        else
+            return null;
+        Rule nr = new Rule(form.lhs, concat(out), form.prec, form.priority,
+                           form.options);
+        if (f != null) forms.put(nr, f);
+        pausedRules.add(nr);
+        return nr;
+    }
+
     /** The precedence level of each rule: its {@link Rule#prec}, numbered
-     *  from 0 in increasing order. */
-    public static Map<RuleAndAction,Integer> levels(List<RuleAndAction> rules) {
+     *  from 1 in increasing order, or 0 for a rule which {@link #paused}
+     *  made. */
+    public Map<RuleAndAction,Integer> levels(List<RuleAndAction> rules) {
         SortedSet<Fraction> precs = new TreeSet<>();
         for (RuleAndAction ra : rules)
-            precs.add(ra.rule.prec);
+            if (ra.rule.prec != null) precs.add(ra.rule.prec);
         Map<Fraction,Integer> number = new HashMap<>();
         for (Fraction f : precs)
-            number.put(f, number.size());
+            number.put(f, PAUSED + 1 + number.size());
         Map<RuleAndAction,Integer> level = new IdentityHashMap<>();
         for (RuleAndAction ra : rules)
-            level.put(ra, number.get(ra.rule.prec));
+            level.put(ra, pausedRules.contains(ra.rule) ? PAUSED :
+                      number.get(ra.rule.prec));
         return level;
     }
 
@@ -254,7 +309,7 @@ public class SafePrecedence {
         }
         Ctx ctx = new Ctx(suffixLevels);
         // the start symbol
-        String start = ctx.need(0, Set.of());
+        String start = ctx.need(PAUSED, Set.of());
         result.add(new RuleAndAction
             (new Rule(ANYTHING, new Nonterminal(start, null, 0), null), null));
         // rules for anything outside the <anything> rules
@@ -317,6 +372,15 @@ public class SafePrecedence {
                     List<Grm> seq = seq(l.ra.rule.rhs);
                     Grm tail = refs(concat(seq.subList(1, seq.size())),
                                     -1, Pos.MIDDLE, null, null, ctx);
+                    if (isAnything(seq.get(seq.size()-1))) {
+                        // <a> and <b>: a pause after <b> ends the rule
+                        List<Grm> t = new ArrayList<>(seq(tail));
+                        Nonterminal b = (Nonterminal) seq.get(seq.size()-1);
+                        t.set(t.size()-1, new Nonterminal
+                              (ctx.need(PAUSED+1, Set.of()), ANYTHING,
+                               b.param));
+                        tail = concat(t);
+                    }
                     result.add(new RuleAndAction
                                (new Rule(suffixName(i), tail, null,
                                          l.ra.rule.priority, null),
