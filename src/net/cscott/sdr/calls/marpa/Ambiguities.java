@@ -40,7 +40,7 @@ import net.cscott.sdr.calls.marpa.Forest.Parse;
  * </p>
  */
 public final class Ambiguities {
-    /** Contexts which test precedence, as {@link Compare} uses. */
+    /** Contexts which test precedence. */
     static final List<String> WRAPS = List.of
         ("%s", "%s and roll", "tandem %s", "as couples %s",
          "do half of a %s", "%s twice", "centers %s",

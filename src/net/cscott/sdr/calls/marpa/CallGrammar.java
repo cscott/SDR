@@ -33,26 +33,25 @@ import net.cscott.sdr.util.Fraction;
 /**
  * Builds the {@link Grammar} for a {@link Program} from the
  * {@code spoken:} rules in the call lists, and the hand-written rules for
- * selectors, numbers, sequences and parentheses (which the ANTLR grammars
- * took from {@code antlr-v3.skel}).
+ * selectors, numbers, sequences and parentheses.
  * <p>
- * The call rules are the ones {@code BuildGrammars} gives ANTLR:
+ * The call rules are the ones {@code BuildGrammars} writes:
  * concepts, supercalls and metaconcepts are moved into the
  * {@code <concept>} and {@code <metaconcept>} symbols, calls marked
  * {@code LEFT} or {@code REVERSE} into {@code <leftable_anything>} and
  * {@code <reversable_anything>}, and the rules for {@code <anything>} are
  * rewritten by {@link SafePrecedence}, so that precedence is in the
- * grammar.  The parses have the same values as the ANTLR parser's.
+ * grammar.
  * </p><p>
  * <b>Suffix loops.</b>  {@link SafePrecedence} writes
- * {@code anything_i_F ::= anything_base_F (anything_i_suffix)*}, and ANTLR
- * gives a suffix to the innermost loop which accepts it: in "do half of a
- * tandem trade and roll", the loop after "trade", inside both prefixes.
- * An Earley parser would find the outer loops too, so here each loop and
- * base has a variant {@code X@m} for the lowest level {@code m} of a
- * loop left open on its right edge ({@code top} if none is), and a
- * suffix of level {@code L} may follow only an {@code X@m} with
- * {@code L < m}.  So the loop
+ * {@code anything_i_F ::= anything_base_F (anything_i_suffix)*}, and
+ * means a suffix to go to the innermost loop which accepts it: in "do half
+ * of a tandem trade and roll", the loop after "trade", inside both
+ * prefixes.  An Earley parser would find the outer loops too, so here
+ * each loop and base has a variant {@code X@m} for the lowest level
+ * {@code m} of a loop left open on its right edge ({@code top} if none
+ * is), and a suffix of level {@code L} may follow only an {@code X@m}
+ * with {@code L < m}.  So the loop
  * <pre>
  * anything_i_F ::= anything_base_F (anything_i_suffix)*
  * </pre>
@@ -232,7 +231,7 @@ public final class CallGrammar {
         return new RuleAndAction(form, CALL+(calls.size()-1));
     }
     private CallInfo info(RuleAndAction ra) {
-        return ra.action.startsWith(CALL) ?
+        return ra.action != null && ra.action.startsWith(CALL) ?
             calls.get(Integer.parseInt(ra.action.substring(CALL.length())))
             : null;
     }
@@ -452,7 +451,7 @@ public final class CallGrammar {
         return result;
     }
 
-    // ---- the hand-written rules (antlr-v3.skel) ----
+    // ---- the hand-written rules ----
 
     private void rule(String lhs, String rhs, Grammar.Action action) {
         g.rule(lhs, rhs, action, 0);
@@ -572,7 +571,6 @@ public final class CallGrammar {
         rule("one_times", "twice and <a_fraction>",
              kids -> Fraction.valueOf(2).add(f(kids[2])));
         rule("one_times", "<a_digit_greater_than_two> times", kids -> kids[0]);
-        // (antlr-v3.skel dropped the fraction here: see Compare)
         rule("one_times", "<a_digit_greater_than_two> and <a_fraction> times",
              kids -> f(kids[0]).add(f(kids[2])));
         // metaconcepts

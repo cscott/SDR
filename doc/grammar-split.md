@@ -15,7 +15,7 @@ forward; it is still there for reference.
   between the parses precedence leaves, and a test checks that it
   always can.
 - **A Marpa parser** (our own Java, following Kegler's paper) parses
-  that grammar directly, and replaces ANTLR.
+  that grammar directly.  It replaced the ANTLR parsers.
 - **A continuation is parsed again from the start.**  When "and roll"
   comes after "trade", we parse "trade and roll".  Keeping the parser's
   state for "trade" and feeding it the new words would be faster, but it
@@ -55,21 +55,21 @@ A census of the `spoken:` rules (all programs):
 | suffix: `<c> words` | 7 | `and roll`, `and spread`, `and sweep <f>`, `and cross`, `and individually roll`, `the difference`, `the k` |
 | other | 7 | `<c> <times>`, `<sel> <c> (while the <sel> <c>)?`, `spin the windmill <c> (but ends circulate <n>)?`, `<sel> down the middle (and? <c>)?`, `the gamut (but <c>)?` |
 
-The rules that were commented out, or never written, because of ANTLR
-conflicts, and what the Marpa parser makes of each.  "Ambiguities" is
-what the ambiguity check (below) finds with the rule turned on, and
-"ANTLR" is what the safe-precedence ANTLR grammar does with it:
+The rules that were commented out, or never written, because of
+conflicts in the ANTLR grammars, and what the Marpa parser makes of
+each.  "Ambiguities" is what the ambiguity check (below) finds with the
+rule turned on:
 
-| rule | where | Marpa, ambiguities | ANTLR | status |
-|---|---|---|---|---|
-| `lines <c> thru` | c2.calls | none | builds, but "lines swing thru thru" is an error | waits for the switch |
-| `<c> and <n> cross` | a1.calls | none | builds, same parses | could go in now |
-| `change the <c>` as a SUPERCALL | c3b.calls | "change the centers the k": settled by priority 1 on `change the centers` | builds | **on** (2254c6f2) |
-| `<a> and <b>`, at `[-30, -1]` | (none) | none: priority −1 settles "hinge and trade", "swing and mix", "trade and roll", "1/2 the alter and circulate" | runs out of memory | waits for the switch |
-| `touch tone <f> by <c>`, wanted as `touch tone <c> by <f>` | c4.calls | not tried | not tried | |
-| `<i> <j> <k> <l> quarter the deucey` | c3a.calls | none | fails to compile: the parser overflows the constant pool | waits for the switch |
-| `explode and <c>`, at `[0, 1]` | plus.calls | without the priority, 4: "explode and roll", "explode and spread", "explode and sweep 1/4", and "do half of a explode and roll"; all dance the same either way | not rechecked | waits for the switch |
-| `<c> chain thru`, at `[0, -1]` (`_chain thru(c)`) | a2.calls | without the priority, 112: "swing chain thru" is also `_chain thru(swing)` | builds, same parses | waits for the switch |
+| rule | where | ambiguities | status |
+|---|---|---|---|
+| `lines <c> thru` | c2.calls | none | step 3 |
+| `<c> and <n> cross` | a1.calls | none | step 3 |
+| `change the <c>` as a SUPERCALL | c3b.calls | "change the centers the k": settled by priority 1 on `change the centers` | **on** (2254c6f2) |
+| `<a> and <b>`, at `[-30, -1]` | (none) | none: priority −1 settles "hinge and trade", "swing and mix", "trade and roll", "1/2 the alter and circulate" | step 3 |
+| `touch tone <f> by <c>`, wanted as `touch tone <c> by <f>` | c4.calls | not tried | |
+| `<i> <j> <k> <l> quarter the deucey` | c3a.calls | none | step 3 |
+| `explode and <c>`, at `[0, 1]` | plus.calls | without the priority, 4: "explode and roll", "explode and spread", "explode and sweep 1/4", and "do half of a explode and roll"; all dance the same either way | step 3 |
+| `<c> chain thru`, at `[0, -1]` (`_chain thru(c)`) | a2.calls | without the priority, 112: "swing chain thru" is also `_chain thru(swing)` | step 3 |
 
 With all of them on, at those priorities, the check finds no
 ambiguities at A1, A2, C2, C3A, Plus or C4.
@@ -85,8 +85,8 @@ Two mechanisms choose between the parses of an ambiguous call.
 
 **Precedence** (`[-20]`, `[-10]` in a `spoken:` rule) decides how rules
 *nest* when two parses use the same rules.  Higher levels bind tighter.
-It is built into the grammar, by `SafePrecedence`, which both the ANTLR
-grammars and the Marpa parser use.  The rule is Afroozeh et al.'s
+It is built into the grammar, by `SafePrecedence`, which the Marpa
+parser, the speech grammar and completion all use.  The rule is Afroozeh et al.'s
 *safe* precedence: a level removes a parse only when another parse of
 the same words is left.  A rule is a *prefix* (`tandem <c>`), a *suffix*
 (`<c> and roll`) or *closed*; an `<anything>` with words on both sides
@@ -122,9 +122,7 @@ In the Marpa parser each node of a parse scores its rule's priority
 times the number of words it covers, and the parse with the highest
 total wins.  So a rule with a positive priority takes as many words as
 it can (`down the middle(HEAD, roll)`), and a negative priority makes
-a generic rule (`<a> and <b>`, `<c> chain thru`) the last resort.  The
-ANTLR grammar gets the same effect by putting the alternative with the
-higher priority first.
+a generic rule (`<a> and <b>`, `<c> chain thru`) the last resort.
 
 Precedence still matters for the generic `and`: how `a and b and c`
 chains is a question of nesting.  Safe precedence settles it, and the
@@ -187,8 +185,8 @@ Two examples:
 
 ## The parser
 
-We replace ANTLR with a Marpa parser that interprets the natural,
-unsplit grammar directly.
+A Marpa parser interprets the natural, unsplit grammar directly.  It
+replaced the ANTLR 3 parsers, which were generated from the same rules.
 
 **Naming.**  We call it a Marpa parser because it follows Kegler's
 paper, "Marpa, a practical general parser: the recognizer"
@@ -225,8 +223,10 @@ ranking, and enumerating parses best first are ours.
    longer constrains the parser.
 
 The grammar is about 700 rules and an utterance is under 20 words, so
-speed hardly matters.  The parser also needs syntax error messages as
-good as ANTLR's.
+speed hardly matters.  A call which doesn't parse is "Not on list"; when
+only a few words could have come where the parse stopped, the message
+names them: `Not on list: trade and roll (saw "roll", expected
+"sweep")`.
 
 **What we gain:**
 - "Change the centers the difference", the quarter-the-deucey numbers
@@ -239,7 +239,7 @@ good as ANTLR's.
 
 | | all parses | state after each word | grammar as data | cost |
 |---|---|---|---|---|
-| **ANTLR 3** (today) | no | no | no: generated `.g` files and Java | LL(k) conflicts |
+| **ANTLR 3** (what we had) | no | no | no: generated `.g` files and Java | LL(k) conflicts |
 | **ANTLR 4** | no: one alternative for each ambiguity | no; completion needs a library such as antlr4-c3 | partly: `ParserInterpreter`, without actions | handles direct left recursion and precedence |
 | **libmarpa** | yes | yes | yes | C, with a Perl front end; no maintained Java binding |
 | **Iguana** (GLL) | yes, as a shared forest | possible, not built in | yes | research code |
@@ -361,25 +361,22 @@ The new completion:
 ## Steps
 
 1. **The Marpa parser.**  Build the grammar from the call lists when they
-   are loaded, with the same actions as the ANTLR grammar.  Precedence
-   is in the grammar, and priority ranks the parses.  Run it beside
-   ANTLR on `parse-1`, `parse-2`, `parse-3` and every call line in the
-   transcript tests, and report where they differ.  Nothing changes for
-   users.
+   are loaded.  Precedence is in the grammar, and priority ranks the
+   parses.
 
-   Done.  `marpa.Compare` finds no differences and no ties on the 2,477
-   transcript calls, nor on 64,197 calls it generates from the call
-   rules, apart from the known ANTLR bug below.  The ambiguity check
-   finds none at any program.
-
-   The new parser differs from the ANTLR one on purpose in two ways:
-   - It does not fix ANTLR's bugs to match it.  "Three and a half
-     times" is 3 1/2 times; `antlr-v3.skel` dropped the fraction.  The
-     comparison reports these as known ANTLR bugs.
+   Done.  Before the switch it gave the same parses as the ANTLR
+   parsers on the 2,477 transcript calls, and on 64,197 calls generated
+   from the call rules, with no ties.  The ambiguity check finds none
+   at any program.  It differs on purpose in two ways:
+   - "Three and a half times" is 3 1/2 times; the ANTLR grammars
+     dropped the fraction.
    - Words need spaces between them.  The ANTLR lexer read "crossfire"
      as "cross fire"; the transcripts now say "cross fire".
 2. **Switch.**  `CallDB.parse` uses the Marpa parser.  Retire the ANTLR
-   grammars and `EmitANTLRv3`.
+   call grammars and `EmitANTLRv3`.
+
+   Done.  ANTLR is still used for the call files themselves
+   (`calls.parser`).
 3. **Re-enable the disabled rules** one at a time, at the priorities in
    the table above, and put the natural
    spoken forms back in the transcript tests that work around them (for

@@ -24,7 +24,7 @@ public record Token(String terminal, Object value, String text) {
         return terminal.equals(INT) ? INT+"("+text+")" : text;
     }
 
-    /** Split a call into tokens, as the ANTLR lexer did: lowercase it,
+    /** Split a call into tokens: lowercase it,
      *  treat {@code -} as a space, and make {@code ; / ( )} and runs of
      *  digits tokens of their own. */
     public static List<Token> tokenize(String s) {

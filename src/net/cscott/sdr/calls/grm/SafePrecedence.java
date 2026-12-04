@@ -2,7 +2,6 @@ package net.cscott.sdr.calls.grm;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -72,15 +71,11 @@ import net.cscott.sdr.util.Fraction;
  * than the rule can't come before the tail.  In the call lists today the
  * only such suffix is {@code and individually roll}, at the level of
  * {@code <sel> <c> (while the others <c>)?}, and it is meant to follow
- * a concept.  An ANTLR grammar which allows it needs a syntactic predicate
- * which looks past the {@code <anything>}, and ANTLR's analysis of that
- * doesn't finish.
+ * a concept.
  * <p>
- * Where precedence leaves two parses, the {@link Rule#priority} chooses:
- * ANTLR takes the first alternative which matches, so the alternatives
- * of {@code anything_base_F} and of the suffix rules are in order of
- * priority.  A rule with a priority isn't a closed call in
- * {@code anything_atom}, but an alternative of its own.
+ * Where precedence leaves two parses, the {@link Rule#priority} chooses;
+ * the parser ranks the parses by the priorities of the rules they use
+ * (see {@link net.cscott.sdr.calls.marpa.Forest}).
  */
 public class SafePrecedence {
     /** The nonterminal for closed calls. */
@@ -260,7 +255,7 @@ public class SafePrecedence {
         // the start symbol
         String start = ctx.need(0, Set.of());
         result.add(new RuleAndAction
-            (new Rule(ANYTHING, new Nonterminal(start, null, 0), null), "r=a;"));
+            (new Rule(ANYTHING, new Nonterminal(start, null, 0), null), null));
         // rules for anything outside the <anything> rules
         for (int i=0; i<result.size()-1; i++) {
             RuleAndAction ra = result.get(i);
@@ -279,25 +274,13 @@ public class SafePrecedence {
         List<Leveled> dependent = new ArrayList<>();
         for (RuleAndAction ra : closed) {
             Form f = forms.get(ra.rule);
-            if ((f != null && prefixTails.contains(f.family)) ||
-                ra.rule.priority != 0)
-                // ordered by priority among the prefixes
+            if (f != null && prefixTails.contains(f.family))
                 dependent.add(new Leveled(ra, -1));
             else if (f == null || f.family == null || f.tailed)
                 // the form without the tail is the same, less its tail
                 result.add(rewrite(ra, ATOM, -1, Set.of(), ctx));
         }
         dependent.addAll(prefixes);
-        // ANTLR resolves an ambiguity in favor of the first alternative,
-        // so a higher priority goes first.  At the same priority a prefix
-        // comes before a closed rule, so that a rule with a priority
-        // takes all the words it can: heads down the middle and roll is
-        // down the middle(heads, roll), not (heads down the middle) and
-        // roll.
-        dependent.sort(Comparator.<Leveled>comparingInt
-                       (l -> -l.ra.rule.priority)
-                       .thenComparing(l -> l.level < 0));
-        suffixes.sort(Comparator.comparingInt(l -> -l.ra.rule.priority));
         // the levels, as they are asked for
         Set<String> done = new LinkedHashSet<>();
         while (!ctx.work.isEmpty()) {
@@ -311,30 +294,22 @@ public class SafePrecedence {
                     (new Nonterminal(base, null, 0),
                      new Mult(new Nonterminal(suffixName(n.index), null, -1),
                               Mult.Type.STAR)));
-                result.add(new RuleAndAction(new Rule(name, g, null), "r=a;"));
+                result.add(new RuleAndAction(new Rule(name, g, null), null));
                 ctx.need(Ctx.TOP, n.forbid);
                 continue;
             }
-            // anything_base_F, by priority.  The closed calls, of priority
-            // 0, come before the other rules of priority 0.
-            boolean atom = false;
+            // anything_base_F
+            result.add(new RuleAndAction(new Rule(name,
+                new Nonterminal(ATOM, null, 0), null), null));
             for (Leveled l : dependent) {
-                if (!atom && l.ra.rule.priority <= 0) {
-                    result.add(new RuleAndAction(new Rule(name,
-                        new Nonterminal(ATOM, null, 0), null), "r=a;"));
-                    atom = true;
-                }
                 Form f = forms.get(l.ra.rule);
                 if (f != null && f.family != null &&
                     f.tailed == n.forbid.contains(f.family.tag))
                     continue; // the other form of this rule is the one here
                 result.add(rewrite(l.ra, name, l.level, n.forbid, ctx));
             }
-            if (!atom)
-                result.add(new RuleAndAction(new Rule(name,
-                    new Nonterminal(ATOM, null, 0), null), "r=a;"));
         }
-        // suffix rules: their tails, which take the left <anything> as 'a'
+        // suffix rules: their tails, after the left <anything>
         for (int i : suffixLevels)
             for (Leveled l : suffixes)
                 if (l.level >= i) {

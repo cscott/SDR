@@ -1,7 +1,5 @@
 package net.cscott.sdr.calls.grm;
 
-import static net.cscott.sdr.util.StringEscapeUtils.escapeJava;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -24,8 +22,6 @@ import net.cscott.sdr.DevSettings;
 import net.cscott.sdr.calls.Call;
 import net.cscott.sdr.calls.CallDB;
 import net.cscott.sdr.calls.Program;
-import net.cscott.sdr.calls.ExprFunc.EvaluationException;
-import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.calls.grm.Grm.Alt;
 import net.cscott.sdr.calls.grm.Grm.Concat;
 import net.cscott.sdr.calls.grm.Grm.Mult;
@@ -37,7 +33,7 @@ import net.cscott.sdr.util.Fraction;
 public class BuildGrammars {
 
     public static void main(String[] args)
-        throws IOException, EvaluationException {
+        throws IOException {
         for (Program p : Program.values()) {
             if (p!=Program.C4 && DevSettings.ONLY_C4_GRAMMAR) // FOR DEBUGGING
                 continue; // skip this grammar to speed up the compile
@@ -50,15 +46,15 @@ public class BuildGrammars {
         System.err.println("Done.");
     }
     public static void build(Program program)
-        throws IOException, EvaluationException {
-        // collect all the grammar rules & make actions.
+        throws IOException {
+        // collect all the grammar rules.
         SafePrecedence sp = new SafePrecedence();
         List<RuleAndAction> rules = new ArrayList<>();
         for (Call c : CallDB.INSTANCE.allCalls)
             if (c.getRule()!=null)
                 // filter out the appropriate level
                 if (program.includes(c.getProgram()))
-                    rules.addAll(mkAction(c, sp));
+                    rules.addAll(rules(c, sp));
 
         // okay, now rewrite the rules to implement safe precedence.
         rules = sp.rewrite(rules, SafePrecedence.levels(rules));
@@ -69,11 +65,11 @@ public class BuildGrammars {
         for (String s : new String[] { "leftable", "reversable" })
             if (allLHS.contains(s+"_anything"))
                 rules.add(new RuleAndAction(new Rule(SafePrecedence.ATOM,
-                        new Nonterminal(s+"_anything",null,0),null),"r=a;"));
+                        new Nonterminal(s+"_anything",null,0),null),null));
         // add metaconcept rules
         if (allLHS.contains("metaconcept")) {
             rules.add(new RuleAndAction(new Rule("concept",
-                   new Nonterminal("metaconcept_concept",null,0),null),"r=a;"));
+                   new Nonterminal("metaconcept_concept",null,0),null),null));
         }
         // handle case where there are no concepts or metaconcepts, or no
         // leftable or reversable calls.
@@ -82,17 +78,14 @@ public class BuildGrammars {
                                        "reversable_anything" }) {
             if (!allLHS.contains(s)) {
                 rules.add(new RuleAndAction(new Rule(s,
-                   new Nonterminal("VOID",null,0),null),"r=null;"));
+                   new Nonterminal("VOID",null,0),null),null));
             }
         }
         // add parenthesization rule
         rules.add(new RuleAndAction(new Rule(SafePrecedence.ATOM,
-            new Nonterminal("parenthesized_anything", null, 0), null), "r=a;"));
+            new Nonterminal("parenthesized_anything", null, 0), null), null));
 
         String programName = program.toTitleCase();
-        // emit as ANTLR v3 grammar
-        writeFile("src/net/cscott/sdr/calls/lists/"+programName+"Grammar.g",
-                EmitANTLRv3.emit(programName, rules));
         // emit as JSAPI grammar.
         writeFile("resources/net/cscott/sdr/recog/"+programName+".gram",
                 EmitJSAPI.emit(programName, rules));
@@ -102,8 +95,7 @@ public class BuildGrammars {
         EmitDictionary.INSTANCE.collect(program, rules);
     }
 
-    private static List<RuleAndAction> mkAction(Call c, SafePrecedence sp)
-        throws EvaluationException {
+    private static List<RuleAndAction> rules(Call c, SafePrecedence sp) {
         List<RuleAndAction> l = new ArrayList<>(2);
         for (Rule r : splitTopLevelAlt(c.getRule())) {
             // handle leftable/reversable
@@ -125,12 +117,12 @@ public class BuildGrammars {
                 r = transformMetaConcept(r);
             }
             if (!r.lhs.equals("anything")) {
-                l.add(mkAction(c.getName(), c.getDefaultArguments(), r, r));
+                l.add(new RuleAndAction(r, null));
                 continue;
             }
             // one rule for each form of an optional part
             for (Rule form : sp.expand(r))
-                l.add(mkAction(c.getName(), c.getDefaultArguments(), form, r));
+                l.add(new RuleAndAction(form, null));
         }
         return l;
     }
@@ -177,57 +169,6 @@ public class BuildGrammars {
         }
         System.err.println("WARNING: metaconcept option ignored for "+g);
         return r;
-    }
-    /** Make the action for {@code r}, a form of the rule {@code orig}
-     *  which may have left out some of its optional parts. */
-    private static RuleAndAction mkAction(String callName,
-                                          List<Expr> defaultArgs, Rule r,
-                                          Rule orig)
-        throws EvaluationException {
-        int numArgs = highestNontermParam(orig.rhs) + 1;
-        NumberParams np = new NumberParams(r.rhs);
-        StringBuilder sb = new StringBuilder();
-        boolean isSuperCall =
-            r.options.contains(Rule.Option.SUPERCALL) ||
-            r.options.contains(Rule.Option.CONCEPT);
-        if (numArgs == 0) {
-            sb.append("r=Expr.literal(\"");
-            sb.append(escapeJava(callName));
-            sb.append("\");");
-            return new RuleAndAction(r, sb.toString());
-        } else if (isSuperCall) {
-            // curry all but last option to make a 1-arg function
-            sb.append("r=new Expr(\"_curry\",Expr.literal(\"");
-            sb.append(escapeJava(callName));
-            sb.append("\")");
-        } else {
-            sb.append("r=new Expr(\"");
-            sb.append(escapeJava(callName));
-            sb.append('\"');
-        }
-        // now args
-        for (int i=0; i<numArgs; i++) {
-            sb.append(',');
-            String defaultValue = null;
-            if (i<defaultArgs.size() && defaultArgs.get(i)!=null)
-                defaultValue = "Expr.literal(\""+escapeJava
-                    (defaultArgs.get(i).evaluate(String.class, null))+"\")";
-            Integer order = np.paramToOrder.get(i);
-            if (order == null) { // this form leaves the parameter out
-                sb.append(defaultValue == null ? "null" : defaultValue);
-                continue;
-            }
-            char v = (char)('a'+order);
-            sb.append(v);
-            if (defaultValue != null)
-                sb.append("!=null?"+v+":"+defaultValue);
-        }
-        // done!
-        if (isSuperCall) {
-            sb.append(",new Expr(\"_arg\", Expr.literal(\"0\"))");
-        }
-        sb.append(");");
-        return new RuleAndAction(r, sb.toString());
     }
     private static List<Rule> splitTopLevelAlt(Rule r) {
         List<Rule> l = new ArrayList<>(2);
