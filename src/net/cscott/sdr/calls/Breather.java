@@ -808,7 +808,11 @@ public class Breather {
             //               (required constraint)
             Fraction last = null;
             for (Fraction f : axis.bounds.keySet()) {
-                if (last!=null)
+                if (last!=null && isInsert && System.getenv("MOVEOUT")!=null
+                    && axis.isEmpty(last, f))
+                    solver.addConstraint(new ClLinearInequality
+                            (vars.get(f), CL.Op.GEQ, CL.Plus(vars.get(last), f.subtract(last))));
+                else if (last!=null)
                     solver.addConstraint(new ClLinearInequality
                             (vars.get(f), CL.Op.GEQ, vars.get(last)));
                 last = f;
@@ -871,7 +875,35 @@ public class Breather {
                        (oldPos.x.add(newCenter.x), oldPos.y.add(newCenter.y)));
             }
         }
+        if (System.getenv("BDEBUG")!=null) debugOffsets(pieces, inputBounds, x, y, isInsert);
         return new Formation(nf);
+    }
+    private static void debugOffsets(List<FormationPiece> pieces, List<Box> in, Axis x, Axis y, boolean isInsert) {
+        String caller = "?";
+        for (StackTraceElement e : new Throwable().getStackTrace()) {
+            String c = e.getClassName();
+            if (c.endsWith("Breather")) continue;
+            caller = c.replaceAll(".*\\.", "") + ":" + e.getLineNumber(); break;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i=0;i<pieces.size();i++) for (int j=0;j<pieces.size();j++) {
+            if (i==j) continue;
+            Box a = in.get(i), b = in.get(j);
+            Box na = new Box(new Point(x.bounds.get(a.ll.x), y.bounds.get(a.ll.y)), new Point(x.bounds.get(a.ur.x), y.bounds.get(a.ur.y)));
+            Box nb = new Box(new Point(x.bounds.get(b.ll.x), y.bounds.get(b.ll.y)), new Point(x.bounds.get(b.ur.x), y.bounds.get(b.ur.y)));
+            // b to the right of a, offset in y
+            if (a.ur.x.equals(b.ll.x) && overlaps(a,b,false)) {
+                Fraction o = b.center().y.subtract(a.center().y), no = nb.center().y.subtract(na.center().y);
+                if (!o.equals(Fraction.ZERO) || !no.equals(Fraction.ZERO))
+                    sb.append("  y-offset "+o.toProperString()+" -> "+no.toProperString()+" (in heights "+a.height().toProperString()+","+b.height().toProperString()+" out "+pieces.get(i).output.bounds().height().toProperString()+","+pieces.get(j).output.bounds().height().toProperString()+") "+pieces.get(i).input.dancers()+" | "+pieces.get(j).input.dancers()+"\n");
+            }
+            if (a.ur.y.equals(b.ll.y) && overlaps(a,b,true)) {
+                Fraction o = b.center().x.subtract(a.center().x), no = nb.center().x.subtract(na.center().x);
+                if (!o.equals(Fraction.ZERO) || !no.equals(Fraction.ZERO))
+                    sb.append("  x-offset "+o.toProperString()+" -> "+no.toProperString()+" (in widths "+a.width().toProperString()+","+b.width().toProperString()+" out "+pieces.get(i).output.bounds().width().toProperString()+","+pieces.get(j).output.bounds().width().toProperString()+") "+pieces.get(i).input.dancers()+" | "+pieces.get(j).input.dancers()+"\n");
+            }
+        }
+        if (sb.length()>0) System.err.print((isInsert?"INSERT ":"BREATHE ")+caller+"\n"+sb);
     }
     /** Abstract representation of one dimension of a formation, used
      * for the expansion algorithm. */
@@ -896,6 +928,12 @@ public class Breather {
      * separately, it's nice to abstract away exactly which one we're dealing
      * with. */
     private static class Axis {
+        boolean isEmpty(Fraction lo, Fraction hi) {
+            for (Bit b : bits)
+                if (b.start().compareTo(hi) < 0 && b.end().compareTo(lo) > 0)
+                    return false;
+            return true;
+        }
         final TreeMap<Fraction,Fraction> bounds =
             new TreeMap<>();
         final List<Bit> bits =
