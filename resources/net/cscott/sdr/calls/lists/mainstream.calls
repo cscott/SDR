@@ -149,7 +149,7 @@ def: _designated end cast 1/8
       call: mirror(_beau cast 1/8)
 
 // 1/8 casts end on 1/8-rotated spots, as Position.rotateAroundOrigin
-// would put them, so they set the rot8 flag
+// would put them, so they toggle the rot8 flag
 def: _miniwave cast 1/8
   in: 1
   from: MINIWAVE
@@ -1467,60 +1467,60 @@ def: _start right and left grand
   ends in: formation(RIGHT AND LEFT GRAND)
   from: RIGHT AND LEFT GRAND
     select: CENTER
-      prim: 2, 4, left 1/8  // from 2,0 to 4,4
-      prim: -3, 1, left 1/8 // from 4,4 to 0,2
+      prim: 2, 4, left 1/8, rot8  // from 2,0 to 4,4
+      prim: -3, 1, left 1/8, rot8 // from 4,4 to 0,2
     select: OTHERS
-      prim: 2, 2, right 1/8 // from 4,0 to 2,-2
-      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
+      prim: 2, 2, right 1/8, rot8 // from 4,0 to 2,-2
+      prim: 0, 2, right 1/8, rot8 // from 2,-2 to 0,-4
   from: WRONG WAY THAR
     select: CENTER
-      prim: 3, 4, left 1/8  // from 1,0 to 4,4
-      prim: -3, 1, left 1/8 // from 4,4 to 0,2
+      prim: 3, 4, left 1/8, rot8  // from 1,0 to 4,4
+      prim: -3, 1, left 1/8, rot8 // from 4,4 to 0,2
     select: OTHERS
-      prim: 1, 2, right 1/8 // from 3,0 to 2,-2
-      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
+      prim: 1, 2, right 1/8, rot8 // from 3,0 to 2,-2
+      prim: 0, 2, right 1/8, rot8 // from 2,-2 to 0,-4
   // diamond-like starting formation
   from: RIGHT AND LEFT GRAND DIAMOND
     select: and(CENTER, POINT)
-      prim: 2, 4, left 1/8  // from 2,0 to 4,4
-      prim: -3, 1, left 1/8 // from 4,4 to 0,2
-    select: CENTER          // not a point
-      prim: 3, 4, left 1/8  // from 1,0 to 4,4
-      prim: -3, 1, left 1/8 // from 4,4 to 0,2
+      prim: 2, 4, left 1/8, rot8  // from 2,0 to 4,4
+      prim: -3, 1, left 1/8, rot8 // from 4,4 to 0,2
+    select: CENTER                // not a point
+      prim: 3, 4, left 1/8, rot8  // from 1,0 to 4,4
+      prim: -3, 1, left 1/8, rot8 // from 4,4 to 0,2
     select: POINT
-      prim: 2, 2, right 1/8 // from 4,0 to 2,-2
-      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
-    select: OTHERS          // not a center, not a point
-      prim: 1, 2, right 1/8 // from 3,0 to 2,-2
-      prim: 0, 2, right 1/8 // from 2,-2 to 0,-4
+      prim: 2, 2, right 1/8, rot8 // from 4,0 to 2,-2
+      prim: 0, 2, right 1/8, rot8 // from 2,-2 to 0,-4
+    select: OTHERS                // not a center, not a point
+      prim: 1, 2, right 1/8, rot8 // from 3,0 to 2,-2
+      prim: 0, 2, right 1/8, rot8 // from 2,-2 to 0,-4
   from: ANY
     call: _from lines(_start right and left grand from waves)
 
 def: _start right and left grand from waves
   from: PARALLEL RH WAVES
     select: and(CENTER, TRAILER)
-      prim: 3, 1, none      // from 1,-1 to 4,0
-      prim: -2, 2, left 1/8 // from 4,0 to 2,2
+      prim: 3, 1, none            // from 1,-1 to 4,0
+      prim: -2, 2, left 1/8, rot8 // from 4,0 to 2,2
     select: and(CENTER, LEADER)
-      prim: -1, 3, left     // from 1,1 to 0,4
-      prim: -2, 2, left 1/8 // from 0,4 to 2,-2
+      prim: -1, 3, left           // from 1,1 to 0,4
+      prim: -2, 2, left 1/8, rot8 // from 0,4 to 2,-2
     select: and(END, TRAILER)
-      prim: 1, 1, none       // from 3,1 to 2,0
-      prim: -2, 4, right 1/8 // from 2,0 to 4,-4
+      prim: 1, 1, none             // from 3,1 to 2,0
+      prim: -2, 4, right 1/8, rot8 // from 2,0 to 4,-4
     select: and(END, LEADER)
-      prim: 3, 1, right      // from 3,-1 to 0,-2
-      prim: -2, 4, right 1/8 // from 0,-2 to -4,-4
+      prim: 3, 1, right            // from 3,-1 to 0,-2
+      prim: -2, 4, right 1/8, rot8 // from 0,-2 to -4,-4
 
 def: _finish right and left grand(who)
   in: 4
   from: RIGHT AND LEFT GRAND
     condition: ARE(CENTER, [who]), "Wrong way!"
     select: CENTER
-      prim: 2, 4, left 1/8  // from 0,2 to -4,4
-      prim: -2, 1, left 1/8 // from -4,4 to -3,1
+      prim: 2, 4, left 1/8, rot8  // from 0,2 to -4,4
+      prim: -2, 1, left 1/8, rot8 // from -4,4 to -3,1
     select: OTHERS
-      prim: 2, 2, right 1/8 // from 0,-4 to -2,-2
-      prim: 0, 1, right 1/8 // from -2,-2 to -3, -1
+      prim: 2, 2, right 1/8, rot8 // from 0,-4 to -2,-2
+      prim: 0, 1, right 1/8, rot8 // from -2,-2 to -3, -1
 
 
 /* == 29. Right and Left Thru == */
