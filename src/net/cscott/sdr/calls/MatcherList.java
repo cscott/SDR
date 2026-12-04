@@ -1098,6 +1098,168 @@ public class MatcherList {
         }
     };
     /**
+     * The {@link #_ONLY} matcher takes a selector and a matcher, and
+     * matches only the selected dancers: everyone else is left unmatched.
+     * The selector sees the {@code DESIGNATED} tag, so
+     * {@code only(DESIGNATED, TANDEM)} is "the designated dancers are
+     * tandem".
+     * <p>The selected dancers are the only ones who can fill a position
+     * in the goal formation, so a boy is never tandem with a girl in
+     * {@code only(BOY, TANDEM)}.  Every selected dancer must also be in
+     * some copy of the goal, unless the matcher is itself
+     * {@code allow unmatched(...)}.  That is the difference from
+     * {@link #_ALLOW_UNMATCHED}, which lets anyone be left over: the
+     * selector says who may be matched, and {@code allow unmatched} says
+     * whether all of them have to be.  So {@code only(ALL, m)} is just
+     * {@code m}, {@code allow unmatched(m)} is
+     * {@code only(ALL, allow unmatched(m))}, and
+     * {@code only(BOY, allow unmatched(FACING DANCERS))} is "those boys
+     * who are facing another boy".  Narrowing who may be matched can also
+     * resolve an ambiguous match: in a 1x3 column, the tandem is
+     * ambiguous until only two adjacent dancers may be in it.
+     * <p>The unselected dancers are unmatched just like those which
+     * {@code allow unmatched} leaves over: in a {@code from:} they stand
+     * still while the matched dancers do the call (and are breathed
+     * around them), and in a solid concept they dance as individuals.
+     * <p>This works by selecting dancers in the formation, so it only
+     * works with matchers which respect the selection: those made from
+     * formations, and {@code allow unmatched}.  {@link #CENTER_HALF} and
+     * the other special matchers match every dancer regardless.  The
+     * dancers already selected in the formation (in a "do your part")
+     * stay the only ones who can be matched.
+     * @doc.test Boys are tandem: the girls are tandem too, but they are
+     *  left unmatched:
+     *  js> SD = StandardDancer.values(); undefined
+     *  js> f = FormationList.RH_COLUMN.mapStd([SD[0],SD[1],SD[2],SD[3]]); undefined
+     *  js> f.toStringDiagram("|")
+     *  |1B^  1Gv
+     *  |
+     *  |2B^  2Gv
+     *  |
+     *  |4G^  4Bv
+     *  |
+     *  |3G^  3Bv
+     *  js> ds = new DanceState(new DanceProgram(Program.C4), f); undefined
+     *  js> function only(sel, m) {
+     *    >   let e = net.cscott.sdr.calls.ast.AstNode.valueOf(
+     *    >           "(Expr only "+sel+" "+m+")");
+     *    >   return e.evaluate(Matcher, ds).match(f);
+     *    > }
+     *  js> only("'BOY", "'TANDEM")
+     *       AAv
+     *  BB^
+     *       CCv
+     *  
+     *  DD^
+     *       EEv
+     *  FF^
+     *  AA: (unmatched)
+     *     1G^
+     *  BB:
+     *     1B^
+     *     
+     *     2B^
+     *   [1B: LEADER; 2B: TRAILER]
+     *  CC: (unmatched)
+     *     2G^
+     *  DD: (unmatched)
+     *     4G^
+     *  EE:
+     *     3B^
+     *     
+     *     4B^
+     *   [3B: LEADER; 4B: TRAILER]
+     *  FF: (unmatched)
+     *     3G^
+     *  js> // only(ALL, m) is just m
+     *  js> only("'ALL", "'TANDEM")
+     *  AA^  BBv
+     *  
+     *  CC^  DDv
+     *  AA:
+     *     1B^
+     *     
+     *     2B^
+     *   [1B: LEADER; 2B: TRAILER]
+     *  BB:
+     *     2G^
+     *     
+     *     1G^
+     *   [2G: LEADER; 1G: TRAILER]
+     *  CC:
+     *     4G^
+     *     
+     *     3G^
+     *   [4G: LEADER; 3G: TRAILER]
+     *  DD:
+     *     3B^
+     *     
+     *     4B^
+     *   [3B: LEADER; 4B: TRAILER]
+     *  js> // every selected dancer must be matched, unless the matcher
+     *  js> // allows unmatched dancers
+     *  js> try { only("(Expr OR 'BOY 'HEAD)", "'TANDEM") } catch (e) { print (e.javaException); }
+     *  net.cscott.sdr.calls.NoMatchException: No match for TANDEM: no matches
+     *  js> only("(Expr OR 'BOY 'HEAD)", "(Expr allow unmatched 'TANDEM)")
+     *       AAv
+     *  BB^
+     *       CCv
+     *  
+     *  DD^
+     *       EEv
+     *  FF^
+     *  AA: (unmatched)
+     *     1G^
+     *  BB:
+     *     1B^
+     *     
+     *     2B^
+     *   [1B: LEADER; 2B: TRAILER]
+     *  CC: (unmatched)
+     *     2G^
+     *  DD: (unmatched)
+     *     4G^
+     *  EE:
+     *     3B^
+     *     
+     *     4B^
+     *   [3B: LEADER; 4B: TRAILER]
+     *  FF: (unmatched)
+     *     3G^
+     */
+    public static ExprFunc<Matcher> _ONLY = new ExprFunc<>() {
+        @Override
+        public String getName() { return "only"; }
+        @Override
+        public Matcher evaluate(Class<? super Matcher> type,
+                                final DanceState ds, List<Expr> args)
+            throws EvaluationException {
+            if (args.size() != 2)
+                throw new EvaluationException("needs two arguments");
+            final Selector s = args.get(0).evaluate(Selector.class, ds);
+            final Matcher m = args.get(1).evaluate(Matcher.class, ds);
+            final String name = getName() + "(" +
+                args.get(0).toShortString() + ", " + m.getName() + ")";
+            return new Matcher() {
+                @Override
+                public String getName() { return name; }
+                @Override
+                public FormationMatch match(Formation f)
+                        throws NoMatchException {
+                    Set<Dancer> who = new LinkedHashSet<>
+                        (s.select(ds.tagDesignated(f)));
+                    who.retainAll(f.selectedDancers());
+                    return m.match(f.select(who));
+                }
+            };
+        }
+        // the selector depends on the designated dancers
+        @Override
+        public boolean isConstant(Class<? super Matcher> type, List<Expr> args){
+            return false;
+        }
+    };
+    /**
      * The {@link #_BREATHED} matcher takes no arguments.  It breathes the
      * formation with {@link Breather#breathe(Formation)} and matches all
      * of it, as {@link #ANY} does, so the rest of the call starts from the
@@ -1303,6 +1465,8 @@ public class MatcherList {
             return _CENTER;
         if (s == _ALLOW_UNMATCHED.getName())
             return _ALLOW_UNMATCHED;
+        if (s == _ONLY.getName())
+            return _ONLY;
         if (s == _BREATHED.getName())
             return _BREATHED;
         if (s == _USE_PHANTOMS.getName())
