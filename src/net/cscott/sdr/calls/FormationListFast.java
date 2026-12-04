@@ -320,6 +320,26 @@ abstract class FormationListFast {
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|")), Tag.CENTER),
             new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(0), Fraction.valueOf(-3), Rotation.fromAbsoluteString("|")), Tag.END));
 
+    /** GENERAL BOX formation.
+      * @doc.test
+      *  js> tf = FormationList.GENERAL_BOX; tf.toStringDiagram('|');
+      *  ||    |
+      *  |
+      *  ||    |
+      *  js> Array.from(tf.sortedDancers(), dd => tf.tags(dd)).join('\n');
+      *  []
+      *  []
+      *  []
+      *  []
+      */
+    public static final NamedTaggedFormation GENERAL_BOX =
+        new NamedTaggedFormation("GENERAL BOX",
+            null,
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(1), Rotation.fromAbsoluteString("|"))),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(1), Rotation.fromAbsoluteString("|"))),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(-1), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|"))),
+            new TaggedDancerInfo(new PhantomDancer(), new Position(Fraction.valueOf(1), Fraction.valueOf(-1), Rotation.fromAbsoluteString("|"))));
+
     /** 1x4 formation.
       * @doc.test
       *  js> tf = FormationList._1x4; tf.toStringDiagram('|');
@@ -4537,6 +4557,7 @@ abstract class FormationListFast {
             FormationListFast.GENERAL_TANDEM_BASED_TRIANGLE,
             FormationListFast.GENERAL_LINE,
             FormationListFast.GENERAL_COLUMN,
+            FormationListFast.GENERAL_BOX,
             FormationListFast._1x4,
             FormationListFast._2x2,
             FormationListFast.SINGLE_STATIC_SQUARE,

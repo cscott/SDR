@@ -197,6 +197,9 @@ public class MatcherList {
     public static final Matcher GENERAL_COLUMN =
         Tagger.autotag2
             (GeneralFormationMatcher.makeMatcher(FormationList.GENERAL_COLUMN));
+    public static final Matcher GENERAL_BOX =
+        Tagger.autotag2
+            (GeneralFormationMatcher.makeMatcher(FormationList.GENERAL_BOX));
     // this matcher has an extra underscore because the parser treats it
     // as two items: the number one, and the identifier x4.
     public static final Matcher _1_X4 =

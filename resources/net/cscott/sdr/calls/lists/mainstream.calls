@@ -1778,6 +1778,38 @@ def: left spin the top
   ends in: LH OCEAN WAVE, "Not left handed"
   call: left(spin the top)
 
+def: split two(who=CENTER)
+  // note the "centers split two" should *not* be parsed as
+  // "_centers(split two)" because the ends are involved in the call two
+  spoken: <who=anyone>? split two
+  call: _with designated(formation(CENTER HALF, [who]), _designees split two)
+
+def: split the outsides(who=CENTER)
+  spoken: <who=anyone>? split the (outsides | outside (couple|two))
+  call: _with designated(formation(CENTER HALF, [who]), _designees split outsides)
+
+def: _designees split outsides
+  condition: MATCH(_INOUT PATTERN(DESIGNATED), "o+"), \
+  "Designated do not face outside"
+  call: _designees split two
+
+def: _designees split two
+  from: GENERAL BOX
+   condition: MATCH(_INOUT PATTERN(DESIGNATED), ii), \
+   "Splitters must face splitees"
+    select: DESIGNATED
+      prim: 0, 2, none, no-outside-hand
+      prim: 0, 2, none
+    select: OTHERS
+      prim: out 2, 0, none, no-hands
+      prim: in 2, 0, none
+  from: ANY
+    condition: formation(mixed(COUPLE, RH MINIWAVE, LH MINIWAVE, TANDEM))
+    condition: are(formation(mixed(COUPLE, RH MINIWAVE, LH MINIWAVE, TANDEM), or(LEADER, TRAILER)), DESIGNATED), "Designated must be in tandem"
+    condition: are(formation(mixed(COUPLE, RH MINIWAVE, LH MINIWAVE, TANDEM), or(BEAU, BELLE)), not(DESIGNATED)), "Undesignated must be in couple or miniwave"
+    // XXX last necessary condition is that the tandem be facing the miniwave
+    condition: print("here!"
+    call: nothing
 
 /* == 36. Square Thru / Left Square Thru == */
 // XXX: "see saw (full | all the way) around"
