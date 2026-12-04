@@ -60,21 +60,8 @@ public class BuildGrammars {
                 if (program.includes(c.getProgram()))
                     rules.addAll(mkAction(c, sp));
 
-        // collect all the precedence levels.
-        Set<Fraction> precSet = new LinkedHashSet<>();
-        for (RuleAndAction ra : rules)
-            precSet.add(ra.rule.prec);
-        List<Fraction> precList = new ArrayList<>(precSet);
-        Collections.sort(precList);
-        // now renumber them.
-        Map<Fraction,Integer> precLevel = new HashMap<>();
-        for (int i=0; i<precList.size(); i++)
-            precLevel.put(precList.get(i), i);
-        Map<RuleAndAction,Integer> level = new IdentityHashMap<>();
-        for (RuleAndAction ra : rules)
-            level.put(ra, precLevel.get(ra.rule.prec));
         // okay, now rewrite the rules to implement safe precedence.
-        rules = sp.rewrite(rules, level);
+        rules = sp.rewrite(rules, SafePrecedence.levels(rules));
         Set<String> allLHS = new HashSet<>();
         for (RuleAndAction ra: rules)
             allLHS.add(ra.rule.lhs);

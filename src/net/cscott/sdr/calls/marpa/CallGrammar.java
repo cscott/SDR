@@ -1,13 +1,21 @@
 package net.cscott.sdr.calls.marpa;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import net.cscott.sdr.calls.Call;
 import net.cscott.sdr.calls.CallDB;
@@ -16,9 +24,9 @@ import net.cscott.sdr.calls.Program;
 import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.calls.grm.Grm;
 import net.cscott.sdr.calls.grm.Rule;
+import net.cscott.sdr.calls.grm.RuleAndAction;
+import net.cscott.sdr.calls.grm.SafePrecedence;
 import net.cscott.sdr.calls.grm.SimplifyGrm;
-import net.cscott.sdr.calls.marpa.Grammar.Action;
-import net.cscott.sdr.calls.marpa.Grammar.Slot;
 import net.cscott.sdr.calls.marpa.Grammar.Symbol;
 import net.cscott.sdr.util.Fraction;
 
@@ -28,15 +36,40 @@ import net.cscott.sdr.util.Fraction;
  * selectors, numbers, sequences and parentheses (which the ANTLR grammars
  * took from {@code antlr-v3.skel}).
  * <p>
- * The {@code spoken:} rules are used as written: there is one symbol,
- * {@code <anything>}, for a call, and the precedence of each rule
- * (normalized to a level, as {@code BuildGrammars} does) is left for the
- * {@link Forest} to rank parses by.  Concepts, supercalls and
- * metaconcepts are moved into the {@code <concept>} and
- * {@code <metaconcept>} symbols, and calls marked {@code LEFT} or
- * {@code REVERSE} into {@code <leftable_anything>} and
- * {@code <reversable_anything>}, as {@code BuildGrammars} does, so the
- * parses have the same values as the ANTLR parser's.
+ * The call rules are the ones {@code BuildGrammars} gives ANTLR:
+ * concepts, supercalls and metaconcepts are moved into the
+ * {@code <concept>} and {@code <metaconcept>} symbols, calls marked
+ * {@code LEFT} or {@code REVERSE} into {@code <leftable_anything>} and
+ * {@code <reversable_anything>}, and the rules for {@code <anything>} are
+ * rewritten by {@link SafePrecedence}, so that precedence is in the
+ * grammar.  The parses have the same values as the ANTLR parser's.
+ * </p><p>
+ * <b>Suffix loops.</b>  {@link SafePrecedence} writes
+ * {@code anything_i_F ::= anything_base_F (anything_i_suffix)*}, and ANTLR
+ * gives a suffix to the innermost loop which accepts it: in "do half of a
+ * tandem trade and roll", the loop after "trade", inside both prefixes.
+ * An Earley parser would find the outer loops too, so here each loop and
+ * base has a variant {@code X@m} for the lowest level {@code m} of a
+ * loop left open on its right edge ({@code top} if none is), and a
+ * suffix of level {@code L} may follow only an {@code X@m} with
+ * {@code L < m}.  So the loop
+ * <pre>
+ * anything_i_F ::= anything_base_F (anything_i_suffix)*
+ * </pre>
+ * becomes, for each {@code m}, with {@code seq@m} for the loop's words so
+ * far and {@code suffix<u@m} for its suffixes of level less than
+ * {@code u}:
+ * <pre>
+ * anything_i_F@min(i,m) ::= seq@m
+ * seq@m ::= anything_base_F@m
+ *         | seq@u anything_i_suffix&lt;u@m        (for each u &gt; i)
+ * </pre>
+ * and a base or suffix alternative whose last symbol is a loop or base
+ * {@code Y} has a variant ending in each {@code Y@m}.  The symbols are
+ * made as the rules ask for them.
+ * A suffix's value is a {@link Suffix}, which the loop applies to the
+ * value on its left.  What precedence leaves ambiguous, the rules'
+ * priorities rank: see {@link Forest}.
  * </p>
  */
 public final class CallGrammar {
@@ -60,35 +93,276 @@ public final class CallGrammar {
     /** Forget the grammars, after the call lists are reloaded. */
     public static void reset() { cache.clear(); }
 
-    private final Grammar g = new Grammar(ANYTHING);
+    private static final int TOP = Integer.MAX_VALUE;
+    private static final Pattern LOOP =
+        Pattern.compile("anything_([0-9]+)(_no\\w+)?");
+    /** The prefix of an action which names a call rule in {@link #calls}. */
+    private static final String CALL = "call#";
+
+    private final Grammar g = new Grammar();
+    private final List<CallInfo> calls = new ArrayList<>();
     private int helpers = 0;
-    private int highest;
 
     private CallGrammar(Program program) throws EvaluationException {
-        // The spoken: rules of the calls in this program.
-        List<CallRule> rules = new ArrayList<>();
-        for (Call c : CallDB.INSTANCE.allCalls)
-            if (c.getRule() != null && program.includes(c.getProgram()))
-                for (Rule r : splitTopLevelAlt(c.getRule()))
-                    rules.add(new CallRule(c, transform(r)));
-        // Number the precedence levels, as BuildGrammars does.
-        TreeSet<Fraction> precs = new TreeSet<>();
-        for (CallRule cr : rules) precs.add(cr.rule.prec);
-        Map<Fraction,Integer> level = new HashMap<>();
-        for (Fraction f : precs) level.put(f, level.size());
-        highest = precs.size();
-        for (CallRule cr : rules) {
-            int lvl = level.get(cr.rule.prec);
-            if (cr.rule.prec.compareTo(Fraction.ZERO) == 0 &&
-                highestParam(cr.rule.rhs) < 0)
-                lvl = highest; // atoms bind tightest
-            addCallRule(cr, lvl);
+        // The spoken: rules of the calls in this program, as BuildGrammars
+        // makes them.
+        SafePrecedence sp = new SafePrecedence();
+        List<RuleAndAction> rules = new ArrayList<>();
+        for (Call c : CallDB.INSTANCE.allCalls) {
+            if (c.getRule() == null || !program.includes(c.getProgram()))
+                continue;
+            for (Rule r : splitTopLevelAlt(c.getRule())) {
+                r = transform(r);
+                if (!r.lhs.equals(ANYTHING)) {
+                    rules.add(callRule(c, r, r));
+                    continue;
+                }
+                for (Rule form : sp.expand(r))
+                    rules.add(callRule(c, form, r));
+            }
         }
+        Map<RuleAndAction,Integer> level = SafePrecedence.levels(rules);
+        for (RuleAndAction ra : rules)
+            info(ra).level = level.get(ra);
+        rules = sp.rewrite(rules, level);
+        // The suffix loops, and the alternatives of their bases and
+        // suffixes.
+        for (RuleAndAction ra : rules)
+            if (isLoop(ra.rule)) {
+                Matcher m = LOOP.matcher(ra.rule.lhs);
+                m.matches();
+                loops.put(ra.rule.lhs, new Loop(Integer.parseInt(m.group(1)),
+                                                loopBase(ra.rule),
+                                                loopSuffix(ra.rule)));
+                spines.add(Integer.parseInt(m.group(1)));
+            }
+        for (Loop l : loops.values()) {
+            alts.put(l.base(), new ArrayList<>());
+            alts.put(l.suffix(), new ArrayList<>());
+        }
+        for (RuleAndAction ra : rules) {
+            if (isLoop(ra.rule)) continue;
+            List<Alt> l = alts.get(ra.rule.lhs);
+            for (List<Elem> seq : expand(ra.rule.rhs))
+                if (l != null) l.add(new Alt(seq, ra));
+                else addRule(ra.rule.lhs, seq, ra);
+        }
+        // The loops and bases as a whole, for where they aren't last.
+        Set<String> open = new LinkedHashSet<>(loops.keySet());
+        for (Loop l : loops.values()) open.add(l.base());
+        for (String x : open)
+            for (int m : spines)
+                if (m <= maxSpine(x))
+                    g.addRule(g.nonterminal(x), List.of(at(x, m)),
+                              kids -> kids[0], 0, x);
+        while (!todo.isEmpty())
+            todo.remove().run();
         addSkeleton();
         g.setStart(g.nonterminal(START));
     }
 
-    private record CallRule(Call call, Rule rule) { }
+    /** A call rule, and what its action needs. */
+    private static final class CallInfo {
+        final String name;
+        final int numArgs;
+        final Expr[] defaults;
+        final boolean superCall;
+        /** For a suffix, the parameter of the {@code <anything>} on its
+         *  left, else -1. */
+        final int left;
+        int level;
+        CallInfo(String name, int numArgs, Expr[] defaults,
+                 boolean superCall, int left) {
+            this.name = name;
+            this.numArgs = numArgs;
+            this.defaults = defaults;
+            this.superCall = superCall;
+            this.left = left;
+        }
+        /** The call, from the values of its parameters: {@code kids[i]}
+         *  is parameter {@code params[i]}, or nothing if that is -1. */
+        Expr make(int[] params, Object[] kids, Expr leftValue) {
+            if (numArgs == 0) return Expr.literal(name);
+            Expr[] args = new Expr[numArgs];
+            for (int i = 0; i < kids.length; i++)
+                if (params[i] >= 0) args[params[i]] = (Expr) kids[i];
+            if (left >= 0) args[left] = leftValue;
+            for (int i = 0; i < numArgs; i++)
+                if (args[i] == null) args[i] = defaults[i];
+            if (!superCall) return new Expr(name, args);
+            List<Expr> l = new ArrayList<>(numArgs + 2);
+            l.add(Expr.literal(name));
+            l.addAll(Arrays.asList(args));
+            l.add(new Expr("_arg", Expr.literal("0")));
+            return new Expr("_curry", l);
+        }
+    }
+
+    /** The value of a suffix, before the loop gives it the call on its
+     *  left. */
+    record Suffix(CallInfo info, int[] params, List<Object> kids) {
+        Expr apply(Expr left) {
+            return info.make(params, kids.toArray(), left);
+        }
+        @Override
+        public String toString() {
+            return info.name+kids;
+        }
+    }
+
+    private RuleAndAction callRule(Call c, Rule form, Rule orig)
+        throws EvaluationException {
+        int numArgs = highestParam(orig.rhs) + 1;
+        Expr[] defaults = new Expr[numArgs];
+        List<Expr> defaultArgs = c.getDefaultArguments();
+        for (int i = 0; i < numArgs && i < defaultArgs.size(); i++)
+            if (defaultArgs.get(i) != null)
+                defaults[i] = Expr.literal
+                    (defaultArgs.get(i).evaluate(String.class, null));
+        int left = -1;
+        List<Grm> seq = seq(form.rhs);
+        if (form.lhs.equals(ANYTHING) && seq.size() > 1 &&
+            seq.get(0) instanceof Grm.Nonterminal nt &&
+            nt.ruleName.equals(ANYTHING))
+            left = nt.param;
+        boolean superCall = form.options.contains(Rule.Option.SUPERCALL) ||
+            form.options.contains(Rule.Option.CONCEPT);
+        calls.add(new CallInfo(c.getName(), numArgs, defaults, superCall,
+                               left));
+        return new RuleAndAction(form, CALL+(calls.size()-1));
+    }
+    private CallInfo info(RuleAndAction ra) {
+        return ra.action.startsWith(CALL) ?
+            calls.get(Integer.parseInt(ra.action.substring(CALL.length())))
+            : null;
+    }
+
+    /** True for {@code anything_i_F ::= anything_base_F (anything_i_suffix)*}. */
+    private static boolean isLoop(Rule r) {
+        return LOOP.matcher(r.lhs).matches() &&
+            r.rhs instanceof Grm.Concat c && c.sequence.size() == 2 &&
+            c.sequence.get(1) instanceof Grm.Mult m &&
+            m.type == Grm.Mult.Type.STAR;
+    }
+    private static String loopBase(Rule r) {
+        return ((Grm.Nonterminal) ((Grm.Concat) r.rhs).sequence.get(0))
+            .ruleName;
+    }
+    private static String loopSuffix(Rule r) {
+        Grm.Mult m = (Grm.Mult) ((Grm.Concat) r.rhs).sequence.get(1);
+        return ((Grm.Nonterminal) m.operand).ruleName;
+    }
+    /** {@code anything_i_F ::= anything_base_F (anything_i_suffix)*} */
+    private record Loop(int level, String base, String suffix) { }
+    /** An expanded alternative of a loop's base or suffix. */
+    private record Alt(List<Elem> seq, RuleAndAction ra) { }
+    private final Map<String,Loop> loops = new LinkedHashMap<>();
+    private final Map<String,List<Alt>> alts = new HashMap<>();
+    /** The loop levels, and {@link #TOP}. */
+    private final TreeSet<Integer> spines = new TreeSet<>(List.of(TOP));
+    private final Set<String> made = new HashSet<>();
+    private final Deque<Runnable> todo = new ArrayDeque<>();
+
+    /** The loop or base {@code x}, where the lowest open loop on its
+     *  right edge is at level {@code m}. */
+    private Symbol at(String x, int m) {
+        return loops.containsKey(x) ? loopAt(x, m) : altsAt(x, TOP, m);
+    }
+    /** The highest level of an open loop on the right edge of {@code x}. */
+    private int maxSpine(String x) {
+        return loops.containsKey(x) ? loops.get(x).level() : TOP;
+    }
+    private static String spine(int m) { return m == TOP ? "top" : ""+m; }
+    /** The symbol {@code name}, whose rules {@code gen} adds the first
+     *  time it is asked for. */
+    private Symbol want(String name, Runnable gen) {
+        if (made.add(name)) todo.add(gen);
+        return g.nonterminal(name);
+    }
+    /** The loop {@code x}, where the lowest open loop on its right edge,
+     *  itself included, is at level {@code m}. */
+    private Symbol loopAt(String x, int m) {
+        Loop l = loops.get(x);
+        return want(x+"@"+spine(m), () -> {
+            for (int inner : spines)
+                if (Math.min(l.level(), inner) == m)
+                    g.addRule(g.nonterminal(x+"@"+spine(m)),
+                              List.of(seqAt(x, inner)), kids -> kids[0], 0,
+                              x+" loop");
+        });
+    }
+    /** The loop {@code x}'s base and suffixes, where the lowest open loop
+     *  on the right edge of the last one is at level {@code m}.  A suffix
+     *  goes to the innermost loop which accepts it: so a suffix of level
+     *  {@code L} can follow only if {@code L < m}. */
+    private Symbol seqAt(String x, int m) {
+        Loop l = loops.get(x);
+        String name = x+"@seq@"+spine(m);
+        return want(name, () -> {
+            Symbol lhs = g.nonterminal(name);
+            g.addRule(lhs, List.of(altsAt(l.base(), TOP, m)),
+                      kids -> kids[0], 0, x+" base");
+            for (int before : spines)
+                if (before > l.level())
+                    g.addRule(lhs, List.of(seqAt(x, before),
+                                           altsAt(l.suffix(), before, m)),
+                              kids -> ((Suffix) kids[1]).apply((Expr) kids[0]),
+                              0, x+" suffix");
+        });
+    }
+    /** The alternatives of a base or suffix {@code lhs} of level less than
+     *  {@code below}, where the lowest open loop on their right edge is at
+     *  level {@code m}. */
+    private Symbol altsAt(String lhs, int below, int m) {
+        String name = lhs+(below == TOP ? "" : "<"+spine(below))+"@"+spine(m);
+        return want(name, () -> {
+            for (Alt alt : alts.get(lhs)) {
+                if (below != TOP && info(alt.ra()).level >= below) continue;
+                Elem last = alt.seq().get(alt.seq().size()-1);
+                String y = last.symbol().name;
+                if (!loops.containsKey(y) && !alts.containsKey(y)) {
+                    if (m == TOP) addRule(name, alt.seq(), alt.ra());
+                } else if (m <= maxSpine(y)) {
+                    List<Elem> seq = new ArrayList<>(alt.seq());
+                    seq.set(seq.size()-1, new Elem(at(y, m), last.param()));
+                    addRule(name, seq, alt.ra());
+                }
+            }
+        });
+    }
+
+    /** Add the rule {@code lhs ::= seq}, with the action of {@code ra}. */
+    private void addRule(String lhs, List<Elem> seq, RuleAndAction ra) {
+        if (seq.isEmpty()) {
+            System.err.println("WARNING: empty spoken form for "+ra);
+            return;
+        }
+        List<Symbol> rhs = new ArrayList<>(seq.size());
+        int[] params = new int[seq.size()];
+        for (int i = 0; i < seq.size(); i++) {
+            rhs.add(seq.get(i).symbol());
+            params[i] = seq.get(i).param();
+        }
+        CallInfo info = info(ra);
+        Grammar.Action action;
+        String source;
+        if (info == null) {
+            // r=a;
+            int a = 0;
+            for (int i = 0; i < params.length; i++)
+                if (params[i] == 0) { a = i; break; }
+            final int ai = a;
+            action = kids -> kids[ai];
+            source = ra.rule.toString();
+        } else if (info.left >= 0) {
+            action = kids -> new Suffix(info, params, Arrays.asList(kids));
+            source = "call "+info.name+": "+ra.rule.rhs;
+        } else {
+            action = kids -> info.make(params, kids, null);
+            source = "call "+info.name+": "+ra.rule.rhs;
+        }
+        g.addRule(g.nonterminal(lhs), rhs, action, ra.rule.priority, source);
+    }
 
     /** Move concepts, supercalls and metaconcepts, and left- and
      *  reverse-able calls, to their own symbols, as BuildGrammars does. */
@@ -104,9 +378,8 @@ public final class CallGrammar {
             if (r.rhs instanceof Grm.Concat c && c.sequence.size() > 1 &&
                 c.sequence.get(c.sequence.size()-1) instanceof Grm.Nonterminal nt &&
                 nt.ruleName.equals(ANYTHING) && nt.param == highestParam(r.rhs))
-                return new Rule("concept", new Grm.Concat
-                    (c.sequence.subList(0, c.sequence.size()-1)),
-                    r.prec, r.options);
+                return r.with("concept", new Grm.Concat
+                    (c.sequence.subList(0, c.sequence.size()-1)));
             System.err.println("WARNING: concept option ignored for "+r.rhs);
         }
         if (r.options.contains(Rule.Option.METACONCEPT)) {
@@ -115,106 +388,37 @@ public final class CallGrammar {
                 c.sequence.get(c.sequence.size()-1) instanceof Grm.Nonterminal n2 &&
                 n1.ruleName.equals("concept") && n1.param == 0 &&
                 n2.ruleName.equals(ANYTHING) && n2.param == 1)
-                return new Rule("metaconcept", new Grm.Concat
-                    (c.sequence.subList(0, c.sequence.size()-2)),
-                    r.prec, r.options);
+                return r.with("metaconcept", new Grm.Concat
+                    (c.sequence.subList(0, c.sequence.size()-2)));
             System.err.println("WARNING: metaconcept option ignored for "+r.rhs);
         }
         return r;
     }
 
-    /** Add the BNF rules for one call rule, at precedence level
-     *  {@code lvl}. */
-    private void addCallRule(CallRule cr, int lvl) throws EvaluationException {
-        Rule r = cr.rule;
-        Call c = cr.call;
-        String name = c.getName();
-        int numArgs = highestParam(r.rhs) + 1;
-        boolean superCall = r.options.contains(Rule.Option.SUPERCALL) ||
-            r.options.contains(Rule.Option.CONCEPT);
-        // default arguments, as strings, as BuildGrammars does
-        Expr[] defaults = new Expr[numArgs];
-        List<Expr> defaultArgs = c.getDefaultArguments();
-        for (int i = 0; i < numArgs && i < defaultArgs.size(); i++)
-            if (defaultArgs.get(i) != null)
-                defaults[i] = Expr.literal
-                    (defaultArgs.get(i).evaluate(String.class, null));
-        boolean suffix = r.rhs instanceof Grm.Concat cc &&
-            cc.sequence.get(0) instanceof Grm.Nonterminal nt &&
-            nt.ruleName.equals(ANYTHING) && r.lhs.equals(ANYTHING);
-        Symbol lhs = g.nonterminal(r.lhs);
-        for (List<Elem> seq : expand(r.rhs, true, true)) {
-            if (seq.isEmpty()) {
-                System.err.println("WARNING: empty spoken form for "+name);
-                continue;
-            }
-            int[] params = new int[seq.size()];
-            List<Symbol> rhs = new ArrayList<>(seq.size());
-            List<Slot> slots = new ArrayList<>(seq.size());
-            for (int i = 0; i < seq.size(); i++) {
-                rhs.add(seq.get(i).symbol());
-                slots.add(seq.get(i).slot());
-                params[i] = seq.get(i).param();
-            }
-            Action action;
-            if (numArgs == 0) {
-                Expr lit = Expr.literal(name);
-                action = kids -> lit;
-            } else {
-                action = kids -> {
-                    Expr[] args = new Expr[numArgs];
-                    for (int i = 0; i < kids.length; i++)
-                        if (params[i] >= 0) args[params[i]] = (Expr) kids[i];
-                    for (int i = 0; i < numArgs; i++)
-                        if (args[i] == null) args[i] = defaults[i];
-                    if (!superCall) return new Expr(name, args);
-                    List<Expr> l = new ArrayList<>(numArgs + 2);
-                    l.add(Expr.literal(name));
-                    l.addAll(Arrays.asList(args));
-                    l.add(new Expr("_arg", Expr.literal("0")));
-                    return new Expr("_curry", l);
-                };
-            }
-            g.addRule(lhs, rhs, slots, action, lvl, suffix,
-                      name+": "+r.rhs);
-        }
-    }
+    /** A symbol in an expanded rule, and which parameter its value is
+     *  (or -1). */
+    private record Elem(Symbol symbol, int param) { }
 
-    /** A symbol in an expanded rule: which parameter its value is (or
-     *  -1), and its {@link Slot}. */
-    private record Elem(Symbol symbol, int param, Slot slot) { }
-
-    /** Expand {@code g} into the sequences of symbols it matches, with
-     *  optional parts present and absent.  {@code left} and
-     *  {@code right} say whether {@code g} is at the left or right edge of
-     *  its rule, as {@code BuildGrammars.rewriteForPrec} computes it. */
-    private List<List<Elem>> expand(Grm grm, boolean left, boolean right) {
-        if (grm instanceof Grm.Terminal t) {
-            return List.of(List.of(new Elem(g.terminal(t.literal), -1, Slot.NONE)));
-        }
-        if (grm instanceof Grm.Nonterminal nt) {
-            Slot slot = Slot.NONE;
-            if (nt.ruleName.equals(ANYTHING))
-                slot = left ? Slot.LEFT : right ? Slot.RIGHT : Slot.MIDDLE;
+    /** Expand {@code grm} into the sequences of symbols it matches, with
+     *  optional parts present and absent. */
+    private List<List<Elem>> expand(Grm grm) {
+        if (grm instanceof Grm.Terminal t)
+            return List.of(List.of(new Elem(g.terminal(t.literal), -1)));
+        if (grm instanceof Grm.Nonterminal nt)
             return List.of(List.of(new Elem(g.nonterminal(nt.ruleName),
-                                            nt.param, slot)));
-        }
+                                            nt.param)));
         if (grm instanceof Grm.Alt a) {
             List<List<Elem>> result = new ArrayList<>();
             for (Grm alt : a.alternates)
-                result.addAll(expand(alt, left, right));
+                result.addAll(expand(alt));
             return result;
         }
         if (grm instanceof Grm.Concat c) {
-            int n = c.sequence.size();
             List<List<Elem>> result = List.of(List.of());
-            for (int i = 0; i < n; i++) {
-                List<List<Elem>> part = expand(c.sequence.get(i),
-                                               left && i == 0,
-                                               right && i == n-1);
+            for (Grm part : c.sequence) {
                 List<List<Elem>> next = new ArrayList<>();
                 for (List<Elem> pre : result)
-                    for (List<Elem> post : part) {
+                    for (List<Elem> post : expand(part)) {
                         List<Elem> l = new ArrayList<>(pre);
                         l.addAll(post);
                         next.add(l);
@@ -227,37 +431,31 @@ public final class CallGrammar {
         if (m.type == Grm.Mult.Type.QUESTION) {
             List<List<Elem>> result = new ArrayList<>();
             result.add(List.of());
-            result.addAll(expand(m.operand, left, right));
+            result.addAll(expand(m.operand));
             return result;
         }
         // x+ and x*: a helper symbol for x+.  (Named parameters may not
         // repeat, so the helper's value doesn't matter.)
         Symbol rep = g.nonterminal("_rep"+(helpers++));
-        for (List<Elem> seq : expand(m.operand, false, false)) {
+        for (List<Elem> seq : expand(m.operand)) {
             if (seq.isEmpty()) continue;
             List<Symbol> one = new ArrayList<>();
-            List<Slot> slots = new ArrayList<>();
             one.add(rep);
-            slots.add(Slot.NONE);
-            for (Elem e : seq) {
-                one.add(e.symbol());
-                slots.add(e.slot());
-            }
-            g.addRule(rep, one.subList(1, one.size()),
-                      slots.subList(1, slots.size()), kids -> null,
-                      highest, false, "repeat");
-            g.addRule(rep, one, slots, kids -> null, highest, false, "repeat");
+            for (Elem e : seq) one.add(e.symbol());
+            g.addRule(rep, one.subList(1, one.size()), kids -> null, 0,
+                      "repeat");
+            g.addRule(rep, one, kids -> null, 0, "repeat");
         }
         List<List<Elem>> result = new ArrayList<>();
         if (m.type == Grm.Mult.Type.STAR) result.add(List.of());
-        result.add(List.of(new Elem(rep, -1, Slot.NONE)));
+        result.add(List.of(new Elem(rep, -1)));
         return result;
     }
 
     // ---- the hand-written rules (antlr-v3.skel) ----
 
-    private void rule(String lhs, String rhs, Action action) {
-        g.rule(lhs, rhs, action, highest);
+    private void rule(String lhs, String rhs, Grammar.Action action) {
+        g.rule(lhs, rhs, action, 0);
     }
     private void literal(String lhs, String rhs, String value) {
         Expr e = Expr.literal(value);
@@ -285,10 +483,10 @@ public final class CallGrammar {
             return l.size() > 1 ? new Expr("and", l) : l.get(0);
         });
         rule("parenthesized_anything", "( <anything_list> )", kids -> kids[1]);
-        // bridges into <anything>, which bind tightest
-        same(ANYTHING, "<parenthesized_anything>");
-        same(ANYTHING, "<leftable_anything>");
-        same(ANYTHING, "<reversable_anything>");
+        // closed calls, as BuildGrammars adds them
+        same(SafePrecedence.ATOM, "<parenthesized_anything>");
+        same(SafePrecedence.ATOM, "<leftable_anything>");
+        same(SafePrecedence.ATOM, "<reversable_anything>");
         rule("concept", "<metaconcept_concept>", kids -> kids[0]);
         // people
         for (String s : new String[] { "genders", "heads_or_sides", "all", "none" })
@@ -411,6 +609,14 @@ public final class CallGrammar {
         else
             l.add(g);
         return l;
+    }
+    private static List<Grm> seq(Grm g) {
+        if (g instanceof Grm.Concat c) {
+            List<Grm> l = new ArrayList<>();
+            for (Grm gg : c.sequence) l.addAll(seq(gg));
+            return l;
+        }
+        return List.of(g);
     }
     private static int highestParam(Grm g) {
         if (g instanceof Grm.Nonterminal nt) return nt.param;

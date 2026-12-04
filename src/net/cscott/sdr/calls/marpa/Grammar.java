@@ -9,8 +9,8 @@ import java.util.Map;
 /**
  * A context-free grammar in BNF, with no empty rules, for the
  * {@link Recognizer}.  Each rule has an {@link Action} which builds its
- * value from its children's, and a precedence <i>level</i>, which the
- * {@link Forest} uses to rank ambiguous parses.
+ * value from its children's, and a {@linkplain Rule#priority priority},
+ * which the {@link Forest} uses to rank ambiguous parses.
  * <p>
  * The grammar has no empty rules: {@link CallGrammar} expands optional
  * parts into separate rules, as Aycock and Horspool's "nihilist normal
@@ -36,21 +36,6 @@ public final class Grammar {
         }
     }
 
-    /** Where a reference to {@code <anything>} sits in the rule it was
-     *  written in, before optional parts were expanded.  This decides
-     *  which precedence levels it accepts: see {@link Forest}. */
-    public enum Slot {
-        /** Not a reference to {@code <anything>}, or one with no
-         *  precedence constraint. */
-        NONE,
-        /** First in the rule: {@code <c> and roll}. */
-        LEFT,
-        /** Last in the rule: {@code tandem <c>}. */
-        RIGHT,
-        /** Neither: {@code <sel> <c> while the ...}. */
-        MIDDLE
-    }
-
     /** Builds a rule's value from its children's. */
     @FunctionalInterface
     public interface Action {
@@ -65,27 +50,20 @@ public final class Grammar {
         public final int id;
         public final Symbol lhs;
         public final List<Symbol> rhs;
-        /** For each symbol on the right-hand side, its {@link Slot}. */
-        public final List<Slot> slots;
         public final Action action;
-        /** The precedence level of the rule (higher binds tighter). */
-        public final int level;
-        /** True for a suffix rule, whose first symbol is
-         *  {@code <anything>}: {@code <c> and roll}. */
-        public final boolean suffix;
+        /** The {@linkplain net.cscott.sdr.calls.grm.Rule#priority priority}
+         *  of the call rule this rule came from, or 0. */
+        public final int priority;
         /** Where the rule came from, for messages. */
         public final String source;
-        Rule(int id, Symbol lhs, List<Symbol> rhs, List<Slot> slots,
-             Action action, int level, boolean suffix, String source) {
+        Rule(int id, Symbol lhs, List<Symbol> rhs, Action action,
+             int priority, String source) {
             assert !rhs.isEmpty() : "empty rule for "+lhs;
-            assert rhs.size() == slots.size();
             this.id = id;
             this.lhs = lhs;
             this.rhs = List.copyOf(rhs);
-            this.slots = List.copyOf(slots);
             this.action = action;
-            this.level = level;
-            this.suffix = suffix;
+            this.priority = priority;
             this.source = source;
         }
         @Override
@@ -93,7 +71,7 @@ public final class Grammar {
             StringBuilder sb = new StringBuilder();
             sb.append(lhs).append(" ::=");
             for (Symbol s : rhs) sb.append(' ').append(s);
-            sb.append("  [").append(level).append(suffix?" suffix":"").append(']');
+            if (priority != 0) sb.append("  [priority ").append(priority).append(']');
             return sb.toString();
         }
     }
@@ -103,12 +81,6 @@ public final class Grammar {
     private final List<Rule> rules = new ArrayList<>();
     private int nextSymbol = 0;
     private Symbol start;
-    /** The symbol whose rules carry precedence levels. */
-    public final String anything;
-
-    public Grammar(String anything) {
-        this.anything = anything;
-    }
 
     public Symbol nonterminal(String name) {
         return nonterminals.computeIfAbsent
@@ -123,21 +95,17 @@ public final class Grammar {
     public Symbol lookupTerminal(String name) {
         return terminals.get(name);
     }
-    public Rule addRule(Symbol lhs, List<Symbol> rhs, List<Slot> slots,
-                        Action action, int level, boolean suffix,
-                        String source) {
-        Rule r = new Rule(rules.size(), lhs, rhs, slots, action, level,
-                          suffix, source);
+    public Rule addRule(Symbol lhs, List<Symbol> rhs, Action action,
+                        int priority, String source) {
+        Rule r = new Rule(rules.size(), lhs, rhs, action, priority, source);
         rules.add(r);
         lhs.rules.add(r);
         return r;
     }
-    /** Add a rule written as a string, with no precedence slots:
-     *  {@code <name>} is a nonterminal, {@code INT} an integer, anything
-     *  else a word. */
-    public Rule rule(String lhs, String rhs, Action action, int level) {
+    /** Add a rule written as a string: {@code <name>} is a nonterminal,
+     *  {@code INT} an integer, anything else a word. */
+    public Rule rule(String lhs, String rhs, Action action, int priority) {
         List<Symbol> syms = new ArrayList<>();
-        List<Slot> slots = new ArrayList<>();
         for (String w : rhs.trim().split("\\s+")) {
             if (w.startsWith("<") && w.endsWith(">"))
                 syms.add(nonterminal(w.substring(1, w.length()-1)));
@@ -145,9 +113,8 @@ public final class Grammar {
                 syms.add(terminal(Token.INT));
             else
                 syms.add(terminal(w));
-            slots.add(Slot.NONE);
         }
-        return addRule(nonterminal(lhs), syms, slots, action, level, false,
+        return addRule(nonterminal(lhs), syms, action, priority,
                        lhs+" ::= "+rhs);
     }
     public void setStart(Symbol start) { this.start = start; }

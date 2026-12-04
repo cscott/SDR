@@ -33,6 +33,22 @@ import net.cscott.sdr.calls.marpa.Forest.Parse;
  *  square thru(3 1/2)
  *  js> p("swing thru three and a half times")
  *  _fractional(3 1/2, swing thru)
+ *  js> p("do half of a tandem trade and roll")
+ *  _half(tandem(and roll(trade)))
+ *  js> p("do half of a trade and roll")
+ *  and roll(_half(trade))
+ * @doc.test Rule priorities pick among the parses precedence allows:
+ *  js> importPackage(net.cscott.sdr.calls)
+ *  js> importPackage(net.cscott.sdr.calls.marpa)
+ *  js> function p(s) {
+ *    >   return MarpaParser.parse(Program.C4, s).call.simplify().toShortString();
+ *    > }
+ *  js> p("heads down the middle and roll")
+ *  down the middle(HEAD, roll)
+ *  js> p("change the centers the k")
+ *  _anything the k(change the centers)
+ *  js> p("change the centers swing thru")
+ *  change the(anyone while others(CENTER, swing thru, nothing))
  * @doc.test The state after each word:
  *  js> importPackage(net.cscott.sdr.calls)
  *  js> importPackage(net.cscott.sdr.calls.marpa)

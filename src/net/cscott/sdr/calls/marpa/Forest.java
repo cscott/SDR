@@ -13,14 +13,13 @@ import java.util.Set;
 
 import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.calls.marpa.Grammar.Rule;
-import net.cscott.sdr.calls.marpa.Grammar.Slot;
 import net.cscott.sdr.calls.marpa.Recognizer.Item;
 import net.cscott.sdr.calls.marpa.Recognizer.Leo;
 import net.cscott.sdr.calls.marpa.Recognizer.Link;
 import net.cscott.sdr.calls.marpa.Recognizer.Node;
 
 /**
- * The parses the {@link Recognizer} found, ranked by precedence.
+ * The parses the {@link Recognizer} found, ranked by rule priority.
  * <p>
  * The recognizer's nodes and links are a shared parse forest, in the
  * shape of Rascal's: a {@link Node} with more than one completed item, or
@@ -29,23 +28,15 @@ import net.cscott.sdr.calls.marpa.Recognizer.Node;
  * parses with different values.  So the number of parses it builds is
  * bounded, however ambiguous the input.
  * </p><p>
- * <b>Ranking.</b>  A parse costs one for each place where a rule has a
- * child its precedence doesn't allow; the cheapest parse comes first.  A
- * rule at level <i>p</i> allows, for a reference to {@code <anything>}:
- * </p><ul>
- * <li>at its left edge ({@code <c> and roll}): a child at level
- *  <i>p</i> or higher;</li>
- * <li>at its right edge ({@code tandem <c>}): a child at level <i>p</i>
- *  or higher, but not a suffix rule at level <i>p</i>, so that a suffix
- *  of the same level attaches outside: "tandem trade and individually
- *  roll" is {@code and individually roll(tandem(trade))};</li>
- * <li>in the middle ({@code <sel> <c> while the ...}): a child at level
- *  <i>p</i>+1 or higher.</li>
- * </ul><p>
- * This is the rule {@code BuildGrammars} compiles into the ANTLR grammar
- * (as {@code anything_p}, {@code anything_p_nosuffix} and
- * {@code anything_p_suffix}), stated as a ranking rather than a
- * restriction.
+ * <b>Ranking.</b>  Precedence is in the grammar (see
+ * {@link net.cscott.sdr.calls.grm.SafePrecedence}), so the parses left
+ * are the ones precedence can't choose between.  Each node of a parse
+ * scores its rule's {@linkplain Grammar.Rule#priority priority} times the
+ * number of words it covers, and a parse costs minus the sum of its
+ * scores: the cheapest parse comes first.  So a rule with a priority
+ * wins over a parse which doesn't use it, and takes as many words as it
+ * can: "heads down the middle and roll" is {@code down the middle(HEAD,
+ * roll)} rather than {@code and roll(down the middle(HEAD, nothing))}.
  * </p><p>
  * <b>Pruning.</b>  An item keeps its best {@code 4*limit} partial
  * parses (more than {@code limit}, because different partials can make
@@ -70,8 +61,6 @@ public final class Forest {
 
     /** A partial parse of a completed item, before its action is run. */
     private record Done(Item item, Partial partial) { }
-    private static final Comparator<Done> DONE_BY_COST =
-        Comparator.comparingInt(d -> d.partial().cost());
 
     public final Recognizer recognizer;
     private final int limit;
@@ -103,7 +92,9 @@ public final class Forest {
         for (Item item : node.items)
             for (Partial p : partials(item))
                 all.add(new Done(item, p));
-        all.sort(DONE_BY_COST); // stable: ties stay in grammar order
+        // stable: ties stay in grammar order
+        all.sort(Comparator.comparingInt(d -> d.partial().cost() -
+            d.item().rule.priority * (node.end - node.start)));
         // Run the actions in order of cost, until there are enough values.
         Map<Integer,Parse> byValue = new LinkedHashMap<>();
         for (Done d : all) {
@@ -113,8 +104,9 @@ public final class Forest {
             for (Cons c = d.partial().children(); c != null; c = c.tail())
                 children[--i] = c.head();
             Object value = item.rule.action.apply(children);
-            byValue.putIfAbsent(key(value), new Parse(d.partial().cost(),
-                                                      value, item.rule));
+            int cost = d.partial().cost() -
+                item.rule.priority * (node.end - node.start);
+            byValue.putIfAbsent(key(value), new Parse(cost, value, item.rule));
             if (byValue.size() >= limit) break;
         }
         result = List.copyOf(byValue.values());
@@ -133,7 +125,6 @@ public final class Forest {
         }
         if (!inProgress.add(item)) return Collections.emptyList();
         Best best = new Best(limit * 4);
-        int pos = item.dot - 1;
         for (Link link : item.links) {
             List<Partial> preds = partials(link.predecessor());
             if (link.node() == null) {
@@ -152,8 +143,6 @@ public final class Forest {
                 for (Parse k : kids) {
                     int cost = p.cost() + k.cost();
                     if (best.worse(cost)) break;
-                    cost += violation(item.rule, pos, k.top());
-                    if (best.full() && cost >= best.worst()) continue;
                     best.add(new Partial(cost, new Cons(k.value(),
                                                         p.children())));
                 }
@@ -226,21 +215,5 @@ public final class Forest {
             n.items.add(done);
         }
         return n;
-    }
-
-    /** The cost of {@code child} as child {@code pos} of {@code parent}:
-     *  1 if precedence doesn't allow it there, else 0. */
-    int violation(Rule parent, int pos, Rule child) {
-        Slot slot = parent.slots.get(pos);
-        if (slot == Slot.NONE) return 0;
-        String anything = recognizer.grammar.anything;
-        if (!child.lhs.name.equals(anything)) return 0;
-        int p = parent.level, q = child.level;
-        int need = (slot == Slot.MIDDLE) ? p + 1 : p;
-        if (q < need) return 1;
-        if (q == p && child.suffix && slot != Slot.MIDDLE &&
-            !parent.suffix && parent.lhs.name.equals(anything))
-            return 1;
-        return 0;
     }
 }

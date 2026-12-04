@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -16,6 +17,7 @@ import java.util.TreeSet;
 import net.cscott.sdr.calls.grm.Grm.Mult;
 import net.cscott.sdr.calls.grm.Grm.Nonterminal;
 import net.cscott.sdr.calls.grm.Grm.Terminal;
+import net.cscott.sdr.util.Fraction;
 
 /**
  * Rewrites the {@code <anything>} rules of a call grammar to implement
@@ -80,9 +82,9 @@ import net.cscott.sdr.calls.grm.Grm.Terminal;
  * priority.  A rule with a priority isn't a closed call in
  * {@code anything_atom}, but an alternative of its own.
  */
-class SafePrecedence {
+public class SafePrecedence {
     /** The nonterminal for closed calls. */
-    static final String ATOM = "anything_atom";
+    public static final String ATOM = "anything_atom";
     private static final String ANYTHING = "anything";
 
     /** Where an {@code <anything>} sits in a rule. */
@@ -107,7 +109,7 @@ class SafePrecedence {
      * optional tail after the last {@code <anything>} also gives two
      * forms, but the one with the tail keeps it optional.
      */
-    List<Rule> expand(Rule r) {
+    public List<Rule> expand(Rule r) {
         List<Rule> result = new ArrayList<>();
         expand(r, seq(r.rhs), null, false, result);
         return result;
@@ -197,6 +199,21 @@ class SafePrecedence {
         return true;
     }
 
+    /** The precedence level of each rule: its {@link Rule#prec}, numbered
+     *  from 0 in increasing order. */
+    public static Map<RuleAndAction,Integer> levels(List<RuleAndAction> rules) {
+        SortedSet<Fraction> precs = new TreeSet<>();
+        for (RuleAndAction ra : rules)
+            precs.add(ra.rule.prec);
+        Map<Fraction,Integer> number = new HashMap<>();
+        for (Fraction f : precs)
+            number.put(f, number.size());
+        Map<RuleAndAction,Integer> level = new IdentityHashMap<>();
+        for (RuleAndAction ra : rules)
+            level.put(ra, number.get(ra.rule.prec));
+        return level;
+    }
+
     /** The rules with their {@link Rule#prec} set to the level. */
     private record Leveled(RuleAndAction ra, int level) { }
 
@@ -206,7 +223,7 @@ class SafePrecedence {
      * rule's precedence level; other rules pass through, except that a
      * reference to {@code <anything>} in them becomes the start symbol.
      */
-    List<RuleAndAction> rewrite(List<RuleAndAction> rules,
+    public List<RuleAndAction> rewrite(List<RuleAndAction> rules,
                                 Map<RuleAndAction,Integer> level) {
         List<RuleAndAction> result = new ArrayList<>();
         List<Leveled> suffixes = new ArrayList<>();

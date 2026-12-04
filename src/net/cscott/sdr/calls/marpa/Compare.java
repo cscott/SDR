@@ -42,6 +42,10 @@ public final class Compare {
         ("\\b(three|four|five|six|seven|eight|nine) and (a|one|two|three) "+
          "(half|thirds?|quarters?) times\\b");
 
+    /** The symbols for a call which can be a closed call. */
+    private static final Pattern CLOSED =
+        Pattern.compile("anything(_\\w+)?(@top)?");
+
     public static void main(String[] args) throws IOException {
         boolean verbose = false;
         List<File> files = new ArrayList<>();
@@ -134,16 +138,17 @@ public final class Compare {
             Map<Grammar.Symbol,String> shortest = shortest(g);
             java.util.Set<String> seen = new java.util.LinkedHashSet<>();
             for (Grammar.Rule r : g.rules()) {
+                // the call rules: those for <anything> are under the
+                // symbols of CallGrammar's suffix loops.
                 String lhs = r.lhs.name;
-                if (lhs.startsWith("_") || !(lhs.equals("anything") ||
-                    lhs.equals("concept") || lhs.endsWith("_anything")))
-                    continue;
+                if (!r.source.startsWith("call ")) continue;
                 StringBuilder sb = new StringBuilder();
                 if (lhs.equals("leftable_anything")) sb.append("left");
                 if (lhs.equals("reversable_anything")) sb.append("reverse");
+                if (lhs.contains("_suffix")) sb.append("trade");
                 for (Grammar.Symbol s : r.rhs) {
                     if (sb.length() > 0) sb.append(' ');
-                    sb.append(s.name.equals("anything") ? "trade"
+                    sb.append(CLOSED.matcher(s.name).matches() ? "trade"
                               : shortest.get(s));
                 }
                 if (lhs.equals("concept")) sb.append(" trade");

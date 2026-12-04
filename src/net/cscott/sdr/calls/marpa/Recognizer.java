@@ -55,7 +55,7 @@ import net.cscott.sdr.calls.marpa.Grammar.Symbol;
  * @doc.test Leo's optimization makes right recursion linear, and the
  *  forest builds the chain it skipped:
  *  js> importPackage(net.cscott.sdr.calls.marpa)
- *  js> g = new Grammar("S"); undefined
+ *  js> g = new Grammar(); undefined
  *  js> g.rule("S", "a <S>", function(k) { return "(a"+k[1]+")"; }, 0); undefined
  *  js> g.rule("S", "a", function(k) { return "a"; }, 0); undefined
  *  js> g.setStart(g.nonterminal("S"))
