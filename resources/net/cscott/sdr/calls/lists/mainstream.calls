@@ -429,8 +429,6 @@ def: box circulate
 
 
 /* == 9. Courtesy Turn == */
-// XXX DEFINE ME: "gents or ladies backtrack"
-
 // Note that definition says that 'courtesy turn' without a fraction means
 // "turn to the center of the formation in which it is working"
 def: courtesy turn
@@ -2155,6 +2153,36 @@ def: u turn back
   from: SINGLE DANCER  // if all else fails
     prim: 0, 0, right, force-roll-none
     prim: 0, 0, right, force-roll-none
+
+def: backtrack(who)
+  spoken: <who=genders> backtrack
+  in: 2
+  ipart:
+    call: _maybe blend first(_circle adjust, _backtrack no adjust([who]))
+
+def: _backtrack no adjust(who)
+  from: STAR PROMENADE, WRONG WAY STAR PROMENADE
+    condition: MATCH(_SELECTION PATTERN([who]), X_X__X_X), \
+        "Backtrackers not outside"
+    select: [who]
+      prim: 0, 0, out, no-hands
+      prim: 0, 0, roll, no-hands
+    select: OTHERS
+      prim: 0, 1, in 1/8, rot8 no-outside-hand
+      prim: in 1/2, 1/2, roll 1/8, rot8 no-outside-hand
+  from: SINGLE FILE PROMENADE
+    // girls in the lead
+    condition: MATCH(_SELECTION PATTERN([who]), X__XX__X)
+    select: [who]
+      prim: out 1, 0, out, no-hands
+      prim: in 2, 0, roll, no-hands
+      prim: 0, 3, in 1/8, rot8 no-hands
+    select: OTHERS
+      prim: in 1, 1, none, no-hands
+      prim: 0, 1, none, no-hands
+      prim: 0, 1, in 1/8, rot8 no-hands
+  from: REVERSE SINGLE FILE PROMENADE
+    call: mirror(_backtrack no adjust([who]))
 
 
 /* == 47. Veer Left/Right == */
