@@ -135,7 +135,7 @@ public final class Compare {
         Map<String,Integer> kinds = new LinkedHashMap<>();
         for (Program program : Program.values()) {
             Grammar g = CallGrammar.forProgram(program);
-            Map<Grammar.Symbol,String> shortest = shortest(g);
+            Map<Grammar.Symbol,String> shortest = Ambiguities.shortest(g);
             java.util.Set<String> seen = new java.util.LinkedHashSet<>();
             for (Grammar.Rule r : g.rules()) {
                 // the call rules: those for <anything> are under the
@@ -149,7 +149,7 @@ public final class Compare {
                 for (Grammar.Symbol s : r.rhs) {
                     if (sb.length() > 0) sb.append(' ');
                     sb.append(CLOSED.matcher(s.name).matches() ? "trade"
-                              : shortest.get(s));
+                              : Ambiguities.word(s, shortest));
                 }
                 if (lhs.equals("concept")) sb.append(" trade");
                 for (String w : wraps) seen.add(String.format(w, sb));
@@ -196,33 +196,6 @@ public final class Compare {
         System.out.println(same+" same, "+differ+" different "+kinds+", "+
                            known+" known ANTLR bugs, "+
                            ambiguous+" with tied best parses");
-    }
-    /** The shortest words each symbol matches. */
-    private static Map<Grammar.Symbol,String> shortest(Grammar g) {
-        Map<Grammar.Symbol,String> best = new java.util.HashMap<>();
-        boolean changed = true;
-        while (changed) {
-            changed = false;
-            for (Grammar.Rule r : g.rules()) {
-                StringBuilder sb = new StringBuilder();
-                boolean ok = true;
-                for (Grammar.Symbol s : r.rhs) {
-                    String w = s.terminal
-                        ? (s.name.equals(Token.INT) ? "3" : s.name)
-                        : best.get(s);
-                    if (w == null) { ok = false; break; }
-                    if (sb.length() > 0) sb.append(' ');
-                    sb.append(w);
-                }
-                if (!ok) continue;
-                String old = best.get(r.lhs);
-                if (old == null || sb.length() < old.length()) {
-                    best.put(r.lhs, sb.toString());
-                    changed = true;
-                }
-            }
-        }
-        return best;
     }
     private static String antlr(Program program, String call) {
         try {
