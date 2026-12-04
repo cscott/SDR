@@ -9,8 +9,11 @@ forward; it is still there for reference.
 
 - **The `spoken:` rules are the source of truth.**  They are written as a
   dancer says them (`lines <c> thru`, `<c> and roll`, `explode and <c>`),
-  and the grammar they make may be ambiguous.  Precedence ranks the
-  parses instead of forbidding them.
+  and the grammar they make may be ambiguous.  Precedence is built into
+  the grammar, in its "safe" form, which removes a parse only when
+  another parse of the same words exists.  A rule's priority chooses
+  between the parses precedence leaves, and a test checks that it
+  always can.
 - **A Marpa parser** (our own Java, following Kegler's paper) parses
   that grammar directly, and replaces ANTLR.
 - **A continuation is parsed again from the start.**  When "and roll"
@@ -52,52 +55,90 @@ A census of the `spoken:` rules (all programs):
 | suffix: `<c> words` | 7 | `and roll`, `and spread`, `and sweep <f>`, `and cross`, `and individually roll`, `the difference`, `the k` |
 | other | 7 | `<c> <times>`, `<sel> <c> (while the <sel> <c>)?`, `spin the windmill <c> (but ends circulate <n>)?`, `<sel> down the middle (and? <c>)?`, `the gamut (but <c>)?` |
 
-The rules that are commented out because of conflicts are all of the
-"other" or "suffix" shape, or start with words which are themselves a
-call:
+The rules that were commented out, or never written, because of ANTLR
+conflicts, and what the Marpa parser makes of each.  "Ambiguities" is
+what the ambiguity check (below) finds with the rule turned on, and
+"ANTLR" is what the safe-precedence ANTLR grammar does with it:
 
-| rule | where | shape |
-|---|---|---|
-| `lines <c> thru` | c2.calls | words, call, words |
-| `<c> and <n> cross` | a1.calls | suffix, conflicts with `and <c>` |
-| `change the <c>` as a SUPERCALL | c3b.calls | "change the centers the difference" |
-| `hinge and trade`, `single hinge and trade` | c4.calls | words that are a call, then `and <c>` |
-| `<c> and <c>` | (none) | the filler word between two calls |
-| `touch tone <f> by <c>`, wanted as `touch tone <c> by <f>` | c4.calls | words, call, words |
-| `<i> <j> <k> <l> quarter the deucey` | c4.calls | not a continuation problem: LL(k) against `<f> <f> <f> the alter and circulate` |
-| `explode and <c>` | plus.calls | words that are a call (`explode`), then `and <c>` |
-| `_chain thru(c)` | c1.calls | no spoken form "due to ambiguities" |
+| rule | where | Marpa, ambiguities | ANTLR | status |
+|---|---|---|---|---|
+| `lines <c> thru` | c2.calls | none | builds, but "lines swing thru thru" is an error | waits for the switch |
+| `<c> and <n> cross` | a1.calls | none | builds, same parses | could go in now |
+| `change the <c>` as a SUPERCALL | c3b.calls | "change the centers the k": settled by priority 1 on `change the centers` | builds | **on** (2254c6f2) |
+| `<a> and <b>`, at `[-30, -1]` | (none) | none: priority −1 settles "hinge and trade", "swing and mix", "trade and roll", "1/2 the alter and circulate" | runs out of memory | waits for the switch |
+| `touch tone <f> by <c>`, wanted as `touch tone <c> by <f>` | c4.calls | not tried | not tried | |
+| `<i> <j> <k> <l> quarter the deucey` | c3a.calls | none | fails to compile: the parser overflows the constant pool | waits for the switch |
+| `explode and <c>`, at `[0, 1]` | plus.calls | without the priority, 4: "explode and roll", "explode and spread", "explode and sweep 1/4", and "do half of a explode and roll"; all dance the same either way | not rechecked | waits for the switch |
+| `<c> chain thru`, at `[0, -1]` (`_chain thru(c)`) | a2.calls | without the priority, 112: "swing chain thru" is also `_chain thru(swing)` | builds, same parses | waits for the switch |
+
+With all of them on, at those priorities, the check finds no
+ambiguities at A1, A2, C2, C3A, Plus or C4.
 
 115 call names start with words which are themselves a call: `trade` /
 `trade the wave`, `swing` / `swing thru`, `roll` / `roll the wave`,
 `explode` / `explode the wave`, `tag the line` / `tag the line in`,
 `circle left` / `circle left half way`.
 
-## Precedence
+## Precedence and priority
 
-Precedence stays in the `spoken:` rules (`[-20]`, `[-10]`), and the
-parser uses it to rank the parses of an ambiguous utterance.  The parse
-that breaks no precedence rule comes first, and it should be the parse
-ANTLR gives today (`parse-1` checks):
+Two mechanisms choose between the parses of an ambiguous call.
 
-- `tandem trade and roll` is `tandem(and roll(trade))`.
-- `tandem trade and individually roll` is `and individually
-  roll(tandem(trade))`.
-- `trade and roll twice` is `_fractional(2, and roll(trade))`.
+**Precedence** (`[-20]`, `[-10]` in a `spoken:` rule) decides how rules
+*nest* when two parses use the same rules.  Higher levels bind tighter.
+It is built into the grammar, by `SafePrecedence`, which both the ANTLR
+grammars and the Marpa parser use.  The rule is Afroozeh et al.'s
+*safe* precedence: a level removes a parse only when another parse of
+the same words is left.  A rule is a *prefix* (`tandem <c>`), a *suffix*
+(`<c> and roll`) or *closed*; an `<anything>` with words on both sides
+accepts any call.
+- A prefix inside a prefix is always allowed, whatever their levels:
+  "do half of a tandem trade" has only one reading.
+- A suffix at level s attaches above every prefix whose level is at
+  least s, and inside the nearest one whose level is lower.  Ties
+  attach outside.  So "do half of a tandem trade and roll" is
+  `_half(tandem(and roll(trade)))`, and "tandem trade and individually
+  roll" is `and individually roll(tandem(trade))`.
+- Two suffixes in a row are always allowed: "trade and roll twice" is
+  `_fractional(2, and roll(trade))`.
+- An optional tail (`while the <sel> <c>`, `but ends circulate <n>`)
+  goes to the outermost rule which can take it.
 
-The rule, as `BuildGrammars` implements it today.  Each rule has a level:
-its precedence, or the highest level for a rule with no nonterminals.
-For a rule at level p, each `<anything>` it contains is one of:
-- **at the left edge** (a suffix rule, `<c> and roll`): the child's level
-  must be at least p;
-- **at the right edge** (`tandem <c>`, `do half of <c>`): at least p,
-  and a suffix rule at level p itself may not be the child.  So a suffix
-  at the same level attaches outside: `and individually roll(tandem(trade))`;
-- **in the middle** (`<sel> <c> while the ...`): at least p+1.
+The rewrite makes the tree a function of the words, as far as
+precedence can.  The grammar it makes is in the `SafePrecedence` class
+comment.
 
-A parse that breaks one of these isn't thrown away; it is ranked lower,
-by the number of violations.  The ties left after that are broken by
-rules we will learn from comparing with ANTLR (step 1).
+**Priority** (`spoken: [prec, priority] ...`) chooses between parses
+which split the same words into different rules.  Precedence can't
+help there, because neither parse nests the rules the other way round:
+- "heads down the middle and roll": the `and <c>` of `<sel> down the
+  middle (and? <c>)?`, or the suffix `and roll`;
+- "change the centers the k": the call `change the centers` and the
+  suffix `the k`, or the supercall `change the` with "centers the k";
+- "explode and roll": `explode and <c>`, or the suffix `and roll`;
+- "swing chain thru": the call, or `<c> chain thru`;
+- "trade and roll": the suffix, or a generic `<a> and <b>`.
+
+In the Marpa parser each node of a parse scores its rule's priority
+times the number of words it covers, and the parse with the highest
+total wins.  So a rule with a positive priority takes as many words as
+it can (`down the middle(HEAD, roll)`), and a negative priority makes
+a generic rule (`<a> and <b>`, `<c> chain thru`) the last resort.  The
+ANTLR grammar gets the same effect by putting the alternative with the
+higher priority first.
+
+Precedence still matters for the generic `and`: how `a and b and c`
+chains is a question of nesting.  Safe precedence settles it, and the
+check below finds no ties.
+
+**The ambiguity check** (`marpa.Ambiguities`, a JUnit test) parses, for
+each program, every call rule with "trade" in its slots, each of those
+inside the precedence wrappers ("tandem %s", "%s twice", "%s and roll",
+"centers %s while the ends trade", ...), and every call rule with each
+of those in its first slot: 87,000 calls at C4.  It fails if a call's
+best parses tie with different values, and prints them.  It checks each
+program separately, because a priority added at a higher program can
+hide a conflict at a lower one.  Without the priorities on `down the
+middle` and `change the centers` it finds 8 conflicts; with them, none.
 
 We may also use a pause in speech (written with a comma) to choose
 between parses.  "Tandem trade, and roll" is `and roll(tandem(trade))`,
@@ -189,8 +230,8 @@ good as ANTLR's.
 
 **What we gain:**
 - "Change the centers the difference", the quarter-the-deucey numbers
-  and "boys roll away" stop being build-time conflicts and become
-  ranked alternatives.
+  and "boys roll away" stop being build-time conflicts.  Where they are
+  ambiguous, a priority chooses.
 - No `k=13`, no generated `.g` files, no splitting of large productions.
 - The grammar is data, built from the call lists when they're loaded.
 
@@ -213,8 +254,9 @@ good as ANTLR's.
 - **The meaning of priority.**  Rascal's priority and associativity
   declarations forbid certain parent/child pairs of rules (Afroozeh et
   al., "Safe specification of operator precedence rules", SLE 2013).
-  Our precedence rule above has the same form, but counts violations
-  instead of removing the parse.
+  Our precedence is the safe form of the same rule, built into the
+  grammar.  Our priorities, unlike Rascal's, rank parses instead of
+  removing them.
 - **Possibly, ambiguity reports** on the call lists, offline.
 
 ## The speech grammar
@@ -319,22 +361,27 @@ The new completion:
 ## Steps
 
 1. **The Marpa parser.**  Build the grammar from the call lists when they
-   are loaded, with the same actions as the ANTLR grammar.  Rank by
-   precedence.  Run it beside ANTLR on `parse-1`, `parse-2`, `parse-3`
-   and every call line in the transcript tests, and report where they
-   differ.  Nothing changes for users.
+   are loaded, with the same actions as the ANTLR grammar.  Precedence
+   is in the grammar, and priority ranks the parses.  Run it beside
+   ANTLR on `parse-1`, `parse-2`, `parse-3` and every call line in the
+   transcript tests, and report where they differ.  Nothing changes for
+   users.
 
-   The new parser differs from the ANTLR one on purpose in three ways:
+   Done.  `marpa.Compare` finds no differences and no ties on the 2,477
+   transcript calls, nor on 64,197 calls it generates from the call
+   rules, apart from the known ANTLR bug below.  The ambiguity check
+   finds none at any program.
+
+   The new parser differs from the ANTLR one on purpose in two ways:
    - It does not fix ANTLR's bugs to match it.  "Three and a half
      times" is 3 1/2 times; `antlr-v3.skel` dropped the fraction.  The
      comparison reports these as known ANTLR bugs.
    - Words need spaces between them.  The ANTLR lexer read "crossfire"
      as "cross fire"; the transcripts now say "cross fire".
-   - A call which breaks precedence costs more, but is not rejected:
-     "centers as couples trade" parses, where ANTLR found no parse.
 2. **Switch.**  `CallDB.parse` uses the Marpa parser.  Retire the ANTLR
    grammars and `EmitANTLRv3`.
-3. **Re-enable the disabled rules** one at a time, and put the natural
+3. **Re-enable the disabled rules** one at a time, at the priorities in
+   the table above, and put the natural
    spoken forms back in the transcript tests that work around them (for
    example "lines diamond circulate thru" and "explode and square thru
    3").  Some of the workarounds are missing definitions, not parsing
