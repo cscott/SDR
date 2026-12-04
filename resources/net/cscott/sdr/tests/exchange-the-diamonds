@@ -12,11 +12,11 @@ sdr> sides pass the ocean ; extend ; switch to a diamond
 |      4B<
 sdr> do 1/4 of exchange the diamonds
 |           3G>
+|                2Bv  1B^
+|           4G<
 | 
-|           4G<  2Bv  1B^
-| 
-| 3Bv  4B^  2G>
-| 
+|           2G>
+| 3Bv  4B^
 |           1G<
 sdr> go home ; sides pass the ocean ; extend ; switch to a diamond
 |      2B>
@@ -28,11 +28,11 @@ sdr> go home ; sides pass the ocean ; extend ; switch to a diamond
 |      4B<
 sdr> do 1/2 of exchange the diamonds
 |           1B<
+|                3Gv  2G^
+|           2B<
 | 
-|           2B<  3Gv  2G^
-| 
-| 4Gv  1G^  4B>
-| 
+|           4B>
+| 4Gv  1G^
 |           3B>
 sdr> go home ; sides pass the ocean ; extend ; switch to a diamond
 |      2B>

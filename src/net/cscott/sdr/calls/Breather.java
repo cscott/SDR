@@ -540,13 +540,13 @@ public class Breather {
      *  js> Array.from(f.sortedDancers(), d => f.location(d)).join('  ')
      *  -2 1/2,1,w  1 1/2,1,w  -3,0,n,[ROLL_RIGHT]  -1,0,s,[ROLL_RIGHT]  1,0,n,[ROLL_RIGHT]  3,0,s,[ROLL_RIGHT]  -1 1/2,-1,e  2 1/2,-1,e
      *  js> ff = Breather.breathe(f); ff.toStringDiagram()
-     *   4G<       1G<
+     *    4G<        1G<
      *
-     *  4B^  3Bv  1B^  2Bv
+     *  4B^   3Bv   1B^  2Bv
      *
-     *     3G>       2G>
+     *      3G>        2G>
      *  js> Array.from(ff.sortedDancers(), d => ff.location(d)).join('  ')
-     *  -2 1/3,2,w  1 2/3,2,w  -3,0,n,[ROLL_RIGHT]  -1,0,s,[ROLL_RIGHT]  1,0,n,[ROLL_RIGHT]  3,0,s,[ROLL_RIGHT]  -1 2/3,-2,e  2 1/3,-2,e
+     *  -2 3/4,2,w  1 3/4,2,w  -3 1/2,0,n,[ROLL_RIGHT]  -1 1/4,0,s,[ROLL_RIGHT]  1,0,n,[ROLL_RIGHT]  3 1/4,0,s,[ROLL_RIGHT]  -2,-2,e  2 1/2,-2,e
      * @doc.test Should not crash, even from an unusual position.
      *  js> importPackage(net.cscott.sdr.util) // for Fraction
      *  js> function mkform(pos) {
@@ -782,6 +782,26 @@ public class Breather {
                 }
             }
         }
+        // preserve the offset: where two pieces are side by side, an edge
+        // of one falls strictly inside the other along their shared side,
+        // and neither piece changes size along that axis, the edge stays
+        // the same distance into the other piece.
+        for (int i=0; i<pieces.size(); i++) {
+            for (int j=0; j<pieces.size(); j++) {
+                if (i==j) continue;
+                Box a = inputBounds.get(i), b = inputBounds.get(j);
+                Box aOut = pieces.get(i).output.bounds();
+                Box bOut = pieces.get(j).output.bounds();
+                if (touches(a.ll.y, a.ur.y, b.ll.y, b.ur.y) &&
+                    aOut.width().equals(a.width()) &&
+                    bOut.width().equals(b.width()))
+                    addOffsets(x, a.ll.x, a.ur.x, b.ll.x, b.ur.x);
+                if (touches(a.ll.x, a.ur.x, b.ll.x, b.ur.x) &&
+                    aOut.height().equals(a.height()) &&
+                    bOut.height().equals(b.height()))
+                    addOffsets(y, a.ll.y, a.ur.y, b.ll.y, b.ur.y);
+            }
+        }
         // make sure there's an entry for the centerline, even if no dancer
         // is adjacent.
         x.bounds.put(Fraction.ZERO, Fraction.ZERO);
@@ -826,6 +846,13 @@ public class Breather {
                 ClVariable lo = vars.get(b.start()), hi = vars.get(b.end());
                 solver.addConstraint(new ClLinearInequality
                         (CL.Plus(lo, b.size()), CL.Op.LEQ, hi));
+            }
+            // Preserve the offset (strong constraint, not required)
+            for (Bit b : axis.offsets) {
+                ClVariable lo = vars.get(b.start()), hi = vars.get(b.end());
+                solver.addConstraintNoException(new ClLinearEquation
+                        (CL.Plus(lo, b.size()), new ClLinearExpression(hi),
+                         ClStrength.strong));
             }
             // Symmetry constraint: moving from edges in, gaps should
             // be equal. (strong constraint, not required)
@@ -903,6 +930,9 @@ public class Breather {
         /** Minimum space between boundaries (as Bits). */
         final List<Bit> gaps =
             new ArrayList<>();
+        /** Fixed space between boundaries (as Bits). */
+        final List<Bit> offsets =
+            new ArrayList<>();
         public Axis() {}
         void addBit(Fraction start, Fraction end, Fraction size) {
             // if this bit straddles zero, add two bits of half the size
@@ -930,6 +960,21 @@ public class Breather {
                 .append("bits", bits)
                 .toString();
         }
+    }
+    /** Whether the spans [<code>aLo</code>, <code>aHi</code>] and
+     *  [<code>bLo</code>, <code>bHi</code>] meet end to end. */
+    private static boolean touches(Fraction aLo, Fraction aHi,
+                                   Fraction bLo, Fraction bHi) {
+        return aHi.equals(bLo) || bHi.equals(aLo);
+    }
+    /** Add an offset to <code>axis</code> for each edge of the span
+     *  [<code>bLo</code>, <code>bHi</code>] which falls strictly inside the
+     *  span [<code>aLo</code>, <code>aHi</code>]. */
+    private static void addOffsets(Axis axis, Fraction aLo, Fraction aHi,
+                                   Fraction bLo, Fraction bHi) {
+        for (Fraction e : l(bLo, bHi))
+            if (aLo.compareTo(e) < 0 && e.compareTo(aHi) < 0)
+                axis.offsets.add(new Bit(aLo, e, e.subtract(aLo)));
     }
     /** Whether the output of the given piece is the same size as its
      *  (trimmed) input bounds. */

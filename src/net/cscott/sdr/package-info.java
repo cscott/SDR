@@ -8,7 +8,7 @@
  *  js> PMSD.runAllTests()
  *  FAILED TESTS:
  *   acey-deucey-3 at line 15
- *   breathing-2 at line 26
+ *   breathing-2 at line 27
  *   c4-calls-1 at line 64
  *   c4-calls-5.2 at line 77
  *   c4-calls-5.3 at line 54
@@ -22,12 +22,11 @@
  *   pass-to-the-center-2 at line 8
  *   pass-to-the-center-3 at line 26
  *   right-roll-to-a-wave at line 46
- *   some-tandem-2 at line 16
  *   square-thru at line 22
  *   star-wars at line 27
  *   step-and at line 249
  *   straight at line 92
  *   sweep-3 at line 23
- *   trade-by at line 43
+ *   trade-by at line 45
  */
 package net.cscott.sdr;
