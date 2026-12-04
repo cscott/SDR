@@ -94,6 +94,46 @@ def: _acey circulate
     call: _center 4(nothing, _box circulate)
 
 
+/* == 4. All 8 Spin the Top == */
+def: all eight spin the top
+  from: ANY
+    call: mirror(all eight left spin the top)
+  from: ANY
+    call: all eight left spin the top
+
+def: all eight left spin the top
+  from: ANY
+    call: _maybe blend first( \
+        mirror(_turn and touch), \
+        _maybe blend first( \
+            _step to a thar, \
+            _all eight left spin the top no adjust))
+
+def: _all eight left spin the top no adjust
+  from: THAR
+    condition: formation(LH MINIWAVE), "Not left handed"
+    call: _in(4, _miniwave trade)
+    call: _center 4( \
+        _in(6, 3/4(_star cast 4/4)), \
+        _in(6, _no hands(_big counter rotate 1/4)), \
+        _o concentric)
+
+def: _star cast 4/4
+  in: 8
+  from: LH STAR, RH STAR
+    prim: in 1, 1, in, no-outside-hand
+    prim: in 1, 1, in, no-outside-hand
+    prim: in 1, 1, in, no-outside-hand
+    prim: in 1, 1, in, no-outside-hand
+
+// This is a hack because _counter rotate 1/4 leaves the handhold
+// for the entire second half of the call because it only has one part
+// and the same hands are held at the start and end of that single part.
+def: _big counter rotate 1/4
+  prim: 0, 3, in 1/8, rot8 no-hands
+  prim: in 1 1/2, 1 1/2, in 1/8, rot8
+
+
 /* == 5. Chase Right == */
 def: chase right
   in: 6

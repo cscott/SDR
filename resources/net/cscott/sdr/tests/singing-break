@@ -1,0 +1,53 @@
+Some singing breaks
+
+sdr> /program = PLUS
+PLUS
+sdr> /ds.currentTime()
+0/1
+sdr> allemande left
+|      3G7       3B`
+| 
+| 4BL                 2GQ
+| 
+| 
+| 
+| 4G`                 2B7
+| 
+|      1BQ       1GL
+sdr> right and left grand on the fourth hand
+| 2BL                 1B`
+| 
+|      1G7       4GQ
+| 
+| 
+| 
+|      2G`       3GL
+| 
+| 3BQ                 4B7
+sdr> all eight left spin the top
+| 4GL            3G`
+| 
+|      1B7  4BQ
+| 
+|      2B`  3BL
+| 
+| 1GQ            2G7
+sdr> allemande left
+|      4G7       4B`
+| 
+| 1BL                 3GQ
+| 
+| 
+| 
+| 1G`                 3B7
+| 
+|      2BQ       2GL
+sdr> swing ; promenade home ; you're home
+|      3Gv  3Bv
+| 
+| 4B>            2G<
+| 
+| 4G>            2B<
+| 
+|      1B^  1G^
+sdr> /exit

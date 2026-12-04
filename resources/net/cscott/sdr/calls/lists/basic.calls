@@ -2,49 +2,25 @@ program: basic
 
 
 /* == Fundamental Calls == */
-// meta-commands
 def: bow to your partner
   spoken: bow to (your | the) partner (and (your | the) corner too)?
   call: nothing
 
-// XXX: singing call progression?
 def: at home
   spoken: (at | you are | you're) home
-  in: 4
-  from: STATIC SQUARE
-    condition: MATCH(_SELECTION PATTERN(BOY), _XX__XX_), \
-        "Couples aren't normal"
-    condition: MATCH(_COUPLE NUM PATTERN(), "33424211"), "No we're not!"
-    call: nothing
-  from: ANY
-    call: _centers back out, at home
+  call: _check home("33424211")
 
-def: _centers back out
-  in: 2
-  from: 2x4
-    condition: match(_facing pattern(), ">vv<>\\^\\^<")
-    ends in: formation(STATIC SQUARE)
-    select: CENTER
-      prim: 0, out 2, none // "press back"
-    select: OTHERS
-      prim: 0, 0, none // stay where they are
-  from: 2x4
-    condition: match(_facing pattern(), "v<<\\^v>>\\^")
-    ends in: formation(SINGLE FILE PROMENADE)
-    select: CENTER
-      prim: out 2, 0, none // "press out"
-    select: OTHERS
-      prim: 0, 0, none // stay where they are
-  // Slight variant of the above
-  from: 2x4
-    condition: match(_facing pattern(), "v<<<>>>\\^")
-    ends in: formation(SINGLE FILE PROMENADE)
-    select: CENTER
-      prim: out 2, 0, none // "press out"
-    select: match(_facing pattern(), "[<>]")
-      prim: 0, 0, out
-    select: OTHERS
-      prim: 0, 0, none // stay where they are
+// Corner progression (normal)
+def: singer progression
+  call: _check home("23413214")
+
+// Right-hand lady progression (reverse)
+def: reverse singer progression
+  call: _check home("43431212")
+
+// Used for a Winchester-style singing call progression
+def: boys are home
+  call: _check home(".34..21.")
 
 def: go home
   spoken: go home | square your set
@@ -99,6 +75,33 @@ def: heads back out
     condition: MATCH(_SELECTION PATTERN(HEAD), _XX__XX_), \
         "Heads aren't in the center."
     call: _centers back out
+
+def: _centers back out
+  in: 2
+  from: 2x4
+    condition: match(_facing pattern(), ">vv<>\\^\\^<")
+    ends in: formation(STATIC SQUARE)
+    select: CENTER
+      prim: 0, out 2, none // "press back"
+    select: OTHERS
+      prim: 0, 0, none // stay where they are
+  from: 2x4
+    condition: match(_facing pattern(), "v<<\\^v>>\\^")
+    ends in: formation(SINGLE FILE PROMENADE)
+    select: CENTER
+      prim: out 2, 0, none // "press out"
+    select: OTHERS
+      prim: 0, 0, none // stay where they are
+  // Slight variant of the above
+  from: 2x4
+    condition: match(_facing pattern(), "v<<<>>>\\^")
+    ends in: formation(SINGLE FILE PROMENADE)
+    select: CENTER
+      prim: out 2, 0, none // "press out"
+    select: match(_facing pattern(), "[<>]")
+      prim: 0, 0, out
+    select: OTHERS
+      prim: 0, 0, none // stay where they are
 
 def: sides back out
   from: 2x4
@@ -184,6 +187,18 @@ def: _designees in
         prim: out 2, 0, none, sashay-start sashay-finish
       select: MATCH(_FACING PATTERN(), "[<>]") // t-boned to designees
         prim: 0, out 2, none
+
+def: _check home(pattern)
+  call: _maybe blend first( \
+      _centers back out, \
+      _check home no adjust([pattern]))
+
+def: _check home no adjust(pattern)
+  from: STATIC SQUARE
+    condition: MATCH(_SELECTION PATTERN(BOY), _XX__XX_), \
+        "Couples aren't normal"
+    condition: MATCH(_COUPLE NUM PATTERN(), [pattern]), "No we're not!"
+    call: _in(2, nothing)
 
 
 /* == Fundamental Concepts == */
@@ -374,9 +389,9 @@ def: _center 4(c1, c2=nothing, concentric=_quasi concentric)
 def: _blend first(x, y)
   call: _blend first internal(_first 0 then 1([x], [y]))
 
-def: _first 0 then 1(x, y)
+def: _first 0 then 1(x, y, time=2)
   ipart: 0
-    in: 2
+    in: [time]
     call: [x]
   call: [y]
 
@@ -387,15 +402,10 @@ def: _center 6(c1, c2=nothing, concentric=_quasi concentric)
 
 /* == Adjustments == */
 def: _maybe touch(c)
-  call: _maybe blend first(_mixed touch, [c])
-
-def: _maybe blend first(c1, c2)
   from: ANY
-    // If c1 applies, do it first and blend
-    call: _blend first([c1], [c2])
+    call: [c]
   from: ANY
-    // otherwise, just do c2
-    call: [c2]
+    call: _first 0 then 1(_mixed touch, [c])
 
 def: _mixed touch // used as part of ocean wave/facing couples adjustment
   in: 2
@@ -409,6 +419,14 @@ def: _mixed touch // used as part of ocean wave/facing couples adjustment
         call: touch
       from: RH MINIWAVE
         call: nothing
+
+def: _maybe blend first(c1, c2)
+  from: ANY
+    // If c1 applies, do it first and blend
+    call: _blend first([c1], [c2])
+  from: ANY
+    // otherwise, just do c2
+    call: [c2]
 
 def: _maybe circle adjust(c, n=1)
   from: ANY

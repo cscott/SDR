@@ -345,16 +345,16 @@ public abstract class BasicList {
      *  js> importPackage(net.cscott.sdr.calls)
      *  js> importPackage(net.cscott.sdr.calls.ast)
      *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
-     *  js> a1 = Expr.literal("dosado")
-     *  'dosado
+     *  js> a1 = Expr.literal("_dosado")
+     *  '_dosado
      *  js> a = new Expr("_fractional internal", Expr.literal("2"), a1)
-     *  (Expr _fractional internal '2 'dosado)
+     *  (Expr _fractional internal '2 '_dosado)
      *  js> BasicList._FRACTIONAL_INTERNAL.getEvaluator(ds, a.args).simpleExpansion()
-     *  (Seq (Apply 'dosado) (Apply 'dosado))
+     *  (Seq (Apply '_dosado) (Apply '_dosado))
      *  js> a = new Expr("_fractional internal", Expr.literal("1 1/2"), a1)
-     *  (Expr _fractional internal '1 1/2 'dosado)
+     *  (Expr _fractional internal '1 1/2 '_dosado)
      *  js> BasicList._FRACTIONAL_INTERNAL.getEvaluator(ds, a.args).simpleExpansion()
-     *  (Seq (Part 'INDETERMINATE '1 (Seq (Apply 'dosado) (Part 'DIVISIBLE '1 (In (Expr _multiply num '1/2 '6) (Opt (From 'ANY (Seq (Part 'INDIVISIBLE '1 (Seq (Apply (Expr _maybe circle adjust '_mixed touch)))) (Part 'DIVISIBLE '1 (In (Expr _multiply num '1/3 '6) (Opt (From 'RH MINIWAVE (Seq (Prim 1, 1, none, 1, SASHAY_FINISH))))))))))))))
+     *  (Seq (Part 'INDETERMINATE '1 (Seq (Apply '_dosado) (Part 'DIVISIBLE '1 (In (Expr _multiply num '1/2 '6) (Opt (From 'ANY (Seq (Part 'INDIVISIBLE '1 (Seq (Apply (Expr _maybe circle adjust '_mixed touch)))) (Part 'DIVISIBLE '1 (In (Expr _multiply num '1/3 '6) (Opt (From 'RH MINIWAVE (Seq (Prim 1, 1, none, 1, SASHAY_FINISH))))))))))))))
      */
     public static final Call _FRACTIONAL_INTERNAL =
         new BasicCall("_fractional internal") {

@@ -35,6 +35,66 @@ def: allemande left
       // the girl they allemande with, and everyone steps into a thar
       call: _step to a thar, allemande left
 
+def: _turn and touch
+  in: 2
+  ends in: formation(RH MINIWAVE), "Didn't end right"
+  from: TRADE BY // special case 'cuz mixed(FACING DANCERS, COUPLE) is ambiguous
+    call: _quasi concentric(touch, _hinge)
+  from: RH THREE QUARTER TAG
+    from: mixed(COUPLE, RH MINIWAVE)
+      from: RH MINIWAVE
+        call: nothing
+      from: COUPLE // gender doesn't matter here, only one obvious partner
+        call: _hinge
+  from: FACING LINES
+    condition: match(_selection pattern(BOY), _x_xx_x_)
+    call: _hinge
+  from: FACING LINES
+    condition: match(_selection pattern(BOY), x_x__x_x)
+    call: _quasi concentric(_hinge, touch)
+  from: 2x4
+    condition: and(tboned(ALL), not(tboned(CENTER)), not(tboned(END)))
+    from: ANY
+      // example:
+      //| 1G^  1B<  4G>  4B^
+      //|
+      //| 2Bv  2G<  3B>  3Gv
+      condition: match(_inout pattern(), oooooooo)
+      from: 2x4 // need "centers" defined for quasi concentric
+        call: _quasi concentric(nothing, face in), touch
+    from: ANY
+      // example: (and mirror version of this, for allemande left)
+      //| 4B>  3Gv  3Bv  2G<
+      //|
+      //| 4G>  1B^  1G^  2B<
+      condition: match(_inout pattern(), iiiiiiii)
+      // gender specific: boys prefer parter to their right
+      //  (or left, for allemande left)
+      from: ANY
+        condition: match(_selection pattern(BOY), x_x__x_x)
+        call: face in, touch
+      from: ANY
+        condition: match(_selection pattern(GIRL), x_x__x_x)
+        from: 2x4 // need "centers" defined for quasi concentric
+          call: _quasi concentric(face out, nothing), touch
+  from: condition(not(formation(FACING LINES)))
+    call: _maybe circle adjust(_2 dancer turn and touch)
+
+def: _2 dancer turn and touch
+  from: mixed(FACING DANCERS, RH MINIWAVE)
+    from: FACING DANCERS
+      call: touch
+    from: RH MINIWAVE
+      call: nothing
+  from: mixed(FACING DANCERS, RH MINIWAVE, COUPLE)
+    from: FACING DANCERS
+      call: touch
+    from: RH MINIWAVE
+      call: nothing
+    from: COUPLE
+      condition: and(are(BOY, BEAU), are(GIRL, BELLE))
+      call: 1/2(partner trade)
+
 // boys face left and everyone takes a half-step forward, in one
 // primitive so the half-step isn't breathed away
 def: _step to a thar
@@ -59,6 +119,10 @@ def: _step to a thar
     select: GIRL
       prim: 0, 1, none
       prim: 0, 1, none
+  // From a thar that's breathed out a space
+  from: ANY
+    ends in: formation(THAR), "Didn't end in a thar"
+    prim: in 1, 0, none, sashay-start sashay-finish
 
 
 /* == 2. Bend the Line == */
@@ -445,6 +509,9 @@ def: dive thru
 /* == 11. Dosado == */
 def: dosado
   option: LEFT
+  call: _no hands(_dosado)
+
+def: _dosado
   in: 6
   from: RH MINIWAVE
     ipart: // how many parts does dosado have, if from miniwave?
@@ -898,12 +965,12 @@ def: left hinge
   from: mixed(LH MINIWAVE, COUPLE)
     call: mirror(_hinge)
 
-def: couples left hinge
-  call: left(couples hinge)
-
 def: couples hinge
   in: 3
   call: as couples(_hinge)
+
+def: couples left hinge
+  call: left(couples hinge)
 
 
 /* == 21. Ladies Chain Family ==
@@ -1046,20 +1113,7 @@ def: _quarter in no hands
 /* == 25. Pass Thru == */
 def: pass thru
   option: LEFT
-  in: 2
-  // define the common case first: we've got two parts there
-  // dancers don't take hands as they pass each other halfway
-  from: FACING DANCERS
-    prim: 0, 1, none, no-hands
-    prim: 0, 1, none
-  // from mixed formation, this is indivisible
-  from: mixed(FACING DANCERS, RH MINIWAVE)
-    xpart: 2
-      from: FACING DANCERS
-        prim: 0, 1, none, no-hands
-        prim: 0, 1, none
-      from: RH MINIWAVE
-        call: step thru // "rear back and..."
+  call: _no hands(pull by)
 
 // Same as 'pass thru' except there's a hand-hold in the middle
 def: pull by
@@ -1442,14 +1496,29 @@ def: _box counter rotate(n=1/4)
 def: right and left grand
   call: _right and left grand(BOY)
 
-def: left and right grand
-  call: mirror(wrong way grand)
+def: right and left grand on the second hand
+  ipart:
+    call: _maybe blend first( \
+        _turn and touch, \
+        1/2(_start right and left grand))
+
+def: right and left grand on the third hand
+  ipart:
+    call: _maybe blend first(_turn and touch, _start right and left grand)
+
+def: right and left grand on the fourth hand
+  ipart:
+    call: _maybe blend first(_turn and touch, _start right and left grand)
+    call: 1/2(_finish right and left grand(BOY))
 
 def: weave the ring
   call: _no hands(right and left grand)
 
 def: wrong way grand
   call: _right and left grand(GIRL)
+
+def: left and right grand
+  call: mirror(wrong way grand)
 
 def: _right and left grand(centers)
   in: 10
@@ -1669,7 +1738,6 @@ def: slide thru
 
 /* == 34. Spin the Top == */
 def: spin the top
-  option: LEFT
   in: 8 // from wave
   call: _maybe touch(_wave swing), fan the top
 
@@ -1681,6 +1749,10 @@ def: _wave swing // specifically not a partner swing
         MATCH(_SELECTION PATTERN(BEAU), "____|__xx|xx__|xxxx")), \
         "End and adjacent center must be in mini-wave"
     call: trade
+
+def: left spin the top
+  ends in: LH OCEAN WAVE, "Not left handed"
+  call: left(spin the top)
 
 
 /* == 36. Square Thru / Left Square Thru == */
@@ -2219,83 +2291,23 @@ def: _single star promenade(n)
 def: _single star promenade 1/4
   in: 3
   from: LH STAR
-    prim: -1, 1, left
+    prim: -1, 1, left, no-outside-hand
   // all other formations ought to end in LH STAR
   // all roll directions should be left
   // XXX: enforce with 'ends in'?
   from: LH SINGLE PROMENADE
-    prim: -2, 1, left
+    prim: -2, 1, left, no-outside-hand
   from: LH DIAMOND
     select: POINT
-      prim: -2, 1, left
+      prim: -2, 1, left, no-outside-hand
     select: CENTER
-      prim: -1, 1, left
+      prim: -1, 1, left, no-outside-hand
 
 // another 4-person promenade
 def: _single star promenade 1/8
   in: 1 1/2
   from: LH STAR
-    prim: 0, 1, left 1/8
-
-def: _turn and touch
-  in: 2
-  ends in: formation(RH MINIWAVE), "Didn't end right"
-  from: TRADE BY // special case 'cuz mixed(FACING DANCERS, COUPLE) is ambiguous
-    call: _quasi concentric(touch, _hinge)
-  from: RH THREE QUARTER TAG
-    from: mixed(COUPLE, RH MINIWAVE)
-      from: RH MINIWAVE
-        call: nothing
-      from: COUPLE // gender doesn't matter here, only one obvious partner
-        call: _hinge
-  from: FACING LINES
-    condition: match(_selection pattern(BOY), _x_xx_x_)
-    call: _hinge
-  from: FACING LINES
-    condition: match(_selection pattern(BOY), x_x__x_x)
-    call: _quasi concentric(_hinge, touch)
-  from: 2x4
-    condition: and(tboned(ALL), not(tboned(CENTER)), not(tboned(END)))
-    from: ANY
-      // example:
-      //| 1G^  1B<  4G>  4B^
-      //|
-      //| 2Bv  2G<  3B>  3Gv
-      condition: match(_inout pattern(), oooooooo)
-      from: 2x4 // need "centers" defined for quasi concentric
-        call: _quasi concentric(nothing, face in), touch
-    from: ANY
-      // example: (and mirror version of this, for allemande left)
-      //| 4B>  3Gv  3Bv  2G<
-      //|
-      //| 4G>  1B^  1G^  2B<
-      condition: match(_inout pattern(), iiiiiiii)
-      // gender specific: boys prefer parter to their right
-      //  (or left, for allemande left)
-      from: ANY
-        condition: match(_selection pattern(BOY), x_x__x_x)
-        call: face in, touch
-      from: ANY
-        condition: match(_selection pattern(GIRL), x_x__x_x)
-        from: 2x4 // need "centers" defined for quasi concentric
-          call: _quasi concentric(face out, nothing), touch
-  from: condition(not(formation(FACING LINES)))
-    call: _maybe circle adjust(_2 dancer turn and touch)
-
-def: _2 dancer turn and touch
-  from: mixed(FACING DANCERS, RH MINIWAVE)
-    from: FACING DANCERS
-      call: touch
-    from: RH MINIWAVE
-      call: nothing
-  from: mixed(FACING DANCERS, RH MINIWAVE, COUPLE)
-    from: FACING DANCERS
-      call: touch
-    from: RH MINIWAVE
-      call: nothing
-    from: COUPLE
-      condition: and(are(BOY, BEAU), are(GIRL, BELLE))
-      call: 1/2(partner trade)
+    prim: 0, 1, left 1/8, no-outside-hand
 
 
 /* == Helpers which aren't used by any call in the call files == */

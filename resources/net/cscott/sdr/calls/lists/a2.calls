@@ -208,7 +208,7 @@ def: grand left remake
 def: single wheel
   in: 4
   ipart:
-    call: and roll(_hinge)
+    call: _no hands(and roll(_hinge))
 
 
 /* == Slip / Slide / Swing / Slither == */

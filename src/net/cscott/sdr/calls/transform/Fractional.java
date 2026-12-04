@@ -40,10 +40,10 @@ import net.cscott.sdr.util.Fraction;
  *  js> importPackage(net.cscott.sdr.calls.ast)
  *  js> importPackage(net.cscott.sdr.util)
  *  js> ds = new DanceState(new DanceProgram(Program.C4), Formation.SQUARED_SET); undefined;
- *  js> callname="dosado"
- *  dosado
+ *  js> callname="_dosado"
+ *  _dosado
  *  js> call = net.cscott.sdr.calls.CallDB.INSTANCE.lookup(callname)
- *  dosado[mainstream]
+ *  _dosado[mainstream]
  *  js> comp = call.getEvaluator(null, java.util.Arrays.asList()).simpleExpansion()
  *  (In '6 (Opt (From 'RH MINIWAVE (Seq (Part 'INDIVISIBLE '1 (Seq (Apply '_finish dosado))))) (From 'ANY (Seq (Part 'INDIVISIBLE '1 (Seq (Apply (Expr _maybe circle adjust '_mixed touch)))) (Part 'DIVISIBLE '3 (Seq (Apply '_finish dosado)))))))
  *  js> comp.accept(new Fractional(ds), Fraction.ONE_QUARTER)
