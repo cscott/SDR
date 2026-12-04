@@ -438,6 +438,10 @@ window['JAVADOC_BASE'] = '{@docRoot}';
             description="Regenerate the program-list manifests from the call files">
       <organize-calls mode="--manifest" />
     </target>
+    <target name="report-call-changes" depends="compile.base"
+            description="Describe what fix-style would change in the call files">
+      <organize-calls mode="--report" />
+    </target>
     <!-- run CallFileOrganizer over the call files and their manifests -->
     <macrodef name="organize-calls">
       <attribute name="mode" />

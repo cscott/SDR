@@ -837,7 +837,12 @@ public class CallFileOrganizer {
         Map<String, List<Entry>> layout = layout();
         Map<Def, String> newFile = new IdentityHashMap<>();
         for (Map.Entry<String, List<Entry>> fe : layout.entrySet())
-            for (Entry e : fe.getValue()) newFile.put(e.def, fe.getKey());
+            for (Entry e : fe.getValue()) {
+                newFile.put(e.def, fe.getKey());
+                if (e.def.isPublic && e.item == null)
+                    r.add("call \"" + e.def.name + "\" (" + fe.getKey() +
+                          ".calls) isn't on the " + fe.getKey() + " list");
+            }
         for (Def d : defs.values()) {
             if (!isRoot(d)) counts.merge(place(d), 1, Integer::sum);
             String nf = newFile.get(d);
@@ -1117,8 +1122,9 @@ public class CallFileOrganizer {
      * call files and their manifests.  <code>--report</code> describes the
      * changes; <code>--write</code> rewrites the call files;
      * <code>--manifest</code> rewrites the manifests from the call files
-     * (see {@link #regenerateManifests}); <code>--check</code> exits with
-     * status 1 if any call file or manifest would change.
+     * (see {@link #regenerateManifests}); <code>--check</code> lists any call
+     * file or manifest which would change, says how to update it, and exits
+     * with status 1.
      */
     public static void main(String[] args) throws Exception {
         String mode = "--report";
@@ -1173,6 +1179,12 @@ public class CallFileOrganizer {
             else
                 System.out.println(f);
         }
+        if (mode.equals("--check") && dirty)
+            System.out.println("These call files aren't organized: " +
+                "run `ant fix-style` (CallFileOrganizer --write).  " +
+                "`ant report-call-changes` (--report) lists the calls " +
+                "which would move to another file or which are on no " +
+                "list; add those to a manifest first if they belong on one.");
         if (mode.equals("--check") && !dirty) {
             // the call files are laid out: are the manifests up to date?
             Map<String, List<String>> regen =
@@ -1182,6 +1194,10 @@ public class CallFileOrganizer {
                     dirty = true;
                     System.out.println(dir.resolve(e.getKey() + ".list"));
                 }
+            if (dirty)
+                System.out.println("These manifests don't match the call " +
+                    "files: run `ant update-call-manifest` " +
+                    "(CallFileOrganizer --manifest).");
         }
         if (mode.equals("--check") && dirty) System.exit(1);
     }
