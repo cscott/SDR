@@ -132,6 +132,8 @@ sdr> /checkBeats( 4, "balance", [PARALLEL_RH_WAVES, RH_ALAMO_RING, LH_ALAMO_RING
 sdr> /checkBeats( 2, "step to a wave",   [FACING_LINES, EIGHT_CHAIN_THRU])
 sdr> /checkBeats( 6, "dosado to a wave", [FACING_LINES, EIGHT_CHAIN_THRU])
 sdr> /checkBeats( 4, "single circle to a wave", [EIGHT_CHAIN_THRU,FACING_LINES])
+sdr> /checkBeats( 2, "single circle 1/4 to a wave", [EIGHT_CHAIN_THRU,FACING_LINES])
+sdr> /checkBeats( 6, "single circle 3/4 to a wave", [EIGHT_CHAIN_THRU,FACING_LINES])
 sdr> /checkBeats( 4, "pass the ocean", [FACING_LINES, EIGHT_CHAIN_THRU])
 sdr> /checkBeats( 4, ["heads pass thru", "sides pass thru"], STATIC_SQUARE)
 sdr> /checkBeats( 2, "pass thru", [FACING_LINES, EIGHT_CHAIN_THRU])
