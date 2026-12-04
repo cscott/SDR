@@ -1,0 +1,93 @@
+Tests for "<anyone> are tandem <anything>".
+
+sdr> /program = C1
+C1
+sdr> /// only the boys are tandem; the girls are tandem too, but they
+sdr> /// do the call as individuals
+sdr> /setFormation(Formation.parse(["1B^  1Gv", "", "2B^  2Gv", "", "4G^  4Bv", "", "3G^  3Bv"]))
+| 1B^  1Gv
+| 
+| 2B^  2Gv
+| 
+| 4G^  4Bv
+| 
+| 3G^  3Bv
+sdr> boys are tandem u turn back
+|      1G^
+| 
+| 2Bv
+|      2G^
+| 1Bv
+| 
+|      3B^
+| 4Gv
+|      4B^
+| 
+| 3Gv
+sdr> /setFormation(Formation.parse(["1B^  1Gv", "", "2B^  2Gv", "", "4G^  4Bv", "", "3G^  3Bv"]))
+| 1B^  1Gv
+| 
+| 2B^  2Gv
+| 
+| 4G^  4Bv
+| 
+| 3G^  3Bv
+sdr> boys are tandem column circulate
+* Invalid formation (ANY (Invalid formation (COLUMN (RH COLUMN(goal is too large), LH COLUMN(goal is too large)), EIGHT CHAIN THRU (goal is too large), TRADE BY (goal is too large), GENERAL COLUMNS (goal is too large))))
+sdr> /// every designated dancer must be in a tandem
+sdr> /setFormation(Formation.parse(["1B^  1Gv", "", "2B^  2Gv", "", "4G^  4Bv", "", "3G^  3Bv"]))
+| 1B^  1Gv
+| 
+| 2B^  2Gv
+| 
+| 4G^  4Bv
+| 
+| 3G^  3Bv
+sdr> heads are tandem u turn back
+* Invalid formation (ANY (No designated tandem dancers))
+sdr> /// the meta formation is a wave of 6; this is fractionalizable
+sdr> /// like the tandem concept
+sdr> /setFormation(Formation.parse(["1B^                      3Bv", "     1Gv  2G^  3Gv  4G^", "2B^                      4Bv"]))
+| 1B^                      3Bv
+|      1Gv  2G^  3Gv  4G^
+| 2B^                      4Bv
+sdr> boys are tandem swing thru
+|           1B^  3Bv
+| 1G^  2Gv            3G^  4Gv
+|           2B^  4Bv
+sdr> /setFormation(Formation.parse(["1B^                      3Bv", "     1Gv  2G^  3Gv  4G^", "2B^                      4Bv"]))
+| 1B^                      3Bv
+|      1Gv  2G^  3Gv  4G^
+| 2B^                      4Bv
+sdr> do half of a boys are tandem swing thru
+|      2Bv            4B^
+| 1G^       2G^  3Gv       4Gv
+|      1Bv            3B^
+sdr> /setFormation(Formation.parse(["1B^                      3Bv", "     1Gv  2G^  3Gv  4G^", "2B^                      4Bv"]))
+| 1B^                      3Bv
+|      1Gv  2G^  3Gv  4G^
+| 2B^                      4Bv
+sdr> finish boys are tandem swing thru
+| 1B^                      3Bv
+|      2Gv  1G^  4Gv  3G^
+| 2B^                      4Bv
+sdr> /// from a spindle, the outer 6 make a diamond when the boys are tandem
+sdr> /// (there is no spoken "outer 6" yet)
+sdr> /importPackage(net.cscott.sdr.calls.ast)
+sdr> /function ast(s) {
+   >   Evaluator.breathedEval(ds.currentFormation(),
+   >                          AstNode.valueOf("(Seq "+s+")")).evaluateAll(ds);
+   >   return printFormation;
+   > }
+sdr> /setFormation(Formation.parse(["      1B>  1G>  2B>", " 3G^                 4Gv", "      3B<  2G<  4B<"]))
+|      1B>  1G>  2B>
+| 3G^                 4Gv
+|      3B<  2G<  4B<
+sdr> /ast("(Apply (Expr _center 2 (Expr nothing) (Expr some tandem 'BOY (Expr diamond circulate)) (Expr _concentric)))")
+|      3G>
+| 
+| 3B^  1G>  1Bv
+| 
+| 4B^  2G<  2Bv
+| 
+|      4G<

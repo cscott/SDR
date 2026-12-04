@@ -81,7 +81,8 @@ public class PartsCounter extends ValueVisitor<Fraction, Void> {
                 return new Apply(new Expr("and", apply.call.args))
                     .accept(this,t);
             if (apply.call.atom.equals("_with designated") ||
-                apply.call.atom.equals("_anyone"))
+                apply.call.atom.equals("_anyone") ||
+                apply.call.atom.equals("some tandem"))
                 // two args, subcall is last one
                 return new Apply(apply.call.args.get(1)).accept(this, t);
             if (apply.call.atom.equals("_quasi concentric") ||

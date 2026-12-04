@@ -59,7 +59,8 @@ public class PartsVisitor<T> extends TransformVisitor<T> {
                               (t, new Expr("and", apply.call.args))));
             }
             if (apply.call.atom.equals("_with designated") ||
-                apply.call.atom.equals("_anyone"))
+                apply.call.atom.equals("_anyone") ||
+                apply.call.atom.equals("some tandem"))
                 // two args, subcall is last one
                 return new Apply
                     (new Expr(apply.call.atom, apply.call.args.get(0),
