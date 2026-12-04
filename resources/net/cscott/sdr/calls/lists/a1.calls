@@ -33,11 +33,6 @@ def: and cross(c)
   spoken: <c=anything> and cross
   call: [c], _cross
 
-/* XXX: Causes grammar conflicts; rare in any case */
-//def: _and fractional cross(c, n)
-//  spoken: <c=anything> and <n=number> cross
-//  call: [c], _fractional([n], _cross)
-
 // keep this definition in sync with "cross back" (c2)
 def: _cross
   spoken: test cross
@@ -415,6 +410,10 @@ def: _middle part turn and deal
 
 
 /* == Calls which aren't on the a1 list == */
+def: _and fractional cross(c, n)
+  spoken: <c=anything> and <n=number> cross
+  call: [c], _fractional([n], _cross)
+
 // this is alternate precedence for roll which binds looser than whatever's
 // inside the anything; eg: "as couples trade and individually roll" is
 // and individually roll(as couples(trade))

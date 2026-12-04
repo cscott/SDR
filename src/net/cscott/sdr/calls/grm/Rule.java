@@ -13,9 +13,11 @@ import net.cscott.sdr.util.Fraction;
  *  The precedence level says how tightly the rule binds; a higher level
  *  binds tighter.  The priority chooses between two parses of the same
  *  words which precedence allows, as "heads down the middle and roll":
- *  the parse whose outermost differing rule has the higher priority
- *  wins.  It is 0 unless the {@code spoken:} line gives it, as
- *  {@code spoken: [prec, priority] ...}. */
+ *  each rule in a parse scores its priority times the number of words it
+ *  covers, and the parse with the highest total wins (see
+ *  {@link net.cscott.sdr.calls.marpa.Forest}).  It is 0 unless the
+ *  {@code spoken:} line gives it, as {@code spoken: [prec, priority] ...}.
+ */
 public class Rule {
     public final String lhs;
     public final Grm rhs;

@@ -163,7 +163,7 @@ public class CallDB {
      *    > } catch (e) {
      *    >   print(e.javaException)
      *    > }
-     *  net.cscott.sdr.calls.BadCallException: Not on list: trade and roll (saw "roll", expected "sweep")
+     *  net.cscott.sdr.calls.BadCallException: Not on list: trade and roll (expected "away" at the end)
      */
     public Apply parse(Program program, String s) {
         return MarpaParser.parse(program, s);

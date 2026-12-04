@@ -28,7 +28,11 @@ import net.cscott.sdr.util.Fraction;
  * {@code <anything>} ({@code tandem <c>}), a <i>suffix</i> if it begins
  * with one ({@code <c> and roll}), and <i>closed</i> otherwise.  A
  * reference to {@code <anything>} anywhere else is delimited on both
- * sides, and accepts any call.  Higher levels bind tighter.
+ * sides, and accepts any call.  A rule which both begins and ends with
+ * one ({@code <a> and <b>}) is a suffix, and the {@code <anything>} at
+ * its end accepts any call: "trade and circulate twice" is
+ * {@code and(trade, _fractional(2, circulate))}, and "a and b and c" is
+ * {@code and(a, and(b, c))}.  Higher levels bind tighter.
  * <ul>
  * <li>A prefix inside a prefix is always allowed, whatever their levels:
  *     {@code do half of a tandem trade} has only one reading.
@@ -239,9 +243,6 @@ public class SafePrecedence {
             boolean left = seq.size() > 1 && isAnything(seq.get(0));
             boolean right = seq.size() > 1 &&
                 isAnything(seq.get(seq.size() - (isTailed(f) ? 2 : 1)));
-            if (left && right)
-                System.err.println("WARNING: infix rule treated as suffix, "+
-                                   "with its right <anything> delimited: "+ra);
             int lvl = level.get(ra);
             if (left) {
                 suffixes.add(new Leveled(ra, lvl));

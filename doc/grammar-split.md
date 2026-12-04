@@ -62,17 +62,17 @@ rule turned on:
 
 | rule | where | ambiguities | status |
 |---|---|---|---|
-| `lines <c> thru` | c2.calls | none | step 3 |
-| `<c> and <n> cross` | a1.calls | none | step 3 |
+| `lines <c> thru` | c2.calls | none | **on** |
+| `<c> and <n> cross` | a1.calls | none | **on** |
 | `change the <c>` as a SUPERCALL | c3b.calls | "change the centers the k": settled by priority 1 on `change the centers` | **on** (2254c6f2) |
-| `<a> and <b>`, at `[-30, -1]` | (none) | none: priority −1 settles "hinge and trade", "swing and mix", "trade and roll", "1/2 the alter and circulate" | step 3 |
+| `<a> and <b>`, at `[-30, -1]` | (none) | none: priority −1 settles "hinge and trade", "swing and mix", "trade and roll", "1/2 the alter and circulate" | **on** |
 | `touch tone <f> by <c>`, wanted as `touch tone <c> by <f>` | c4.calls | not tried | |
-| `<i> <j> <k> <l> quarter the deucey` | c3a.calls | none | step 3 |
-| `explode and <c>`, at `[0, 1]` | plus.calls | without the priority, 4: "explode and roll", "explode and spread", "explode and sweep 1/4", and "do half of a explode and roll"; all dance the same either way | step 3 |
-| `<c> chain thru`, at `[0, -1]` (`_chain thru(c)`) | a2.calls | without the priority, 112: "swing chain thru" is also `_chain thru(swing)` | step 3 |
+| `<i> <j> <k> <l> quarter the deucey` | c3a.calls | none | **on** |
+| `explode and <c>`, at `[0, 1]` | plus.calls | without the priority, 4: "explode and roll", "explode and spread", "explode and sweep 1/4", and "do half of a explode and roll"; all dance the same either way | **on** |
+| `<c> chain thru`, at `[0, -1]` (`_chain thru(c)`) | a2.calls | without the priority, 112: "swing chain thru" is also `_chain thru(swing)` | **on** |
 
 With all of them on, at those priorities, the check finds no
-ambiguities at A1, A2, C2, C3A, Plus or C4.
+ambiguities at any program.
 
 115 call names start with words which are themselves a call: `trade` /
 `trade the wave`, `swing` / `swing thru`, `roll` / `roll the wave`,
@@ -384,6 +384,9 @@ The new completion:
    3").  Some of the workarounds are missing definitions, not parsing
    problems ("split counter …", "… yellow bricking …", "scatter scoot
    …").
+
+   Done, except `touch tone`.  The completion engine still walks the
+   ambiguous `Grm` grammar, so it now drops repeated completions.
 4. **Continuations in PMSD** (`...` lines): parse again, the path check,
    then the repairs.  Start with the repair for "while the others".
 5. **The split speech grammar**, its FST, and the coverage test.

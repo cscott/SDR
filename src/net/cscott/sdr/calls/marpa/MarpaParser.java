@@ -66,8 +66,8 @@ import net.cscott.sdr.calls.marpa.Forest.Parse;
  *    >   try { MarpaParser.parse(prog, s); }
  *    >   catch (e) { return e.javaException.getMessage(); }
  *    > }
- *  js> p(Program.MAINSTREAM, "trade and roll")
- *  Not on list: trade and roll (saw "roll", expected "sweep")
+ *  js> p(Program.MAINSTREAM, "spin chain the gears")
+ *  Not on list: spin chain the gears (saw "chain", expected "the")
  *  js> p(Program.MAINSTREAM, "heads square")
  *  Not on list: heads square (expected "thru" or "your" at the end)
  *  js> p(Program.MAINSTREAM, "swing thru (")
