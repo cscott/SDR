@@ -410,16 +410,18 @@ window['JAVADOC_BASE'] = '{@docRoot}';
             description="Run tests (alias for check-style,quickdoc,run.junit)"/>
 
     <!-- minimal style rules: see checkstyle.xml -->
-    <target name="check-style" depends="init"
-            description="Check for tabs and trailing whitespace">
+    <target name="check-style" depends="compile.base"
+            description="Check for tabs and trailing whitespace, and that the call files are organized">
       <taskdef resource="com/puppycrawl/tools/checkstyle/ant/antlib.xml"
                classpath="lib/dev/checkstyle-14.4.0-all.jar" />
       <checkstyle config="checkstyle.xml">
         <fileset dir="${src_dir}"><patternset refid="style.patterns" /></fileset>
       </checkstyle>
+      <organize-calls mode="--check" />
     </target>
-    <target name="fix-style" depends="init"
+    <target name="fix-style" depends="compile.base"
             description="Fix what check-style complains about">
+      <organize-calls mode="--write" />
       <!-- tabs are every 8 columns, as Emacs left them -->
       <fixcrlf srcdir="${src_dir}" tab="remove" tablength="8"
                eol="lf" fixlast="true">
@@ -432,6 +434,22 @@ window['JAVADOC_BASE'] = '{@docRoot}';
         <fileset dir="${src_dir}"><patternset refid="style.patterns" /></fileset>
       </replaceregexp>
     </target>
+    <target name="update-call-manifest" depends="compile.base"
+            description="Regenerate the program-list manifests from the call files">
+      <organize-calls mode="--manifest" />
+    </target>
+    <!-- run CallFileOrganizer over the call files and their manifests -->
+    <macrodef name="organize-calls">
+      <attribute name="mode" />
+      <sequential>
+        <java classname="net.cscott.sdr.calls.parser.CallFileOrganizer"
+              fork="true" failonerror="true">
+          <classpath refid="classpath.path" />
+          <arg value="@{mode}" />
+          <arg value="${resources_dir}/net/cscott/sdr/calls/lists" />
+        </java>
+      </sequential>
+    </macrodef>
     <!-- build classes and grammars -->
     <target name="compile" depends="compile.base,compile.index,compile.flf,compile.grm" />
 
