@@ -28,7 +28,7 @@ import net.cscott.sdr.calls.marpa.Forest.Parse;
  * <li>Each template, with "trade" in its slots.  A template with no
  *     slots is a call's name: "hinge and trade".</li>
  * <li>Each of those inside the wrappers {@link #WRAPS}, which test
- *     precedence: "tandem %s and roll", "%s twice".</li>
+ *     precedence: "tandem %s and roll", "%s twice", "tandem , %s".</li>
  * <li>Each template with a slot, with each of the samples of (1) in its
  *     first slot: compositions two deep, such as "lines swing thru
  *     thru".</li>
@@ -46,7 +46,8 @@ public final class Ambiguities {
          "do half of a %s", "%s twice", "centers %s",
          "%s and individually roll", "left %s",
          "do half of a %s and roll", "tandem %s twice",
-         "centers %s while the ends trade", "%s ; trade", "( %s )");
+         "centers %s while the ends trade", "%s ; trade", "( %s )",
+         "tandem , %s", "%s , and roll");
 
     /** The symbols for a call slot: {@code <anything>}, and the loops and
      *  bases of {@link CallGrammar}. */

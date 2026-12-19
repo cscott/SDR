@@ -57,7 +57,7 @@ public class BuildGrammars {
                     rules.addAll(rules(c, sp));
 
         // okay, now rewrite the rules to implement safe precedence.
-        rules = sp.rewrite(rules, SafePrecedence.levels(rules));
+        rules = sp.rewrite(rules, sp.levels(rules));
         Set<String> allLHS = new HashSet<>();
         for (RuleAndAction ra: rules)
             allLHS.add(ra.rule.lhs);
