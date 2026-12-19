@@ -43,8 +43,7 @@ sdr> roll
 | 4B^  3G^
 sdr> /setFormation(FormationList.RH_OCEAN_WAVE)
 | 1B^  3Gv  1G^  3Bv
-sdr> /// XXX "explode and touch 1/4"
-sdr> explode ; touch 1/4
+sdr> explode and touch 1/4
 | 1G^  1Bv
 | 
 | 3B^  3Gv

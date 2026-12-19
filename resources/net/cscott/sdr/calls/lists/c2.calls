@@ -456,16 +456,7 @@ def: _designees kick off
 
 /* == Lines <anything> Thru == */
 def: lines thru(c)
-  // XXX GRAMMAR CONFLICT boo: can't parse 'lines swing thru' or 'lines
-  // slide thru' because it can't decide whether the 'thru' goes with the
-  // concept or the call.  That's lame.
-  // See the ANTLR book chapter 11 p 278 regarding the difference between
-  // LL grammars and SLL grammars.  The solution is to split/clone the
-  // 'anything' production (or at least those members of <anything> with
-  // the suffix 'thru') to provide the necessary context.
-  //spoken: [-10] lines <c=anything> thru
-  option: CONCEPT
-  spoken: lines thru <c=anything> // XXX
+  spoken: [-10] lines <c=anything> thru
   call: _center 4([c], circulate)
 
 

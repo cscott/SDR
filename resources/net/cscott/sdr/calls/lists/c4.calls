@@ -780,8 +780,8 @@ def: short and sweet
 
 
 /* == Hinge and Trade == */
-// one of the reasons why we can't add "and" to the grammar!
-// also, single hinge and trade will be problematic if we define the
+// "<a> and <b>" has a priority of -1, so this is not hinge ; trade.
+// Single hinge and trade will be problematic if we define the
 // "single" concept.  It's not the only call with a 'single' prefix, though.
 // Iin general we should define a preprocessing step such that
 // an explicit 'single hinge and trade' definition always overrides

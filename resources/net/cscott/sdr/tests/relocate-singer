@@ -27,8 +27,7 @@ sdr> switch to a diamond
 | 2G^  1Gv  3G^  4Gv
 | 
 |   2B<       1B<
-sdr> /// xxx should be: 'lines swing thru thru'
-sdr> lines thru swing thru
+sdr> lines swing thru thru
 |      2B>  3B>
 | 
 | 1G^  4Gv  2G^  3Gv

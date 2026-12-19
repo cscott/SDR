@@ -92,13 +92,14 @@ public abstract class BasicList {
         }
         @Override
         public int getMinNumberOfArguments() { return 1; }
+        /** "A and B", at the lowest precedence; the priority of -1
+         *  makes it the last resort, so "trade and roll" is
+         *  {@code and roll(trade)} and "hinge and trade" is the call. */
         @Override
         public Rule getRule() {
-            // this introduces ambiguities into the grammar; ban 'and'
-            // as a simple connector.
-            if (true) return null;
             Grm g = Grm.parse("<0=anything> and <1=anything>");
-            return new Rule("anything", g, Fraction.valueOf(-30));
+            return new Rule("anything", g, Fraction.valueOf(-30), -1,
+                            List.of());
         }
     };
 

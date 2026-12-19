@@ -5,14 +5,6 @@ program: a2
 def: diamond chain thru
   call: _chain thru(_in(2, diamond circulate))
 
-// No spoken form, due to ambiguities.  This is also different from
-// <atc> chain thru!
-def: _chain thru(c)
-  from: ANY
-    call: [c]
-    call: _center 2(_in(2, trade))
-    call: _center 4(cast(3/4))
-
 
 /* == Hourglass Formation: ==
  *    Hourglass Circulate
@@ -603,6 +595,17 @@ def: _zz(lead, trail)
       call: [lead]
     select: MATCH(_INOUT PATTERN(), i) // TRAILER
       call: [trail]
+
+
+/* == Calls which aren't on the a2 list == */
+// This is different from <atc> chain thru!
+def: _chain thru(c)
+  // the last resort: "swing chain thru" is the call
+  spoken: [0, -1] <c=anything> chain thru
+  from: ANY
+    call: [c]
+    call: _center 2(_in(2, trade))
+    call: _center 4(cast(3/4))
 
 
 /* == Helpers which aren't used by any call in the call files == */

@@ -21,20 +21,6 @@ def: three quarter mix
 def: quarter the deucey
   call: _quarter the deucey(1, 1, 1, 1)
 
-def: _quarter the deucey(i, j, k, l)
-  // xxx leads to grammar conflicts :(
-  //spoken: <i=number> <j=number> <k=number> <l=number> quarter the deucey
-  call: cast(_divide num([i], 4))
-  call: _center 4(cast(_divide num([j], 4)), 1/2(circulate))
-  // this is "_chain reaction part 3" except no trade on outside
-  call: _blend last( \
-      _center 4(_turn the star(_divide num([k], 4))), \
-      _center 6(_unsmash the star))
-  // this is "finish chain reaction" but parameterized
-  call: _blend last( \
-      _center 2(nothing, _center 4(cast(_divide num([l], 4)))), \
-      _like a coordinate)
-
 def: three quarter the deucey
   call: _quarter the deucey(3, 3, 3, 3)
 
@@ -449,3 +435,18 @@ def: triple diamond(c)
       use phantoms(TRIPLE POINT TO POINT GENERAL DIAMONDS), \
       use phantoms(TRIPLE POINT TO POINT GENERAL TALL DIAMONDS)
     call: _from diamond([c])
+
+
+/* == Calls which aren't on the c3a list == */
+def: _quarter the deucey(i, j, k, l)
+  spoken: <i=number> <j=number> <k=number> <l=number> quarter the deucey
+  call: cast(_divide num([i], 4))
+  call: _center 4(cast(_divide num([j], 4)), 1/2(circulate))
+  // this is "_chain reaction part 3" except no trade on outside
+  call: _blend last( \
+      _center 4(_turn the star(_divide num([k], 4))), \
+      _center 6(_unsmash the star))
+  // this is "finish chain reaction" but parameterized
+  call: _blend last( \
+      _center 2(nothing, _center 4(cast(_divide num([l], 4)))), \
+      _like a coordinate)

@@ -419,6 +419,13 @@ def: _eight chain even
 
 
 /* == 17. Explode & (Anything) (From Waves Only) == */
+def: _explode and(call)
+  option: SUPERCALL
+  // priority over "<c> and roll" and "<a> and <b>": "explode and roll"
+  // dances the same any way it is read
+  spoken: [0, 1] explode and <call=anything>
+  call: explode, [call]
+
 // see definition of 'reverse explode' (c1)
 def: explode
   from: OCEAN WAVE, SINGLE INVERTED LINE
@@ -447,12 +454,6 @@ def: explode the wave
   in: 6
   from: OCEAN WAVE, SINGLE INVERTED LINE
     call: _explode and(right pull by)
-
-def: _explode and(call)
-  option: SUPERCALL
-  // XXX: introduces grammar ambiguity, ie "explode and roll"
-  //spoken: explode and <call=anything>
-  call: explode, [call]
 
 
 /* == 19. Fan the Top == */
