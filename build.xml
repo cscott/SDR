@@ -64,8 +64,6 @@ Square Dance Revolution build file.
         <include name="**/*.java" />
         <exclude name="net/cscott/sdr/Version.java" />
         <exclude name="**/package_info.java" />
-        <exclude name="net/cscott/sdr/calls/lists/*GrammarLexer.java" />
-        <exclude name="net/cscott/sdr/calls/lists/*GrammarParser.java" />
         <exclude name="net/cscott/sdr/calls/lists/*Grm.java" />
         <exclude name="net/cscott/sdr/calls/parser/AstLexer.java" />
         <exclude name="net/cscott/sdr/calls/parser/AstParser.java" />
@@ -260,14 +258,13 @@ Square Dance Revolution build file.
 	<!-- run javadoc -->
 	<mkdir dir="${api_dir}" />
 	<echo message="${javadoc.access}" file="${api_dir}/access" />
-        <!-- we get an over-size method error in class files
-             net/cscott/sdr/calls/lists/C4GrammarParser and
+        <!-- we get an over-size method error in class file
              net/cscott/sdr/calls/FormationListFast, so
-          we'll ignore them. -->
+          we'll ignore it. -->
 	<jacoco:agent property="jacoco_agent"
                       destfile="${instrument_file}" append="false"
                       includes="net.cscott.sdr.*:EDU.*"
-                      excludes="net.cscott.sdr.calls.lists.*GrammarParser:net.cscott.sdr.calls.FormationListFast"
+                      excludes="net.cscott.sdr.calls.FormationListFast"
                       />
 	<javadoc sourcepath="${src_dir}"
 		 destdir="${api_dir}"
@@ -604,40 +601,6 @@ window['JAVADOC_BASE'] = '{@docRoot}';
 		    <path refid="classpath.path"/>
                   </classpath>
 	    </java>
-	    <for param="grammar.file">
-	      <outofdate>
-		<sourcefiles>
-		  <fileset dir="src/net/cscott/sdr/calls/lists/"
-			   includes="*.g" />
-		</sourcefiles>
-		<mapper type="glob" from="*.g" to="*Parser.java" />
-		<mapper type="glob" from="*.g" to="*Lexer.java" />
-	      </outofdate>
-	      <sequential>
-		<antlr3 target="@{grammar.file}"
-			conversiontimeout="10000">
-		  <classpath refid="classpath.path" />
-		</antlr3>
-		<java classname="net.cscott.sdr.calls.grm.AntlrPostProcessor"
-                      failonerror="true">
-		  <arg value="@{grammar.file}" />
-		  <classpath>
-		    <path refid="classpath.path"/>
-		  </classpath>
-		</java>
-		<!-- compile.base compiled the old parser; drop its inner
-		     classes (DFAs), or the stale ones would stay in
-		     ${classes_dir} for junitlauncher to choke on. -->
-		<local name="grammar.name" />
-		<basename property="grammar.name" file="@{grammar.file}"
-			  suffix=".g" />
-		<delete>
-		  <fileset dir="${classes_dir}/net/cscott/sdr/calls/lists"
-			   includes="${grammar.name}Parser*.class
-				     ${grammar.name}Lexer*.class" />
-		</delete>
-	      </sequential>
-	    </for>
 	    <!-- build newly-generated grammars -->
 	    <javac srcdir="${src_dir}"
 		   destdir="${classes_dir}"
@@ -660,9 +623,7 @@ window['JAVADOC_BASE'] = '{@docRoot}';
 	  <fileset dir="resources/net/cscott/sdr/recog/"
 		   includes="sdrdict" />
 	  <fileset dir="src/net/cscott/sdr/calls/lists/"
-		   includes="*Grammar.g *Grammar__.g *.tokens
-			     *GrammarLexer.java *GrammarParser.java
-                             *Grm.java" />
+		   includes="*Grm.java" />
 	</delete>
     </target>
 
@@ -763,9 +724,6 @@ window['JAVADOC_BASE'] = '{@docRoot}';
         <tarfileset dir="src" prefix="${package}-${version}/src"
                     includes="net/cscott/sdr/Version.java
                               net/cscott/sdr/calls/lists/AllGrm.java
-                              net/cscott/sdr/calls/lists/*.g
-                              net/cscott/sdr/calls/lists/*GrammarLexer.java
-                              net/cscott/sdr/calls/lists/*GrammarParser.java
                               net/cscott/sdr/calls/parser/AstLexer.java
                               net/cscott/sdr/calls/parser/AstParser.java
                               net/cscott/sdr/calls/parser/CallFileLexer.java

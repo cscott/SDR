@@ -28,7 +28,8 @@ import net.cscott.sdr.calls.marpa.Recognizer.Node;
  * parses with different values.  So the number of parses it builds is
  * bounded, however ambiguous the input.
  * </p><p>
- * <b>Ranking.</b>  Precedence is in the grammar, so the parses left
+ * <b>Ranking.</b>  Precedence is in the grammar (see
+ * {@link net.cscott.sdr.calls.grm.SafePrecedence}), so the parses left
  * are the ones precedence can't choose between.  Each node of a parse
  * scores its rule's {@linkplain Grammar.Rule#priority priority} times the
  * number of words it covers, and a parse costs minus the sum of its

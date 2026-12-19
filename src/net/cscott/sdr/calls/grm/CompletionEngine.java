@@ -3,9 +3,11 @@ package net.cscott.sdr.calls.grm;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import net.cscott.jdoctest.Doctests;
 import net.cscott.sdr.calls.Program;
@@ -232,6 +234,9 @@ public class CompletionEngine {
         final Program program;
         final List<Token> input;
         List<Integer> lastState;
+        /** The completions returned so far: the grammar is ambiguous, so
+         *  ("trade and all <anything> and roll") one can come twice. */
+        final Set<String> seen = new HashSet<>();
         String next;
         boolean needNext, hasNext;
         public CompletionIterator(Program program, String partial) {
@@ -244,8 +249,7 @@ public class CompletionEngine {
          *  nextState from last time. */
         @Override
         public boolean hasNext() {
-            if (needNext) {
-                this.needNext = false;
+            while (needNext) {
                 CompleteVisitor cv = new CompleteVisitor
                     (Grm.grammar(program), new CompleteState
                         (LL.create(input), LL.create(lastState),
@@ -260,6 +264,7 @@ public class CompletionEngine {
                 }
                 this.next = sb.toString();
                 this.lastState = cv.cs.nextState.toList();
+                this.needNext = this.hasNext && !seen.add(this.next);
             }
             return this.hasNext;
         }

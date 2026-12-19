@@ -12,9 +12,9 @@ import java.util.Map;
  * value from its children's, and a {@linkplain Rule#priority priority},
  * which the {@link Forest} uses to rank ambiguous parses.
  * <p>
- * The grammar has no empty rules: optional parts are expanded into
- * separate rules, as Aycock and Horspool's "nihilist normal form" does.
- * So no symbol is nullable.
+ * The grammar has no empty rules: {@link CallGrammar} expands optional
+ * parts into separate rules, as Aycock and Horspool's "nihilist normal
+ * form" does.  So no symbol is nullable.
  */
 public final class Grammar {
     /** A terminal or nonterminal symbol. */

@@ -1,9 +1,5 @@
 package net.cscott.sdr.calls.grm;
 
-import static net.cscott.sdr.util.StringEscapeUtils.escapeJava;
-import static net.cscott.sdr.util.Tools.foreach;
-import static net.cscott.sdr.util.Tools.l;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -16,18 +12,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 
 import net.cscott.sdr.DevSettings;
 import net.cscott.sdr.calls.Call;
 import net.cscott.sdr.calls.CallDB;
 import net.cscott.sdr.calls.Program;
-import net.cscott.sdr.calls.ExprFunc.EvaluationException;
-import net.cscott.sdr.calls.ast.Expr;
 import net.cscott.sdr.calls.grm.Grm.Alt;
 import net.cscott.sdr.calls.grm.Grm.Concat;
 import net.cscott.sdr.calls.grm.Grm.Mult;
@@ -39,7 +33,7 @@ import net.cscott.sdr.util.Fraction;
 public class BuildGrammars {
 
     public static void main(String[] args)
-        throws IOException, EvaluationException {
+        throws IOException {
         for (Program p : Program.values()) {
             if (p!=Program.C4 && DevSettings.ONLY_C4_GRAMMAR) // FOR DEBUGGING
                 continue; // skip this grammar to speed up the compile
@@ -52,88 +46,30 @@ public class BuildGrammars {
         System.err.println("Done.");
     }
     public static void build(Program program)
-        throws IOException, EvaluationException {
-        // collect all the grammar rules & make actions.
+        throws IOException {
+        // collect all the grammar rules.
+        SafePrecedence sp = new SafePrecedence();
         List<RuleAndAction> rules = new ArrayList<>();
         for (Call c : CallDB.INSTANCE.allCalls)
             if (c.getRule()!=null)
                 // filter out the appropriate level
                 if (program.includes(c.getProgram()))
-                    rules.addAll(mkAction(c));
+                    rules.addAll(rules(c, sp));
 
-        // collect all the precedence levels.
-        Set<Fraction> precSet = new LinkedHashSet<>();
-        for (RuleAndAction ra : rules)
-            precSet.add(ra.rule.prec);
-        List<Fraction> precList = new ArrayList<>(precSet);
-        Collections.sort(precList);
-        // now renumber them.
-        Map<Fraction,Integer> precLevel = new HashMap<>();
-        for (int i=0; i<precList.size(); i++)
-            precLevel.put(precList.get(i), i);
-        int highestPrec = precList.size();
-        // okay, now rewrite each rule to implement proper precedence level.
-        for (RuleAndAction ra : rules) {
-            int prec = precLevel.get(ra.rule.prec);
-            if (ra.rule.prec.compareTo(Fraction.ZERO)==0 &&
-                !hasNontermRefs(ra.rule.rhs))
-                prec = highestPrec;
-            ra.rule = rewriteForPrec(ra.rule, prec);
-        }
-        // remove left recursion, step 1:
-        // pull out left recursive rules; rewrite them as 'suffix' rules
-        Set<String> leftRecursiveLHS = new LinkedHashSet<>();
-        for (RuleAndAction ra : rules) {
-            if (!ra.rule.lhs.startsWith("anything_")) continue;
-            if (!(ra.rule.rhs instanceof Grm.Concat c)) continue;
-            assert c.sequence.size() > 1;
-            Grm first = c.sequence.get(0);
-            Grm tail = new Grm.Concat(c.sequence.subList(1, c.sequence.size()));
-            if (!(first instanceof Grm.Nonterminal nt)) continue;
-            if (!(ra.rule.lhs.equals(nt.ruleName))) continue;
-            // ok, this sure is left recursive!
-            leftRecursiveLHS.add(ra.rule.lhs);
-            ra.rule = new Rule(ra.rule.lhs+"_suffix", tail,
-                               ra.rule.prec, ra.rule.options);
-        }
-        // add level-bridging rules
-        for (int i=0; i<highestPrec; i++)
-            rules.add(new RuleAndAction(new Rule("anything_"+i,
-                    new Nonterminal("anything_"+(i+1),null,0),null),"r=a;"));
-        // left recursion removal, step 2: add 'suffix' rules at end of
-        // regular productions for these nonterminals
-        for (RuleAndAction ra : rules) {
-            if (!leftRecursiveLHS.contains(ra.rule.lhs)) continue;
-            ra.rule = new Rule(ra.rule.lhs+"_nosuffix",
-                               substNonterm(ra.rule.rhs,
-                                            ra.rule.lhs,
-                                            ra.rule.lhs+"_nosuffix"),
-                               ra.rule.prec, ra.rule.options);
-        }
-        // make suffix-bridging rules.
-        //    <anything_0> = <anything_0_nosuffix> <anything_0_suffix>*;
-        for (String s : leftRecursiveLHS) {
-            // the null for 'prettyName' here indicates that this nonterminal
-            // should never be shown to the user during call completion!
-            Grm suffix = new Grm.Mult
-                               (new Grm.Nonterminal(s+"_suffix", null, -1),
-                                Grm.Mult.Type.STAR);
-            Grm nosuffix = new Grm.Nonterminal(s+"_nosuffix", null, 0);
-            Grm g = new Grm.Concat(l(nosuffix, suffix));
-            rules.add(new RuleAndAction(new Rule(s, g, null), "r=a;"));
-        }
+        // okay, now rewrite the rules to implement safe precedence.
+        rules = sp.rewrite(rules, SafePrecedence.levels(rules));
         Set<String> allLHS = new HashSet<>();
         for (RuleAndAction ra: rules)
             allLHS.add(ra.rule.lhs);
         // add leftable/reversable rules, if there are any such calls
         for (String s : new String[] { "leftable", "reversable" })
             if (allLHS.contains(s+"_anything"))
-                rules.add(new RuleAndAction(new Rule("anything_"+highestPrec,
-                        new Nonterminal(s+"_anything",null,0),null),"r=a;"));
+                rules.add(new RuleAndAction(new Rule(SafePrecedence.ATOM,
+                        new Nonterminal(s+"_anything",null,0),null),null));
         // add metaconcept rules
         if (allLHS.contains("metaconcept")) {
             rules.add(new RuleAndAction(new Rule("concept",
-                   new Nonterminal("metaconcept_concept",null,0),null),"r=a;"));
+                   new Nonterminal("metaconcept_concept",null,0),null),null));
         }
         // handle case where there are no concepts or metaconcepts, or no
         // leftable or reversable calls.
@@ -142,20 +78,14 @@ public class BuildGrammars {
                                        "reversable_anything" }) {
             if (!allLHS.contains(s)) {
                 rules.add(new RuleAndAction(new Rule(s,
-                   new Nonterminal("VOID",null,0),null),"r=null;"));
+                   new Nonterminal("VOID",null,0),null),null));
             }
         }
         // add parenthesization rule
-        rules.add(new RuleAndAction(new Rule("anything_"+highestPrec,
-            new Nonterminal("parenthesized_anything", null, 0), null), "r=a;"));
-        // start rule.
-        rules.add(new RuleAndAction(new Rule("anything",
-                new Nonterminal("anything_0",null,0),null),"r=a;"));
+        rules.add(new RuleAndAction(new Rule(SafePrecedence.ATOM,
+            new Nonterminal("parenthesized_anything", null, 0), null), null));
 
         String programName = program.toTitleCase();
-        // emit as ANTLR v3 grammar
-        writeFile("src/net/cscott/sdr/calls/lists/"+programName+"Grammar.g",
-                EmitANTLRv3.emit(programName, rules));
         // emit as JSAPI grammar.
         writeFile("resources/net/cscott/sdr/recog/"+programName+".gram",
                 EmitJSAPI.emit(programName, rules));
@@ -165,8 +95,7 @@ public class BuildGrammars {
         EmitDictionary.INSTANCE.collect(program, rules);
     }
 
-    private static List<RuleAndAction> mkAction(Call c)
-        throws EvaluationException {
+    private static List<RuleAndAction> rules(Call c, SafePrecedence sp) {
         List<RuleAndAction> l = new ArrayList<>(2);
         for (Rule r : splitTopLevelAlt(c.getRule())) {
             // handle leftable/reversable
@@ -175,7 +104,7 @@ public class BuildGrammars {
                 assert r.options.size()==1;
                 String new_lhs = r.options.contains(Rule.Option.LEFT) ?
                     "leftable_anything" : "reversable_anything";
-                r = new Rule(new_lhs, r.rhs, r.prec, r.options);
+                r = r.with(new_lhs, r.rhs);
             }
             // handle concepts & supercalls
             if (r.options.contains(Rule.Option.CONCEPT) ||
@@ -187,8 +116,13 @@ public class BuildGrammars {
                 assert r.options.size()==1;
                 r = transformMetaConcept(r);
             }
-            RuleAndAction ra= mkAction(c.getName(), c.getDefaultArguments(), r);
-            l.add(ra);
+            if (!r.lhs.equals("anything")) {
+                l.add(new RuleAndAction(r, null));
+                continue;
+            }
+            // one rule for each form of an optional part
+            for (Rule form : sp.expand(r))
+                l.add(new RuleAndAction(form, null));
         }
         return l;
     }
@@ -205,7 +139,7 @@ public class BuildGrammars {
                         // okay! munge this production!
                         g = new Grm.Concat(c.sequence.subList
                                            (0, c.sequence.size()-1));
-                        return new Rule("concept", g, r.prec, r.options);
+                        return r.with("concept", g);
                     }
                 }
             }
@@ -236,53 +170,10 @@ public class BuildGrammars {
         System.err.println("WARNING: metaconcept option ignored for "+g);
         return r;
     }
-    private static RuleAndAction mkAction(String callName,
-                                          List<Expr> defaultArgs, Rule r)
-        throws EvaluationException {
-        int numArgs = highestNontermParam(r.rhs) + 1;
-        NumberParams np = new NumberParams(r.rhs);
-        StringBuilder sb = new StringBuilder();
-        boolean isSuperCall =
-            r.options.contains(Rule.Option.SUPERCALL) ||
-            r.options.contains(Rule.Option.CONCEPT);
-        if (numArgs == 0) {
-            sb.append("r=Expr.literal(\"");
-            sb.append(escapeJava(callName));
-            sb.append("\");");
-            return new RuleAndAction(r, sb.toString());
-        } else if (isSuperCall) {
-            // curry all but last option to make a 1-arg function
-            sb.append("r=new Expr(\"_curry\",Expr.literal(\"");
-            sb.append(escapeJava(callName));
-            sb.append("\")");
-        } else {
-            sb.append("r=new Expr(\"");
-            sb.append(escapeJava(callName));
-            sb.append('\"');
-        }
-        // now args
-        for (int i=0; i<numArgs; i++) {
-            sb.append(',');
-            char v = (char)('a'+np.paramToOrder.get(i));
-            sb.append(v);
-            if (i<defaultArgs.size() && defaultArgs.get(i)!=null) {
-                String defaultValue =
-                    defaultArgs.get(i).evaluate(String.class, null);
-                sb.append("!=null?"+v+":Expr.literal"+
-                        "(\""+escapeJava(defaultValue)+"\")");
-            }
-        }
-        // done!
-        if (isSuperCall) {
-            sb.append(",new Expr(\"_arg\", Expr.literal(\"0\"))");
-        }
-        sb.append(");");
-        return new RuleAndAction(r, sb.toString());
-    }
     private static List<Rule> splitTopLevelAlt(Rule r) {
         List<Rule> l = new ArrayList<>(2);
         for (Grm g : splitTopLevelAlt(SimplifyGrm.simplify(r.rhs), new ArrayList<>(2)))
-            l.add(new Rule(r.lhs, g, r.prec, r.options));
+            l.add(r.with(r.lhs, g));
         return l;
     }
     private static List<Grm> splitTopLevelAlt(Grm g, List<Grm> l) {
@@ -291,9 +182,6 @@ public class BuildGrammars {
         else for (Grm gg : a.alternates)
             splitTopLevelAlt(gg, l);
         return l; // for convenience.
-    }
-    private static boolean hasNontermRefs(Grm g) {
-        return highestNontermParam(g)!=-1;
     }
     private static int highestNontermParam(Grm g) {
         return g.accept(new GrmVisitor<>() {
@@ -322,110 +210,6 @@ public class BuildGrammars {
             @Override
             public Integer visit(Terminal term) {
                 return -1;
-            }
-        });
-    }
-    private static Rule rewriteForPrec(Rule r, int prec) {
-        // rewrite LHS:
-        String ruleName = r.lhs;
-        if (ruleName.equals("anything")) ruleName+="_"+prec;
-        return new Rule(ruleName, rewriteForPrec(r.rhs, prec), null);
-    }
-    private static Grm rewriteForPrec(Grm g, final int prec) {
-        return g.accept(new GrmVisitor<>() {
-             /* These booleans are true if the visited nonterminal *must*
-              * be in leftmost/rightmost position (if present).  For example,
-              *     (<foo>)? <bar> (<baz>)?
-              * <foo> (if present) must be leftmost, and <baz> (if present)
-              * must be rightmost, but although <bar> *may* occur in
-              * leftmost or rightmost position, isLeftmost and isRightmost
-              * should both be false, because it *may not* as well. */
-            private boolean isLeftmost=true;
-            private boolean isRightmost=true;
-
-            @Override
-            public Grm visit(Alt alt) {
-                List<Grm> l = new ArrayList<>(alt.alternates.size());
-                // save isLeftmost/isRightmost; restore it before
-                // traversing each alt.
-                boolean myLeft = isLeftmost, myRight = isRightmost;
-                for (Grm g : alt.alternates) {
-                    isLeftmost = myLeft; isRightmost = myRight;
-                    l.add(g.accept(this));
-                }
-                return new Alt(l);
-            }
-
-            @Override
-            public Grm visit(Concat concat) {
-                int len = concat.sequence.size();
-                List<Grm> l = new ArrayList<>(len);
-
-                boolean wasRightmost = isRightmost;
-                if (len > 1) isRightmost = false;
-                for (int i=0 ; i<len; i++) {
-                    Grm g = concat.sequence.get(i);
-                    if (wasRightmost && i==(len-1))
-                        isRightmost = true;
-                    l.add(g.accept(this));
-                    isLeftmost = false; // after the first
-                }
-                return new Concat(l);
-            }
-
-            @Override
-            public Grm visit(Mult mult) {
-                if (mult.type != Mult.Type.QUESTION) {
-                    isLeftmost = isRightmost = false;
-                }
-                Grm operand = mult.operand.accept(this);
-                return new Mult(operand, mult.type);
-            }
-
-            @Override
-            public Grm visit(Nonterminal nonterm) {
-                // add precedence level to the name of the
-                // nonterminal *if* it was 'anything'.
-                 if (!nonterm.ruleName.equals("anything"))
-                     return nonterm;
-                 // if leftmost, then use prec, else use prec+1
-                 int nprec = (isLeftmost||isRightmost) ? prec : (prec+1);
-                 String ruleName = nonterm.ruleName + "_" + nprec;
-                 return new Nonterminal(ruleName, nonterm.ruleName, nonterm.param);
-            }
-
-            @Override
-            public Grm visit(Terminal term) {
-                return term;
-            }
-
-        });
-    }
-    private static Grm substNonterm(Grm g,
-                                    final String from, final String to) {
-        return g.accept(new GrmVisitor<>() {
-            private final Function<Grm,Grm> map = g -> g.accept(this);
-            @Override
-            public Alt visit(Alt alt) {
-                return new Alt(foreach(alt.alternates, map));
-            }
-            @Override
-            public Concat visit(Concat concat) {
-                return new Concat(foreach(concat.sequence, map));
-            }
-            @Override
-            public Mult visit(Mult mult) {
-                return new Mult(mult.operand.accept(this), mult.type);
-            }
-            @Override
-            public Nonterminal visit(Nonterminal nonterm) {
-                if (!nonterm.ruleName.equals(from))
-                    return nonterm;
-                return new Nonterminal(to, nonterm.prettyName, nonterm.param);
-            }
-            @Override
-            public Terminal visit(Terminal term) {
-                return term;
             }
         });
     }

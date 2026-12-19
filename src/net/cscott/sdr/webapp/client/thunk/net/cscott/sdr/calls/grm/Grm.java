@@ -14,8 +14,9 @@ import net.cscott.sdr.calls.lists.AllGrm;
  * This class contains inner classes creating an AST for the 'natural language'
  * grammar of square dance calls and concepts.  This AST is transformed into
  * a Java Speech grammar for the Sphinx speech recognition engine, which then
- * generates text strings.  The AST is also transformed into an ANTLR v3
- * grammar parsing those text strings, which creates {@link Apply} trees.
+ * generates text strings.  The AST is also the source of the
+ * {@code net.cscott.sdr.calls.marpa.CallGrammar} which parses those text
+ * strings into {@link Apply} trees.
  * The raw rules from the call file need to be processed to remove
  * left recursion and to disambiguate using precedence levels.  These
  * processed rules are written out as subclasses of {@link GrmDB} and used

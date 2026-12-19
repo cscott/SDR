@@ -12,4 +12,12 @@ sdr> /parse('initially do one half swing thru')
 initially(_curry(_fractional, 1/2, _arg(0)), swing thru)
 sdr> /parse('change the centers the difference')
 _anything the difference(change the centers)
+sdr> /// 'change the centers' has a priority over change the <anything>
+sdr> /parse('change the centers the k')
+_anything the k(change the centers)
+sdr> /// 'change the' is a supercall, so binds as loosely as a concept
+sdr> /parse('change the tandem swing thru')
+change the(tandem(swing thru))
+sdr> /parse('change the swing thru and roll')
+change the(and roll(swing thru))
 sdr> /exit
