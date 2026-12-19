@@ -187,7 +187,7 @@ def
       }
     }
        ( ^(OPTION ( rule_option[options] )+ ) )?
-       ( ^(SPOKEN (prec=number)? g=grm_rule ) )?
+       ( ^(SPOKEN (prec=number (pri=number)?)? g=grm_rule ) )?
        example*
        p=pieces)
     { if (names.contains(n)) semex(d, "duplicate call: "+n);
@@ -199,7 +199,8 @@ def
         g = Grm.mkGrm(n.split("\\s+"));
       if (g!=null)
         rule = new Rule("anything", SimplifyGrm.simplify(g),
-                        prec==null ? Fraction.ZERO : prec, options);
+                        prec==null ? Fraction.ZERO : prec,
+                        pri==null ? 0 : pri.intValue(), options);
 
       Call call = makeCall(n, currentProgram, p, args, rule);
       db.add(call);
