@@ -493,7 +493,7 @@ func _small_checker(d: Motion.Dancer, layer: int) -> Node3D:
 
 func set_view(v: int) -> void:
 	view = v % 3
-	camera.cull_mask = ~DIAGRAM if view == 2 else ~(DIAGRAM | Venue.CEILING)
+	camera.cull_mask = ~(DIAGRAM | [Venue.CEILING | Venue.BEHIND, Venue.CEILING, 0][view])
 	match view:
 		0:
 			_frame()

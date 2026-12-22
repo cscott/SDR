@@ -145,9 +145,9 @@ angle, and doors for scale, they give a room about 15.5 by 9.3 m, good to
 perhaps half a metre.  Walls, doors, windows, posts, fireplace, piano, dining room, kitchen
 and the caller's table are in their places, at 0.68 of full size; doors and
 furniture are at nearer 0.58, to suit the dancers.  The signs on the walls are only patches of
-colour: the real ones are other people's work, and have names on them.  Seen from
-the caller's place the fireplace is out of the picture to the right, so the low view
-(`--view=2`) looks across at it.  Its thousand planks are merged into one mesh, which
+colour: the real ones are other people's work, and have names on them.  The square
+is in the row nearest the caller's table (`SQUARE_AT`), with room for two more behind it.  What stands between the caller's eye and the square is left out of that view
+(`BEHIND`): the table, the speakers and the stair wall show in the others.  Its thousand planks are merged into one mesh, which
 the other venues could do too (`_merge`; mark what moves).
 `--look=x,y,z,x,y,z` takes a picture from anywhere, towards anywhere.
 

@@ -94,6 +94,11 @@ Settled there with Scott (2026-12-22):
   screen: the level (the engine's `Program`: Basic to C4) and the song.
 - Two steps in a beat where the choreography needs it, and the bounce, stay.
 
+Perhaps later: more squares on the floor, dancing the same calls behind the
+player's own.  In Fairlee that is one across and three deep, the player's nearest the caller.
+(Really it holds two across, but it is tight.)  They need a dancer drawn
+cheaply, or they are three times the work for a phone.
+
 ### Square games, for later
 
 Scott's ideas.  "Open" marks what isn't decided.

@@ -21,6 +21,8 @@ const KINDS := {
 const OVERHEAD := 2
 ## Ceilings, which only the low view shows: the caller's eye is above them.
 const CEILING := 8
+## What stands between the caller's eye and the dancers, which that view leaves out.
+const BEHIND := 16
 
 var light := {  # what main.gd sets the lights to
 	sky = Color("2b2233"), ambient = Color("d8d4ff"), ambient_energy = 0.42,
@@ -416,6 +418,10 @@ const NEAR_WALL := 6.94  # behind the caller
 const FAR_WALL := -3.6
 const SIDE := 3.15
 const CEILING_AT := 2.1
+## Where the square is, in metres of the real room from the doors: the row
+## nearest the caller, whose table is at 13.8.  Two more would go behind it, at 6.3
+## and 2.3.  (Really six fit, two across and three deep, but it is tight.)
+const SQUARE_AT := 10.3
 
 func fairlee() -> void:
 	light.sky = Color("b9cfe0")
@@ -423,7 +429,8 @@ func fairlee() -> void:
 	light.ambient_energy = 0.46
 	light.sun = Color("fff0d8")
 	light.angle = Vector3(-60, 34, 0)
-	light.low = [Vector3(-2.3, 1.05, -2.9), Vector3(0.7, 0.42, 0.9)]
+	light.low = [Vector3(-2.3, 1.15, -3.9), Vector3(0.3, 0.5, 0.8)]
+	position.z = -_real(SQUARE_AT)  # everything below is as if the square were 5.3 m from the doors
 	var pine := Color("93603c")
 	var green := Color("1f4a3a")
 	_floor_in(Rect2(-SIDE, FAR_WALL, 2 * SIDE, NEAR_WALL - FAR_WALL), Color("5f5751"), 0.09)
@@ -482,6 +489,7 @@ func fairlee() -> void:
 	_coat_rack(Vector3(-SIDE + 0.32, 0, _real(2.35)))
 	_dining_room()
 	# the stairs, and the wall that hides them
+	var first := get_child_count()
 	var part := _real(11.3 + 0.1)
 	var deep := 1.3 * PLAN
 	_box(Vector3(0.05, CEILING_AT, NEAR_WALL - part), Vector3(-SIDE + deep, CEILING_AT / 2, (NEAR_WALL + part) / 2), pine)
@@ -503,6 +511,10 @@ func fairlee() -> void:
 	_box(Vector3(1.1, 0.03, 0.2), Vector3(0.85, 0.57, 0.12), Color("c98f55"), behind)
 	_box(Vector3(0.6, 1.2, 0.04), Vector3(1.85, 0.6, 0.02), Color("c99a5e"), behind)
 	_caller(Vector3(0.05, 0, NEAR_WALL - 1.15))
+	for i in range(first, get_child_count()):
+		for mi in get_child(i).find_children("*", "MeshInstance3D", true, false) + [get_child(i)]:
+			if mi is MeshInstance3D:
+				mi.layers = BEHIND
 
 	# --- The corner with the flip chart
 	_table(Vector3(2.35, 0, -2.75), Vector2(0.85, 0.42), Color("2e3f78"), 0.1)
