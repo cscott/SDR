@@ -88,7 +88,21 @@ Settled there with Scott (2026-12-22):
   need only look different from each other: one model in two colours is fine.
 - Venues: dance hall, holiday hall, barn, reef, lava cavern (kept dull) and block
   world, each with a little slow movement that follows the beat.  Musicians later.
+- Settings before the dance: cast, each couple or random dancers, venue, checkers,
+  the small view from above, captions and tempo.  All built.  Still to come, on the same
+  screen: the level (the engine's `Program`: Basic to C4) and the song.
 - Two steps in a beat where the choreography needs it, and the bounce, stay.
+
+Square games, for later (Scott's ideas; the notes on how are Claude's, not
+agreed):
+- *Pick something up*: get a given dancer to a given spot.  The game knows every
+  dancer's position at every beat, so scoring is easy.  The work is in choosing spots
+  that can be reached in a few calls at the level.
+- *Hexagons and bigons*: the engine has the geometry (`toolbox/Ngon.java`, also
+  octagons), as copies of couples 1 and 2.  The prototype assumes eight dancers
+  in four couples, and its own spacing safety net; both need generalizing.
+- *Snap switching*: dancers change places in an instant.  The engine would need
+  to say who is now whom; the animation needs a way to show it.
 
 ## Part 3: the sound crate's own I/O, and echo cancelling
 

@@ -18,6 +18,8 @@ extends RefCounted
 ## To add a cast, add it to ALL; if its skeleton is new, write a rig for it.
 
 const DARK := Color("3f3d45")
+## For the checkers of random dancers, who have no colour of their own.
+const PLAIN := [Color("d8463c"), Color("3f7fd0"), Color("e8b52c"), Color("4aa65a")]
 
 const ALL := {
 	people = {
@@ -145,6 +147,20 @@ static func pick_couples(cast: String, seed: int) -> Array:
 				return square
 	return ALL[cast].couples.slice(0, 4)
 
+static func named(cast: String, name: String) -> Dictionary:
+	for c in ALL[cast].couples:
+		if c.name == name:
+			return c
+	return {}
+
+## Whether anyone in one couple looks the same as anyone in the other.
+static func lookalikes(a: Dictionary, b: Dictionary) -> bool:
+	for x in [a.boy, a.girl]:
+		for y in [b.boy, b.girl]:
+			if str(_dressed(x, a)) == str(_dressed(y, b)):
+				return true
+	return false
+
 static func _distinct(a: Dictionary, b: Dictionary) -> bool:
 	for x in [a.boy.model, a.girl.model]:
 		if x == b.boy.model or x == b.girl.model:
@@ -169,7 +185,7 @@ static func pick_strangers(cast: String, seed: int) -> Array:
 		var looks := {}
 		var partners := false
 		for i in 4:
-			square.append({name = "", color = Color.GRAY,
+			square.append({name = "", color = PLAIN[i],
 				boy = _dressed(boys[i].boy, boys[i]), girl = _dressed(girls[i].girl, girls[i])})
 			looks[str(square[i].boy)] = true
 			looks[str(square[i].girl)] = true

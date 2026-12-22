@@ -1,21 +1,20 @@
+class_name Main
 extends Node3D
 ## The hall, the beat clock and the controls.  See ../README.md for the
 ## command line.
 
 const SEQUENCES := ["1-walking", "2-turning", "3-hands", "4-busy"]
-const BPM := 120.0
 const LEAD_IN := 4.0  # beats before the first call, and after the last
 
 var motion: Motion
 var dancers: Array = []
 var markers: Array = []
 var stage: Node3D
-var sequence := 0
-var cast := "people"
-var hard := false      # strangers, and no help from the markers
-var mix := 0           # which couples (0: the first four)
+var settings := Settings.new()
+var menu: Menu         # while it is open
+var bar: Control       # the controls during the dance
+var idle := 0.0        # beats, while the menu is open
 var square: Array = [] # the four couples, numbered from 0
-var pickers: Array = []
 var view := 0
 var opts := {}
 
@@ -26,13 +25,13 @@ var playing := true
 var speed := 1.0
 var beat := -LEAD_IN
 var player: AudioStreamPlayer
-var place := "hall"
 var venue: Venue
 var env: Environment
 var sun: DirectionalLight3D
 var camera: Camera3D
 var inset: SubViewportContainer
 var caption: Label
+var ui: CanvasLayer
 var slider: HSlider
 var debug_mesh: MeshInstance3D
 var debug := false
@@ -43,16 +42,10 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	cast = opts.get("cast", "people")
-	hard = opts.has("hard")
-	mix = int(opts.get("mix", "1" if hard else "0"))
 	movie = opts.has("movie") or opts.has("shot") or opts.has("parade")
 	fps = float(opts.get("fps", "60"))
 	debug = opts.has("debug")
-	for i in SEQUENCES.size():
-		if SEQUENCES[i].begins_with(opts.get("seq", "1")):
-			sequence = i
-	place = opts.get("venue", "hall")
+	_options()
 	_build_hall()
 	load_venue()
 	_build_ui()
@@ -68,26 +61,53 @@ func _ready() -> void:
 		_shots()
 	elif opts.has("parade"):
 		_parade()
+	elif not movie and not opts.has("play"):
+		open_menu()
+
+## The command line's settings go over the saved ones.  Checks and films don't
+## look at the saved ones.
+func _options() -> void:
+	if not movie and not opts.has("check"):
+		settings.restore()
+	settings.cast = opts.get("cast", settings.cast)
+	if opts.has("cast"):
+		settings.couples = []
+	if opts.has("hard"):
+		settings.choose_random(true)
+	if opts.has("mix"):
+		settings.mix = int(opts.mix)
+		settings.couples = []
+	if opts.has("checkers"):
+		settings.checkers = opts.checkers != "0"
+	if opts.has("noinset"):
+		settings.top_down = false
+	if opts.has("nocalls"):
+		settings.calls = false
+	settings.place = opts.get("venue", settings.place)
+	settings.tempo = int(opts.get("tempo", settings.tempo))
+	for i in SEQUENCES.size():
+		if opts.has("seq") and SEQUENCES[i].begins_with(opts.seq):
+			settings.sequence = i
 
 func load_sequence(sound := true) -> void:
 	if stage:
 		stage.queue_free()
 	stage = Node3D.new()
 	add_child(stage)
-	motion = Motion.new("res://data/%s.json" % SEQUENCES[sequence],
-		Casts.ALL[cast].stance)
+	motion = Motion.new("res://data/%s.json" % SEQUENCES[settings.sequence],
+		Casts.ALL[settings.cast].stance)
 	dancers = []
 	markers = []
 	for i in motion.dancers.size():
 		var d: Motion.Dancer = motion.dancers[i]
 		var couple: Dictionary = square[d.couple - 1]
 		var who: Dictionary = couple.boy if d.boy else couple.girl
-		var a: AnimDancer = Casts.ALL[cast].rig.new()
+		var a: AnimDancer = Casts.ALL[settings.cast].rig.new()
 		stage.add_child(a)
-		a.setup(motion, i, load(Casts.ALL[cast].path % who.model), dancers,
-			cast, who, couple)
+		a.setup(motion, i, load(Casts.ALL[settings.cast].path % who.model), dancers,
+			settings.cast, who, couple)
 		dancers.append(a)
-		if not hard:
+		if settings.checkers:
 			markers.append(_marker(d))
 	debug_mesh = MeshInstance3D.new()
 	debug_mesh.mesh = ImmediateMesh.new()
@@ -103,16 +123,11 @@ func load_sequence(sound := true) -> void:
 	_pose()
 
 func _cast_square() -> void:
-	square = Casts.pick_strangers(cast, mix) if hard else Casts.pick_couples(cast, mix)
-	square = square.duplicate(true)
+	square = settings.square()
 	if opts.has("colors"):
 		var given: PackedStringArray = opts.colors.split(",")
 		for i in mini(4, given.size()):
 			square[i].color = Color(given[i])
-	for i in pickers.size():
-		pickers[i].color = square[i].color
-		pickers[i].tooltip_text = "Couple %d: %s" % [i + 1, square[i].name]
-		pickers[i].disabled = hard
 
 ## --tour=hall:people,barn:people,...: one dance, eight beats in each place.
 func _tour() -> void:
@@ -121,24 +136,49 @@ func _tour() -> void:
 	var stops: PackedStringArray = opts.tour.split(",")
 	var n := clampi(int((beat + LEAD_IN) / 8), 0, stops.size() - 1)
 	var stop := stops[n].split(":")
-	if stop[0] == place and stop[1] == cast and frame > 0:
+	if stop[0] == settings.place and stop[1] == settings.cast and frame > 0:
 		return
-	place = stop[0]
-	cast = stop[1]
+	settings.place = stop[0]
+	settings.cast = stop[1]
 	load_venue()
 	_cast_square()
 	var b := beat
 	load_sequence(false)
 	beat = b
 
-## New dancers or colours, at the same point in the dance.
-func _recast() -> void:
-	var b := beat
+# ---- The menu
+
+func open_menu() -> void:
+	playing = false
+	player.stream_paused = true
+	if bar:
+		bar.hide()
+	menu = Menu.new(settings)
+	menu.changed.connect(_changed)
+	menu.start.connect(start)
+	ui.add_child(menu)
+	_cast_square()
+	load_sequence(false)
+	set_view(0)
+
+func _changed(what: String) -> void:
+	match what:
+		"square":
+			_cast_square()
+			load_sequence(false)
+		"place":
+			load_venue()
+	set_view(0)
+
+func start() -> void:
+	settings.save()
+	if menu:
+		menu.queue_free()
+		menu = null
+	bar.show()
+	playing = true
 	load_sequence()
-	beat = b
-	if playing:
-		player.seek((b + LEAD_IN) * 60 / BPM)
-	_pose()
+	set_view(0)
 
 # ---- Clock
 
@@ -146,15 +186,19 @@ func _recast() -> void:
 ## crate instead.
 func _now() -> float:
 	if movie:
-		return frame / fps * BPM / 60 - LEAD_IN
+		return frame / fps * settings.tempo / 60 - LEAD_IN
 	if not playing:
 		return beat
 	var s := player.get_playback_position() + AudioServer.get_time_since_last_mix() * speed \
 		- AudioServer.get_output_latency() * speed
-	return s * BPM / 60 - LEAD_IN
+	return s * settings.tempo / 60 - LEAD_IN
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if opts.has("shot") or opts.has("parade"):
+		return
+	if menu:  # the square waits, bouncing; the place carries on
+		idle += dt * settings.tempo / 60
+		_pose()
 		return
 	beat = _now()
 	if movie:
@@ -171,16 +215,19 @@ func _process(_dt: float) -> void:
 		get_tree().quit()
 
 func _pose() -> void:
+	if menu:
+		beat = -LEAD_IN + fmod(idle, 2.0)
 	for i in dancers.size():
 		var a: AnimDancer = dancers[i]
 		a.pose(beat)
-		if hard:
+		if markers.is_empty():
 			continue
 		var m: Node3D = markers[i]
 		m.position = Vector3(a.position.x, 0.002, a.position.z)
 		m.rotation.y = a.rotation.y
-	caption.text = motion.call_at(beat)
-	venue.animate(beat, beat * 60 / BPM)
+	caption.text = motion.call_at(beat) if settings.calls else ""
+	var now := idle if menu else beat
+	venue.animate(now, now * 60 / settings.tempo)
 	_frame()
 	_draw_debug()
 
@@ -205,6 +252,7 @@ func _frame() -> void:
 	var f := clampf(beat * 2, 0, extent.size() - 1.001)
 	var e := extent[int(f)].lerp(extent[int(f) + 1], f - int(f))
 	top_camera.size = 2 * maxf(e.x, e.y) + 0.7
+	camera.h_offset = 0
 	if view != 0:
 		return
 	# the caller's view, from the stage
@@ -212,6 +260,9 @@ func _frame() -> void:
 	var far := maxf((e.x + 0.45) * 2.05 + deep, deep * 2.6 + 0.9)
 	var dir := Vector3(0, 0.5, 1).normalized()
 	var at := Vector3(0, 0.3, 0.12)
+	if menu:  # room for the menu beside the square
+		far *= 1.6
+		camera.h_offset = -(Menu.WIDTH + 16) / 720.0 * far * tan(deg_to_rad(camera.fov / 2))
 	camera.position = at + dir * far
 	# no lower than it takes to see the nearest dancer's feet, so that the
 	# rest of the picture is of the place, not the floor
@@ -245,7 +296,7 @@ func load_venue() -> void:
 		venue.queue_free()
 	venue = Venue.new()
 	add_child(venue)
-	venue.build(place)
+	venue.build(settings.place)
 	var l: Dictionary = venue.light
 	env.background_color = l.sky
 	env.ambient_light_color = l.ambient
@@ -260,7 +311,7 @@ func load_venue() -> void:
 	sun.light_energy = l.sun_energy
 	sun.rotation_degrees = l.angle
 	if opts.has("check"):
-		print("%s: built in %d ms" % [place, Time.get_ticks_msec() - began])
+		print("%s: built in %d ms" % [settings.place, Time.get_ticks_msec() - began])
 
 func _flat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -307,7 +358,7 @@ func _marker(d: Motion.Dancer) -> Node3D:
 	l.modulate = Color.WHITE
 	l.outline_modulate = color.darkened(0.5)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position.y = Casts.ALL[cast].label
+	l.position.y = Casts.ALL[settings.cast].label
 	n.add_child(l)
 	return n
 
@@ -323,10 +374,10 @@ func set_view(v: int) -> void:
 			camera.position = Vector3(1.9, 0.75, 2.9)
 			camera.look_at(Vector3(0, 0.25, 0))
 	if inset:
-		inset.visible = view != 1 and not opts.has("noinset")
+		inset.visible = view != 1 and settings.top_down
 
 func _build_ui() -> void:
-	var ui := CanvasLayer.new()
+	ui = CanvasLayer.new()
 	add_child(ui)
 	inset = SubViewportContainer.new()
 	inset.stretch = true
@@ -358,57 +409,19 @@ func _build_ui() -> void:
 	slider = HSlider.new()
 	if movie or opts.has("check"):
 		return
-	var bar := HBoxContainer.new()
+	bar = HBoxContainer.new()
+	bar.theme = Menu._theme()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_top = -56
+	bar.offset_top = -76
 	bar.offset_left = 12
 	bar.offset_right = -12
+	bar.offset_bottom = -12
 	ui.add_child(bar)
-	var pick := OptionButton.new()
-	for s in SEQUENCES:
-		pick.add_item(s)
-	pick.selected = sequence
-	pick.item_selected.connect(func(i): sequence = i; load_sequence())
-	bar.add_child(pick)
-	var who := OptionButton.new()
-	for c in Casts.ALL:
-		who.add_item(Casts.ALL[c].title)
-	who.selected = Casts.ALL.keys().find(cast)
-	who.item_selected.connect(func(i):
-		cast = Casts.ALL.keys()[i]
-		_cast_square()
-		_recast())
-	bar.add_child(who)
-	var where := OptionButton.new()
-	for v in Venue.KINDS:
-		where.add_item(Venue.KINDS[v])
-	where.selected = Venue.KINDS.keys().find(place)
-	where.item_selected.connect(func(i):
-		place = Venue.KINDS.keys()[i]
-		load_venue()
-		_pose())
-	bar.add_child(where)
-	for i in 4:  # the couples' colours
-		var p := ColorPickerButton.new()
-		p.custom_minimum_size.x = 36
-		p.edit_alpha = false
-		p.popup_closed.connect(func(): square[i].color = p.color; _recast())
-		pickers.append(p)
-		bar.add_child(p)
-	_button(bar, "New couples", func(): mix += 1; _cast_square(); _recast())
-	var h := CheckButton.new()
-	h.text = "Hard"
-	h.button_pressed = hard
-	h.toggled.connect(func(on):
-		hard = on
-		mix = maxi(mix, 1) if on else mix
-		_cast_square()
-		_recast())
-	bar.add_child(h)
+	_button(bar, "Settings", open_menu)
 	_button(bar, "Play / pause", func():
 		playing = not playing
 		if playing:
-			player.play((beat + LEAD_IN) * 60 / BPM)
+			player.play((beat + LEAD_IN) * 60 / settings.tempo)
 		player.stream_paused = not playing)
 	slider.min_value = -LEAD_IN
 	slider.step = 0.01
@@ -417,7 +430,7 @@ func _build_ui() -> void:
 	slider.value_changed.connect(func(v):
 		beat = v
 		if playing:
-			player.seek((v + LEAD_IN) * 60 / BPM)
+			player.seek((v + LEAD_IN) * 60 / settings.tempo)
 		_pose())
 	bar.add_child(slider)
 	var sp := OptionButton.new()
@@ -428,16 +441,17 @@ func _build_ui() -> void:
 		player.pitch_scale = speed)
 	bar.add_child(sp)
 	_button(bar, "View", func(): set_view(view + 1))
-	_button(bar, "Debug", func(): debug = not debug; _draw_debug())
+	if debug:
+		_button(bar, "Debug", func(): debug = not debug; _draw_debug())
 
-func _button(bar: Control, text: String, f: Callable) -> void:
+func _button(to: Control, text: String, f: Callable) -> void:
 	var b := Button.new()
 	b.text = text
 	b.pressed.connect(f)
-	bar.add_child(b)
+	to.add_child(b)
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+	if view != 0 and not menu and e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		camera.position = camera.position.rotated(Vector3.UP, -e.relative.x * 0.005)
 		camera.position.y = clampf(camera.position.y + e.relative.y * 0.01, 0.2, 6)
 		camera.look_at(Vector3(0, 0.12, 0))
@@ -472,7 +486,7 @@ func _draw_debug() -> void:
 
 func _band(beats: float) -> AudioStreamWAV:
 	var hz := 22050
-	var spb := 60.0 / BPM
+	var spb := 60.0 / settings.tempo
 	var n := int((beats + 2 * LEAD_IN) * spb * hz)
 	var mix := PackedFloat32Array()
 	mix.resize(n)
@@ -560,7 +574,7 @@ func _check() -> void:
 				landings += 1
 				if absf(s.time - roundf(s.time)) > 0.001:
 					off_beat += 1
-	print("%s, %s: %.0f beats" % [SEQUENCES[sequence], cast, motion.beats])
+	print("%s, %s: %.0f beats" % [SEQUENCES[settings.sequence], settings.cast, motion.beats])
 	drifts.sort()
 	print("  planted feet drift: 95%% under %.1f mm, 99%% under %.1f, at most %.1f (%s)" % [
 		drifts[int(drifts.size() * 0.95)] * 1000, drifts[int(drifts.size() * 0.99)] * 1000,
@@ -574,7 +588,7 @@ func _check() -> void:
 
 ## --parade: every couple of the cast in a row, to look them over.
 func _parade() -> void:
-	var all: Array = Casts.ALL[cast].couples
+	var all: Array = Casts.ALL[settings.cast].couples
 	for n in range(0, all.size(), 4):
 		square = []
 		for i in 4:
@@ -601,11 +615,14 @@ func _parade() -> void:
 		for i in 3:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(
-			opts.get("out", "/tmp") + "/parade-%s-%d.png" % [cast, n / 4])
+			opts.get("out", "/tmp") + "/parade-%s-%d.png" % [settings.cast, n / 4])
 	get_tree().quit()
 
 ## --shot=beat,beat,...: a still of each, to shot-<beat>.png
 func _shots() -> void:
+	if opts.has("menu"):
+		open_menu()
+		menu.tabs.current_tab = int(opts.menu)
 	for b in opts.shot.split(","):
 		beat = float(b)
 		_pose()

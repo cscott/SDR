@@ -12,18 +12,20 @@ Needs Godot 4.6 (made with 4.6.1).
 
 ```sh
 godot --headless --path project --import   # once
-godot --path project                       # play; pick sequence, cast, venue, view, speed
+godot --path project                       # play: settings, then the dance
 godot --headless --path project -- --check --seq=1 --cast=people   # numbers
 GODOT=godot ./render.sh 1 people out.mp4   # film it (needs ffmpeg)
 ```
 
 `--seq` is 1 to 4; `--cast` is `people`, `blocky` or `monsters`;
 `--venue` is `hall`, `holiday`, `barn`, `reef`, `cavern` or `blocks`; `--mix=N` picks other
-couples (0, the default, is the first four); `--hard` is hard mode;
+couples (0, the default, is the first four); `--hard` is random dancers
+without checkers (`--checkers` puts them back); `--tempo` is beats a minute;
+`--noinset` and `--nocalls` hide the small view from above and the captions;
 `--colors=e0483a,3fa66a,...` sets the couples' colours; `--view` is 0
 (caller), 1 (from above) or 2 (close); `--debug` shows landings and holds;
-`--parade --out=DIR` saves pictures of every couple in the cast.  All but the
-last two are in the controls as well.  When filming,
+`--parade --out=DIR` saves pictures of every couple in the cast.  These go over the saved
+settings; `--play` skips the settings screen.  When filming,
 `--tour=barn:people,reef:monsters,...` moves on every eight beats.  Drag to move the camera in views 1 and 2.
 
 To export again, or to add a sequence (a file in `sequences/`, and its
@@ -45,6 +47,9 @@ name in `SEQUENCES` in `main.gd`), build the engine with `ant jar`, then
   do so.  A new kind of character needs one of these.
 - `project/casts.gd`: the couples.
 - `project/venue.gd`: the places.
+- `project/settings.gd` and `project/menu.gd`: what the player can choose, and
+  the screen where they do.
+- `project/live_test.gd`: clicks through that screen and starts a dance.
 - `project/main.gd`: lights, clock, camera, sound, controls, checks.
 
 ## Couples, and hard mode
@@ -69,6 +74,22 @@ picked so that nobody dances twice and the colours differ.
   player has to remember who is with whom.  The rule is only that no two look
   the same: one character can come twice in different colours, and Monkroose is
   a girl when green and a boy when gold.  No known couple dances together.
+
+## Settings
+
+Chosen before the dance, with the square and the venue showing behind, and
+remembered between runs: the cast; each of the four couples and its colour, or
+random dancers; the venue; the dance and its tempo (80 to 140); and whether to
+show the checkers, the small view from above, and the calls.
+
+- A couple can't be picked if either of them would look the same as someone
+  already in the square.
+- Random dancers and checkers are separate.  Turning on random dancers turns the
+  checkers off, which is hard mode; turning them back on makes a middle level,
+  where the dancers don't match but the checkers say who is with whom.
+- "Dance" picks one of the four exported sequences.  The level and the song will
+  go there once there is a live engine and a sound crate.
+- Rows are at least 64 of 720 high, about 7 mm on a phone.
 
 ## Venues
 
@@ -187,8 +208,8 @@ beats), which cuts corners slightly.
 
 ## Next
 
-- On a real GPU and the Pixel: frame rate, and the feel of the live
-  controls.
+- On a real GPU and the Pixel: frame rate, and the feel of the controls under
+  a thumb.  (`live_test.gd` has clicked them all with a mouse.)
 - The kind of hold (forearm, handshake, swing), which the engine doesn't say.
 - Elbows for Kenney's characters, if swings look too stiff.
 - Bows, claps and twirls on top.
