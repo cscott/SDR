@@ -13,6 +13,7 @@ var dancers: Array = []
 var markers: Array = []
 var diagram: Array = [] # the same, for the small view alone
 var props: Array = []  # with --props
+var drop_plan: Array = []
 var stage: Node3D
 var settings := Settings.new()
 var menu: Menu         # while it is open
@@ -100,6 +101,10 @@ func load_sequence(sound := true) -> void:
 	add_child(stage)
 	motion = Motion.new("res://data/%s.json" % SEQUENCES[settings.sequence],
 		Casts.ALL[settings.cast].stance)
+	var pauses := _plan_drops()
+	if pauses:
+		motion = Motion.new("res://data/%s.json" % SEQUENCES[settings.sequence],
+			Casts.ALL[settings.cast].stance, pauses)
 	dancers = []
 	markers = []
 	diagram = []
@@ -116,7 +121,7 @@ func load_sequence(sound := true) -> void:
 		if settings.checkers:
 			markers.append(_marker(d))
 		diagram.append(_marker(d, DIAGRAM))
-	if opts.has("props"):
+	if opts.has("props") or opts.has("pass"):
 		_give_props()
 	debug_mesh = MeshInstance3D.new()
 	debug_mesh.mesh = ImmediateMesh.new()
@@ -155,37 +160,70 @@ func _tour() -> void:
 	load_sequence(false)
 	beat = b
 
-## A sketch of the pick-up game: --props gives those who have one their prop,
-## and --props=N has N of them drop it.  In the game the spot would be any that
-## can be reached.  Here the calls are fixed, so it is one that the dancer will
-## come to.
+## Sketches of two games.  --props gives those who have one their prop.
+## --props=N: N of them drop it, and have to be called back exactly on top of it,
+## where there is a pause for them to pick it up; with --easy, passing close by is
+## enough.  In the game the spot would be any that can be reached.  Here the calls
+## are fixed, so it is one that the dancer will come to.
+## --pass=4B: only that dancer has theirs, and it goes on in every handhold.
 func _give_props() -> void:
 	for i in dancers.size():
-		var couple: Dictionary = square[motion.dancers[i].couple - 1]
-		var who: Dictionary = couple.boy if motion.dancers[i].boy else couple.girl
-		if who.has("prop"):
+		var d: Motion.Dancer = motion.dancers[i]
+		var couple: Dictionary = square[d.couple - 1]
+		var who: Dictionary = couple.boy if d.boy else couple.girl
+		if who.has("prop") and opts.get("pass", _name(i)) == _name(i):
 			var p := Prop.new()
 			stage.add_child(p)
 			p.setup(dancers[i], who.prop)
 			props.append(p)
+			if opts.has("pass"):
+				p.pass_along(dancers)
+				print("%s: %s" % [_name(i), ", ".join(p.passes.map(
+					func(q): return "%.1f to %s" % [q.at, _name(q.who.index)]))])
+			for plan in drop_plan:
+				if plan.dancer == i:
+					var drop := {at = plan.at, spot = plan.spot, back = plan.back, easy = opts.has("easy")}
+					p.drops.append(drop)
+					if not opts.has("easy"):
+						p.pick_up(drop, plan.back)
+
+func _name(i: int) -> String:
+	return "%d%s" % [motion.dancers[i].couple, "B" if motion.dancers[i].boy else "G"]
+
+## Who drops theirs, when and where; and the pauses that needs.
+func _plan_drops() -> Array:
+	drop_plan = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = settings.mix + 1
-	var turn := props.duplicate()
+	var turn := range(8)
 	Casts._shuffle(turn, rng)
-	for i in mini(int(opts.props), turn.size()):
-		var p: Prop = turn[i]
+	var ends := motion.ends_of_calls()
+	for i in mini(int(opts.get("props", "0")), 8):
+		var d: Motion.Dancer = motion.dancers[turn[i]]
 		for _try in 200:
-			var at := 1.0 + i * 3 + rng.randi_range(0, 3)
-			var there := rng.randf_range(at + 5, at + 16)
-			var spot := (motion.pos(p.owner_.data, there) / Motion.UNIT).round()
-			var back := Prop.grabbed(motion, p.owner_.data, spot, at + Prop.FALL)
-			var clear := props.all(func(o): return o.drops.all(
-				func(d): return d.spot.distance_to(spot) > 0.9))
-			if back < INF and back > at + 4 and clear:
-				p.drops = [{at = at, spot = spot, back = back}]
-				print("%s drops it at beat %.0f, at %s; back at %.1f" % [
-					"%d%s" % [p.owner_.data.couple, "B" if p.owner_.data.boy else "G"], at, spot, back])
+			var at := float(rng.randi_range(1, int(motion.beats) - 8))
+			var spot := motion.exact(d, ends[rng.randi_range(0, ends.size() - 1)])
+			var back := Prop.close(motion, d, spot, at + Prop.FALL) if opts.has("easy") \
+				else Prop.on_top(motion, d, spot, at + Prop.FALL)
+			if back < INF and back > at + 4 and drop_plan.all(
+					func(o): return o.spot.distance_to(spot) > 0.9 and absf(o.at - at) > 1.5):
+				drop_plan.append({dancer = turn[i], at = at, spot = spot, back = back})
 				break
+	var pauses: Array = []
+	if not opts.has("easy"):
+		for t in ends:
+			if drop_plan.any(func(p): return p.back == t):
+				pauses.append([t, AnimDancer.STOOP + 1, "pick up what you dropped"])
+	pauses.reverse()  # from the last, so that each beat still means what it did
+	for p in drop_plan:
+		var b: float = p.back
+		p.at += _paused(pauses, p.at + 0.01)  # not during a pause
+		p.back += _paused(pauses, b)
+		print("%s drops it at beat %.0f, at %s; back at %.1f" % [_name(p.dancer), p.at, p.spot, p.back])
+	return pauses
+
+static func _paused(pauses: Array, before: float) -> float:
+	return pauses.reduce(func(sum, q): return sum + (q[1] if q[0] < before else 0.0), 0.0)
 
 # ---- The menu
 

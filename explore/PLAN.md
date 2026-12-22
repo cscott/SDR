@@ -102,37 +102,59 @@ Scott's ideas.  "Open" marks what isn't decided.
 their own (the bunny always has the carrot).  At a random time a dancer drops it, and
 it lands somewhere in the square.  The player calls that dancer onto it, and they
 grab it.
+- As danced: the dancer has to be *exactly* on top of it at the end of a call,
+  and gets a pause to reach down.  The engine's positions are exact, so this is
+  a comparison, made before `FormationExpansion` moves anyone.  Perhaps "pick up what you
+  dropped" is itself a call.
+- Easy mode: passing close by in the middle of a call is enough.
+- Props stay in the hand.  In a handhold, the prop is between the two hands (or
+  that dancer doesn't give that hand; not built).
 - Sketched in `anim-proto` (`props.gd`; run it with `--cast=monsters
-  --props=4`).  All 14 monsters have a prop, no two alike.  Four
+  --props=3`, and `--easy`).  All 14 monsters have a prop, no two alike.  Four
   came with the models (carrot, trident, and the two orcs' weapons, which look alike, so
   one orc has a pumpkin instead); the rest are from CC0 kits.
-- The left hand is needed for handholds, so the prop is slung on the back while
-  it is in one.
-- People and blocky people can't carry anything yet: they need the three grip functions that
-  `rig_monster.gd` has, and props to suit them.
-- Random spots need a check that some short sequence at the level reaches them.
-  The sketch cheats: its calls are fixed, so it drops things where
-  the dancer is going to be.
-- Open: does passing over it in the middle of a call count (as in the sketch), or
-  must the dancer end a call there?
+- People and blocky people can't carry anything yet: they need the two grip
+  functions that `rig_monster.gd` has, and props to suit them.
+- Random spots need a check that some short sequence at the level ends with the
+  dancer on them.  The sketch cheats: its calls are fixed, so it picks
+  a spot where the dancer will end a call.
+
+**Pass the prop.**  Dancers hand the prop on in a handhold that includes it.  The
+player's job is to get it from dancer A to dancer B.
+- `DanceState.handholds` already says whose hand is in whose, so the prop's
+  route follows from the calls.
+- Sketched too (`--pass=1G`): it is handed on in *every* handhold but a star.  In a
+  square thru that is every couple of beats.
+- Open: is it always handed on, or do the dancers or the caller choose?  And in a star?
 
 **Snap switching.**  A pair about to change places instead stand still, snap
 their fingers, and turn if they need to; each has then become the other.  A pass thru
 becomes a u turn back, and so does a partner trade; a miniwave trade becomes nothing at all.
 So "couple 1 boy" may now be the cop in the blue shirt, and the player has to
 remember it.
-- The underlying square doesn't change, and nor does the engine.  Only the
+- The underlying square doesn't change, and nor does the engine's idea of it.  Only the
   table of which model dances which position does; calls go to positions.
 - Which pairs do it is set for the dance, and they do it whenever they can.
   The caller's job is to finish with everyone home *and* themselves, so each pair must have
   switched an even number of times.
-- One rule gives all three cases above: stay where you are, and turn to face the way
-  that whoever would have arrived there would be facing.  (Claude's reading; check.)
-- The animation then needs a path for each model rather than each
+- It happens **inside calls** as well: the arm turns of a swing thru are a
+  good example.  So a switch is any stretch of a call over which two adjacent dancers exactly
+  exchange places, not only a whole call.  That needs positions at the ends of
+  a call's parts, which the exporter doesn't give yet.
+- The snap comes just before the exchange would begin, with eye contact.  The
+  animation should show both, as the player's only sign of it.
+- One rule covers the cases so far: stay where you are, and turn to face the way
+  that whoever would have arrived there would be facing.  (Claude's wording.)
+- *Scoot back* is the tricky one.  From a right-hand box, the two trailers can switch in
+  the middle (walk forward, snap and do nothing, walk forward), or all four can,
+  each with the other in their miniwave (snap and do nothing, for the whole call).  So one
+  call can hold switches for different pairs over different stretches.
+- Manners: a switch shouldn't inconvenience a dancer who isn't playing.  In a scoot
+  back with only one trailer's pair switching, the other trailer is left hanging.
+  A switch is polite if everyone else's part can be danced as usual, holding the same hands.
+  Whether pairs decline impolite ones could be a setting.
+- The animation needs a path for each model rather than each
   position: standing during the switch, then following the other position's path.
-- Finding a switch: two adjacent dancers whose places at the end of a call are each
-  other's at the start.  Open: does it count inside a call, as in the
-  arm turns of a swing thru, or only for a whole call?
 
 **Hexagons and bigons.**  The engine has the geometry (`toolbox/Ngon.java`, also
 octagons), as copies of couples 1 and 2.  The prototype assumes eight dancers in

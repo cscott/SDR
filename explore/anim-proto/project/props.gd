@@ -1,9 +1,9 @@
 class_name Prop
 extends Node3D
-## Something a dancer carries, can drop, and picks up again by dancing over it.
+## Something a dancer carries, can drop and pick up again, or pass on.
 ## Where it is depends only on the beat, given `drops`.
 
-const REACH := 0.45    # units from the item within which its owner can grab it
+const REACH := 0.45    # units from the item within which its owner can grab it, if easy
 const FALL := 1.5      # beats from the hand to the floor
 const GRAB := 0.75     # and back
 
@@ -34,6 +34,8 @@ var cross := Label3D.new()  # where it lies, in the small view of checkers
 var low := 0.0            # the item's lowest point, below the grip
 ## [{at: beat, spot: Vector2 in units, back: beat it is grabbed, or INF}]
 var drops: Array = []
+## [{at: beat, who: AnimDancer, hand: int}]
+var passes: Array = []
 
 func setup(a: AnimDancer, what: String) -> void:
 	owner_ = a
@@ -53,7 +55,7 @@ func setup(a: AnimDancer, what: String) -> void:
 		var from: MeshInstance3D = a.find_children(item.own, "MeshInstance3D", true, false)[0]
 		var mi := MeshInstance3D.new()
 		mi.mesh = from.mesh
-		mi.position = -a.grip_at_rest() * a.size
+		mi.position = -a.grip_at_rest(AnimDancer.LEFT) * a.size
 		mi.scale = Vector3.ONE * a.size
 		mi.set_surface_override_material(0, _matte(from.mesh.surface_get_material(0)))
 		mesh.add_child(mi)
@@ -91,26 +93,30 @@ static func _matte(from: Material) -> StandardMaterial3D:
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	return m
 
-## In the hand; slung on the back while that hand holds another's.
-func _carried() -> Transform3D:
-	var a := owner_
-	var hand := a.grip()
+func _in_hand(a: AnimDancer, h: int) -> Transform3D:
+	var hand := a.grip(h)
 	if not item.has("own"):
 		hand.basis = Basis(Vector3.UP, a.rotation.y)
-	var back := a.back()
-	return hand.interpolate_with(back, smoothstep(0.0, 0.7, a.holding[AnimDancer.LEFT]))
+	return hand
+
+## In the hand, even in a handhold: then it is between the two hands, which is
+## how it gets passed on.
+func _carried(t: float) -> Transform3D:
+	var at := _in_hand(owner_, AnimDancer.LEFT)
+	for p in passes:
+		if t > p.at - 0.2:
+			at = at.interpolate_with(_in_hand(p.who, p.hand), smoothstep(p.at - 0.2, p.at + 0.2, t))
+	return at
 
 ## Call after the dancers are posed.
 func animate(t: float) -> void:
-	var carried := _carried()
+	var carried := _carried(t)
 	cross.hide()
 	transform = carried
 	for d in drops:
 		if t < d.at or t > d.back + GRAB:
 			continue
-		var bob := 0.03 + 0.02 * sin(PI * t)
-		var rest := Transform3D(Basis(Vector3.UP, TAU * t / 8),
-			Vector3(d.spot.x * Motion.UNIT, bob - low, d.spot.y * Motion.UNIT))
+		var rest := _lying(d, t)
 		if t < d.at + FALL:  # thrown up, then a small bounce
 			var u: float = (t - d.at) / FALL
 			transform = _fly(carried, rest, minf(1, u / 0.7), 0.45)
@@ -121,18 +127,54 @@ func animate(t: float) -> void:
 			cross.show()
 			cross.global_position = Vector3(rest.origin.x, 0.001, rest.origin.z)
 		else:
-			transform = _fly(rest, carried, (t - d.back) / GRAB, 0.15)
+			transform = _fly(rest, carried, (t - d.back) / GRAB, 0.15 if d.get("easy", false) else 0.0)
+
+func _lying(d: Dictionary, t: float) -> Transform3D:
+	var bob := 0.03 + 0.02 * sin(PI * t)
+	return Transform3D(Basis(Vector3.UP, TAU * t / 8),
+		Vector3(d.spot.x * Motion.UNIT, bob - low, d.spot.y * Motion.UNIT))
+
+## Have the owner reach down for it at this beat, and tell the drop when.
+func pick_up(d: Dictionary, at: float) -> void:
+	d.back = at + AnimDancer.HAS_IT
+	owner_.stoops.append({at = at, spot = _lying(d, d.back).origin})
+	owner_.motion.busy.append([owner_.index, AnimDancer.LEFT, at, at + AnimDancer.STOOP])
 
 static func _fly(a: Transform3D, b: Transform3D, u: float, high: float) -> Transform3D:
 	var x := a.interpolate_with(b, u)
 	x.origin.y += high * 4 * u * (1 - u)
 	return x
 
-## When the owner next comes over the spot, or INF.
-static func grabbed(m: Motion, d: Motion.Dancer, spot: Vector2, after: float) -> float:
+## Easy: when the owner next passes close to the spot, or INF.
+static func close(m: Motion, d: Motion.Dancer, spot: Vector2, after: float) -> float:
 	var t := after
 	while t <= m.beats:
 		if m.pos(d, t).distance_to(spot * Motion.UNIT) < REACH * Motion.UNIT:
 			return t
 		t += 0.125
 	return INF
+
+## Otherwise: the end of the next call that leaves the owner exactly on it.
+static func on_top(m: Motion, d: Motion.Dancer, spot: Vector2, after: float) -> float:
+	for t in m.ends_of_calls():
+		if t >= after and m.exact(d, t).distance_to(spot) < 0.05:
+			return t
+	return INF
+
+## Hand it on in every handhold it is in, stars apart.
+func pass_along(all: Array) -> void:
+	passes = []
+	var who := owner_
+	var hand: int = AnimDancer.LEFT
+	var t := -INF
+	while true:
+		var next: Motion.Hold = null
+		for o: Motion.Hold in who.data.holds[hand]:
+			if not o.star and o.start > t and (next == null or o.start < next.start):
+				next = o
+		if next == null:
+			return
+		t = (maxf(next.start, 0) + minf(next.end, who.motion.beats)) / 2
+		who = all[next.partner]
+		hand = next.partner_hand
+		passes.append({at = t, who = who, hand = hand})

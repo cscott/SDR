@@ -21,7 +21,9 @@ GODOT=godot ./render.sh 1 people out.mp4   # film it (needs ffmpeg)
 `--venue` is `hall`, `holiday`, `barn`, `reef`, `cavern` or `blocks`; `--mix=N` picks other
 couples (0, the default, is the first four); `--hard` is random dancers
 without checkers (`--checkers` puts them back); `--tempo` is beats a minute;
-`--props=4` gives the monsters their props, and has four of them drop theirs;
+`--props=3` gives the monsters their props, and has three of them drop theirs
+(`--easy` lets them grab it in passing); `--pass=1G` hands that dancer's prop on in
+every handhold;
 `--inset` is `dancers`, `checkers` or `off`, for the small view from above;
 `--nocalls` hides the captions;
 `--colors=e0483a,3fa66a,...` sets the couples' colours; `--view` is 0
@@ -86,7 +88,10 @@ one bone (`Middle1.L`, in the left hand), so it can be taken out, dropped and
 put back.  Four of the monsters used here have one.  Two more, BlueDemon and
 Ninja, have theirs built into the body.  Props for the others are models from
 Kenney's kits (all CC0), held upright.  Like the rest, where a prop is depends
-only on the beat.
+only on the beat.  In a handhold it is between the two hands.
+
+To pick one up, `dancer.gd` bends at the waist and knees and reaches for the
+exact spot.  The calls have no gaps, so `Motion` can insert a pause at the end of one.
 
 ## Settings
 

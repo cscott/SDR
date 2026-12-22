@@ -25,19 +25,13 @@ func sole(f: int) -> Vector3:
 func hand(h: int) -> Vector3:
 	return _skinned(bones.fore[h], rest[bones.palm[h]].origin)
 
-func grip_at_rest() -> Vector3:
-	return rest[bones.palm[LEFT]].origin
+func grip_at_rest(h: int) -> Vector3:
+	return rest[bones.palm[h]].origin
 
-func grip() -> Transform3D:
-	var b: int = bones.palm[LEFT]
+func grip(h: int) -> Transform3D:
+	var b: int = bones.palm[h]
 	var x: Transform3D = sk.global_transform * sk.get_bone_global_pose(b) * rest[b].affine_inverse()
-	return Transform3D(x.basis.orthonormalized(), x * grip_at_rest())
-
-func back() -> Transform3D:
-	var b: int = bones.torso
-	var x: Transform3D = sk.global_transform * sk.get_bone_global_pose(b) * rest[b].affine_inverse()
-	return Transform3D(x.basis.orthonormalized() * Basis(Vector3.BACK, 0.7),
-		x * (rest[b].origin + Vector3(0, 0.35, -0.95)))
+	return Transform3D(x.basis.orthonormalized(), x * grip_at_rest(h))
 
 func leg(f: int, body: Transform3D, p: Vector3, turn: Basis, lift: float, phase: float) -> void:
 	var rh: Transform3D = rest[bones.leg[f]]

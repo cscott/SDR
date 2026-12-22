@@ -26,6 +26,10 @@ var shift := Vector3.ZERO # skeleton space: from the model's origin to its feet'
 var reach := [Vector3.ZERO, Vector3.ZERO]
 var holding := [0.0, 0.0]
 var foot_state := [{}, {}]
+## Reaching down for something: [{at: beat, spot: world position}].
+var stoops: Array = []
+const STOOP := 3.0        # beats; it has it after 1.25
+const HAS_IT := 1.25
 
 # What a rig says about itself
 var names := {}           # part -> bone, or [left, right]
@@ -53,11 +57,10 @@ func squash(b: Basis, _k: float) -> Basis: return b
 ## Where the sole of a foot, or a hand, really is, going by the skeleton.
 func sole(_f: int) -> Vector3: return Vector3.ZERO
 func hand(_h: int) -> Vector3: return Vector3.ZERO
-## For something carried in the left hand: where that is in the resting model,
-## the hand itself (world), and a place on the back to sling it (world).
-func grip_at_rest() -> Vector3: return Vector3.ZERO
-func grip() -> Transform3D: return Transform3D()
-func back() -> Transform3D: return Transform3D()
+## For something carried in a hand: where that is in the resting model, and in
+## the world.
+func grip_at_rest(_h: int) -> Vector3: return Vector3.ZERO
+func grip(_h: int) -> Transform3D: return Transform3D()
 
 func setup(m: Motion, i: int, scene: PackedScene, all: Array, cast: String,
 		who: Dictionary, couple: Dictionary) -> void:
@@ -129,6 +132,14 @@ func pose(t: float) -> void:
 	# --- Body: lowest as a foot lands, on the beat
 	var up := 0.5 - 0.5 * cos(TAU * t)
 	var height := lerpf(0.014, 0.036, moving) * up - lerpf(0.008, 0.026, moving)
+	var stoop := 0.0
+	var floor_at := Vector3.ZERO
+	for s in stoops:
+		var u: float = t - s.at
+		if u > 0 and u < STOOP:
+			stoop = smoothstep(0.0, 1.0, u) * (1 - smoothstep(1.6, STOOP, u))
+			floor_at = s.spot
+	height -= stoop * 0.11
 	var fl := motion.foot(data, LEFT, t)
 	var fr := motion.foot(data, RIGHT, t)
 	var feet := [fl, fr]
@@ -156,7 +167,7 @@ func pose(t: float) -> void:
 	var twist := clampf(stride * size * 0.9, -0.3, 0.3)
 	var sq := 1.0 + 0.05 * (up - 0.5) * lerpf(0.6, 1.4, moving)
 	var torso: Transform3D = body * rest[bones.torso]
-	torso.basis = lean * Basis(Vector3.UP, twist) * rest[bones.torso].basis
+	torso.basis = lean * Basis(Vector3.RIGHT, 0.85 * stoop) * Basis(Vector3.UP, twist) * rest[bones.torso].basis
 	torso.basis = squash(torso.basis, sq)
 	_put(bones.torso, torso)
 	var turned: Basis = torso.basis.orthonormalized() * rest[bones.torso].basis.inverse()
@@ -167,7 +178,7 @@ func pose(t: float) -> void:
 	var look := clampf(motion.yaw(data, t + FOLLOW) - yaw, -0.7, 0.7)
 	var nod := 0.05 * sin(TAU * t) * lerpf(0.5, 1.0, moving)
 	_put(bones.head, Transform3D(
-		Basis(Vector3.UP, -look) * Basis(Vector3.RIGHT, nod) * lean.slerp(Basis(), 0.5)
+		Basis(Vector3.UP, -look) * Basis(Vector3.RIGHT, nod + 0.6 * stoop) * lean.slerp(Basis(), 0.5)
 			* rest[bones.head].basis * Basis.from_scale(Vector3.ONE * head_size),
 		carry.call(bones.head)))
 
@@ -189,6 +200,8 @@ func pose(t: float) -> void:
 			var k: float = o[0] * (1 - smoothstep(1.12, 1.35, far))
 			target = target.lerp(goal, k)
 			holding[h] = maxf(holding[h], k)
+		if h == LEFT and stoop > 0:
+			target = target.lerp(_local(floor_at), smoothstep(0.0, 0.8, stoop))
 		reach[h] = global_transform * (target * size)
 		arm(h, sh, target, turned)
 

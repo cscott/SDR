@@ -38,6 +38,7 @@ class Dancer:
 	var id: String
 	var couple: int
 	var boy: bool
+	var exact: PackedVector2Array  # the engine's own positions, in units
 	var pos: PackedVector2Array
 	var yaw: PackedFloat32Array
 	var steps: Array = [[], []]   # of Step, per foot
@@ -50,9 +51,15 @@ var dancers: Array[Dancer] = []
 var stance := 0.075  # half the distance between the feet
 var separated: Array = []
 
-func _init(path: String, half_stance := 0.075) -> void:
+## Hands kept out of holds for a while: [dancer, hand, from, to].
+var busy: Array = []
+
+## `pauses`: [[beat, how long, what is called], ...], for everyone to stand still.
+func _init(path: String, half_stance := 0.075, pauses := []) -> void:
 	stance = half_stance
 	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for p in pauses:
+		_pause(g, p[0], p[1], p[2])
 	beats = g.beats
 	rate = int(g.rate)
 	calls = g.calls
@@ -63,7 +70,8 @@ func _init(path: String, half_stance := 0.075) -> void:
 		d.boy = j.boy
 		var last := 0.0
 		for s in g.samples[d.id]:
-			d.pos.append(Vector2(s[0], -s[1]) * UNIT)
+			d.exact.append(Vector2(s[0], -s[1]))
+			d.pos.append(d.exact[-1] * UNIT)
 			var a: float = s[2]
 			if d.yaw.size() > 0:
 				a = last + wrapf(a - last, -PI, PI)
@@ -78,6 +86,32 @@ func _init(path: String, half_stance := 0.075) -> void:
 	for d in dancers:
 		_plan_steps(d)
 	_find_holds(g.hands)
+
+static func _pause(g: Dictionary, at: float, long: float, text: String) -> void:
+	var i := int(at * g.rate)
+	for s: Array in g.samples.values() + g.hands.values():
+		for k in int(long * g.rate):
+			s.insert(i, s[mini(i, s.size() - 1)])
+	for c in g.calls:
+		if c.start >= at:
+			c.start += long
+			c.end += long
+	g.calls.append({text = text, start = at, end = at + long})
+	g.calls.sort_custom(func(a, b): return a.start < b.start)
+	g.beats += long
+
+func ends_of_calls() -> Array:
+	return calls.map(func(c): return c.end)
+
+func exact(d: Dancer, t: float) -> Vector2:
+	return d.exact[clampi(roundi(t * rate), 0, d.exact.size() - 1)]
+
+func _free(d: int, hand: int, t: float) -> float:
+	var k := 1.0
+	for b in busy:
+		if b[0] == d and b[1] == hand:
+			k = minf(k, 1 - smoothstep(b[2] - 0.3, b[2] + 0.2, t) * (1 - smoothstep(b[3] - 0.3, b[3] + 0.3, t)))
+	return k
 
 # ---- Sampling
 
@@ -269,6 +303,8 @@ func holds(d: Dancer, hand: int, t: float) -> Array:
 	for o: Hold in d.holds[hand]:
 		var w := minf(smoothstep(o.start - HOLD_RAMP, o.start + 0.1, t),
 			1 - smoothstep(o.end - 0.1, o.end + HOLD_RAMP, t))
+		if busy:
+			w *= _free(dancers.find(d), hand, t) * _free(o.partner, o.partner_hand, t)
 		if w > 0:
 			r.append([w, o])
 	return r
