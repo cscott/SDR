@@ -47,7 +47,7 @@ name in `SEQUENCES` in `main.gd`), build the engine with `ant jar`, then
 ## Couples, and hard mode
 
 A square is filled from a repertoire of *couples*, who match in some way, each
-couple in its own: 10 of people, 8 of monsters, in `casts.gd`.  Any four are
+couple in its own: 10 of people, 7 of monsters, in `casts.gd`.  Any four are
 picked so that nobody dances twice and the colours differ.
 
 - Kenney's characters come in pairs, by the letter in their names: both d's
@@ -57,8 +57,8 @@ picked so that nobody dances twice and the colours differ.
   and bandanas.
 - The a's aren't used as a pair: female-a walks with crutches, modelled as part
   of her arms, so she can't take hands.  She deserves a rig of her own.
-- The monsters pair up by colour or by headgear as they are.  Their weapons are
-  hidden.  BlueDemon and Ninja are left out: theirs can't be taken away.
+- The monsters pair up by colour, or by their mohawks.  The boy is the taller, or
+  the one with something on his head or face.  Their weapons are hidden.  BlueDemon and Ninja are left out: theirs can't be taken away.
 - The markers follow the couple's colour.  They are a square for a boy and a
   disc for a girl, with a nose, as on checkers.
 - **Hard mode** picks eight dancers one by one, avoiding known couples, and

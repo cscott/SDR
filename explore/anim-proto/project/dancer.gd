@@ -11,7 +11,7 @@ extends Node3D
 const FOLLOW := 0.25      # beats the head turns ahead of the body
 enum { LEFT, RIGHT }
 ## Not on the dance floor.
-const PROPS := ["Trident", "Orc_Weapon", "Mushroom", "Carrot"]
+const PROPS := ["Trident", "Orc_Weapon", "Carrot"]
 
 var motion: Motion
 var data: Motion.Dancer
