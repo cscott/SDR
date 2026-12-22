@@ -9,7 +9,7 @@ use crate::{global_path, Reference, SdrMusic};
 use godot::classes::{AudioServer, FileAccess, INode, Node};
 use godot::global::Error;
 use godot::prelude::*;
-use sdr_sound::asr::{GrammarMode, Recognizer};
+use sdr_sound::asr::{Deaf, GrammarMode, Recognizer};
 use sdr_sound::grammar::Grammar;
 use sdr_sound::pipeline::{self, Event, Listener};
 use std::path::PathBuf;
@@ -43,6 +43,8 @@ struct EngineConfig {
     mode: GrammarMode,
     pipeline: pipeline::Config,
     reference: Option<Reference>,
+    #[cfg(not(target_family = "wasm"))]
+    pairs: Option<crate::audio::SharedPairs>,
     recognizer: RecognizerConfig,
 }
 
@@ -53,6 +55,8 @@ enum RecognizerConfig {
         model: PathBuf,
         cache: PathBuf,
     },
+    #[cfg_attr(target_family = "wasm", allow(dead_code))]
+    Deaf,
     #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
     Bridge(sdr_sound::asr::bridge::Bridge),
 }
@@ -62,6 +66,8 @@ type MakeRecognizer = Box<dyn FnMut() -> Result<Box<dyn Recognizer>, String>>;
 struct Engine {
     listener: Listener,
     reference: Option<Reference>,
+    #[cfg(not(target_family = "wasm"))]
+    pairs: Option<crate::audio::SharedPairs>,
     /// When it was made; what the microphone heard before is dropped.
     ready: Instant,
     scratch: Vec<f32>,
@@ -94,6 +100,7 @@ impl Engine {
                 });
                 (Box::new(rec), Some(make))
             }
+            RecognizerConfig::Deaf => (Box::new(Deaf), None),
             RecognizerConfig::Bridge(b) => (Box::new(b), None),
         };
         let listener = Listener::new(c.pipeline.clone(), rec, Some(dfa.clone()))?;
@@ -111,9 +118,18 @@ impl Engine {
                 chunk.commit_all();
             }
         }
+        #[cfg(not(target_family = "wasm"))]
+        if let Some(p) = &c.pairs
+            && let Some(p) = &mut *p.lock().unwrap()
+            && let Ok(chunk) = p.read_chunk(p.slots())
+        {
+            chunk.commit_all();
+        }
         let engine = Engine {
             listener,
             reference: c.reference,
+            #[cfg(not(target_family = "wasm"))]
+            pairs: c.pairs,
             ready: Instant::now(),
             scratch: Vec::new(),
             make,
@@ -123,6 +139,37 @@ impl Engine {
             last_stats: Instant::now(),
         };
         Ok((engine, status))
+    }
+
+    /// What the microphone heard since the last time, with its reference, when both
+    /// come from `SdrAudio`.
+    #[cfg(not(target_family = "wasm"))]
+    fn pump(&mut self, out: &mut Vec<FromEngine>) {
+        let Some(pairs) = &self.pairs else { return };
+        let (mut mic, mut reference) = (Vec::new(), std::mem::take(&mut self.scratch));
+        reference.clear();
+        if let Some(p) = &mut *pairs.lock().unwrap()
+            && let Ok(chunk) = p.read_chunk(p.slots())
+        {
+            for [m, r] in chunk {
+                mic.push(m);
+                reference.push(r);
+            }
+        }
+        let captured = Instant::now();
+        self.listener.push_reference(&reference);
+        self.scratch = reference;
+        for e in self.listener.push_mic(&mic) {
+            out.push(FromEngine::Event(e, captured.elapsed().as_secs_f64() * 1000.0));
+        }
+        self.tell_stats(out);
+    }
+
+    fn tell_stats(&mut self, out: &mut Vec<FromEngine>) {
+        if self.last_stats.elapsed() > Duration::from_millis(500) {
+            self.last_stats = Instant::now();
+            out.push(FromEngine::Stats(self.listener.stats.clone()));
+        }
     }
 
     fn step(&mut self, msg: ToEngine, out: &mut Vec<FromEngine>) -> Result<(), String> {
@@ -189,15 +236,19 @@ impl Engine {
                 out.push(FromEngine::Recorded(wav));
             }
         }
-        if self.last_stats.elapsed() > Duration::from_millis(500) {
-            self.last_stats = Instant::now();
-            out.push(FromEngine::Stats(self.listener.stats.clone()));
-        }
+        self.tell_stats(out);
         Ok(())
     }
 }
 
 impl Engine {
+    fn has_pairs(&self) -> bool {
+        #[cfg(not(target_family = "wasm"))]
+        return self.pairs.is_some();
+        #[cfg(target_family = "wasm")]
+        false
+    }
+
     fn pipeline_json(&self) -> serde_json::Value {
         let c = &self.mic_config;
         let s = &self.listener.stats;
@@ -257,11 +308,14 @@ fn spawn(config: EngineConfig) -> Runner {
                 let _ = tx.send(FromEngine::Status(status));
                 let mut out = Vec::new();
                 loop {
-                    match to_rx.recv_timeout(Duration::from_millis(100)) {
+                    let wait = if engine.has_pairs() { 10 } else { 100 };
+                    match to_rx.recv_timeout(Duration::from_millis(wait)) {
                         Ok(m) => engine.step(m, &mut out)?,
-                        Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                        Err(mpsc::RecvTimeoutError::Timeout) => {}
                         Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
                     }
+                    #[cfg(not(target_family = "wasm"))]
+                    engine.pump(&mut out);
                     for m in out.drain(..) {
                         let _ = tx.send(m);
                     }
@@ -285,6 +339,10 @@ pub struct SdrListener {
     /// Music to cancel from the microphone, if any.
     #[export]
     music: Option<Gd<SdrMusic>>,
+    /// Or: take the microphone, and what to cancel from it, from here.
+    #[cfg(not(target_family = "wasm"))]
+    #[export]
+    audio: Option<Gd<crate::audio::SdrAudio>>,
     /// Empty: look for libvosk on the library search path.
     #[export]
     vosk_library: GString,
@@ -328,6 +386,9 @@ impl INode for SdrListener {
         if self.runner.is_none() {
             return;
         }
+        #[cfg(not(target_family = "wasm"))]
+        let mic = if self.audio.is_some() { None } else { self.capture() };
+        #[cfg(target_family = "wasm")]
         let mic = self.capture();
         let mut out = Vec::new();
         match self.runner.as_mut().unwrap() {
@@ -494,23 +555,13 @@ impl SdrListener {
         if grammar.is_empty() {
             return Err(format!("could not read {}", self.grammar_path));
         }
-        // Read from the driver's input buffer, not through an
-        // AudioStreamMicrophone on a bus: that one plays the input at the
-        // output's pace, and pads it with silence when the input comes in
-        // late (about 0.4 times a second on a Pixel 7, 8.7 ms each) and
-        // then skips ahead when it is behind, so the delay from the
-        // reference to the microphone keeps changing and the echo canceller
-        // never settles.  Without the microphone (no permission yet, say)
-        // the listener still starts; it hears nothing until there is one.
-        let mut audio = AudioServer::singleton();
-        let e = audio.set_input_device_active(true);
-        if e != Error::OK {
-            godot_warn!("SdrListener: no microphone yet: {e:?}");
-        }
-        let rate = audio.get_input_mix_rate() as u32;
-        let (reference, reference_rate) = match self.music.as_ref().and_then(|m| m.bind().reference()) {
-            Some((c, r)) => (Some(c), r as u32),
-            None => (None, audio.get_mix_rate() as u32),
+        #[cfg(not(target_family = "wasm"))]
+        let own = self.audio.as_ref().map(|a| (a.bind().pairs(), a.bind().rate()));
+        #[cfg(target_family = "wasm")]
+        let own: Option<((), u32)> = None;
+        let (rate, reference, reference_rate) = match &own {
+            Some((_, rate)) => (*rate, None, *rate),
+            None => self.godots_microphone(),
         };
         let pipeline = pipeline::Config {
             mic_rate: rate,
@@ -525,16 +576,21 @@ impl SdrListener {
         #[cfg(not(target_family = "wasm"))]
         {
             let user = godot::classes::Os::singleton().get_user_data_dir().to_string();
-            let recognizer = RecognizerConfig::Vosk {
-                library: (!self.vosk_library.is_empty()).then(|| global_path(&self.vosk_library)),
-                model: global_path(&self.model_path),
-                cache: PathBuf::from(user).join("vosk-cache"),
+            let recognizer = if self.model_path.is_empty() {
+                RecognizerConfig::Deaf
+            } else {
+                RecognizerConfig::Vosk {
+                    library: (!self.vosk_library.is_empty()).then(|| global_path(&self.vosk_library)),
+                    model: global_path(&self.model_path),
+                    cache: PathBuf::from(user).join("vosk-cache"),
+                }
             };
             let config = EngineConfig {
                 grammar,
                 mode,
                 pipeline,
                 reference,
+                pairs: own.map(|o| o.0),
                 recognizer,
             };
             self.runner = Some(spawn(config));
@@ -563,6 +619,28 @@ impl SdrListener {
             self.deliver(FromEngine::Status(status));
         }
         Ok(())
+    }
+
+    /// Starts Godot's microphone; its rate, and the music's reference with its rate.
+    fn godots_microphone(&self) -> (u32, Option<Reference>, u32) {
+        // Read from the driver's input buffer, not through an
+        // AudioStreamMicrophone on a bus: that one plays the input at the
+        // output's pace, and pads it with silence when the input comes in
+        // late (about 0.4 times a second on a Pixel 7, 8.7 ms each) and
+        // then skips ahead when it is behind, so the delay from the
+        // reference to the microphone keeps changing and the echo canceller
+        // never settles.  Without the microphone (no permission yet, say)
+        // the listener still starts; it hears nothing until there is one.
+        let mut audio = AudioServer::singleton();
+        let e = audio.set_input_device_active(true);
+        if e != Error::OK {
+            godot_warn!("SdrListener: no microphone yet: {e:?}");
+        }
+        let rate = audio.get_input_mix_rate() as u32;
+        match self.music.as_ref().and_then(|m| m.bind().reference()) {
+            Some((c, r)) => (rate, Some(c), r as u32),
+            None => (rate, None, audio.get_mix_rate() as u32),
+        }
     }
 
     /// The microphone audio captured since last time, mono.

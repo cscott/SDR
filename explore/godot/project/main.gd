@@ -16,6 +16,13 @@ extends Node2D
 ## steps; the tempo slider and the recordings' "bpm" stay in beats.
 ## SDR_BEATS_PER_STEP overrides SONGS, and so does the "÷" drop-down.
 ##
+## Songs: setup.sh puts recordings and their beat maps (see ../../music) in
+## data/songs.  They, and hearing the microphone in step with the music, need
+## SdrAudio.  `-- --song NAME` picks one.  Their beats are the dance's steps.
+##
+## `-- --echo NAME` picks the echo canceller; `-- --asr none` listens and
+## records without a recognizer, as it does when there is no model.
+##
 ## Headless check: godot --headless --path . -- --wav FILE.wav [--seconds N]
 ## recognizes the file, prints the beat clock for N seconds, and quits.
 ##
@@ -31,14 +38,23 @@ extends Node2D
 ## recording at its last call.
 
 const DATA := "res://data/"
+const MIDI := "(MIDI)"
 const MODEL := "vosk-model-small-en-us-0.15"
 ## MIDI beats per step, by song file; 1 for songs not listed.
 const SONGS := {
 	"miss-sawyer.midi": 2,
 }
 
-var music: SdrMusic
+## SdrAudio (the sound device opened by our own code), or, on the web and
+## with `-- --audio godot`, SdrMusic (played by Godot).  They have the same
+## methods.
+var music
+## The SdrAudio, or null.  (No type: the web build has no such class.)
+var own
+## Null with SdrAudio.
 var player: AudioStreamPlayer
+## Recordings in data/songs, without .track; "" is the MIDI file.
+var song := ""
 var listener: SdrListener
 
 var status_label: Label
@@ -46,6 +62,8 @@ var partial_label: Label
 var heard_label: Label
 var stats_label: Label
 var bpm_label: Label
+var sound_label: Label
+var tempo_slider: HSlider
 ## MIDI beats per step.
 var beats_per_step := 1
 var heard_lines: Array[String] = []
@@ -93,32 +111,56 @@ func _env(name: String, fallback: String) -> String:
 
 
 func _ready() -> void:
-	music = SdrMusic.new()
+	var args := OS.get_cmdline_user_args()
+	if not OS.has_feature("web") and _user_arg(args, "audio") != "godot":
+		own = ClassDB.instantiate("SdrAudio")
+		own.status.connect(_on_sound)
+		own.repeat_figures = 1
+		if _user_arg(args, "preset") != "":
+			own.preset = _user_arg(args, "preset")
+		if _user_arg(args, "bursts") != "":
+			own.bursts = int(_user_arg(args, "bursts"))
+		song = _user_arg(args, "song")
+		_set_song_paths()
+		add_child(own)
+		music = own
+	else:
+		music = SdrMusic.new()
 	music.midi_path = _env("SDR_MIDI", DATA + "miss-sawyer.midi")
 	music.soundfont_path = _env("SDR_SF2", DATA + "TimGM6mb.sf2")
 	beats_per_step = int(_env("SDR_BEATS_PER_STEP", str(SONGS.get(music.midi_path.get_file(), 1))))
-	player = AudioStreamPlayer.new()
-	player.stream = music
-	add_child(player)
+	if song != "":
+		beats_per_step = 1
+	if own == null:
+		player = AudioStreamPlayer.new()
+		player.stream = music
+		add_child(player)
 
 	listener = SdrListener.new()
-	listener.music = music
+	if own:
+		listener.set("audio", own)
+	else:
+		listener.music = music
 	listener.grammar_path = DATA + "calls.gram"
 	listener.status.connect(_on_status)
 	listener.partial.connect(func(t): partial_label.text = t)
 	listener.heard.connect(_on_heard)
 	listener.recorded.connect(_on_recorded)
 	add_child(listener)
-	var args := OS.get_cmdline_user_args()
 	if _user_arg(args, "grammar") != "":
 		listener.grammar_mode = _user_arg(args, "grammar")
 	sequences = _read_sequences(DATA + "sequences.txt")
+	if _user_arg(args, "echo") != "":
+		listener.echo_canceller = _user_arg(args, "echo")
 	if _user_arg(args, "calls") in sequences:
 		calls = _user_arg(args, "calls")
 
 	_build_ui()
 
-	if OS.has_feature("web"):
+	if _user_arg(args, "asr") == "none" or not (OS.has_feature("web") or DirAccess.dir_exists_absolute(DATA + MODEL)):
+		# Only listens and records.
+		listener.model_path = ""
+	elif OS.has_feature("web"):
 		listener.model_path = MODEL + ".tar.gz"
 	elif OS.has_feature("editor"):
 		listener.model_path = DATA + MODEL
@@ -136,7 +178,7 @@ func _ready() -> void:
 	if OS.has_feature("android") and not "android.permission.RECORD_AUDIO" in OS.get_granted_permissions():
 		get_tree().on_request_permissions_result.connect(_on_permission)
 		OS.request_permissions()
-	player.play()
+	_play()
 	listener.start()
 	var secs := float(_user_arg(args, "record"))
 	if secs > 0:
@@ -184,6 +226,9 @@ func _read_sequences(path: String) -> Dictionary:
 
 func _on_permission(permission: String, granted: bool) -> void:
 	if granted and permission.ends_with("RECORD_AUDIO"):
+		if own:
+			own.start()
+			return
 		# The listener reads the microphone from the AudioServer, which
 		# counts a start that failed (no permission) as started.
 		AudioServer.set_input_device_active(false)
@@ -230,6 +275,7 @@ func _build_ui() -> void:
 	bpm.custom_minimum_size = Vector2(300, 0)
 	bpm.value_changed.connect(func(v): music.set_tempo(v))
 	row.add_child(bpm)
+	tempo_slider = bpm
 	_option(row, "÷", PackedStringArray(["1", "2", "4"]), str(beats_per_step),
 		func(v): beats_per_step = int(v))
 	var restart := Button.new()
@@ -243,8 +289,9 @@ func _build_ui() -> void:
 		func(v): listener.grammar_mode = v; _restart())
 	_option(row, "Echo", listener.echo_cancellers(), listener.echo_canceller,
 		func(v): listener.echo_canceller = v; _restart())
-	_option(row, "Synth", PackedStringArray(["tsf", "rustysynth"]), music.synth,
-		func(v): _set_synth(v))
+	if own == null:
+		_option(row, "Synth", PackedStringArray(["tsf", "rustysynth"]), music.synth,
+			func(v): _set_synth(v))
 	var early := CheckBox.new()
 	early.text = "End on complete call"
 	early.button_pressed = listener.early_commit
@@ -259,10 +306,19 @@ func _build_ui() -> void:
 
 	row = HBoxContainer.new()
 	panel.add_child(row)
-	_option(row, "In", AudioServer.get_input_device_list(), AudioServer.input_device,
-		func(v): AudioServer.input_device = v)
-	_option(row, "Out", AudioServer.get_output_device_list(), AudioServer.output_device,
-		func(v): AudioServer.output_device = v)
+	if own:
+		_option(row, "Song", PackedStringArray([MIDI] + _songs()), song if song != "" else MIDI,
+			func(v): _change_song("" if v == MIDI else v))
+		_option(row, "Mic", own.presets(), own.preset,
+			func(v): own.preset = v; own.start())
+		_option(row, "Bursts", PackedStringArray(["1", "2", "3", "4", "8"]), str(own.bursts),
+			func(v): own.bursts = int(v); own.start())
+		var steady := CheckBox.new()
+		steady.text = "Even beat"
+		steady.toggled.connect(func(on): own.steady = on; own.start())
+		row.add_child(steady)
+	else:
+		_godot_devices(row)
 
 	row = HBoxContainer.new()
 	panel.add_child(row)
@@ -286,6 +342,10 @@ func _build_ui() -> void:
 	prompt_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3))
 	panel.add_child(prompt_label)
 
+	sound_label = Label.new()
+	sound_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	sound_label.add_theme_font_size_override("font_size", 12)
+	panel.add_child(sound_label)
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	panel.add_child(status_label)
@@ -311,6 +371,42 @@ func _option(row: HBoxContainer, label: String, items: PackedStringArray, curren
 			o.select(i)
 	o.item_selected.connect(func(i): on_pick.call(items[i]))
 	row.add_child(o)
+
+
+func _godot_devices(row: HBoxContainer) -> void:
+	_option(row, "In", AudioServer.get_input_device_list(), AudioServer.input_device,
+		func(v): AudioServer.input_device = v)
+	_option(row, "Out", AudioServer.get_output_device_list(), AudioServer.output_device,
+		func(v): AudioServer.output_device = v)
+
+## Starts the music.
+func _play() -> void:
+	if own:
+		own.play()
+		own.start()
+	else:
+		player.play()
+
+
+func _songs() -> Array:
+	var out := []
+	for f in DirAccess.get_files_at(DATA + "songs"):
+		if f.ends_with(".track"):
+			out.append(f.get_basename())
+	return out
+
+
+func _set_song_paths() -> void:
+	own.recording_path = "" if song == "" else DATA + "songs/" + song + ".track"
+	own.beat_map_path = "" if song == "" else DATA + "songs/" + song + ".beats.json"
+
+
+func _change_song(name: String) -> void:
+	song = name
+	_set_song_paths()
+	beats_per_step = 1 if song != "" else SONGS.get(music.midi_path.get_file(), 1)
+	own.change_song(own.recording_path, own.beat_map_path)
+	tempo_slider.set_value_no_signal(own.get_tempo())
 
 
 ## A new synth means a new playback, and with it a new echo reference.
@@ -356,11 +452,13 @@ func _toggle_recording() -> void:
 		"output_device": AudioServer.output_device,
 		"mix_rate": AudioServer.get_mix_rate(),
 		"output_latency_s": AudioServer.get_output_latency(),
-		"music": music.midi_path.get_file(),
-		"synth": music.synth,
+		"music": song if song != "" else music.midi_path.get_file(),
+		"synth": music.stats().get("synth", ""),
+		"sound": music.stats() if own else {},
+		"mic_preset": own.preset if own else "",
 		"bpm": music.get_tempo(),
 		"beats_per_step": beats_per_step,
-		"music_volume_db": player.volume_db,
+		"music_volume_db": player.volume_db if player else 0.0,
 		"late_renders": music.stats().get("late_renders", 0),
 		"lag_ms": music.stats().get("lag_ms", 0.0),
 	}
@@ -399,6 +497,11 @@ func _on_recorded(wav: String) -> void:
 			JavaScriptBridge.download_buffer(FileAccess.get_file_as_bytes(path), path.get_file(), mime)
 
 
+func _on_sound(text: String) -> void:
+	sound_label.text = text
+	print(text)
+
+
 func _on_status(text: String) -> void:
 	status_label.text = text
 	print("status: ", text)
@@ -428,7 +531,7 @@ func _process(delta: float) -> void:
 		if prompt_left <= 0.0:
 			_next_prompt()
 	bpm_label.text = "%d BPM, %d steps/min" % [roundi(music.get_tempo()), roundi(music.get_tempo() / beats_per_step)]
-	var m := music.stats()
+	var m: Dictionary = music.stats()
 	var l := listener.stats()
 	var lag: float = m.get("lag_ms", 0.0)
 	if absf(lag - labeled_lag_ms) >= 8.0:
@@ -438,6 +541,10 @@ func _process(delta: float) -> void:
 	stats_label.text = "synth %s @ %d Hz, block %d, render %.0f µs (max %.0f), %d late, lag %.0f ms\n" % [
 		m.get("synth", ""), m.get("mix_rate", 0), m.get("block_frames", 0),
 		m.get("render_us_last", 0.0), m.get("render_us_max", 0.0), m.get("late_renders", 0), lag]
+	if own:
+		stats_label.text += "device: out %.1f ms, mic %.1f ms, buffer %d, %d underruns, %d slips, %d reopened, callback max %.1f ms\n" % [
+			m.get("output_ms", 0.0), m.get("mic_ms", 0.0), m.get("buffer_frames", 0),
+			m.get("underruns", 0), m.get("slips", 0), m.get("reopened", 0), m.get("callback_ms_max", 0.0)]
 	if l.has("audio_s"):
 		stats_label.text += "listener: %.0f s heard, AEC load %.1f%%, ASR load %.1f%% (worst %.0f ms), echo delay %d ms\n" % [
 			l.audio_s, 100 * l.aec_load, 100 * l.asr_load, l.asr_ms_max, l.aec_delay_ms]
@@ -446,7 +553,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var step := music.beat_now() / beats_per_step
+	var step: float = music.beat_now() / beats_per_step
 	var phase := fposmod(step, 1.0)
 	# A ball that lands on every step...
 	var y := FLOOR_Y - BOUNCE * 4.0 * phase * (1.0 - phase)
@@ -461,13 +568,13 @@ func _draw() -> void:
 
 func _headless_check(wav: String, seconds: int) -> void:
 	listener.start()
-	player.play()
+	_play()
 	var t0 := Time.get_ticks_usec()
-	var b0 := music.beat_now()
+	var b0: float = music.beat_now()
 	for i in seconds * 4:
 		await get_tree().create_timer(0.25).timeout
 		var t := (Time.get_ticks_usec() - t0) / 1e6
-		var b := music.beat_now() - b0
+		var b: float = music.beat_now() - b0
 		print("clock: t=%.2f s beat=%.3f (expect %.3f at %d BPM) mixed=%.3f" % [
 			t, b, t * music.get_tempo() / 60.0, music.get_tempo(), music.beat_mixed()])
 		if i == 3:

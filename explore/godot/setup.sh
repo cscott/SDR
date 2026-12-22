@@ -39,6 +39,23 @@ cp "$top/../../resources/net/cscott/sdr/sound/miss-sawyer.midi" "$data/"
 cp -L "${SDR_SF2:-/usr/share/sounds/sf2/TimGM6mb.sf2}" "$data/TimGM6mb.sf2"
 rm -rf "$data/vosk-model-small-en-us-0.15"
 cp -rL vosk-model-small-en-us-0.15 "$data/"
+# Recordings to dance to, with their beat maps from ../music/beatmap.py:
+# SDR_SONGS is a directory of NAME.ogg (or .mp3, .wav, .flac) and
+# NAME.beats.json.  As .track, so that Godot packs the file itself, not
+# something it has imported.
+if [ -n "${SDR_SONGS:-}" ]; then
+    mkdir -p "$data/songs"
+    for map in "$SDR_SONGS"/*.beats.json; do
+        name=${map%.beats.json}
+        for ext in ogg mp3 flac wav; do
+            if [ -e "$name.$ext" ]; then
+                cp "$name.$ext" "$data/songs/$(basename "$name").track"
+                cp "$map" "$data/songs/"
+                break
+            fi
+        done
+    done
+fi
 cp vosk-linux-x86_64-0.3.45/libvosk.so "$bin/linux/"
 cp vosk-android-0.3.75/jni/arm64-v8a/libvosk.so "$bin/android/arm64-v8a/"
 echo "deps in $(pwd); app data in $data"

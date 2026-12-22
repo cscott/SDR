@@ -22,7 +22,8 @@ linux)
 android)
     : "${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME}"
     tc=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
-    api=24
+    # AAudio with input presets needs Android 9.
+    api=28
     export CC_aarch64_linux_android="$tc/aarch64-linux-android$api-clang"
     export AR_aarch64_linux_android="$tc/llvm-ar"
     export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"

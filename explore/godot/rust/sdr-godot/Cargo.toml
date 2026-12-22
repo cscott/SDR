@@ -22,3 +22,7 @@ sdr-sound = { path = "../sdr-sound", features = ["vosk"] }
 # and vosk-browser in the page.
 [target.'cfg(target_family = "wasm")'.dependencies]
 godot = { version = "0.5", features = ["experimental-wasm", "experimental-wasm-nothreads", "lazy-function-tables", "api-4-7"] }
+
+# Android has AAudio instead, and the web only Godot's audio.
+[target.'cfg(not(any(target_os = "android", target_family = "wasm")))'.dependencies]
+sdr-sound = { path = "../sdr-sound", features = ["cpal"] }

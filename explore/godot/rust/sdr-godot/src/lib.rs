@@ -3,9 +3,14 @@
 //! - [`SdrMusic`]: an `AudioStream` that plays a MIDI file through a
 //!   SoundFont synth at a tempo the game can change while it plays, and is
 //!   the game's beat clock.
+//! - [`audio::SdrAudio`]: a node that opens the sound device itself, plays a
+//!   recording (or MIDI) on it and hears the microphone, on one clock.  Not on
+//!   the web.
 //! - [`listener::SdrListener`]: a node that listens to a capture bus,
 //!   cancels the music's echo, and recognizes calls.
 
+#[cfg(not(target_family = "wasm"))]
+mod audio;
 mod listener;
 #[cfg(target_family = "wasm")]
 mod web;
