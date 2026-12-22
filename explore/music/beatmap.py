@@ -20,7 +20,8 @@ is followed through the record, averaged over a second or two either way.  That
 gives a tempo that may wander, but smoothly, as a band's does.
 The booms are where the bass is.  The form is the lag at which the
 harmony best repeats itself; the first figure follows a cadence or a turnaround.
-That last is a guess, tried on only three records: do listen.
+That last is a guess, tried on only three records, and one beat early on one of
+them, where a bass run leads into the figure: do listen.
 """
 import argparse, json, os, sys, warnings
 import numpy as np, librosa
