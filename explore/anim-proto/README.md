@@ -32,6 +32,20 @@ every handhold;
 settings; `--play` skips the settings screen.  When filming,
 `--tour=barn:people,reef:monsters,...` moves on every eight beats.  Drag to move the camera in views 1 and 2.
 
+### On Android
+
+```sh
+GODOT=/path/to/godot ./android.sh          # makes build/sdr-dancers.apk (31 MB, arm64)
+adb install -r build/sdr-dancers.apk       # or copy it to the phone and open it
+```
+
+The top of `android.sh` says what it needs: Godot 4.6.1, its Android template,
+Java and `apksigner`; not the whole Android SDK.  It signs with a key that it makes
+in `~/.android/sdr-dancers.keystore`.  A phone won't update an APK signed with a
+different key: uninstall the old one first.  Back goes to the settings.  "Show the
+frame rate", under Display, is there to measure with.  It uses the Compatibility
+renderer (OpenGL ES 3), the one that everything here has been looked at with.
+
 To export again, or to add a sequence (a file in `sequences/`, and its
 name in `SEQUENCES` in `main.gd`), build the engine with `ant jar`, then
 `export/export.sh /path/to/SDR`.  The data here came from `main` at
@@ -245,8 +259,9 @@ beats), which cuts corners slightly.
 
 ## Next
 
-- On a real GPU and the Pixel: frame rate, and the feel of the controls under
-  a thumb.  (`live_test.gd` has clicked them all with a mouse.)
+- On the Pixel: frame rate, and the feel of the controls under a thumb.  The
+  APK builds, and the files in it pass `live_test.gd` on Linux, but it has not run on
+  a phone.  (`live_test.gd` has clicked them all with a mouse.)
 - The kind of hold (forearm, handshake, swing), which the engine doesn't say.
 - Elbows for Kenney's characters, if swings look too stiff.
 - Bows, claps and twirls on top.

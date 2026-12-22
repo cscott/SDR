@@ -152,6 +152,8 @@ func _display(page: Control) -> void:
 		func(on): settings.checkers = on; _chose("square"))
 	_switch(page, "Show the calls", func(): return settings.calls,
 		func(on): settings.calls = on; _chose("display"))
+	_switch(page, "Show the frame rate", func(): return settings.rate,
+		func(on): settings.rate = on; _chose("display"))
 	var l := Label.new()
 	l.text = "Small view from above"
 	page.add_child(l)

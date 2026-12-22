@@ -3,6 +3,8 @@ config_version=5
 [application]
 config/name="SDR animation prototype"
 run/main_scene="res://main.tscn"
+config/icon="res://icon.png"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.6")
 
 [display]
@@ -10,8 +12,10 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [rendering]
 renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2

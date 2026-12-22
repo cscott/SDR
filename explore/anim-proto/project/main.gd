@@ -36,6 +36,9 @@ var sun: DirectionalLight3D
 var camera: Camera3D
 var inset: SubViewportContainer
 var caption: Label
+var rate: Label
+var slowest := 0.0     # seconds, of the frames in the last second
+var counted := 0.0
 var ui: CanvasLayer
 var slider: HSlider
 var debug_mesh: MeshInstance3D
@@ -282,7 +285,30 @@ func _now() -> float:
 		- AudioServer.get_output_latency() * speed
 	return s * settings.tempo / 60 - LEAD_IN
 
+## The phone's back button: to the settings, and from there out.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if menu:
+			get_tree().quit()
+		else:
+			open_menu()
+
+func _show_rate(dt: float) -> void:
+	rate.visible = settings.rate and not menu
+	slowest = maxf(slowest, dt)
+	counted += dt
+	if counted >= 1:
+		rate.text = "%d frames a second, the slowest %.0f ms\n%d objects drawn, %dk triangles; %s" % [
+			Engine.get_frames_per_second(), slowest * 1000,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000,
+			RenderingServer.get_video_adapter_name()]
+		slowest = 0
+		counted = 0
+
 func _process(dt: float) -> void:
+	if rate:
+		_show_rate(dt)
 	if opts.has("shot") or opts.has("parade"):
 		return
 	if menu:  # the square waits, bouncing; the place carries on
@@ -545,6 +571,13 @@ func _build_ui() -> void:
 	caption.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	caption.position = Vector2(24, 14)
 	ui.add_child(caption)
+	rate = Label.new()
+	rate.add_theme_font_size_override("font_size", 26)
+	rate.add_theme_constant_override("outline_size", 10)
+	rate.add_theme_color_override("font_outline_color", Color("2b2233"))
+	rate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	rate.position = Vector2(24, 68)
+	ui.add_child(rate)
 	slider = HSlider.new()
 	if movie or opts.has("check"):
 		return

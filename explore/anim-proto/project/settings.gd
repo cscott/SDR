@@ -21,9 +21,10 @@ var tempo := 120          # beats a minute
 var checkers := true      # markers under the dancers
 var inset := "dancers"    # the small view from above; see INSETS
 var calls := true         # captions
+var rate := false         # frames a second
 
 const SAVED := ["cast", "couples", "colors", "random", "mix", "place", "sequence",
-	"tempo", "checkers", "inset", "calls"]
+	"tempo", "checkers", "inset", "calls", "rate"]
 ## Checkers only is the easiest to read: the shape of the formation, and who is a
 ## boy and who a girl.
 const INSETS := {off = "Off", dancers = "Dancers", checkers = "Checkers only"}
