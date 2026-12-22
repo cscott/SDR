@@ -18,7 +18,7 @@ GODOT=godot ./render.sh 1 people out.mp4   # film it (needs ffmpeg)
 ```
 
 `--seq` is 1 to 4; `--cast` is `people`, `blocky` or `monsters`;
-`--venue` is `hall`, `holiday`, `barn`, `reef`, `cavern` or `blocks`; `--mix=N` picks other
+`--venue` is `hall`, `holiday`, `fairlee`, `barn`, `reef`, `cavern` or `blocks`; `--mix=N` picks other
 couples (0, the default, is the first four); `--hard` is random dancers
 without checkers (`--checkers` puts them back); `--tempo` is beats a minute;
 `--props=3` gives the monsters their props, and has three of them drop theirs
@@ -121,6 +121,7 @@ show the checkers, the small view from above, and the calls.
 |---|---|
 | Dance hall | bunting stirs; the clock's pendulum swings a beat each way |
 | Holiday hall | lights twinkle by turns; snow outside; stockings sway |
+| Fairlee | a fire in the grate; leaves falling outside; curtains and coats stir; one door swings a little |
 | Barn | cow, horse, pig and sheep idle; lanterns swing; fireflies in the dusk |
 | Reef | fish and a ray circle at the back; weed and fans sway; bubbles; faint nets of light on the sand |
 | Lava cavern | lava creeps, dull and well away from the floor; crystals glow with the phrase; a few sparks |
@@ -132,11 +133,23 @@ quieter colours than the dancers; what moves, moves slowly.  All movement is a
 function of the beat, so it follows the tempo, stops when the dance is paused,
 and films repeat exactly.  There is no physics and there are no particles.
 
-A venue is one function in `venue.gd` (30 to 110 lines): boxes, a shader or two,
+A venue is one function in `venue.gd` (30 to 110 lines, but some 400 for Fairlee): boxes, a shader or two,
 and a few props.  The block world is a small mesher over a dictionary of blocks:
-only the faces that show, one surface per picture.  All build in under 60 ms on
-two CPU cores, except the cavern (300 ms, for drawing its flagstones; save that
+only the faces that show, one surface per picture.  All build in under 100 ms on
+two CPU cores, except Fairlee (200 ms) and the cavern (400 ms, mostly for drawing its flagstones; save that
 as a picture if it matters).
+
+**Fairlee** is a real hall in Vermont, laid out from Scott's photographs (not in
+this repository).  Ten of them make a full turn on the spot; with the lens's
+angle, and doors for scale, they give a room about 15.5 by 9.3 m, good to
+perhaps half a metre.  Walls, doors, windows, posts, fireplace, piano, dining room, kitchen
+and the caller's table are in their places, at 0.68 of full size; doors and
+furniture are at nearer 0.58, to suit the dancers.  The signs on the walls are only patches of
+colour: the real ones are other people's work, and have names on them.  Seen from
+the caller's place the fireplace is out of the picture to the right, so the low view
+(`--view=2`) looks across at it.  Its thousand planks are merged into one mesh, which
+the other venues could do too (`_merge`; mark what moves).
+`--look=x,y,z,x,y,z` takes a picture from anywhere, towards anywhere.
 
 The props are all CC0: Kenney's Holiday, Graveyard, Pirate, Voxel and Cube Pets
 packs, and Quaternius's farm animals and fish.  Luanti (Minetest) has a player model and

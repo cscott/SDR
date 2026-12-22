@@ -11,6 +11,7 @@ extends Node3D
 const KINDS := {
 	hall = "Dance hall",
 	holiday = "Holiday hall",
+	fairlee = "Fairlee",
 	barn = "Barn",
 	reef = "Reef",
 	cavern = "Lava cavern",
@@ -18,6 +19,8 @@ const KINDS := {
 }
 ## Things overhead, which the view from above leaves out.
 const OVERHEAD := 2
+## Ceilings, which only the low view shows: the caller's eye is above them.
+const CEILING := 8
 
 var light := {  # what main.gd sets the lights to
 	sky = Color("2b2233"), ambient = Color("d8d4ff"), ambient_energy = 0.42,
@@ -403,6 +406,495 @@ func blocks() -> void:
 		var high := 3.5 + 0.7 * (i % 3)
 		moves.append(func(_b, s): cloud.position = Vector3(fposmod(from + s * 0.12, 28.0) - 15, high, -15 - i % 3))
 
+## The hall in Fairlee, Vermont, from photographs: 15.5 by 9.3 m.  Walls, doors,
+## windows, posts, fireplace and furniture are where they really are, at PLAN;
+## doors and such are a little smaller, to suit the dancers.  The caller stands
+## at the kitchen end, so sees the doors to the lawn ahead, the windows and the
+## fireplace to the right, and the piano and dining room to the left.
+const PLAN := 0.68
+const NEAR_WALL := 6.94  # behind the caller
+const FAR_WALL := -3.6
+const SIDE := 3.15
+const CEILING_AT := 2.1
+
+func fairlee() -> void:
+	light.sky = Color("b9cfe0")
+	light.ambient = Color("f2e6d8")
+	light.ambient_energy = 0.46
+	light.sun = Color("fff0d8")
+	light.angle = Vector3(-60, 34, 0)
+	light.low = [Vector3(-2.3, 1.05, -2.9), Vector3(0.7, 0.42, 0.9)]
+	var pine := Color("93603c")
+	var green := Color("1f4a3a")
+	_floor_in(Rect2(-SIDE, FAR_WALL, 2 * SIDE, NEAR_WALL - FAR_WALL), Color("5f5751"), 0.09)
+
+	# --- Ahead: two pairs of doors, one standing open
+	var ahead := _group(Vector3(0, 0, FAR_WALL))
+	var doors := [[-1.71, -0.42], [0.50, 1.79]]
+	var holes: Array = doors.map(func(d): return Rect2(d[0], 0, d[1] - d[0], 1.22))
+	_wall(ahead, -SIDE, SIDE, pine, holes, green)
+	for d in doors:
+		_frame(ahead, Rect2(d[0], 0, d[1] - d[0], 1.22), Color("b5794a"), false)
+	var w := 0.63
+	_door(ahead, Vector3(-1.71, 0, 0), w, green, 0.0)
+	var open := _door(ahead, Vector3(-0.42, 0, 0), w, green, -1.9, true)
+	open.set_meta("moves", true)
+	moves.append(func(b, _s): open.rotation.y = -1.9 + 0.05 * sin(TAU * b / 16))
+	_door(ahead, Vector3(0.50, 0, 0), w, green, 0.0)
+	_door(ahead, Vector3(1.79, 0, 0), w, green, 0.0, true)
+	_plaques(ahead, -SIDE + 0.1, SIDE - 0.1, holes, 38)
+	_post(Vector3(2.35, 0, FAR_WALL + 0.05), Color("6e4a30"))
+
+	# --- Right: windows, posts, fireplace, side door, closets
+	var right := _group(Vector3(SIDE, 0, 0))
+	right.rotation.y = -PI / 2  # x is now along the room, away from the doors
+	var one := Rect2(_real(0.8), 0.55, 1.5 * PLAN, 0.62)
+	var two := Rect2(_real(3.15), 0.50, 2.15 * PLAN, 0.72)
+	var side_door := Rect2(_real(9.35), 0, 0.62, 1.2)
+	_wall(right, FAR_WALL, NEAR_WALL, pine, [one, two, side_door], green)
+	for r in [one, two]:
+		_frame(right, r, Color("c98f55"), true)
+	_frame(right, side_door, Color("b5794a"), false)
+	_door(right, Vector3(side_door.position.x, 0, 0), 0.62, green, 0.0)
+	_plaques(right, FAR_WALL + 0.1, _real(5.7), [one, two], 18)
+	for at in [2.8, 5.75, 9.0]:
+		_post(Vector3(SIDE - 0.05, 0, _real(at)), Color("b0713f") if at < 9 else Color("6e4a30"))
+	_fireplace(right, _real(7.2))
+	_box(Vector3(0.62, 1.2, 0.03), Vector3(_real(11.75), 0.6, 0.02), Color("c99a5e"), right)  # closet
+	for x in [10.8, 12.75, 13.1]:  # boards of names, too small to read
+		_box(Vector3(0.22, 1.5, 0.02), Vector3(_real(x), 0.95, 0.02), Color("7d5836"), right)
+	_box(Vector3(2.0 * PLAN, CEILING_AT, 0.5 * PLAN), Vector3(_real(14.5), CEILING_AT / 2, 0.17), pine.darkened(0.05), right)
+
+	# --- Left: a side door, the green doorway, the piano, and the dining room
+	var left := _group(Vector3(-SIDE, 0, 0))
+	left.rotation.y = PI / 2  # x is along the room towards the doors: minus z
+	var doorway := Rect2(-_real(5.0), 0, 1.7 * PLAN, 1.3)
+	var dining := Rect2(-_real(11.3), 0, 4.3 * PLAN, 1.55)
+	var old_door := Rect2(-_real(1.9), 0, 0.62, 1.2)
+	_wall(left, -NEAR_WALL, -FAR_WALL, pine, [doorway, dining], green)
+	_frame(left, doorway, green, false, 0.12)
+	_box(Vector3(0.62, 1.2, 0.04), Vector3(old_door.get_center().x, 0.6, 0.02), Color("b98248"), left)
+	_box(Vector3(0.30, 0.26, 0.02), Vector3(old_door.get_center().x, 0.86, 0.045), Color("dfe6d8"), left)
+	_plaques(left, -_real(7.0), -FAR_WALL - 0.1, [doorway, old_door, Rect2(-_real(7.0), 0, 1.1, 0.85)], 16)
+	for at in [3.0, 5.3, 9.15]:
+		_post(Vector3(-SIDE + 0.05, 0, _real(at)), Color("b0713f") if at < 9 else Color("6e4a30"))
+	_piano(left, -_real(6.2))
+	_coat_rack(Vector3(-SIDE + 0.32, 0, _real(2.35)))
+	_dining_room()
+	# the stairs, and the wall that hides them
+	var part := _real(11.3 + 0.1)
+	var deep := 1.3 * PLAN
+	_box(Vector3(0.05, CEILING_AT, NEAR_WALL - part), Vector3(-SIDE + deep, CEILING_AT / 2, (NEAR_WALL + part) / 2), pine)
+	for i in 6:
+		_box(Vector3(deep - 0.1, 0.12, 0.16), Vector3(-SIDE + deep / 2, 0.06 + i * 0.12, part + 0.1 + i * 0.15), Color("6b4a33"))
+	_box(Vector3(0.14, CEILING_AT, 0.14), Vector3(-SIDE + deep, CEILING_AT / 2, part), pine)
+
+	# --- Behind the caller: the kitchen counter, the hatch and a door
+	var behind := _group(Vector3(0, 0, NEAR_WALL))
+	behind.rotation.y = PI
+	_wall(behind, -SIDE, SIDE, pine, [], green)
+	_plaques(behind, -SIDE + 0.5, SIDE - 1.1, [Rect2(-1.9, 0, 1.9, 0.75), Rect2(0.25, 0, 1.2, 1.05)], 18)
+	_box(Vector3(1.15, 0.5, 0.34), Vector3(-1.25, 0.27, 0.18), Color("cf9a55"), behind)
+	_box(Vector3(1.75, 0.04, 0.38), Vector3(-0.97, 0.54, 0.19), Color("b9bcc0"), behind)
+	_box(Vector3(0.55, 0.5, 0.36), Vector3(-0.36, 0.27, 0.19), Color("a3a7ac"), behind)
+	_box(Vector3(0.34, 0.18, 0.2), Vector3(-0.72, 0.65, 0.18), Color("2b2b30"), behind)
+	_box(Vector3(0.95, 0.42, 0.03), Vector3(0.85, 0.80, 0.02), Color("6f7f8c"), behind)
+	_frame(behind, Rect2(0.375, 0.59, 0.95, 0.42), Color("c98f55"), false)
+	_box(Vector3(1.1, 0.03, 0.2), Vector3(0.85, 0.57, 0.12), Color("c98f55"), behind)
+	_box(Vector3(0.6, 1.2, 0.04), Vector3(1.85, 0.6, 0.02), Color("c99a5e"), behind)
+	_caller(Vector3(0.05, 0, NEAR_WALL - 1.15))
+
+	# --- The corner with the flip chart
+	_table(Vector3(2.35, 0, -2.75), Vector2(0.85, 0.42), Color("2e3f78"), 0.1)
+	_box(Vector3(0.05, 0.07, 0.05), Vector3(2.35, 0.47, -2.72), Color("e9dcc0"))
+	_flip_chart(Vector3(2.62, 0, -1.85), -0.95)
+
+	# --- Overhead, seen only from low down: boards, beams, lamps
+	var c := PlaneMesh.new()
+	c.size = Vector2(2 * SIDE, NEAR_WALL - FAR_WALL)
+	c.flip_faces = true
+	_part(self, c, Vector3(0, CEILING_AT, (NEAR_WALL + FAR_WALL) / 2), Color("9a6b44"), 0, CEILING)
+	for at in [2.8, 5.75, 9.0, 12.0]:
+		_box(Vector3(2 * SIDE, 0.12, 0.10), Vector3(0, CEILING_AT - 0.06, _real(at)), Color("b0713f"), null, CEILING)
+		for x in [-1.6, 0.0, 1.6]:
+			var lamp := _part(self, _ball(0.13), Vector3(x, CEILING_AT, _real(at) - 0.95), Color("ffe2ae"), 0.9, CEILING)
+			lamp.scale.y = 0.45
+	_outdoors()
+	_merge()
+
+## Metres along the real room from the doors, to here.
+static func _real(m: float) -> float:
+	return FAR_WALL + m * PLAN
+
+## Planks from x0 to x1, with holes, and a skirting board.
+func _wall(g: Node3D, x0: float, x1: float, color: Color, holes: Array, skirt: Color) -> void:
+	# cut at the edges of holes, so that planks end there
+	var cuts: Array = [x0, x1]
+	for h: Rect2 in holes:
+		cuts.append_array([h.position.x, h.end.x])
+	cuts.sort()
+	for k in cuts.size() - 1:
+		var wide: float = cuts[k + 1] - cuts[k]
+		var n := maxi(1, roundi(wide / 0.17))
+		var here: Array = holes.filter(func(h): return h.has_point(Vector2(cuts[k] + wide / 2, h.get_center().y)))
+		for i in n:
+			var x: float = cuts[k] + (i + 0.5) * wide / n
+			var shade := color.lightened(rng.randf_range(0, 0.09)).darkened(rng.randf_range(0, 0.06))
+			var spans: Array = [[0.0, 2.45]] if here.is_empty() else [[0.0, here[0].position.y], [here[0].end.y, 2.45]]
+			for s in spans:
+				if s[1] - s[0] > 0.01:
+					_box(Vector3(wide / n - 0.007, s[1] - s[0], 0.05), Vector3(x, (s[0] + s[1]) / 2, -0.025), shade, g)
+					_box(Vector3(wide / n, s[1] - s[0], 0.01), Vector3(x, (s[0] + s[1]) / 2, -0.035), color.darkened(0.45), g)
+		if here.is_empty() or here[0].position.y > 0.1:
+			_box(Vector3(wide, 0.11, 0.02), Vector3(cuts[k] + wide / 2, 0.055, 0.01), skirt, g)
+
+## Round a hole; a window has a post and two rails as well.
+func _frame(g: Node3D, r: Rect2, color: Color, window: bool, thick := 0.06) -> void:
+	for x in [r.position.x - thick / 2, r.end.x + thick / 2]:
+		_box(Vector3(thick, r.size.y + thick, 0.05), Vector3(x, r.get_center().y + (0.0 if window else thick / 2), 0.015), color, g)
+	_box(Vector3(r.size.x + 2 * thick, thick, 0.05), Vector3(r.get_center().x, r.end.y + thick / 2, 0.015), color, g)
+	if window:
+		_box(Vector3(r.size.x + 2 * thick, thick, 0.09), Vector3(r.get_center().x, r.position.y - thick / 2, 0.03), color, g)
+		for q in [[0.25, 0.018], [0.5, 0.07], [0.75, 0.018]]:
+			_box(Vector3(q[1], r.size.y, 0.04), Vector3(r.position.x + q[0] * r.size.x, r.get_center().y, -0.01), color, g)
+
+## A half-glazed door, hung at `at`.  Leans right of its hinge, or left.
+func _door(g: Node3D, at: Vector3, wide: float, color: Color, turn: float, left := false) -> Node3D:
+	var d := _group(at, g)
+	d.rotation.y = turn
+	var m := -1.0 if left else 1.0
+	var tall := 1.2
+	var glass := Rect2(0.13, 0.60, wide - 0.26, 0.46)
+	for b in [[0.0, wide, 0.0, glass.position.y], [0.0, wide, glass.end.y, tall],
+			[0.0, glass.position.x, glass.position.y, glass.end.y], [glass.end.x, wide, glass.position.y, glass.end.y]]:
+		_box(Vector3(b[1] - b[0] - 0.004, b[3] - b[2], 0.035), Vector3(m * (b[0] + b[1]) / 2, (b[2] + b[3]) / 2, -0.02), color, d)
+	for x in [0.31, 0.69]:
+		_box(Vector3(wide * 0.26, 0.36, 0.01), Vector3(m * x * wide, 0.30, 0.0), color.lightened(0.05), d)
+	_part(d, _ball(0.02), Vector3(m * (wide - 0.06), 0.55, 0.01), Color("c9a85a"))
+	return d
+
+func _post(at: Vector3, color: Color) -> void:
+	_box(Vector3(0.15, 2.45, 0.15), at + Vector3(0, 1.225, 0), color)
+
+## Painted signs all over the walls.  They are only patches of colour and simple
+## shapes: the real ones are other people's work, and have names on them.
+func _plaques(g: Node3D, x0: float, x1: float, holes: Array, count: int) -> void:
+	var colors := [Color("4f6d8a"), Color("7a4038"), Color("39604c"), Color("c9b48a"), Color("8b5a34"),
+		Color("b08a4a"), Color("5b4a6a"), Color("d8d0bc"), Color("6e4a30"), Color("47808a")]
+	var taken: Array = holes.map(func(h): return h.grow(0.09))
+	for i in count:
+		for _try in 40:
+			var size := Vector2(rng.randf_range(0.16, 0.34), rng.randf_range(0.11, 0.22))
+			var r := Rect2(Vector2(rng.randf_range(x0, x1 - size.x), rng.randf_range(0.62, 1.95 - size.y)), size)
+			if taken.any(func(t): return t.intersects(r)):
+				continue
+			taken.append(r.grow(0.025))
+			var c: Color = colors[rng.randi() % colors.size()]
+			var at := Vector3(r.get_center().x, r.get_center().y, 0.012)
+			var ink := c.lightened(0.35) if c.v < 0.6 else c.darkened(0.45)
+			if i % 5 == 0:
+				var d := _part(g, _disc(size.y * 0.6, 0.02), at, c)
+				d.rotation.x = PI / 2
+				var e := _part(g, _disc(size.y * 0.3, 0.02), at + Vector3(0, 0, 0.004), ink)
+				e.rotation.x = PI / 2
+			else:
+				_box(Vector3(size.x, size.y, 0.02), at, c, g).rotation.z = rng.randf_range(-0.03, 0.03)
+				match i % 4:
+					0: _box(Vector3(size.x * 0.7, 0.012, 0.02), at + Vector3(0, 0, 0.004), ink, g)
+					1:
+						var p := PrismMesh.new()
+						p.size = Vector3(size.y * 0.6, size.y * 0.55, 0.02)
+						_part(g, p, at + Vector3(0, 0, 0.004), ink)
+					2:
+						for y in [-0.2, 0.2]:
+							_box(Vector3(size.x * 0.6, 0.012, 0.02), at + Vector3(0, y * size.y, 0.004), ink, g)
+			break
+
+func _fireplace(g: Node3D, x: float) -> void:
+	var stone := StandardMaterial3D.new()
+	stone.albedo_texture = _flagstones(Color("8a857c"), 128)
+	stone.uv1_triplanar = true
+	stone.uv1_scale = Vector3(1.1, 1.1, 1.1)
+	stone.roughness = 1
+	var f := _group(Vector3(x, 0, 0), g)
+	for b in [[-0.60, 0.30, 0.45], [0.60, 0.30, 0.45], [0.0, 1.5, 0.98]]:
+		var tall: float = 0.92 if absf(b[0]) > 0 else 0.20
+		_box(Vector3(b[1], tall, 0.26), Vector3(b[0], tall / 2 if absf(b[0]) > 0 else 0.82, 0.13), Color.WHITE, f).material_override = stone
+	var hood := CylinderMesh.new()  # four-sided, and narrower towards the top
+	hood.radial_segments = 4
+	hood.rings = 1
+	hood.height = 1.1
+	hood.top_radius = 0.50 * sqrt(2)
+	hood.bottom_radius = 0.72 * sqrt(2)
+	var top := _part(f, hood, Vector3(0, 0.96 + 0.55, 0.0), Color.WHITE)
+	top.rotation.y = PI / 4
+	top.material_override = stone
+	var squash := _group(Vector3.ZERO, f)
+	squash.scale.z = 0.33
+	top.reparent(squash, false)
+	_box(Vector3(1.6, 0.05, 0.36), Vector3(0, 0.945, 0.17), Color("77736c"), f)
+	_box(Vector3(0.9, 0.74, 0.02), Vector3(0, 0.37, 0.02), Color("17120f"), f)
+	_box(Vector3(1.5, 0.03, 0.55), Vector3(0, 0.005, 0.28), Color("6d6962"), f)
+	for i in 3:
+		var log_ := _part(f, _disc(0.045, 0.55), Vector3(0, 0.07 + 0.07 * (i / 2), 0.10 + 0.07 * (i % 2)), Color("4a3222"))
+		log_.rotation = Vector3(0, 0.2 * (i - 1), PI / 2)
+	for i in 5:  # a small fire
+		var c := CylinderMesh.new()
+		c.top_radius = 0.0
+		c.bottom_radius = 0.055
+		c.height = 0.26
+		c.radial_segments = 6
+		var flame := _part(f, c, Vector3(-0.2 + i * 0.1, 0.22, 0.12), [Color("ff9a3c"), Color("ffc65a")][i % 2], 0.9)
+		var o := i * 1.9
+		moves.append(func(_b, s):
+			var k := 0.75 + 0.2 * sin(s * 3.1 + o) + 0.12 * sin(s * 5.3 + 2 * o)
+			flame.scale = Vector3(1, k, 1)
+			flame.position.y = 0.11 + 0.13 * k)
+	for i in 13:  # autumn leaves along the mantel
+		var leaf := _part(f, _ball(rng.randf_range(0.025, 0.045)), Vector3(-0.5 + i * 0.083, 0.99, 0.2 + 0.03 * (i % 2)),
+			[Color("c4552a"), Color("d98a32"), Color("a83a2a")][i % 3])
+		leaf.scale.y = 0.6
+	for s in [-1, 1]:  # snowshoes, crossed
+		var tilt := _group(Vector3(0, 1.42, 0.27 + s * 0.012), f)
+		tilt.rotation = Vector3(-0.12, 0, s * 0.5)
+		for q in [[0.085, "8a5a2e", 0.0], [0.065, "c9a06a", 0.006]]:
+			var shoe := _part(tilt, _disc(q[0], 0.014), Vector3(0, 0, q[2]), Color(q[1]))
+			shoe.rotation.x = PI / 2
+			shoe.scale = Vector3(1, 1, 3.0)
+	# wood, and a bucket
+	_box(Vector3(0.36, 0.2, 0.26), Vector3(1.05, 0.10, 0.2), Color("2f2a28"), f)
+	for i in 5:
+		_part(f, _disc(0.04, 0.24), Vector3(0.92 + 0.065 * i, 0.22, 0.2), Color("8a6442")).rotation.x = PI / 2
+
+func _piano(g: Node3D, x: float) -> void:
+	var wood := Color("4a2a22")
+	var p := _group(Vector3(x, 0, 0.0), g)
+	_box(Vector3(1.02, 0.80, 0.26), Vector3(0, 0.42, 0.15), wood, p)
+	_box(Vector3(1.06, 0.03, 0.30), Vector3(0, 0.83, 0.16), wood.lightened(0.08), p)
+	_box(Vector3(1.02, 0.09, 0.18), Vector3(0, 0.44, 0.36), wood, p)
+	_box(Vector3(0.90, 0.015, 0.10), Vector3(0, 0.492, 0.39), Color("efe9dc"), p)
+	for i in 21:
+		if i % 7 not in [2, 6]:
+			_box(Vector3(0.018, 0.012, 0.06), Vector3(-0.42 + i * 0.042, 0.503, 0.37), Color("1c1a1c"), p)
+	for s in [-0.48, 0.48]:
+		_box(Vector3(0.06, 0.42, 0.06), Vector3(s, 0.21, 0.42), wood, p)
+	_box(Vector3(0.5, 0.05, 0.2), Vector3(0, 0.30, 0.66), Color("241d1f"), p)
+	for s in [-0.2, 0.2]:
+		_box(Vector3(0.04, 0.28, 0.16), Vector3(s, 0.14, 0.66), Color("241d1f"), p)
+
+func _coat_rack(at: Vector3) -> void:
+	var c := _group(at)
+	for z in [-0.35, 0.35]:
+		_box(Vector3(0.05, 1.0, 0.05), Vector3(0, 0.5, z), Color("7a4c30"), c)
+		_box(Vector3(0.36, 0.05, 0.06), Vector3(0, 0.03, z), Color("7a4c30"), c)
+	_box(Vector3(0.05, 0.05, 0.85), Vector3(0, 1.0, 0), Color("7a4c30"), c)
+	for i in 4:
+		var coat := _group(Vector3(0, 0.97, -0.24 + i * 0.15), c)
+		_box(Vector3(0.26, 0.42, 0.07), Vector3(0, -0.24, 0), [Color("3d4f6b"), Color("6b3b3b"), Color("4b5b42"), Color("7a6a4a")][i], coat)
+		coat.set_meta("moves", true)
+		moves.append(func(b, _s): coat.rotation.x = 0.03 * sin(TAU * b / 8 + i))
+
+func _table(at: Vector3, size: Vector2, color: Color, turn := 0.0, tall := 0.43) -> Node3D:
+	var t := _group(at)
+	t.rotation.y = turn
+	_box(Vector3(size.x, 0.03, size.y), Vector3(0, tall, 0), color, t)
+	for x in [-0.42, 0.42]:
+		for z in [-0.38, 0.38]:
+			_box(Vector3(0.025, tall, 0.025), Vector3(x * size.x, tall / 2, z * size.y), Color("8d9096"), t)
+	return t
+
+## The caller's table, with a laptop, a mixer and a microphone, between two speakers.
+func _caller(at: Vector3) -> void:
+	for x in [-0.72, 0.72]:
+		_table(at + Vector3(x, 0, 0), Vector2(1.42, 0.45), Color("e6e4df"))
+	var t := _group(at + Vector3(0, 0.445, 0))
+	_box(Vector3(0.26, 0.015, 0.18), Vector3(-0.05, 0.01, 0.02), Color("3a3d44"), t)
+	_box(Vector3(0.26, 0.17, 0.012), Vector3(-0.05, 0.09, -0.08), Color("3a3d44"), t).rotation.x = -0.25
+	_box(Vector3(0.22, 0.04, 0.16), Vector3(0.35, 0.02, 0.0), Color("24262b"), t)
+	_part(t, _disc(0.012, 0.13), Vector3(-0.35, 0.05, 0), Color("33353b")).rotation.x = PI / 2
+	_part(t, _ball(0.028), Vector3(-0.35, 0.05, -0.07), Color("8d9096"))
+	for x in [-1.75, 1.75]:
+		var s := _group(at + Vector3(x, 0, -0.25))
+		_part(s, _disc(0.014, 0.95), Vector3(0, 0.48, 0), Color("d8d8d8"))
+		for i in 3:
+			var foot := _box(Vector3(0.34, 0.014, 0.014), Vector3.ZERO, Color("d8d8d8"), s)
+			foot.rotation = Vector3(0, i * TAU / 3, 0.75)
+			foot.position = Vector3(0.12 * cos(i * TAU / 3), 0.12, -0.12 * sin(i * TAU / 3))
+		var box := _box(Vector3(0.13, 0.62, 0.10), Vector3(0, 1.2, 0), Color("d9d4cb"), s)
+		_box(Vector3(0.09, 0.56, 0.01), Vector3(0, 1.2, -0.052), Color("a89f96"), s)
+		box.set_meta("moves", true)
+		moves.append(func(b, _s): box.scale.z = 1 + 0.03 * exp(-5 * fposmod(b, 1.0)))
+
+## With a formation on it, as if someone had been explaining a call.
+func _flip_chart(at: Vector3, turn: float) -> void:
+	var e := _group(at)
+	e.rotation.y = turn
+	for x in [-0.22, 0.22]:
+		_box(Vector3(0.02, 0.72, 0.02), Vector3(x, 0.34, 0.04), Color("6f737a"), e).rotation.x = 0.12
+	_box(Vector3(0.02, 0.95, 0.02), Vector3(0, 0.45, -0.18), Color("6f737a"), e).rotation.x = -0.3
+	var pad := _group(Vector3(0, 0.68, 0.02), e)
+	pad.rotation.x = -0.14
+	_box(Vector3(0.54, 0.72, 0.03), Vector3(0, 0.33, -0.02), Color("5c6068"), pad)
+	_box(Vector3(0.48, 0.05, 0.02), Vector3(0, 0.64, 0.0), Color("e0b83a"), pad)
+	var sheet := _group(Vector3(0, 0.61, 0.005), pad)
+	_box(Vector3(0.46, 0.56, 0.006), Vector3(0, -0.28, 0), Color("f3ede2"), sheet)
+	for i in 8:
+		var p := Vector3((i % 4 - 1.5) * 0.10, -0.20 - 0.12 * (i / 4), 0.005)
+		var ink := Color("3a4a7a")
+		if i % 2:
+			_part(sheet, _disc(0.03, 0.006), p, ink).rotation.x = PI / 2
+		else:
+			_box(Vector3(0.055, 0.055, 0.006), p, ink, sheet)
+	sheet.set_meta("moves", true)
+	moves.append(func(b, _s): sheet.rotation.x = -0.02 - 0.02 * sin(TAU * b / 8))
+
+func _dining_room() -> void:
+	var x0 := -8.2
+	_floor_in(Rect2(x0, FAR_WALL, -SIDE - x0, _real(11.4) - FAR_WALL), Color("665e57"), 0.09)
+	var far := _group(Vector3(x0, 0, 0))
+	far.rotation.y = PI / 2
+	var holes: Array = []
+	for i in 4:
+		holes.append(Rect2(-_real(11.0) + 0.25 + i * 1.9, 0.55, 1.15, 0.7))
+	_wall(far, -_real(11.4), -FAR_WALL, Color("925c3a"), holes, Color("1f4a3a"))
+	for h: Rect2 in holes:
+		_frame(far, h, Color("8a5a38"), true)
+		for s in [-1, 1]:  # curtains
+			var c := _group(Vector3(h.get_center().x + s * 0.60, h.end.y + 0.05, 0.06), far)
+			_box(Vector3(0.24, 0.8, 0.02), Vector3(0, -0.4, 0), Color("a9b894"), c)
+			for y in 4:
+				_box(Vector3(0.24, 0.03, 0.022), Vector3(0, -0.1 - y * 0.2, 0), Color("6f8a68"), c)
+			c.set_meta("moves", true)
+			moves.append(func(b, _s): c.rotation.x = 0.03 + 0.03 * sin(TAU * b / 8 + h.position.x + s))
+	for end in [FAR_WALL, _real(11.4)]:
+		_box(Vector3(-SIDE - x0, 2.1, 0.05), Vector3((x0 - SIDE) / 2, 1.05, end), Color("925c3a"))
+	for i in 6:
+		var at := Vector3(-4.5 - 1.9 * (i % 2), 0, -2.3 + 2.2 * (i / 2))
+		_box(Vector3(1.0, 0.05, 0.6), at + Vector3(0, 0.43, 0), Color("b87a42"))
+		_box(Vector3(0.12, 0.42, 0.4), at + Vector3(0, 0.21, 0), Color("6b4630"))
+		for k in 4:
+			var chair := _group(at + Vector3(-0.28 + 0.56 * (k % 2), 0, 0.48 if k < 2 else -0.48))
+			chair.rotation.y = 0.0 if k < 2 else PI
+			_box(Vector3(0.24, 0.03, 0.22), Vector3(0, 0.26, 0), Color("c29a62"), chair)
+			for s in [-0.1, 0.1]:
+				_box(Vector3(0.025, 0.60, 0.025), Vector3(s, 0.30, 0.10), Color("7a5236"), chair)
+				_box(Vector3(0.025, 0.26, 0.025), Vector3(s, 0.13, -0.10), Color("7a5236"), chair)
+			for y in [0.40, 0.48, 0.56]:
+				_box(Vector3(0.2, 0.035, 0.015), Vector3(0, y, 0.10), Color("7a5236"), chair)
+	for i in 14:  # a string of bulbs
+		var z := lerpf(-3.2, 3.8, i / 13.0)
+		_part(self, _ball(0.03), Vector3(-3.7, 1.62 - 0.07 * absf(sin(i * PI / 4)), z), Color("ffd890"), 1.0)
+
+func _outdoors() -> void:
+	var grass := Color("5f7340")
+	_box(Vector3(34, 0.02, 14), Vector3(0, -0.05, FAR_WALL - 7.05), grass)
+	_box(Vector3(14, 0.02, 40), Vector3(SIDE + 7.05, -0.06, 2), grass)
+	_box(Vector3(6.4, 0.03, 1.6), Vector3(-0.4, -0.03, FAR_WALL - 0.85), Color("8f8a82"))  # terrace
+	_sky(Vector3(0, 3, -16), Vector2(44, 12), Color("cfe0ec"), Color("a9a08c"))
+	_sky(Vector3(16, 3, 2), Vector2(44, 12), Color("cfe0ec"), Color("a9a08c")).rotation.y = -PI / 2
+	for i in 34:  # bare woods
+		var far := i % 2 == 0
+		var at := Vector3(-13 + i * 0.85, 0, -14.5 + rng.randf()) if far else Vector3(14.5 + rng.randf(), 0, -14 + i * 0.85)
+		_box(Vector3(0.12, 5, 0.12), at + Vector3(0, 2.5, 0), Color("7d7263").lightened(rng.randf_range(0, 0.2)))
+	# a cabin over the lawn, and a birch
+	var cabin := _group(Vector3(11.5, 0, -1.2))
+	_box(Vector3(1.6, 1.3, 5.5), Vector3(0, 0.65, 0), Color("8a4a34"), cabin)
+	_box(Vector3(2.4, 0.12, 6.0), Vector3(-0.2, 1.45, 0), Color("55483f"), cabin)
+	for z in [-2.4, -0.8, 0.8, 2.4]:
+		_box(Vector3(0.08, 1.4, 0.08), Vector3(-1.2, 0.7, z), Color("b98a58"), cabin)
+		_box(Vector3(0.02, 0.5, 0.5), Vector3(-0.82, 0.75, z), Color("2f5a4a"), cabin)
+	for q in [[-0.5, 0.05], [0.25, -0.10], [0.5, 0.03]]:
+		var trunk := _part(self, _disc(0.09, 3.2), Vector3(7.6, 1.5, -0.1 + q[0]), Color("ece8df"))
+		trunk.rotation.x = q[1]
+	for i in 7:  # a fence, far off
+		_box(Vector3(0.06, 0.5, 0.06), Vector3(-6 + i * 2, 0.25, -11), Color("8f8574"))
+	for y in [0.25, 0.42]:
+		_box(Vector3(12, 0.04, 0.03), Vector3(0, y, -11), Color("8f8574"))
+	for i in 5:  # the chairs outside
+		_box(Vector3(0.2, 0.42, 0.03), Vector3(-1.9 + i * 0.4, 0.3, FAR_WALL - 1.2), Color("b98a58"))
+		_box(Vector3(0.2, 0.03, 0.2), Vector3(-1.9 + i * 0.4, 0.25, FAR_WALL - 1.1), Color("b98a58"))
+	for i in 26:  # leaves coming down
+		var leaf := _box(Vector3(0.05, 0.006, 0.04), Vector3.ZERO, [Color("c4552a"), Color("d99a3a"), Color("b0702e")][i % 3])
+		var from := Vector3(rng.randf_range(-2.4, 2.6), 0, FAR_WALL - rng.randf_range(0.5, 3.0)) if i % 2 \
+			else Vector3(SIDE + rng.randf_range(0.5, 3.0), 0, rng.randf_range(-3.2, 0.6))
+		var o := rng.randf() * 9
+		leaf.set_meta("moves", true)
+		moves.append(func(_b, s):
+			var h := 2.4 - fposmod(s * 0.28 + o, 2.4)
+			leaf.position = from + Vector3(0.16 * sin(s * 1.3 + o), h, 0.10 * cos(s * 1.1 + o))
+			leaf.rotation = Vector3(sin(s * 1.7 + o), s * 0.8 + o, cos(s * 1.4 + o)))
+	for i in 60:  # and those already down
+		var a := i % 2 == 0
+		_box(Vector3(0.06, 0.006, 0.05), Vector3(rng.randf_range(-5, 5), -0.03, FAR_WALL - rng.randf_range(1.8, 6)) if a
+			else Vector3(SIDE + rng.randf_range(0.4, 5), -0.04, rng.randf_range(-6, 5)),
+			[Color("b0602e"), Color("c98f3a")][i % 2])
+
+## Make one mesh of everything plain that keeps still, with its colours in the
+## vertices.  A thousand planks are otherwise a thousand things to draw.
+func _merge() -> void:
+	var into := {}  # layer: arrays
+	var gone: Array = []
+	_gather(self, Transform3D(), into, gone)
+	for n in gone:
+		n.free()
+	for layer in into:
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = into[layer][0]
+		a[Mesh.ARRAY_NORMAL] = into[layer][1]
+		a[Mesh.ARRAY_COLOR] = into[layer][2]
+		a[Mesh.ARRAY_INDEX] = into[layer][3]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		m.roughness = 1
+		mesh.surface_set_material(0, m)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.layers = layer
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+func _gather(from: Node3D, xf: Transform3D, into: Dictionary, gone: Array) -> void:
+	for n in from.get_children():
+		if n.has_meta("moves"):
+			continue
+		var here: Transform3D = xf * n.transform
+		_gather(n, here, into, gone)
+		if n is not MeshInstance3D or n.material_override or n.get_child_count():
+			continue
+		var m := n.mesh.material as StandardMaterial3D
+		if m.emission_enabled or m.albedo_texture or m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+			continue
+		if not into.has(n.layers):
+			into[n.layers] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedInt32Array()]
+		var to: Array = into[n.layers]
+		var a: Array = n.mesh.get_mesh_arrays()
+		var first: int = to[0].size()
+		var turn: Basis = here.basis.inverse().transposed()
+		for v in a[Mesh.ARRAY_VERTEX]:
+			to[0].append(here * v)
+			to[2].append(m.albedo_color)
+		for v in a[Mesh.ARRAY_NORMAL]:
+			to[1].append((turn * v).normalized())
+		for i in a[Mesh.ARRAY_INDEX]:
+			to[3].append(first + i)
+		gone.append(n)
+
+## Boards running down the room.
+func _floor_in(r: Rect2, color: Color, vary: float) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _boards(color, vary)
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3(0.83, 0.83, 0.83)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.roughness = 0.8
+	var b := _box(Vector3(r.size.y, 0.02, r.size.x), Vector3(r.get_center().x, -0.012, r.get_center().y), color)
+	b.rotation.y = PI / 2
+	b.material_override = m
+
 # ---- Pieces
 
 const BLOCK := 0.4
@@ -677,7 +1169,7 @@ func _twinkle(sets: Array) -> void:
 			for m in sets[k]:
 				m.emission_energy_multiplier = e)
 
-func _sky(at: Vector3, size: Vector2, top: Color, bottom: Color) -> void:
+func _sky(at: Vector3, size: Vector2, top: Color, bottom: Color) -> MeshInstance3D:
 	var g := Gradient.new()
 	g.set_color(0, top)
 	g.set_color(1, bottom)
@@ -692,6 +1184,7 @@ func _sky(at: Vector3, size: Vector2, top: Color, bottom: Color) -> void:
 	m.albedo_texture = t
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.disable_fog = true
+	return mi
 
 func _coral(at: Vector3, size: float, color: Color) -> void:
 	var g := _group(at)
@@ -741,9 +1234,8 @@ func _weed(at: Vector3, height: float) -> void:
 		for i in n:
 			joints[i].rotation.z = 0.13 * sin(TAU * b / 8 - i * 0.6 + o))
 
-func _flagstones(color: Color) -> ImageTexture:
+func _flagstones(color: Color, size := 256) -> ImageTexture:
 	# nearest and second nearest of scattered points: cells with dark joints
-	var size := 256
 	var pts: Array = []
 	for gx in 5:
 		for gy in 5:

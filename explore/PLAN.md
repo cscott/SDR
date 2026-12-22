@@ -86,7 +86,7 @@ Settled there with Scott (2026-12-22):
   differ from couple to couple.  By default the markers under the dancers show.
 - Hard mode: dancers picked one by one, who don't match, and no markers.  They
   need only look different from each other: one model in two colours is fine.
-- Venues: dance hall, holiday hall, barn, reef, lava cavern (kept dull) and block
+- Venues: dance hall, holiday hall, Fairlee (a real one), barn, reef, lava cavern (kept dull) and block
   world, each with a little slow movement that follows the beat.  Musicians later.
 - Settings before the dance: cast, each couple or random dancers, venue, checkers,
   the small view from above (dancers, checkers only, or off), captions and tempo.

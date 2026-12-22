@@ -60,6 +60,13 @@ func _ready() -> void:
 	add_child(player)
 	load_sequence()
 	set_view(int(opts.get("view", "0")))
+	if opts.has("look"):  # --look=x,y,z,at x,y,z: from anywhere, for pictures
+		var p: PackedFloat64Array = opts.look.split_floats(",")
+		view = 2
+		camera.cull_mask = ~DIAGRAM if p[1] < 2 else ~(DIAGRAM | Venue.CEILING)
+		camera.fov = 54
+		camera.position = Vector3(p[0], p[1], p[2])
+		camera.look_at(Vector3(p[3], p[4], p[5]))
 	if opts.has("check"):
 		_check()
 		get_tree().quit()
@@ -394,7 +401,8 @@ func load_venue() -> void:
 	sun.light_energy = l.sun_energy
 	sun.rotation_degrees = l.angle
 	if opts.has("check"):
-		print("%s: built in %d ms" % [settings.place, Time.get_ticks_msec() - began])
+		print("%s: built in %d ms, %d meshes" % [settings.place, Time.get_ticks_msec() - began,
+			venue.find_children("*", "MeshInstance3D", true, false).size()])
 
 func _flat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -485,6 +493,7 @@ func _small_checker(d: Motion.Dancer, layer: int) -> Node3D:
 
 func set_view(v: int) -> void:
 	view = v % 3
+	camera.cull_mask = ~DIAGRAM if view == 2 else ~(DIAGRAM | Venue.CEILING)
 	match view:
 		0:
 			_frame()
@@ -492,12 +501,13 @@ func set_view(v: int) -> void:
 			camera.position = Vector3(0, 7.5, 0)
 			camera.rotation_degrees = Vector3(-90, 0, 0)
 		2:  # low, close by
-			camera.position = Vector3(1.9, 0.75, 2.9)
-			camera.look_at(Vector3(0, 0.25, 0))
+			var low: Array = venue.light.get("low", [Vector3(1.9, 0.75, 2.9), Vector3(0, 0.25, 0)])
+			camera.position = low[0]
+			camera.look_at(low[1])
 	if inset:
 		inset.visible = view != 1 and settings.inset != "off"
 		var only := settings.inset == "checkers"
-		top_camera.cull_mask = DIAGRAM if only else ~(Venue.OVERHEAD | DIAGRAM)
+		top_camera.cull_mask = DIAGRAM if only else ~(Venue.OVERHEAD | Venue.CEILING | DIAGRAM)
 		top_camera.environment = paper if only else null
 
 func _build_ui() -> void:
