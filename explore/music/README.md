@@ -42,7 +42,7 @@ The recordings:
 | | Tempo, over 16 beats | Before | Figures | After |
 |---|---|---|---|---|
 | Singing call 1 | 123.1 to 126.7 | 2 beats | 7 of 64 | 6 |
-| Singing call 2 | 129.6 to 131.5 | 7 | 7 of 64 | 14 |
+| Singing call 2 | 129.6 to 131.5 | 8 | 7 of 64 | 13 |
 | Patter tune | 128.0 to 130.9 | 4 | 10 of 48 | 1 |
 
 - **No fixed tempo would do.**  The first drifts from 127 to 123, so a grid at its mean
@@ -64,9 +64,11 @@ The recordings:
 
 ## Not done
 
-- **By ear, so far**: Scott finds the stretching fine from 120 to 142.  The tool started
-  the second singing call's figures one beat early.  A bass run leads into them, and
-  sounds like the chord come early.  It needed `--first`; the table has it right.
+- **By ear, so far**: Scott finds the beats, the stretching from 120 to 142, and the join
+  of a repeating figure all fine.  The start of the figures was right at first for two tunes.  For
+  the second singing call it was too early: a bass run leads into the first figure, and
+  only that one.  The tool now also looks for where the record begins to
+  repeat itself, and gets all three; but it was adjusted on those three, so listen to the next.
 - Not built for Android or the web.  `build.rs` links the C++ library statically for
   Android; that is untried.
 - Not in either Godot project yet.  `Player` has the interface of `Sequencer`, but

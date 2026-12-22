@@ -29,7 +29,7 @@ print(f"{len(beats)} beats of {n}; {how['tempo']:.1f} a minute; off by {off.mean
 assert abs(off.mean()) < 2 and off.std() < 3 and abs(off).max() < 8
 C = bm.harmony(y, beats)
 form, _ = bm.find_form(C)
-first, _ = bm.find_start(C, form)
+first, _ = bm.find_start(C, bm.sound(y, beats), form)
 print(f"figures of {form} from beat {first}, at {beats[first]:.2f} s; really {true[FIRST]:.2f}")
 assert form == FORM and abs(beats[first] - true[FIRST]) < .01
 print("ok")

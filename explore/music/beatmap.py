@@ -19,9 +19,9 @@ rate is found over the whole record, and then the *phase* of the onsets against 
 is followed through the record, averaged over a second or two either way.  That
 gives a tempo that may wander, but smoothly, as a band's does.
 The booms are where the bass is.  The form is the lag at which the
-harmony best repeats itself; the first figure follows a cadence or a turnaround.
-That last is a guess, tried on only three records, and one beat early on one of
-them, where a bass run leads into the figure: do listen.
+harmony best repeats itself; the first figure follows a cadence or a
+turnaround, and is where the record begins to repeat itself.  That last is a guess,
+tried on only three records: do listen.
 """
 import argparse, json, os, sys, warnings
 import numpy as np, librosa
@@ -94,15 +94,25 @@ def harmony(y, beats):
     return C / (np.linalg.norm(C, axis=1, keepdims=True) + 1e-9)
 
 
+def sound(y, beats):
+    """What each beat sounds like: notes, octaves and all, unlike harmony()."""
+    X = np.log1p(20 * np.abs(librosa.cqt(y[::4], sr=RATE // 4, hop_length=64, n_bins=72, filter_scale=.6)))
+    at = lambda t: int(t * RATE / 4 / 64)
+    V = np.stack([X[:, at(a):max(at(b), at(a) + 1)].mean(1) for a, b in zip(beats, beats[1:])])
+    V -= V.mean(0)
+    return V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-9)
+
+
 def find_form(C):
     same = {L: float(np.mean(np.sum(C[L:] * C[:-L], 1))) for L in (32, 48, 64) if L < len(C) / 2}
     L = max(same, key=same.get)
     return (64 if L == 32 else L), same  # half-figures of 32 make 64
 
 
-def find_start(C, form):
+def find_start(C, V, form):
     """The beat, early on, that most often starts on I after a cadence (V I)
-    or a turnaround (I V), one form apart, and leaves room for the most figures."""
+    or a turnaround (I V), one form apart; from which each beat sounds like the one
+    a form later, as those before it don't; and which leaves room for the most figures."""
     chord = np.zeros((12, 12))
     for r in range(12):
         chord[r, [r, (r + 4) % 12, (r + 7) % 12]] = 1
@@ -113,6 +123,7 @@ def find_start(C, form):
     for i in range(2, len(C) - 2):
         a, b = C[i - 2:i].sum(0), C[i:i + 2].sum(0)
         change[i] = 1 - a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+    again = np.sum(V[form:] * V[:-form], 1)
     scores = {}
     for s in range(0, 24):
         best = 0
@@ -124,7 +135,9 @@ def find_start(C, form):
                 v = (r + 7) % 12
                 best = max(best, max(last[r] + before[v], last[v] + before[r]) + .5 * then[r] + .02 * w)  # the longest, or half of a long I will do
         figures = (len(C) - s) // form
-        scores[s] = best + change[s % 4::4].mean() + .5 * figures - .005 * s
+        # nearly all of the next eight repeat, and the last few don't
+        begins = max(0, np.quantile(again[s:s + 8], .2) - again[s - 4:s].mean()) if s >= 4 else 0
+        scores[s] = best + begins + change[s % 4::4].mean() + 2 * figures - .005 * s
     s = max(scores, key=scores.get)
     others = [v for k, v in scores.items() if k != s]
     return s, scores[s] - max(others)
@@ -160,7 +173,7 @@ def main():
     if a.first is not None:
         first, margin = int(np.abs(beats - a.first).argmin()), None
     else:
-        first, margin = find_start(C, form)
+        first, margin = find_start(C, sound(y, beats), form)
     figures = a.figures or (len(beats) - first) // form
     local = 60 * 16 / (beats[16:] - beats[:-16])
     body = beats[first:first + form * figures + 1]
