@@ -19,11 +19,14 @@ var place := "hall"
 var sequence := 0
 var tempo := 120          # beats a minute
 var checkers := true      # markers under the dancers
-var top_down := true      # the small view from above
+var inset := "dancers"    # the small view from above; see INSETS
 var calls := true         # captions
 
 const SAVED := ["cast", "couples", "colors", "random", "mix", "place", "sequence",
-	"tempo", "checkers", "top_down", "calls"]
+	"tempo", "checkers", "inset", "calls"]
+## Checkers only is the easiest to read: the shape of the formation, and who is a
+## boy and who a girl.
+const INSETS := {off = "Off", dancers = "Dancers", checkers = "Checkers only"}
 
 func save() -> void:
 	var f := ConfigFile.new()
@@ -44,6 +47,8 @@ func restore() -> void:
 		cast = "people"
 	if not Venue.KINDS.has(place):
 		place = "hall"
+	if not INSETS.has(inset):
+		inset = "dancers"
 	if couples.size() != 4 or couples.any(func(n): return Casts.named(cast, n).is_empty()):
 		couples = []
 	tempo = clampi(tempo, SLOWEST, FASTEST)

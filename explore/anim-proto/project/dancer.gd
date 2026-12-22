@@ -53,6 +53,11 @@ func squash(b: Basis, _k: float) -> Basis: return b
 ## Where the sole of a foot, or a hand, really is, going by the skeleton.
 func sole(_f: int) -> Vector3: return Vector3.ZERO
 func hand(_h: int) -> Vector3: return Vector3.ZERO
+## For something carried in the left hand: where that is in the resting model,
+## the hand itself (world), and a place on the back to sling it (world).
+func grip_at_rest() -> Vector3: return Vector3.ZERO
+func grip() -> Transform3D: return Transform3D()
+func back() -> Transform3D: return Transform3D()
 
 func setup(m: Motion, i: int, scene: PackedScene, all: Array, cast: String,
 		who: Dictionary, couple: Dictionary) -> void:

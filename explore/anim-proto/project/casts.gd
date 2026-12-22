@@ -15,6 +15,7 @@ extends RefCounted
 ##     paint_head  the same for the head, where that is a mesh of its own
 ##            (Kenney's): faces and shirts share swatches
 ##     wear   {what: colour}; see AnimDancer.wear()
+##     prop   what they carry in the pick-up game; see Prop.ITEMS
 ## To add a cast, add it to ALL; if its skeleton is new, write a rig for it.
 
 const DARK := Color("3f3d45")
@@ -105,26 +106,26 @@ const ALL := {
 		# The boy is the taller, or has something on his head or face.
 		couples = [
 			{name = "Red", color = Color("c93a33"),
-				boy = {model = "Tribal"},
-				girl = {model = "Demon"}},
+				boy = {model = "Tribal", prop = "lantern"},
+				girl = {model = "Demon", prop = "trident"}},
 			{name = "Green", color = Color("83b84a"),
-				boy = {model = "Cactoro"},
-				girl = {model = "Monkroose"}},
+				boy = {model = "Cactoro", prop = "bucket"},
+				girl = {model = "Monkroose", prop = "mushroom"}},
 			{name = "Blue", color = Color("3f86cf"),
-				boy = {model = "Fish"},
-				girl = {model = "Birb"}},
+				boy = {model = "Fish", prop = "paddle"},
+				girl = {model = "Birb", prop = "flag"}},
 			{name = "White", color = Color("eef2ef"),
-				boy = {model = "Bunny"},
-				girl = {model = "Yeti"}},
+				boy = {model = "Bunny", prop = "carrot"},
+				girl = {model = "Yeti", prop = "snowflake"}},
 			{name = "Mohawks", color = Color("5c8f3a"),
-				boy = {model = "Orc_Skull"},
-				girl = {model = "Orc"}},
+				boy = {model = "Orc_Skull", prop = "pumpkin"},
+				girl = {model = "Orc", prop = "weapon"}},
 			{name = "Purple", color = Color("8a4aa3"),
-				boy = {model = "Alien"},
-				girl = {model = "Dino", paint = {[2, 6]: "couple"}}},
+				boy = {model = "Alien", prop = "cow"},
+				girl = {model = "Dino", prop = "palm", paint = {[2, 6]: "couple"}}},
 			{name = "Gold", color = Color("dfae2c"),
-				boy = {model = "Monkroose", paint = {[2, 9]: "couple"}},
-				girl = {model = "Frog"}},
+				boy = {model = "Monkroose", prop = "pickaxe", paint = {[2, 9]: "couple"}},
+				girl = {model = "Frog", prop = "lily"}},
 		],
 	},
 }

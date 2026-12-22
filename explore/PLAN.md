@@ -89,20 +89,54 @@ Settled there with Scott (2026-12-22):
 - Venues: dance hall, holiday hall, barn, reef, lava cavern (kept dull) and block
   world, each with a little slow movement that follows the beat.  Musicians later.
 - Settings before the dance: cast, each couple or random dancers, venue, checkers,
-  the small view from above, captions and tempo.  All built.  Still to come, on the same
+  the small view from above (dancers, checkers only, or off), captions and tempo.
+  All built.  Still to come, on the same
   screen: the level (the engine's `Program`: Basic to C4) and the song.
 - Two steps in a beat where the choreography needs it, and the bounce, stay.
 
-Square games, for later (Scott's ideas; the notes on how are Claude's, not
-agreed):
-- *Pick something up*: get a given dancer to a given spot.  The game knows every
-  dancer's position at every beat, so scoring is easy.  The work is in choosing spots
-  that can be reached in a few calls at the level.
-- *Hexagons and bigons*: the engine has the geometry (`toolbox/Ngon.java`, also
-  octagons), as copies of couples 1 and 2.  The prototype assumes eight dancers
-  in four couples, and its own spacing safety net; both need generalizing.
-- *Snap switching*: dancers change places in an instant.  The engine would need
-  to say who is now whom; the animation needs a way to show it.
+### Square games, for later
+
+Scott's ideas.  "Open" marks what isn't decided.
+
+**Pick up your prop.**  Some dancers, from one to all, each carry something of
+their own (the bunny always has the carrot).  At a random time a dancer drops it, and
+it lands somewhere in the square.  The player calls that dancer onto it, and they
+grab it.
+- Sketched in `anim-proto` (`props.gd`; run it with `--cast=monsters
+  --props=4`).  All 14 monsters have a prop, no two alike.  Four
+  came with the models (carrot, trident, and the two orcs' weapons, which look alike, so
+  one orc has a pumpkin instead); the rest are from CC0 kits.
+- The left hand is needed for handholds, so the prop is slung on the back while
+  it is in one.
+- People and blocky people can't carry anything yet: they need the three grip functions that
+  `rig_monster.gd` has, and props to suit them.
+- Random spots need a check that some short sequence at the level reaches them.
+  The sketch cheats: its calls are fixed, so it drops things where
+  the dancer is going to be.
+- Open: does passing over it in the middle of a call count (as in the sketch), or
+  must the dancer end a call there?
+
+**Snap switching.**  A pair about to change places instead stand still, snap
+their fingers, and turn if they need to; each has then become the other.  A pass thru
+becomes a u turn back, and so does a partner trade; a miniwave trade becomes nothing at all.
+So "couple 1 boy" may now be the cop in the blue shirt, and the player has to
+remember it.
+- The underlying square doesn't change, and nor does the engine.  Only the
+  table of which model dances which position does; calls go to positions.
+- Which pairs do it is set for the dance, and they do it whenever they can.
+  The caller's job is to finish with everyone home *and* themselves, so each pair must have
+  switched an even number of times.
+- One rule gives all three cases above: stay where you are, and turn to face the way
+  that whoever would have arrived there would be facing.  (Claude's reading; check.)
+- The animation then needs a path for each model rather than each
+  position: standing during the switch, then following the other position's path.
+- Finding a switch: two adjacent dancers whose places at the end of a call are each
+  other's at the start.  Open: does it count inside a call, as in the
+  arm turns of a swing thru, or only for a whole call?
+
+**Hexagons and bigons.**  The engine has the geometry (`toolbox/Ngon.java`, also
+octagons), as copies of couples 1 and 2.  The prototype assumes eight dancers in
+four couples, and has its own spacing safety net; both need generalizing.
 
 ## Part 3: the sound crate's own I/O, and echo cancelling
 

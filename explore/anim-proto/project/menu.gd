@@ -150,10 +150,14 @@ func _dance(page: Control) -> void:
 func _display(page: Control) -> void:
 	_switch(page, "Checkers under the dancers", func(): return settings.checkers,
 		func(on): settings.checkers = on; _chose("square"))
-	_switch(page, "Small view from above", func(): return settings.top_down,
-		func(on): settings.top_down = on; _chose("display"))
 	_switch(page, "Show the calls", func(): return settings.calls,
 		func(on): settings.calls = on; _chose("display"))
+	var l := Label.new()
+	l.text = "Small view from above"
+	page.add_child(l)
+	_choice(page, Settings.INSETS.keys(), Settings.INSETS.values(), 3,
+		func(): return settings.inset,
+		func(v): settings.inset = v; _chose("display"))
 
 # ---- Pieces
 

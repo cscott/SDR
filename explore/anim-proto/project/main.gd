@@ -4,11 +4,15 @@ extends Node3D
 ## command line.
 
 const SEQUENCES := ["1-walking", "2-turning", "3-hands", "4-busy"]
+## What only the small view shows, when it shows checkers only.
+const DIAGRAM := 4
 const LEAD_IN := 4.0  # beats before the first call, and after the last
 
 var motion: Motion
 var dancers: Array = []
 var markers: Array = []
+var diagram: Array = [] # the same, for the small view alone
+var props: Array = []  # with --props
 var stage: Node3D
 var settings := Settings.new()
 var menu: Menu         # while it is open
@@ -37,6 +41,7 @@ var debug_mesh: MeshInstance3D
 var debug := false
 var extent := PackedVector2Array()  # half width and depth to show, per half beat
 var top_camera: Camera3D
+var paper: Environment  # behind the checkers
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -79,8 +84,7 @@ func _options() -> void:
 		settings.couples = []
 	if opts.has("checkers"):
 		settings.checkers = opts.checkers != "0"
-	if opts.has("noinset"):
-		settings.top_down = false
+	settings.inset = "off" if opts.has("noinset") else opts.get("inset", settings.inset)
 	if opts.has("nocalls"):
 		settings.calls = false
 	settings.place = opts.get("venue", settings.place)
@@ -98,6 +102,8 @@ func load_sequence(sound := true) -> void:
 		Casts.ALL[settings.cast].stance)
 	dancers = []
 	markers = []
+	diagram = []
+	props = []
 	for i in motion.dancers.size():
 		var d: Motion.Dancer = motion.dancers[i]
 		var couple: Dictionary = square[d.couple - 1]
@@ -109,6 +115,9 @@ func load_sequence(sound := true) -> void:
 		dancers.append(a)
 		if settings.checkers:
 			markers.append(_marker(d))
+		diagram.append(_marker(d, DIAGRAM))
+	if opts.has("props"):
+		_give_props()
 	debug_mesh = MeshInstance3D.new()
 	debug_mesh.mesh = ImmediateMesh.new()
 	stage.add_child(debug_mesh)
@@ -145,6 +154,38 @@ func _tour() -> void:
 	var b := beat
 	load_sequence(false)
 	beat = b
+
+## A sketch of the pick-up game: --props gives those who have one their prop,
+## and --props=N has N of them drop it.  In the game the spot would be any that
+## can be reached.  Here the calls are fixed, so it is one that the dancer will
+## come to.
+func _give_props() -> void:
+	for i in dancers.size():
+		var couple: Dictionary = square[motion.dancers[i].couple - 1]
+		var who: Dictionary = couple.boy if motion.dancers[i].boy else couple.girl
+		if who.has("prop"):
+			var p := Prop.new()
+			stage.add_child(p)
+			p.setup(dancers[i], who.prop)
+			props.append(p)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = settings.mix + 1
+	var turn := props.duplicate()
+	Casts._shuffle(turn, rng)
+	for i in mini(int(opts.props), turn.size()):
+		var p: Prop = turn[i]
+		for _try in 200:
+			var at := 1.0 + i * 3 + rng.randi_range(0, 3)
+			var there := rng.randf_range(at + 5, at + 16)
+			var spot := (motion.pos(p.owner_.data, there) / Motion.UNIT).round()
+			var back := Prop.grabbed(motion, p.owner_.data, spot, at + Prop.FALL)
+			var clear := props.all(func(o): return o.drops.all(
+				func(d): return d.spot.distance_to(spot) > 0.9))
+			if back < INF and back > at + 4 and clear:
+				p.drops = [{at = at, spot = spot, back = back}]
+				print("%s drops it at beat %.0f, at %s; back at %.1f" % [
+					"%d%s" % [p.owner_.data.couple, "B" if p.owner_.data.boy else "G"], at, spot, back])
+				break
 
 # ---- The menu
 
@@ -220,11 +261,11 @@ func _pose() -> void:
 	for i in dancers.size():
 		var a: AnimDancer = dancers[i]
 		a.pose(beat)
-		if markers.is_empty():
-			continue
-		var m: Node3D = markers[i]
-		m.position = Vector3(a.position.x, 0.002, a.position.z)
-		m.rotation.y = a.rotation.y
+		for m: Node3D in [diagram[i]] + ([] if markers.is_empty() else [markers[i]]):
+			m.position = Vector3(a.position.x, 0.002, a.position.z)
+			m.rotation.y = a.rotation.y
+	for p in props:
+		p.animate(beat)
 	caption.text = motion.call_at(beat) if settings.calls else ""
 	var now := idle if menu else beat
 	venue.animate(now, now * 60 / settings.tempo)
@@ -288,6 +329,7 @@ func _build_hall() -> void:
 	add_child(sun)
 	camera = Camera3D.new()
 	camera.fov = 30
+	camera.cull_mask = ~DIAGRAM
 	add_child(camera)
 
 func load_venue() -> void:
@@ -321,7 +363,7 @@ func _flat(c: Color) -> StandardMaterial3D:
 
 ## As on checkers: a square for a boy, a disc for a girl, with a nose to show
 ## the facing, in the couple's colour, with its number.
-func _marker(d: Motion.Dancer) -> Node3D:
+func _marker(d: Motion.Dancer, layer := 1) -> Node3D:
 	var n := Node3D.new()
 	stage.add_child(n)
 	var color: Color = square[d.couple - 1].color
@@ -360,6 +402,20 @@ func _marker(d: Motion.Dancer) -> Node3D:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.position.y = Casts.ALL[settings.cast].label
 	n.add_child(l)
+	if layer == DIAGRAM:
+		l.font_size = 125
+		n.scale = Vector3.ONE * 1.3
+		nose.scale = Vector3(1.7, 1.7, 1)
+		nose.position.z += 0.015
+		for part: MeshInstance3D in [mi, nose]:  # outlined, or white is lost
+			var edge := part.duplicate() as MeshInstance3D
+			edge.material_override = _flat(Menu.INK)
+			edge.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			edge.scale *= Vector3(1.14, 1.14, 1.14)
+			edge.position.y -= 0.02
+			n.add_child(edge)
+	for v: VisualInstance3D in n.find_children("*", "VisualInstance3D", true, false):
+		v.layers = layer
 	return n
 
 func set_view(v: int) -> void:
@@ -374,7 +430,10 @@ func set_view(v: int) -> void:
 			camera.position = Vector3(1.9, 0.75, 2.9)
 			camera.look_at(Vector3(0, 0.25, 0))
 	if inset:
-		inset.visible = view != 1 and settings.top_down
+		inset.visible = view != 1 and settings.inset != "off"
+		var only := settings.inset == "checkers"
+		top_camera.cull_mask = DIAGRAM if only else ~(Venue.OVERHEAD | DIAGRAM)
+		top_camera.environment = paper if only else null
 
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
@@ -392,7 +451,12 @@ func _build_ui() -> void:
 	sv.msaa_3d = Viewport.MSAA_2X
 	inset.add_child(sv)
 	top_camera = Camera3D.new()
-	top_camera.cull_mask = ~Venue.OVERHEAD
+	paper = Environment.new()
+	paper.background_mode = Environment.BG_COLOR
+	paper.background_color = Menu.PAPER
+	paper.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	paper.ambient_light_color = Color.WHITE
+	paper.ambient_light_energy = 0.6
 	var top := top_camera
 	top.projection = Camera3D.PROJECTION_ORTHOGONAL
 	top.size = 3.9

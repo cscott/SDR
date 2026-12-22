@@ -1,0 +1,138 @@
+class_name Prop
+extends Node3D
+## Something a dancer carries, can drop, and picks up again by dancing over it.
+## Where it is depends only on the beat, given `drops`.
+
+const REACH := 0.45    # units from the item within which its owner can grab it
+const FALL := 1.5      # beats from the hand to the floor
+const GRAB := 0.75     # and back
+
+## How each is held.  `own` is a mesh that comes with the character, already in
+## the left hand.  Others stand upright in it: `tall` is their height in metres,
+## and `grip` how far up they are held (0 to 1).
+const ITEMS := {
+	carrot = {own = "Carrot"},
+	trident = {own = "Trident"},
+	weapon = {own = "Orc_Weapon"},
+	bucket = {path = "survival/bucket", tall = 0.20, grip = 0.95},
+	pickaxe = {path = "survival/tool-pickaxe", tall = 0.36, grip = 0.3},
+	paddle = {path = "pirate/tool-paddle", tall = 0.52, grip = 0.4},
+	flag = {path = "pirate/flag-pirate-pennant", tall = 0.62, grip = 0.25},
+	palm = {path = "pirate/palm-bend", tall = 0.44, grip = 0.2},
+	snowflake = {path = "holiday/snowflake-a", tall = 0.30, grip = 0.1},
+	pumpkin = {path = "graveyard/pumpkin-carved", tall = 0.20, grip = 0.9},
+	lantern = {path = "graveyard/lantern-candle", tall = 0.24, grip = 0.97},
+	mushroom = {path = "nature/mushroom_red", tall = 0.24, grip = 0.25},
+	lily = {path = "nature/lily_large", wide = 0.30, grip = 0.0},
+	cow = {path = "pets/animal-cow", tall = 0.21, grip = 0.0},
+}
+
+var item := {}
+var owner_: AnimDancer
+var mesh := Node3D.new()
+var cross := Label3D.new()  # where it lies, in the small view of checkers
+var low := 0.0            # the item's lowest point, below the grip
+## [{at: beat, spot: Vector2 in units, back: beat it is grabbed, or INF}]
+var drops: Array = []
+
+func setup(a: AnimDancer, what: String) -> void:
+	owner_ = a
+	item = ITEMS[what]
+	add_child(mesh)
+	cross.text = "×"
+	cross.font_size = 220
+	cross.pixel_size = 0.0022
+	cross.outline_size = 30
+	cross.modulate = Menu.ACCENT
+	cross.outline_modulate = Menu.INK
+	cross.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	cross.layers = Main.DIAGRAM
+	cross.top_level = true
+	add_child(cross)
+	if item.has("own"):
+		var from: MeshInstance3D = a.find_children(item.own, "MeshInstance3D", true, false)[0]
+		var mi := MeshInstance3D.new()
+		mi.mesh = from.mesh
+		mi.position = -a.grip_at_rest() * a.size
+		mi.scale = Vector3.ONE * a.size
+		mi.set_surface_override_material(0, _matte(from.mesh.surface_get_material(0)))
+		mesh.add_child(mi)
+	else:
+		var n: Node3D = load("res://assets/props/%s.glb" % item.path).instantiate()
+		mesh.add_child(n)
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			for s in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(s, _matte(mi.mesh.surface_get_material(s)))
+		var b := bounds(n)
+		var k: float = item.tall / b.size.y if item.has("tall") else item.wide / b.size.x
+		n.scale = Vector3.ONE * k
+		n.position = -k * (b.get_center() + Vector3(0, (item.grip - 0.5) * b.size.y, 0))
+	low = bounds(mesh).position.y
+
+static func bounds(n: Node3D) -> AABB:
+	var all := AABB()
+	var first := true
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var xf := mi.transform
+		var p := mi.get_parent()
+		while p != n and p is Node3D:
+			xf = p.transform * xf
+			p = p.get_parent()
+		var b := xf * mi.get_aabb()
+		all = b if first else all.merge(b)
+		first = false
+	return all
+
+static func _matte(from: Material) -> StandardMaterial3D:
+	var m := from.duplicate() as StandardMaterial3D
+	m.metallic = 0
+	m.roughness = 0.9
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	return m
+
+## In the hand; slung on the back while that hand holds another's.
+func _carried() -> Transform3D:
+	var a := owner_
+	var hand := a.grip()
+	if not item.has("own"):
+		hand.basis = Basis(Vector3.UP, a.rotation.y)
+	var back := a.back()
+	return hand.interpolate_with(back, smoothstep(0.0, 0.7, a.holding[AnimDancer.LEFT]))
+
+## Call after the dancers are posed.
+func animate(t: float) -> void:
+	var carried := _carried()
+	cross.hide()
+	transform = carried
+	for d in drops:
+		if t < d.at or t > d.back + GRAB:
+			continue
+		var bob := 0.03 + 0.02 * sin(PI * t)
+		var rest := Transform3D(Basis(Vector3.UP, TAU * t / 8),
+			Vector3(d.spot.x * Motion.UNIT, bob - low, d.spot.y * Motion.UNIT))
+		if t < d.at + FALL:  # thrown up, then a small bounce
+			var u: float = (t - d.at) / FALL
+			transform = _fly(carried, rest, minf(1, u / 0.7), 0.45)
+			if u > 0.7:
+				transform.origin.y += 0.07 * sin(PI * (u - 0.7) / 0.3)
+		elif t < d.back:
+			transform = rest
+			cross.show()
+			cross.global_position = Vector3(rest.origin.x, 0.001, rest.origin.z)
+		else:
+			transform = _fly(rest, carried, (t - d.back) / GRAB, 0.15)
+
+static func _fly(a: Transform3D, b: Transform3D, u: float, high: float) -> Transform3D:
+	var x := a.interpolate_with(b, u)
+	x.origin.y += high * 4 * u * (1 - u)
+	return x
+
+## When the owner next comes over the spot, or INF.
+static func grabbed(m: Motion, d: Motion.Dancer, spot: Vector2, after: float) -> float:
+	var t := after
+	while t <= m.beats:
+		if m.pos(d, t).distance_to(spot * Motion.UNIT) < REACH * Motion.UNIT:
+			return t
+		t += 0.125
+	return INF

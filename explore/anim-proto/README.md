@@ -21,7 +21,9 @@ GODOT=godot ./render.sh 1 people out.mp4   # film it (needs ffmpeg)
 `--venue` is `hall`, `holiday`, `barn`, `reef`, `cavern` or `blocks`; `--mix=N` picks other
 couples (0, the default, is the first four); `--hard` is random dancers
 without checkers (`--checkers` puts them back); `--tempo` is beats a minute;
-`--noinset` and `--nocalls` hide the small view from above and the captions;
+`--props=4` gives the monsters their props, and has four of them drop theirs;
+`--inset` is `dancers`, `checkers` or `off`, for the small view from above;
+`--nocalls` hides the captions;
 `--colors=e0483a,3fa66a,...` sets the couples' colours; `--view` is 0
 (caller), 1 (from above) or 2 (close); `--debug` shows landings and holds;
 `--parade --out=DIR` saves pictures of every couple in the cast.  These go over the saved
@@ -49,6 +51,8 @@ name in `SEQUENCES` in `main.gd`), build the engine with `ant jar`, then
 - `project/venue.gd`: the places.
 - `project/settings.gd` and `project/menu.gd`: what the player can choose, and
   the screen where they do.
+- `project/props.gd`: things to carry, drop and pick up; a sketch for a game (see
+  "Square games" in `../PLAN.md`).
 - `project/live_test.gd`: clicks through that screen and starts a dance.
 - `project/main.gd`: lights, clock, camera, sound, controls, checks.
 
@@ -75,6 +79,15 @@ picked so that nobody dances twice and the colours differ.
   the same: one character can come twice in different colours, and Monkroose is
   a girl when green and a boy when gold.  No known couple dances together.
 
+## Props
+
+In Quaternius's monsters a weapon or a carrot is a mesh of its own, weighted to
+one bone (`Middle1.L`, in the left hand), so it can be taken out, dropped and
+put back.  Four of the monsters used here have one.  Two more, BlueDemon and
+Ninja, have theirs built into the body.  Props for the others are models from
+Kenney's kits (all CC0), held upright.  Like the rest, where a prop is depends
+only on the beat.
+
 ## Settings
 
 Chosen before the dance, with the square and the venue showing behind, and
@@ -82,6 +95,9 @@ remembered between runs: the cast; each of the four couples and its colour, or
 random dancers; the venue; the dance and its tempo (80 to 140); and whether to
 show the checkers, the small view from above, and the calls.
 
+- The small view can show the dancers or checkers only, on a plain ground.  That is
+  the easiest to read: the shape of the formation, and boys and girls by
+  square and disc.  It doesn't depend on the checkers on the floor.
 - A couple can't be picked if either of them would look the same as someone
   already in the square.
 - Random dancers and checkers are separate.  Turning on random dancers turns the
