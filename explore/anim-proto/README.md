@@ -90,6 +90,8 @@ them hanging, so it needs the skin's bind pose as well.)  Four of the monsters u
 Ninja, have theirs built into the body.  Props for the others are models from
 Kenney's kits (all CC0), held upright.  Like the rest, where a prop is depends
 only on the beat.  In a handhold it is between the two hands.
+While it lies on the floor it has a small checker under it, of its owner's shape and
+colour, if checkers are on; the small view of checkers always shows it.
 
 To pick one up, `dancer.gd` bends at the waist and knees and reaches for the
 exact spot.  The calls have no gaps, so `Motion` can insert a pause at the end of one.

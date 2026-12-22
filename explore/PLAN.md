@@ -107,6 +107,9 @@ grab it.
   a comparison, made before `FormationExpansion` moves anyone.  Perhaps "pick up what you
   dropped" is itself a call.
 - Easy mode: passing close by in the middle of a call is enough.
+- With checkers on, a dropped prop lies on a small one of its owner's shape and
+  colour: bring the white square to the small white square.  With them off, the
+  player has to know whose it is.
 - Props stay in the hand.  In a handhold, the prop is between the two hands (or
   that dancer doesn't give that hand; not built).
 - Sketched in `anim-proto` (`props.gd`; run it with `--cast=monsters

@@ -176,6 +176,9 @@ func _give_props() -> void:
 			stage.add_child(p)
 			p.setup(dancers[i], who.prop)
 			props.append(p)
+			if settings.checkers:
+				p.add_checker(_small_checker(d, 1))
+			p.add_checker(_small_checker(d, DIAGRAM))
 			if opts.has("pass"):
 				p.pass_along(dancers)
 				print("%s: %s" % [_name(i), ", ".join(p.passes.map(
@@ -454,6 +457,30 @@ func _marker(d: Motion.Dancer, layer := 1) -> Node3D:
 			n.add_child(edge)
 	for v: VisualInstance3D in n.find_children("*", "VisualInstance3D", true, false):
 		v.layers = layer
+	return n
+
+## For under a dropped prop: like its owner's checker, but small, and with no nose
+## or number.
+func _small_checker(d: Motion.Dancer, layer: int) -> Node3D:
+	var n := Node3D.new()
+	var color: Color = square[d.couple - 1].color
+	for edge in [true, false]:
+		var c := CylinderMesh.new()  # with four sides, a square
+		c.radial_segments = 32 if not d.boy else 4
+		c.rings = 1
+		var r := 0.125 if not d.boy else 0.11 * sqrt(2)
+		c.top_radius = r * (1.18 if edge else 1.0)
+		c.bottom_radius = c.top_radius
+		c.height = 0.002
+		var mi := MeshInstance3D.new()
+		mi.mesh = c
+		mi.material_override = _flat(Menu.INK if edge else color)
+		mi.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.rotation.y = PI / 4 if d.boy else 0.0
+		mi.position.y = 0.0 if edge else 0.003
+		mi.layers = layer
+		n.add_child(mi)
 	return n
 
 func set_view(v: int) -> void:

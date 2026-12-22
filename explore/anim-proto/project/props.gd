@@ -31,7 +31,9 @@ const ITEMS := {
 var item := {}
 var owner_: AnimDancer
 var mesh := Node3D.new()
-var cross := Label3D.new()  # where it lies, in the small view of checkers
+## Small checkers of its owner's shape and colour, to lie under it: on the floor,
+## and in the small view.
+var checkers: Array[Node3D] = []
 var low := 0.0            # the item's lowest point, below the grip
 ## [{at: beat, spot: Vector2 in units, back: beat it is grabbed, or INF}]
 var drops: Array = []
@@ -42,16 +44,6 @@ func setup(a: AnimDancer, what: String) -> void:
 	owner_ = a
 	item = ITEMS[what]
 	add_child(mesh)
-	cross.text = "×"
-	cross.font_size = 220
-	cross.pixel_size = 0.0022
-	cross.outline_size = 30
-	cross.modulate = Menu.ACCENT
-	cross.outline_modulate = Menu.INK
-	cross.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	cross.layers = Main.DIAGRAM
-	cross.top_level = true
-	add_child(cross)
 	if item.has("own"):
 		var from: MeshInstance3D = a.find_children(item.own, "MeshInstance3D", true, false)[0]
 		var mi := MeshInstance3D.new()
@@ -114,6 +106,12 @@ static func _matte(from: Material) -> StandardMaterial3D:
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	return m
 
+func add_checker(c: Node3D) -> void:
+	c.top_level = true
+	c.hide()
+	add_child(c)
+	checkers.append(c)
+
 func _in_hand(a: AnimDancer, h: int) -> Transform3D:
 	var hand := a.grip(h)
 	if not item.has("own"):
@@ -132,7 +130,8 @@ func _carried(t: float) -> Transform3D:
 ## Call after the dancers are posed.
 func animate(t: float) -> void:
 	var carried := _carried(t)
-	cross.hide()
+	for c in checkers:
+		c.hide()
 	transform = carried
 	for d in drops:
 		if t < d.at or t > d.back + GRAB:
@@ -145,8 +144,11 @@ func animate(t: float) -> void:
 				transform.origin.y += 0.07 * sin(PI * (u - 0.7) / 0.3)
 		elif t < d.back:
 			transform = rest
-			cross.show()
-			cross.global_position = Vector3(rest.origin.x, 0.001, rest.origin.z)
+			for c in checkers:  # just above the dancers' own, in case it is on one
+				c.show()
+				c.global_transform = Transform3D(
+					Basis.from_scale(Vector3.ONE * smoothstep(0, 0.4, t - d.at - FALL)),
+					Vector3(rest.origin.x, 0.006, rest.origin.z))
 		else:
 			transform = _fly(rest, carried, (t - d.back) / GRAB, 0.15 if d.get("easy", false) else 0.0)
 
