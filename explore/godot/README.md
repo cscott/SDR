@@ -10,13 +10,15 @@ every part is pluggable:
 |---|---|---|
 | MIDI file loader | `song::Loader` | `midly` (Rust), `tml` (TinyMidiLoader, C) |
 | Synth | `synth::Synth` | `tsf` (TinySoundFont, C), `rustysynth` (Rust) |
-| Echo canceller | `aec::EchoCanceller` | `none`, `aec3`, `aec3-ns`, `aec3-linear` (WebRTC AEC3, `aec3` crate) |
+| Echo canceller | `aec::EchoCanceller` | `none`, `kalman` (ours), `aec3`, `aec3-ns`, `aec3-linear` (WebRTC AEC3, `aec3` crate) |
+| Sound device | `io` | AAudio, cpal; or Godot's own, with `-- --audio godot` and on the web |
+| Music | `io::Music` | `Player` (a recording and its beat map), `Sequencer` (MIDI) |
 | Recognizer | `asr::Recognizer` | Vosk (`libvosk` loaded at run time) |
 | Grammar use | `asr::GrammarMode` | `open`, `phrases`, `bigram-cover`, `fst` |
 
 ```
 rust/sdr-sound/   the engine-independent library, and the sdr-bench binary
-rust/sdr-godot/   GDExtension: SdrMusic (AudioStream), SdrListener (Node)
+rust/sdr-godot/   GDExtension: SdrAudio (Node), SdrMusic (AudioStream), SdrListener (Node)
 project/          the Godot project (the freestyle demo)
 calls.gram        a small call grammar (JSGF-like)
 sequences.txt     call sequences that dance, to ask for when recording
@@ -74,6 +76,41 @@ prompts; `--gaps N` replays only the room tone between the calls.
 mixes them with the music through a simulated room (40 ms delay plus
 reflections, some noise), and runs every grammar mode against every
 scene.
+
+## The sound device
+
+`SdrAudio` opens the speaker and microphone itself (`sdr-sound/src/io`), so
+Godot's audio is not used, except on the web and with `-- --audio godot`.
+Each microphone sample is paired with the one leaving the speaker at that
+moment, so the echo comes a few milliseconds after its reference and stays
+there.  Linux needs `libasound2-dev`.
+
+```sh
+SDR_SONGS=DIR ./setup.sh     # recordings to play: NAME.ogg + NAME.beats.json (../music)
+godot --path project -- --song NAME --echo kalman    # also --preset, --bursts, --asr none
+cd rust
+cargo run --release -p sdr-sound --features cpal --bin sdr-io -- NAME.ogg NAME.beats.json    # the device alone
+cargo run --release -p sdr-sound --bin sdr-aec -- --align ../../../recordings/2026-10-*.wav
+```
+
+`sdr-aec` compares echo cancellers by level.  On the six loud October
+recordings, with the reference shifted to follow the delay as `io` would
+(speech is the volume-0 recording, added to the microphone):
+
+| | echo taken off | speech over the rest | harm to speech | CPU |
+|---|---|---|---|---|
+| `aec3-linear` | 4.3 dB | 1.8 dB better | 3.9 dB below it | 0.8% |
+| `aec3` | 13.0 dB | 4.2 dB better | 3.6 dB below it | 0.8% |
+| `kalman` | 5.7 dB | 2.4 dB better | 18.8 dB below it | 0.35% |
+
+- AEC3's harm is overstated: its high-pass filter shifts phases, which
+  this counts.
+- Longer AEC3 filters (26 and 50 blocks) take off no more than 13.
+- From the coherence between microphone and reference in short stretches, no
+  fixed linear filter could take off more than about 8 dB (8.5 in 235706,
+  7.6 in 234842).  The rest is distortion in the loudspeaker, and the room.
+- **None of this says which hears more calls.**  That needs Vosk's model:
+  `sdr-bench replay --aec NAME`.
 
 ## Exporting
 
@@ -349,7 +386,8 @@ and 17 on replay.  Two things are left:
 the delay still steps now and then, by about 23 ms (one Android output
 buffer of 1024 frames), and, where it holds, the echo is almost all
 linear (mic and reference coherent at 0.9 and up: a linear filter could
-take 10-14 dB off) but AEC3 takes off only 2-4.
+take 10-14 dB off) but AEC3 takes off only 2-4.  (Too hopeful: about 8
+is the limit.  See "The sound device".)
 
 The next (mainstream-1, `fst`, tsf) got 26 right and 2 wrong live: the
 best yet.  The delay holds at about 186-190 ms but jumps by about +23 ms
@@ -385,8 +423,8 @@ live listener differ somewhere in how they end utterances.
   platform recognizers (Android `SpeechRecognizer`, Web Speech API).
 - Set `fst` mode's confidence minimum from more real recordings, with
   the music on; partial-result endpointing tuned on real speech.
-- Why AEC3's linear filter takes 2-4 dB off where 10-14 is there to
-  take (the first recording with the microphone fix, above), and where
+- Which echo canceller hears the most calls ("The sound device", above),
+  and where
   the remaining 23 ms delay steps come from (underruns, now counted?).
 - Why the bench, replaying a recording's own cleaned channel, ends some
   utterances where the live listener did not.

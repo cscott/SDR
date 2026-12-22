@@ -174,7 +174,9 @@ recordings are in `recordings/` on this branch.  Results are calls right
    the fix there is no padding and no creep.
 2. **AEC3 underperforms.**  Where the delay holds, mic and reference are
    coherent at 0.9+, so a linear filter could take 10–14 dB off.  AEC3's
-   linear stage takes only 2–4 dB.  Unexplained.
+   linear stage takes only 2–4 dB.  Unexplained.  *(December: 10–14 was too
+   hopeful; about 8 dB is the limit.  See `godot/README.md`, "The sound
+   device".)*
 3. **The output underruns on Android.**  The output buffer is 1024
    frames (23.2 ms).  The delay steps by about one buffer, and the user
    hears hiccups with both synths.

@@ -72,7 +72,8 @@ them have changed.
 Parts 1, 2 and 3 can go in parallel.  Handoffs:
 - Part 1: [`handoff/part1-continuations.md`](handoff/part1-continuations.md)
 - Part 2: [`handoff/part2-recognizer-grammar.md`](handoff/part2-recognizer-grammar.md)
-- Part 3 is below.
+- Part 3 is below; what is left of it is in
+  [`handoff/part3-sound-device.md`](handoff/part3-sound-device.md)
 
 Also in parallel, independent of all of them: a prototype of the
 dancing animation in Godot, played from timelines exported from the
@@ -177,6 +178,11 @@ player (`player.rs`) and its clock are built and measured off line.
 Where this says "the sequencer renders in the output callback", read `Player`.
 The echo canceller's reference is still a copy of what is played.  A singer
 on the record would be a problem for the recognizer; use the instrumental side.
+
+**State, 2026-12-22:** tasks 1, 2 and the level half of 4 are done, and tested on a
+virtual sound card; Android only type-checks.  Left: 3, 5 and the calls
+half of 4, which need the phone and Vosk's model.  See
+[`handoff/part3-sound-device.md`](handoff/part3-sound-device.md).
 
 Work in `explore/godot/rust/sdr-sound` as before.  Part 2 changes
 `grammar.rs` in the same crate; leave that file to it.
