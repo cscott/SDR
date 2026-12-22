@@ -9,7 +9,8 @@ const GRAB := 0.75     # and back
 
 ## How each is held.  `own` is a mesh that comes with the character, already in
 ## the left hand.  Others stand upright in it: `tall` is their height in metres,
-## and `grip` how far up they are held (0 to 1).
+## and `grip` how far up they are held (0 to 1).  One with a `stem` is held by
+## that, over the model's origin, and not by its middle.
 const ITEMS := {
 	carrot = {own = "Carrot"},
 	trident = {own = "Trident"},
@@ -17,8 +18,8 @@ const ITEMS := {
 	bucket = {path = "survival/bucket", tall = 0.20, grip = 0.95},
 	pickaxe = {path = "survival/tool-pickaxe", tall = 0.36, grip = 0.3},
 	paddle = {path = "pirate/tool-paddle", tall = 0.52, grip = 0.4},
-	flag = {path = "pirate/flag-pirate-pennant", tall = 0.62, grip = 0.25},
-	palm = {path = "pirate/palm-bend", tall = 0.44, grip = 0.2},
+	flag = {path = "pirate/flag-pirate-pennant", tall = 0.62, grip = 0.25, stem = true},
+	palm = {path = "pirate/palm-bend", tall = 0.44, grip = 0.2, stem = true},
 	snowflake = {path = "holiday/snowflake-a", tall = 0.30, grip = 0.1},
 	pumpkin = {path = "graveyard/pumpkin-carved", tall = 0.20, grip = 0.9},
 	lantern = {path = "graveyard/lantern-candle", tall = 0.24, grip = 0.97},
@@ -55,8 +56,10 @@ func setup(a: AnimDancer, what: String) -> void:
 		var from: MeshInstance3D = a.find_children(item.own, "MeshInstance3D", true, false)[0]
 		var mi := MeshInstance3D.new()
 		mi.mesh = from.mesh
-		mi.position = -a.grip_at_rest(AnimDancer.LEFT) * a.size
-		mi.scale = Vector3.ONE * a.size
+		# The mesh is as modelled, with the arms straight out; at rest they hang.
+		mi.transform = Transform3D(Basis.from_scale(Vector3.ONE * a.size)) \
+			* Transform3D(Basis(), -a.grip_at_rest(AnimDancer.LEFT)) \
+			* a.modelled_to_rest(from.skin, AnimDancer.LEFT)
 		mi.set_surface_override_material(0, _matte(from.mesh.surface_get_material(0)))
 		mesh.add_child(mi)
 	else:
@@ -68,8 +71,26 @@ func setup(a: AnimDancer, what: String) -> void:
 		var b := bounds(n)
 		var k: float = item.tall / b.size.y if item.has("tall") else item.wide / b.size.x
 		n.scale = Vector3.ONE * k
-		n.position = -k * (b.get_center() + Vector3(0, (item.grip - 0.5) * b.size.y, 0))
+		var middle := b.get_center()
+		if item.has("stem"):
+			middle = Vector3(0, middle.y, 0)
+		n.position = -k * (middle + Vector3(0, (item.grip - 0.5) * b.size.y, 0))
 	low = bounds(mesh).position.y
+
+## Metres from the hand to the nearest point of it, when held.
+func gap() -> float:
+	var best := INF
+	for mi: MeshInstance3D in mesh.find_children("*", "MeshInstance3D", true, false):
+		var xf := mi.transform
+		var p := mi.get_parent()
+		while p != mesh:
+			xf = p.transform * xf
+			p = p.get_parent()
+		var v := mi.mesh.get_faces()
+		for i in range(0, v.size(), 3):
+			best = minf(best, Geometry3D.get_closest_point_to_segment(Vector3.ZERO,
+				xf * v[i], xf * v[i + 1]).length())
+	return best
 
 static func bounds(n: Node3D) -> AABB:
 	var all := AABB()

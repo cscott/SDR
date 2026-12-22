@@ -60,6 +60,7 @@ func hand(_h: int) -> Vector3: return Vector3.ZERO
 ## For something carried in a hand: where that is in the resting model, and in
 ## the world.
 func grip_at_rest(_h: int) -> Vector3: return Vector3.ZERO
+func modelled_to_rest(_skin: Skin, _h: int) -> Transform3D: return Transform3D()
 func grip(_h: int) -> Transform3D: return Transform3D()
 
 func setup(m: Motion, i: int, scene: PackedScene, all: Array, cast: String,

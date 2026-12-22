@@ -28,6 +28,13 @@ func hand(h: int) -> Vector3:
 func grip_at_rest(h: int) -> Vector3:
 	return rest[bones.palm[h]].origin
 
+## From the skin's pose to the resting one, for what the hand carries.
+func modelled_to_rest(skin: Skin, h: int) -> Transform3D:
+	for i in skin.get_bind_count():
+		if skin.get_bind_name(i) == sk.get_bone_name(bones.palm[h]) or skin.get_bind_bone(i) == bones.palm[h]:
+			return rest[bones.palm[h]] * skin.get_bind_pose(i)
+	return Transform3D()
+
 func grip(h: int) -> Transform3D:
 	var b: int = bones.palm[h]
 	var x: Transform3D = sk.global_transform * sk.get_bone_global_pose(b) * rest[b].affine_inverse()

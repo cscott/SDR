@@ -676,6 +676,8 @@ func _check() -> void:
 				landings += 1
 				if absf(s.time - roundf(s.time)) > 0.001:
 					off_beat += 1
+	for p in props:
+		print("  %s: %.0f mm from the hand" % [p.item.get("own", p.item.get("path")), p.gap() * 1000])
 	print("%s, %s: %.0f beats" % [SEQUENCES[settings.sequence], settings.cast, motion.beats])
 	drifts.sort()
 	print("  planted feet drift: 95%% under %.1f mm, 99%% under %.1f, at most %.1f (%s)" % [

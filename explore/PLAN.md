@@ -123,9 +123,10 @@ grab it.
 player's job is to get it from dancer A to dancer B.
 - `DanceState.handholds` already says whose hand is in whose, so the prop's
   route follows from the calls.
-- Sketched too (`--pass=1G`): it is handed on in *every* handhold but a star.  In a
+- Sketched too (`--pass=1G`): it is handed on in every handhold but a star.  In a
   square thru that is every couple of beats.
-- Open: is it always handed on, or do the dancers or the caller choose?  And in a star?
+- Settled: passing is automatic, so the whole puzzle is in the calls.
+- Open: what happens in a star.
 
 **Snap switching.**  A pair about to change places instead stand still, snap
 their fingers, and turn if they need to; each has then become the other.  A pass thru

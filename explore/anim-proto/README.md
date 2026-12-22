@@ -85,7 +85,8 @@ picked so that nobody dances twice and the colours differ.
 
 In Quaternius's monsters a weapon or a carrot is a mesh of its own, weighted to
 one bone (`Middle1.L`, in the left hand), so it can be taken out, dropped and
-put back.  Four of the monsters used here have one.  Two more, BlueDemon and
+put back.  (It is modelled with the arms straight out, and the resting pose has
+them hanging, so it needs the skin's bind pose as well.)  Four of the monsters used here have one.  Two more, BlueDemon and
 Ninja, have theirs built into the body.  Props for the others are models from
 Kenney's kits (all CC0), held upright.  Like the rest, where a prop is depends
 only on the beat.  In a handhold it is between the two hands.
