@@ -1,0 +1,8 @@
+# Recordings are other people's: never commit them, nor sound made from them.
+*.ogg
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.beats.json
+__pycache__/

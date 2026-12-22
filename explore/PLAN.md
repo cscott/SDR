@@ -171,6 +171,13 @@ four couples, and has its own spacing safety net; both need generalizing.
 
 ## Part 3: the sound crate's own I/O, and echo cancelling
 
+**Changed 2026-12-22: the music is a recording, not MIDI.**  Its beats are mapped
+beforehand, and it is stretched to change the tempo.  See `music/README.md`: the mapper, the
+player (`player.rs`) and its clock are built and measured off line.
+Where this says "the sequencer renders in the output callback", read `Player`.
+The echo canceller's reference is still a copy of what is played.  A singer
+on the record would be a problem for the recognizer; use the instrumental side.
+
 Work in `explore/godot/rust/sdr-sound` as before.  Part 2 changes
 `grammar.rs` in the same crate; leave that file to it.
 

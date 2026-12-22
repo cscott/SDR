@@ -79,7 +79,7 @@ impl Shared {
         }
     }
 
-    fn publish(&self, snap: ClockSnapshot) {
+    pub(crate) fn publish(&self, snap: ClockSnapshot) {
         let s = self.seq.load(Relaxed);
         self.seq.store(s + 1, Relaxed);
         std::sync::atomic::fence(Release);
@@ -266,14 +266,7 @@ impl Sequencer {
         self.frame += frames as u64;
 
         if let Some(r) = &mut self.reference {
-            let n = r.slots().min(frames);
-            if let Ok(mut chunk) = r.write_chunk_uninit(n) {
-                let (a, b) = chunk.as_mut_slices();
-                for (i, slot) in a.iter_mut().chain(b.iter_mut()).enumerate() {
-                    slot.write(0.5 * (out[2 * i] + out[2 * i + 1]));
-                }
-                unsafe { chunk.commit_all() };
-            }
+            send_mono(r, out);
         }
 
         let ns = start.elapsed().as_nanos() as u64;
@@ -281,6 +274,18 @@ impl Sequencer {
         self.shared.render_ns_max.fetch_max(ns, Relaxed);
         self.shared.renders.fetch_add(1, Relaxed);
         self.shared.last_block_frames.store(frames as u64, Relaxed);
+    }
+}
+
+/// A mono copy of `out`, as much of it as fits.
+pub(crate) fn send_mono(r: &mut rtrb::Producer<f32>, out: &[f32]) {
+    let n = r.slots().min(out.len() / 2);
+    if let Ok(mut chunk) = r.write_chunk_uninit(n) {
+        let (a, b) = chunk.as_mut_slices();
+        for (i, slot) in a.iter_mut().chain(b.iter_mut()).enumerate() {
+            slot.write(0.5 * (out[2 * i] + out[2 * i + 1]));
+        }
+        unsafe { chunk.commit_all() };
     }
 }
 
