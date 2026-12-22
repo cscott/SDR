@@ -17,7 +17,7 @@ is not in the metadata: it is noted here, from what you told me.
 2026-10-29-225605-android-speakerphone   (85 s, random calls, 28 prompts)
     Phone volume MODERATE.  Meant to test the echo canceller, but the
     listener had restarted and lost the echo reference (bug fixed in
-    a4833286): the reference channel is silent, so the canceller never
+    4f56b702): the reference channel is silent, so the canceller never
     saw the music.  Useful as "music in the mic, no reference".
 
 2026-10-29-231403-android-speakerphone   (55 s, random calls, 18 prompts)
@@ -39,7 +39,7 @@ is not in the metadata: it is noted here, from what you told me.
     same padding and jumps (below).  14 right, 3 wrong, 3 nothing live.
 
 2026-10-29-234842-android-speakerphone   (83 s, calls: mainstream-1, 28)
-    The FIRST WITH THE MICROPHONE FIX (f740c956): no padding, no jumps,
+    The FIRST WITH THE MICROPHONE FIX (0c901353): no padding, no jumps,
     no creep.  Synth rustysynth; grammar mode PHRASES (not fst, unlike
     the loud ones before).  Phone volume not noted; echo between calls
     -23 dBFS, speech -19 (a little below 232811).  Live: 19 right, 9
@@ -66,11 +66,11 @@ is not in the metadata: it is noted here, from what you told me.
     did not.
 
 2026-10-30-000836-android-speakerphone   (78 s, calls: mainstream-1, 28)
-    As 235706 (tsf, fst), with the first underrun counter (ba8459c9).
+    As 235706 (tsf, fst), with the first underrun counter (1ead4834).
     Every hiccup you heard bumped the counter, but so did much else: 105
     "underruns", 1100 ms, in 78 s (498 ms of it before the recording
     started).  That counter added up steps of the lag and never took off
-    the falls; 8abfc93a reports the lag itself instead.  The labels
+    the falls; d3e8a921 reports the lag itself instead.  The labels
     "underrun: N ms in all" are from that first counter.  Live: 23
     right, 3 wrong, 1 unsure, "hinge" not heard.  The echo delay did
     not hold this time: from 139 ms it fell to about 0 by 38 s (the

@@ -154,7 +154,7 @@ recordings are in `recordings/` on this branch.  Results are calls right
 | Recording | Setup | Live | Notes |
 |---|---|---|---|
 | 151034 | volume 0 | 17/18 | Recognizer alone.  Room tone gave false "zoom"/"hinge", which led to the silence path and word confidences. |
-| 225605 | moderate | 26/28 | The reference was lost on restart (fixed, a4833286). |
+| 225605 | moderate | 26/28 | The reference was lost on restart (fixed, 4f56b702). |
 | 231403 | moderate | 15/16 | Echo too faint to test the canceller. |
 | 232811, 233000, 233518 | loud | 20/3/5, 12/5/3, 14/3/3 | **AudioStreamMicrophone bug** (below).  233518 used rustysynth, which ruled out the synth. |
 | 234842 | after the mic fix, `phrases` | 19/9 | Replayed in `fst` + aec3-linear: 25/1 (the same calls before the fix: 20). |
@@ -169,7 +169,7 @@ recordings are in `recordings/` on this branch.  Results are calls right
    - When the input is far behind, it skips ~165 ms (every ~45 s).
 
    So the mic/reference delay crept up 3.5–4 ms/s and then jumped, and
-   AEC3 never converged.  **Fix (f740c956):** read
+   AEC3 never converged.  **Fix (0c901353):** read
    `AudioServer.get_input_frames` directly (experimental in 4.7).  After
    the fix there is no padding and no creep.
 2. **AEC3 underperforms.**  Where the delay holds, mic and reference are
