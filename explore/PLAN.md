@@ -81,10 +81,13 @@ Java engine.  Handoff:
 Round one is done (2026-12-22): [`anim-proto/README.md`](anim-proto/README.md).
 
 Settled there with Scott (2026-12-22):
-- The player chooses people or monsters.  They share all but the limbs' code.
+- The player chooses people, blocky people or monsters.  They share all but the limbs' code.
 - Squares are filled with *couples* from a repertoire, who match in ways that
   differ from couple to couple.  By default the markers under the dancers show.
-- Hard mode: dancers picked one by one, who don't match, and no markers.
+- Hard mode: dancers picked one by one, who don't match, and no markers.  They
+  need only look different from each other: one model in two colours is fine.
+- Venues: dance hall, holiday hall, barn, reef, lava cavern (kept dull) and block
+  world, each with a little slow movement that follows the beat.  Musicians later.
 - Two steps in a beat where the choreography needs it, and the bounce, stay.
 
 ## Part 3: the sound crate's own I/O, and echo cancelling

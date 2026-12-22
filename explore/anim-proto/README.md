@@ -12,17 +12,19 @@ Needs Godot 4.6 (made with 4.6.1).
 
 ```sh
 godot --headless --path project --import   # once
-godot --path project                       # play; pick sequence, cast, view, speed
+godot --path project                       # play; pick sequence, cast, venue, view, speed
 godot --headless --path project -- --check --seq=1 --cast=people   # numbers
 GODOT=godot ./render.sh 1 people out.mp4   # film it (needs ffmpeg)
 ```
 
-`--seq` is 1 to 4; `--cast` is `people` or `monsters`; `--mix=N` picks other
+`--seq` is 1 to 4; `--cast` is `people`, `blocky` or `monsters`;
+`--venue` is `hall`, `holiday`, `barn`, `reef`, `cavern` or `blocks`; `--mix=N` picks other
 couples (0, the default, is the first four); `--hard` is hard mode;
 `--colors=e0483a,3fa66a,...` sets the couples' colours; `--view` is 0
 (caller), 1 (from above) or 2 (close); `--debug` shows landings and holds;
 `--parade --out=DIR` saves pictures of every couple in the cast.  All but the
-last two are in the controls as well.  Drag to move the camera in views 1 and 2.
+last two are in the controls as well.  When filming,
+`--tour=barn:people,reef:monsters,...` moves on every eight beats.  Drag to move the camera in views 1 and 2.
 
 To export again, or to add a sequence (a file in `sequences/`, and its
 name in `SEQUENCES` in `main.gd`), build the engine with `ant jar`, then
@@ -38,16 +40,17 @@ name in `SEQUENCES` in `main.gd`), build the engine with `ant jar`, then
   beat t?".  No nodes, no state: this is the part to move to Rust, if any.
 - `project/dancer.gd` (200): puts a character's body, head, feet and hands
   where `motion.gd` says.  Common to all characters.
-- `project/rig_kenney.gd` (100, half of it hats and glasses) and
-  `project/rig_monster.gd` (56): how one kind of skeleton bends its limbs to
+- `project/rig_kenney.gd` (110, half of it hats and glasses),
+  `project/rig_blocky.gd` (45, mostly measurements) and `project/rig_monster.gd` (56): how one kind of skeleton bends its limbs to
   do so.  A new kind of character needs one of these.
 - `project/casts.gd`: the couples.
-- `project/main.gd`: hall, clock, camera, sound, controls, checks.
+- `project/venue.gd`: the places.
+- `project/main.gd`: lights, clock, camera, sound, controls, checks.
 
 ## Couples, and hard mode
 
 A square is filled from a repertoire of *couples*, who match in some way, each
-couple in its own: 10 of people, 7 of monsters, in `casts.gd`.  Any four are
+couple in its own: 10 of people, 9 blocky, 7 of monsters, in `casts.gd`.  Any four are
 picked so that nobody dances twice and the colours differ.
 
 - Kenney's characters come in pairs, by the letter in their names: both d's
@@ -61,9 +64,42 @@ picked so that nobody dances twice and the colours differ.
   the one with something on his head or face.  Their weapons are hidden.  BlueDemon and Ninja are left out: theirs can't be taken away.
 - The markers follow the couple's colour.  They are a square for a boy and a
   disc for a girl, with a nose, as on checkers.
-- **Hard mode** picks eight dancers one by one, avoiding known couples, and
-  leaves out the markers and numbers, so the player has to remember who is with
-  whom.
+- **Hard mode** picks the boys and the girls one by one from all the couples,
+  dressed as they are there, and leaves out the markers and numbers, so the
+  player has to remember who is with whom.  The rule is only that no two look
+  the same: one character can come twice in different colours, and Monkroose is
+  a girl when green and a boy when gold.  No known couple dances together.
+
+## Venues
+
+| Venue | What moves |
+|---|---|
+| Dance hall | bunting stirs; the clock's pendulum swings a beat each way |
+| Holiday hall | lights twinkle by turns; snow outside; stockings sway |
+| Barn | cow, horse, pig and sheep idle; lanterns swing; fireflies in the dusk |
+| Reef | fish and a ray circle at the back; weed and fans sway; bubbles; faint nets of light on the sand |
+| Lava cavern | lava creeps, dull and well away from the floor; crystals glow with the phrase; a few sparks |
+| Block world | animals hop, each to its own phrase; the pond laps; clouds go by |
+
+Any cast can dance in any of them.  Three rules keep a venue behind the dancers:
+the middle 5 m of floor is clear and plain; props stay at the back and sides, in
+quieter colours than the dancers; what moves, moves slowly.  All movement is a
+function of the beat, so it follows the tempo, stops when the dance is paused,
+and films repeat exactly.  There is no physics and there are no particles.
+
+A venue is one function in `venue.gd` (30 to 110 lines): boxes, a shader or two,
+and a few props.  The block world is a small mesher over a dictionary of blocks:
+only the faces that show, one surface per picture.  All build in under 60 ms on
+two CPU cores, except the cavern (300 ms, for drawing its flagstones; save that
+as a picture if it matters).
+
+The props are all CC0: Kenney's Holiday, Graveyard, Pirate, Voxel and Cube Pets
+packs, and Quaternius's farm animals and fish.  Luanti (Minetest) has a player model and
+skins of its own under CC BY-SA 3.0, if more than the 18 blocky characters are
+ever wanted.
+
+The camera now tilts so that the nearest dancer is near the bottom of the
+picture, which shows more of the place and less empty floor.
 
 ## How the dancers move
 
@@ -83,11 +119,11 @@ picked so that nobody dances twice and the colours differ.
 
 ## Measured (`--check`)
 
-| | People | Monsters |
-|---|---|---|
-| Planted feet drift, 99% of the time | under 5 mm | 0 |
-| Planted feet drift, worst | 111 mm | 0 |
-| Closest two bodies come | 373 mm | 373 mm |
+| | People | Blocky | Monsters |
+|---|---|---|---|
+| Planted feet drift, 99% of the time | under 5 mm | under 1 mm | 0 |
+| Planted feet drift, worst | 111 mm | under 1 mm | 0 |
+| Closest two bodies come | 373 mm | 373 mm | 373 mm |
 
 In the filmed sound the clicks are within 2 ms of the beat.  Frame rates on
 a real GPU and on the Pixel have **not** been measured: this was made on a
@@ -100,6 +136,11 @@ machine without a GPU, and filmed offline.
   from heel to toe; each arm swings and stretches.  At this scale it looks
   right.  Straight arms are fine for couples, waves and stars; a swing or a
   courtesy turn would need elbows.
+- **Kenney's Blocky Characters** (CC0): the shape of a Minecraft player.  The
+  same seven parts as the mini characters, under the same names, but separate
+  boxes; the rig gives them a skeleton and otherwise only measurements differ.
+  Hands joined at arm's length are up to 10 cm apart (2 cm on average), as the arm turns about its
+  inner edge; it doesn't show.
 - **Quaternius's Ultimate Monsters, "Big"** (CC0; the licence file in the
   pack names another pack, but his site says CC0 for this one): one skeleton for all 16,
   with elbows, knees and fingers.  Two-bone IK, done in `dancer.gd` rather
@@ -151,3 +192,5 @@ beats), which cuts corners slightly.
 - The kind of hold (forearm, handshake, swing), which the engine doesn't say.
 - Elbows for Kenney's characters, if swings look too stiff.
 - Bows, claps and twirls on top.
+- Musicians in the venue, playing the song.  They would have to follow the
+  tune's notes, so this waits for the sound crate.

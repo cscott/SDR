@@ -3,7 +3,7 @@ extends RefCounted
 ## Who can dance.  A square is filled from a repertoire of COUPLES, not of
 ## single dancers: partners match in some way (both wear suits, or glasses, or
 ## green), each couple in its own, so the player can see who belongs together.
-## In hard mode they are picked one by one, and don't match.
+## In hard mode dancers are picked from different couples, and don't match.
 ##
 ## A couple:
 ##   name     how they match
@@ -26,6 +26,7 @@ const ALL := {
 		path = "res://assets/kenney/character-%s.glb",
 		cell = Vector2(1 / 8.0, 1 / 4.0),
 		stance = 0.078,
+		label = 0.88,
 		couples = [
 			# Kenney's own pairs: the letters go together.  (Not a: female-a's
 			# arms are one piece with her crutches, so she can't take hands.)
@@ -65,12 +66,40 @@ const ALL := {
 				girl = {model = "female-d", paint = {[1, 3]: "couple"}, wear = {glasses = null}}},
 		],
 	},
+	blocky = {
+		title = "Blocky",
+		rig = preload("res://rig_blocky.gd"),
+		path = "res://assets/blocky/character-%s.glb",
+		stance = 0.056,
+		label = 0.90,
+		couples = [
+			{name = "Green", color = Color("45b07c"),
+				boy = {model = "c"}, girl = {model = "f"}},
+			{name = "Purple", color = Color("8a6be0"),
+				boy = {model = "p"}, girl = {model = "e"}},
+			{name = "Crash lab", color = Color("f0b63a"),
+				boy = {model = "i"}, girl = {model = "d"}},
+			{name = "In black", color = Color("44434d"),
+				boy = {model = "q"}, girl = {model = "r"}},
+			{name = "Robots", color = Color("a9adc6"),
+				boy = {model = "g"}, girl = {model = "h"}},
+			{name = "Teal", color = Color("1fc0a0"),
+				boy = {model = "o"}, girl = {model = "n"}},
+			{name = "Jeans", color = Color("5f7fd8"),
+				boy = {model = "b"}, girl = {model = "f"}},
+			{name = "Leather", color = Color("b0693a"),
+				boy = {model = "k"}, girl = {model = "e"}},
+			{name = "Night shift", color = Color("353f63"),
+				boy = {model = "j"}, girl = {model = "l"}},
+		],
+	},
 	monsters = {
 		title = "Monsters",
 		rig = preload("res://rig_monster.gd"),
 		path = "res://assets/quaternius/%s.gltf",
 		cell = Vector2(1 / 32.0, 1 / 32.0),
 		stance = 0.085,
+		label = 1.18,
 		# The boy is the taller, or has something on his head or face.
 		couples = [
 			{name = "Red", color = Color("c93a33"),
@@ -92,8 +121,8 @@ const ALL := {
 				boy = {model = "Alien"},
 				girl = {model = "Dino", paint = {[2, 6]: "couple"}}},
 			{name = "Gold", color = Color("dfae2c"),
-				boy = {model = "Frog"},
-				girl = {model = "Monkroose", paint = {[2, 9]: "couple"}}},
+				boy = {model = "Monkroose", paint = {[2, 9]: "couple"}},
+				girl = {model = "Frog"}},
 		],
 	},
 }
@@ -123,31 +152,42 @@ static func _distinct(a: Dictionary, b: Dictionary) -> bool:
 	var d := Vector3(a.color.r, a.color.g, a.color.b) - Vector3(b.color.r, b.color.g, b.color.b)
 	return d.length() > 0.38
 
-## Hard mode: four boys and four girls picked one by one, as they come: nothing
-## painted or borrowed to match, and no couple from the repertoire together.
+## Hard mode: four boys and four girls picked one by one from all the couples,
+## dressed as they are there.  No two look the same (one character may come
+## twice, in different colours), and no couple stays together.
 static func pick_strangers(cast: String, seed: int) -> Array:
-	var boys: Array = []
-	var girls: Array = []
-	var pairs := {}
-	for c in ALL[cast].couples:
-		pairs[[c.boy.model, c.girl.model]] = true
-		if not (c.boy.model in boys or c.boy.model in girls):
-			boys.append(c.boy.model)
-		if not (c.girl.model in boys or c.girl.model in girls):
-			girls.append(c.girl.model)
+	var all: Array = ALL[cast].couples.duplicate()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var square: Array = []
 	for _try in 200:
+		var boys := all.duplicate()
+		var girls := all.duplicate()
 		_shuffle(boys, rng)
 		_shuffle(girls, rng)
 		square = []
+		var looks := {}
+		var partners := false
 		for i in 4:
 			square.append({name = "", color = Color.GRAY,
-				boy = {model = boys[i]}, girl = {model = girls[i]}})
-		if range(4).all(func(i): return not pairs.has([boys[i], girls[i]])):
+				boy = _dressed(boys[i].boy, boys[i]), girl = _dressed(girls[i].girl, girls[i])})
+			looks[str(square[i].boy)] = true
+			looks[str(square[i].girl)] = true
+			var pair := str(square[i].boy) + str(square[i].girl)
+			partners = partners or all.any(func(c):
+				return pair == str(_dressed(c.boy, c)) + str(_dressed(c.girl, c)))
+		if looks.size() == 8 and not partners:
 			break
 	return square
+
+## The same dancer, no longer in need of the couple's colour.
+static func _dressed(who: Dictionary, couple: Dictionary) -> Dictionary:
+	var d := who.duplicate(true)
+	for part in ["paint", "paint_head", "wear"]:
+		for k in d.get(part, {}):
+			if d[part][k] is String:
+				d[part][k] = couple.color
+	return d
 
 static func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
 	for i in range(a.size() - 1, 0, -1):

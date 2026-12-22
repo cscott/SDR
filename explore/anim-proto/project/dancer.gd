@@ -3,7 +3,7 @@ extends Node3D
 ## One dancer: puts a character's bones where Motion says, for any beat.
 ## This part is common to all characters: body, bounce, lean, head, and where
 ## the feet and hands should go.  How a limb gets there depends on the skeleton:
-## see rig_kenney.gd and rig_monster.gd.  The characters' own animations are not
+## see rig_kenney.gd, rig_blocky.gd and rig_monster.gd.  The characters' own animations are not
 ## used.
 ##
 ## "Skeleton space" below is the model's: +Z ahead, +X to its left, Y up.
@@ -35,6 +35,8 @@ var arm_out := 0.5        # how far loose arms stand off the body
 
 ## Set the above.
 func rig() -> void: pass
+## The model's skeleton.
+func skeleton(model: Node3D) -> Skeleton3D: return model.find_children("*", "Skeleton3D")[0]
 ## Once the bones are known.
 func measure() -> void: pass
 ## Put foot f at p, facing by `turn`, `lift` off the floor.
@@ -63,7 +65,7 @@ func setup(m: Motion, i: int, scene: PackedScene, all: Array, cast: String,
 	add_child(model)
 	for ap in model.find_children("*", "AnimationPlayer"):
 		ap.queue_free()
-	sk = model.find_children("*", "Skeleton3D")[0]
+	sk = skeleton(model)
 	model.scale = Vector3.ONE * size
 	for k in names:
 		var v = names[k]
@@ -76,9 +78,7 @@ func setup(m: Motion, i: int, scene: PackedScene, all: Array, cast: String,
 	for prop in PROPS:
 		for n in model.find_children(prop, "MeshInstance3D"):
 			n.visible = false
-	for w in who.get("wear", {}):
-		wear(w, Casts.color_of(who.wear[w], couple) if who.wear[w] != null else Color.WHITE)
-	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(s).duplicate() as StandardMaterial3D
 			mat.albedo_texture = Casts.paint(mat.albedo_texture, cast, who, couple,
@@ -88,6 +88,8 @@ func setup(m: Motion, i: int, scene: PackedScene, all: Array, cast: String,
 			mat.metallic = 0.0
 			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 			mi.set_surface_override_material(s, mat)
+	for w in who.get("wear", {}):
+		wear(w, Casts.color_of(who.wear[w], couple) if who.wear[w] != null else Color.WHITE)
 
 func _put(b: int, xf: Transform3D) -> void:
 	sk.set_bone_global_pose(b, xf)

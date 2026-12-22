@@ -2,7 +2,13 @@ extends AnimDancer
 ## Kenney's mini characters: seven bones.  An arm or a leg is one bone, which
 ## swings and stretches.
 
-const ARM := 0.284  # shoulder to hand
+# in skeleton units
+var arm_size := 0.284        # shoulder to hand
+var foot_size := Vector2(0.062, 0.100)  # half its width and length
+var arm_rest := [Vector3.RIGHT, Vector3.LEFT]  # how the model holds its arms
+# in metres
+var shoulder_height := 0.29
+var lowest_hold := 0.09
 
 func rig() -> void:
 	names = {hips = "root", torso = "torso", head = "head",
@@ -16,14 +22,14 @@ func measure() -> void:
 	shift.z = -rest[bones.leg[0]].origin.z
 
 func arm_length() -> float:
-	return ARM
+	return arm_size
 
 ## A straight arm can't fold: the closer the partner, the lower the hands.
 func hold_at(across: float) -> float:
-	var reach := 0.85 * ARM
+	var reach := 0.85 * arm_size * size
 	if across >= reach:
 		return hold_height
-	return clampf(0.29 - sqrt(reach * reach - across * across), 0.09, hold_height)
+	return clampf(shoulder_height - sqrt(reach * reach - across * across), lowest_hold, hold_height)
 
 ## Accessories, placed on the resting model.
 func wear(what: String, color: Color) -> void:
@@ -84,7 +90,7 @@ func sole(f: int) -> Vector3:
 
 func hand(h: int) -> Vector3:
 	return _skinned(bones.arm[h], rest[bones.arm[h]].origin
-		+ Vector3(ARM if h == LEFT else -ARM, 0, 0))
+		+ arm_rest[h] * arm_size)
 
 ## The leg swings from the hip and stretches a little.  The foot is part of it,
 ## so it rolls from heel to toe as the body passes over; raise it so that it
@@ -97,7 +103,7 @@ func leg(f: int, body: Transform3D, p: Vector3, turn: Basis, lift: float, _phase
 	for i in 3:
 		dir = (a - hip).normalized()
 		var fd := turn.inverse() * dir
-		a.y = lift + 0.100 * absf(fd.z) + 0.062 * absf(fd.x)
+		a.y = lift + foot_size.y * absf(fd.z) + foot_size.x * absf(fd.x)
 	var y := -dir
 	var z := (turn.z - y * turn.z.dot(y)).normalized()
 	var b := Basis(y.cross(z), y, z)
@@ -106,8 +112,7 @@ func leg(f: int, body: Transform3D, p: Vector3, turn: Basis, lift: float, _phase
 
 func arm(h: int, sh: Vector3, target: Vector3, turned: Basis) -> void:
 	var r: Transform3D = rest[bones.arm[h]]
-	var out := Vector3.RIGHT if h == LEFT else Vector3.LEFT
 	var to := target - sh
-	var s := clampf(to.length() / ARM, 0.7, 1.25)
-	_put(bones.arm[h], Transform3D(arc(turned * out, to) * turned * r.basis
-		* Basis.from_scale(Vector3(s, 1, 1)), sh))
+	var s := clampf(to.length() / arm_size, 0.7, 1.25)
+	_put(bones.arm[h], Transform3D(arc(turned * arm_rest[h], to) * turned * r.basis
+		* Basis.from_scale(Vector3.ONE + (s - 1) * arm_rest[h].abs()), sh))

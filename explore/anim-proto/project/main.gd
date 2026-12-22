@@ -26,6 +26,10 @@ var playing := true
 var speed := 1.0
 var beat := -LEAD_IN
 var player: AudioStreamPlayer
+var place := "hall"
+var venue: Venue
+var env: Environment
+var sun: DirectionalLight3D
 var camera: Camera3D
 var inset: SubViewportContainer
 var caption: Label
@@ -48,7 +52,9 @@ func _ready() -> void:
 	for i in SEQUENCES.size():
 		if SEQUENCES[i].begins_with(opts.get("seq", "1")):
 			sequence = i
+	place = opts.get("venue", "hall")
 	_build_hall()
+	load_venue()
 	_build_ui()
 	_cast_square()
 	player = AudioStreamPlayer.new()
@@ -63,7 +69,7 @@ func _ready() -> void:
 	elif opts.has("parade"):
 		_parade()
 
-func load_sequence() -> void:
+func load_sequence(sound := true) -> void:
 	if stage:
 		stage.queue_free()
 	stage = Node3D.new()
@@ -89,6 +95,8 @@ func load_sequence() -> void:
 	_measure()
 	beat = -LEAD_IN
 	slider.max_value = motion.beats + LEAD_IN
+	if not sound:
+		return
 	player.stream = _band(motion.beats)
 	player.play()
 	player.stream_paused = not playing
@@ -105,6 +113,23 @@ func _cast_square() -> void:
 		pickers[i].color = square[i].color
 		pickers[i].tooltip_text = "Couple %d: %s" % [i + 1, square[i].name]
 		pickers[i].disabled = hard
+
+## --tour=hall:people,barn:people,...: one dance, eight beats in each place.
+func _tour() -> void:
+	if not opts.has("tour"):
+		return
+	var stops: PackedStringArray = opts.tour.split(",")
+	var n := clampi(int((beat + LEAD_IN) / 8), 0, stops.size() - 1)
+	var stop := stops[n].split(":")
+	if stop[0] == place and stop[1] == cast and frame > 0:
+		return
+	place = stop[0]
+	cast = stop[1]
+	load_venue()
+	_cast_square()
+	var b := beat
+	load_sequence(false)
+	beat = b
 
 ## New dancers or colours, at the same point in the dance.
 func _recast() -> void:
@@ -133,6 +158,7 @@ func _process(_dt: float) -> void:
 		return
 	beat = _now()
 	if movie:
+		_tour()
 		if frame == 0:
 			player.play()
 		frame += 1
@@ -154,6 +180,7 @@ func _pose() -> void:
 		m.position = Vector3(a.position.x, 0.002, a.position.z)
 		m.rotation.y = a.rotation.y
 	caption.text = motion.call_at(beat)
+	venue.animate(beat, beat * 60 / BPM)
 	_frame()
 	_draw_debug()
 
@@ -163,7 +190,7 @@ func _measure() -> void:
 	extent.clear()
 	var raw := PackedVector2Array()
 	for k in int(motion.beats * 2) + 1:
-		var e := Vector2(1.1, 1.1)
+		var e := Vector2(1.1, 0.5)
 		for d in motion.dancers:
 			e = e.max(motion.pos(d, k / 2.0).abs())
 		raw.append(e)
@@ -181,94 +208,65 @@ func _frame() -> void:
 	if view != 0:
 		return
 	# the caller's view, from the stage
-	var far := maxf((e.x + 0.45) * 2.05 + e.y, e.y * 2.6 + 0.9)
+	var deep := maxf(e.y, 1.1)
+	var far := maxf((e.x + 0.45) * 2.05 + deep, deep * 2.6 + 0.9)
 	var dir := Vector3(0, 0.5, 1).normalized()
 	var at := Vector3(0, 0.3, 0.12)
 	camera.position = at + dir * far
-	camera.look_at(at)
+	# no lower than it takes to see the nearest dancer's feet, so that the
+	# rest of the picture is of the place, not the floor
+	var c := camera.position
+	var feet := atan2(c.y, c.z - e.y - 0.4)
+	var middle := atan2(c.y - at.y, c.z - at.z)
+	camera.rotation = Vector3(-minf(middle, feet - deg_to_rad(camera.fov / 2) * 0.93), 0, 0)
 
 # ---- Pictures
 
 func _build_hall() -> void:
-	var env := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("2b2233")
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("d8d4ff")
-	e.ambient_light_energy = 0.42
-	env.environment = e
-	add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-58, -28, 0)
-	sun.light_color = Color("fff1d8")
-	sun.light_energy = 0.62
+	var we := WorldEnvironment.new()
+	env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	we.environment = env
+	add_child(we)
+	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 12
 	sun.shadow_blur = 1.2
 	add_child(sun)
-
-	# floor boards, and a faint grid every 2 units
-	var img := Image.create(256, 256, true, Image.FORMAT_RGB8)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for row in 8:
-		var cut := rng.randi_range(0, 255)
-		var c1 := Color("8a5a36").lightened(rng.randf_range(0, 0.13))
-		var c2 := Color("8a5a36").lightened(rng.randf_range(0, 0.13))
-		for y in range(row * 32, row * 32 + 32):
-			for x in 256:
-				var c := c1 if x < cut else c2
-				if y % 32 == 0 or absi(x - cut) < 1:
-					c = c.darkened(0.3)
-				img.set_pixel(x, y, c)
-	img.generate_mipmaps()
-	var boards := StandardMaterial3D.new()
-	boards.albedo_texture = ImageTexture.create_from_image(img)
-	boards.uv1_scale = Vector3(6, 6, 1)
-	boards.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	boards.roughness = 0.8
-	_box(Vector3(7.2, 0.02, 9.0), Vector3(0, -0.012, 1.0), boards, true)
-	for wall in [[Vector3(7.2, 2.6, 0.05), Vector3(0, 1.3, -3.5)],
-			[Vector3(0.05, 2.6, 9.0), Vector3(-3.6, 1.3, 1)],
-			[Vector3(0.05, 2.6, 9.0), Vector3(3.6, 1.3, 1)]]:
-		_box(wall[0], wall[1], _flat(Color("e9d8b6")))
-		var skirt: Vector3 = wall[0]
-		skirt.y = 0.5
-		_box(skirt * Vector3(1, 1, 1) + Vector3(0.02, 0, 0.02),
-			Vector3(wall[1].x, 0.25, wall[1].z), _flat(Color("7a3b2e")))
-	# bunting along the back wall
-	for i in 27:
-		var x := -3.4 + i * 0.26
-		var tri := PrismMesh.new()
-		tri.size = Vector3(0.18, 0.2, 0.01)
-		var mi := MeshInstance3D.new()
-		mi.mesh = tri
-		mi.material_override = _flat([Color("e0403a"), Color("3f7fd0"), Color("e8b52c"), Color("3fa34d")][i % 4])
-		mi.position = Vector3(x, 1.15 - 0.12 * sin(PI * fmod(i, 9) / 8.0), -3.44)
-		mi.rotation.z = PI
-		add_child(mi)
-
 	camera = Camera3D.new()
 	camera.fov = 30
 	add_child(camera)
+
+func load_venue() -> void:
+	var began := Time.get_ticks_msec()
+	if venue:
+		venue.queue_free()
+	venue = Venue.new()
+	add_child(venue)
+	venue.build(place)
+	var l: Dictionary = venue.light
+	env.background_color = l.sky
+	env.ambient_light_color = l.ambient
+	env.ambient_light_energy = l.ambient_energy
+	env.fog_enabled = l.has("fog")
+	if l.has("fog"):
+		env.fog_light_color = l.fog
+		env.fog_mode = Environment.FOG_MODE_DEPTH
+		env.fog_depth_begin = 7.0
+		env.fog_depth_end = 20.0
+	sun.light_color = l.sun
+	sun.light_energy = l.sun_energy
+	sun.rotation_degrees = l.angle
+	if opts.has("check"):
+		print("%s: built in %d ms" % [place, Time.get_ticks_msec() - began])
 
 func _flat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = 1
 	return m
-
-func _box(size: Vector3, at: Vector3, mat: Material, _floor := false) -> void:
-	var mi := MeshInstance3D.new()
-	var b := BoxMesh.new()
-	b.size = size
-	mi.mesh = b
-	mi.material_override = mat
-	mi.position = at
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
 
 ## As on checkers: a square for a boy, a disc for a girl, with a nose to show
 ## the facing, in the couple's colour, with its number.
@@ -309,7 +307,7 @@ func _marker(d: Motion.Dancer) -> Node3D:
 	l.modulate = Color.WHITE
 	l.outline_modulate = color.darkened(0.5)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position.y = 0.88 if cast == "people" else 1.18
+	l.position.y = Casts.ALL[cast].label
 	n.add_child(l)
 	return n
 
@@ -343,6 +341,7 @@ func _build_ui() -> void:
 	sv.msaa_3d = Viewport.MSAA_2X
 	inset.add_child(sv)
 	top_camera = Camera3D.new()
+	top_camera.cull_mask = ~Venue.OVERHEAD
 	var top := top_camera
 	top.projection = Camera3D.PROJECTION_ORTHOGONAL
 	top.size = 3.9
@@ -380,6 +379,15 @@ func _build_ui() -> void:
 		_cast_square()
 		_recast())
 	bar.add_child(who)
+	var where := OptionButton.new()
+	for v in Venue.KINDS:
+		where.add_item(Venue.KINDS[v])
+	where.selected = Venue.KINDS.keys().find(place)
+	where.item_selected.connect(func(i):
+		place = Venue.KINDS.keys()[i]
+		load_venue()
+		_pose())
+	bar.add_child(where)
 	for i in 4:  # the couples' colours
 		var p := ColorPickerButton.new()
 		p.custom_minimum_size.x = 36
