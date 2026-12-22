@@ -102,6 +102,10 @@ impl Shared {
     pub fn restart(&self) {
         self.restart.store(true, Relaxed);
     }
+
+    pub(crate) fn take_restart(&self) -> bool {
+        self.restart.swap(false, Relaxed)
+    }
 }
 
 pub struct Sequencer {
@@ -221,7 +225,7 @@ impl Sequencer {
     pub fn render(&mut self, out: &mut [f32]) {
         let start = Instant::now();
         self.watch_lag(start);
-        if self.shared.restart.swap(false, Relaxed) {
+        if self.shared.take_restart() {
             self.synth.all_sounds_off();
             self.loops_beats += self.song_beat();
             self.rebase(0.0);

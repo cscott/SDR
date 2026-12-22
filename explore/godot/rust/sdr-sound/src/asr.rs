@@ -55,6 +55,21 @@ pub trait Recognizer {
     fn finish(&mut self) -> Update;
 }
 
+/// Hears nothing: for recording, and trying the sound, without a model.
+pub struct Deaf;
+
+impl Recognizer for Deaf {
+    fn name(&self) -> String {
+        "no recognizer".into()
+    }
+    fn accept(&mut self, _audio: &[f32]) -> Update {
+        Update::None
+    }
+    fn finish(&mut self) -> Update {
+        Update::None
+    }
+}
+
 /// Vosk's JSON: `{"text": .., "result": [words]}`, or with
 /// alternatives, `{"alternatives": [{"text": .., "confidence": ..,
 /// "result": [words]}, ..]}`.  A word is `{"word", "start", "end"}`,

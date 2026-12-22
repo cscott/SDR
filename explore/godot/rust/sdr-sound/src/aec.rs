@@ -8,6 +8,8 @@
 //! Cancellers are not `Send` (the `aec3` pipeline is built on `Rc`):
 //! create one on the thread that will use it.
 
+pub mod kalman;
+
 pub const RATE: u32 = 16_000;
 pub const FRAME: usize = 160;
 
@@ -25,7 +27,7 @@ pub trait EchoCanceller {
 
 /// Every canceller this build has, by name.
 pub fn names() -> Vec<&'static str> {
-    let mut v = vec!["none"];
+    let mut v = vec!["none", "kalman"];
     if cfg!(feature = "aec3") {
         v.extend(["aec3", "aec3-ns", "aec3-linear"]);
     }
@@ -35,6 +37,7 @@ pub fn names() -> Vec<&'static str> {
 pub fn create(name: &str) -> Option<Box<dyn EchoCanceller>> {
     match name {
         "none" => Some(Box::new(Bypass)),
+        "kalman" => Some(Box::new(kalman::Kalman::new(kalman::Tuning::from_env()))),
         #[cfg(feature = "aec3")]
         "aec3" | "aec3-ns" | "aec3-linear" => {
             let name = names().into_iter().find(|n| *n == name)?;

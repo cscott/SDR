@@ -53,7 +53,7 @@ const STEP: usize = 128;
 const FADE: i64 = 1024;
 
 pub struct Player {
-    track: Track,
+    track: Arc<Track>,
     map: BeatMap,
     keep: Keep,
     shared: Arc<Shared>,
@@ -76,7 +76,8 @@ pub struct Player {
 }
 
 impl Player {
-    pub fn new(track: Track, map: BeatMap, keep: Keep) -> Player {
+    pub fn new(track: impl Into<Arc<Track>>, map: BeatMap, keep: Keep) -> Player {
+        let track = track.into();
         let rate = track.rate as f64;
         let shared = Arc::new(Shared::default());
         shared.set_bpm(map.bpm());
@@ -124,7 +125,7 @@ impl Player {
     }
 
     /// The first frame rendered from here on is this many seconds into the
-    /// recording.  Not for the audio thread.
+    /// recording.  It takes a few ms, so there may be a hitch.
     pub fn start_at(&mut self, seconds: f64) {
         let heard = seconds * self.track.rate as f64;
         let speed = self.speed_at(heard);
@@ -154,6 +155,11 @@ impl Player {
             self.advance(&mut waste[..2 * n], self.frame as i64 - left as i64);
             left -= n;
         }
+    }
+
+    /// The same by beat, counted through the repeats as the clock does.
+    pub fn start_at_beat(&mut self, beat: f64) {
+        self.start_at(self.frame_of(beat) / self.track.rate as f64);
     }
 
     // ---- Unrolling repeats
@@ -286,6 +292,9 @@ impl Player {
     /// locks; no allocation, once running.
     pub fn render(&mut self, out: &mut [f32]) {
         let start = Instant::now();
+        if self.shared.take_restart() {
+            self.start_at(0.0);
+        }
         let frames = out.len() / 2;
         let at = self.frame as i64;
         let beat = self.beat_of(self.heard(at));

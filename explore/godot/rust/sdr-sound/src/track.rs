@@ -37,11 +37,16 @@ impl Track {
 
     /// An Ogg Vorbis, MP3, FLAC or WAV file, at `rate`.
     pub fn load(path: &Path, rate: u32) -> R<Track> {
+        Track::decode(std::fs::read(path)?, path.extension().and_then(|e| e.to_str()), rate)
+    }
+
+    /// The same, from memory.  `extension` is a hint.
+    pub fn decode(file: Vec<u8>, extension: Option<&str>, rate: u32) -> R<Track> {
         let mut hint = Hint::new();
-        if let Some(e) = path.extension().and_then(|e| e.to_str()) {
+        if let Some(e) = extension {
             hint.with_extension(e);
         }
-        let source = MediaSourceStream::new(Box::new(std::fs::File::open(path)?), Default::default());
+        let source = MediaSourceStream::new(Box::new(std::io::Cursor::new(file)), Default::default());
         let gapless = FormatOptions { enable_gapless: true, ..Default::default() };
         let mut format = symphonia::default::get_probe()
             .format(&hint, source, &gapless, &MetadataOptions::default())?
@@ -104,7 +109,11 @@ pub struct BeatMap {
 
 impl BeatMap {
     pub fn load(path: &Path) -> R<BeatMap> {
-        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+        BeatMap::parse(&std::fs::read_to_string(path)?)
+    }
+
+    pub fn parse(json: &str) -> R<BeatMap> {
+        let v: serde_json::Value = serde_json::from_str(json)?;
         let int = |k: &str| v[k].as_u64().ok_or(format!("no {k} in the beat map"));
         let map = BeatMap {
             times: v["beats"].as_array().ok_or("no beats in the beat map")?.iter().filter_map(|b| b.as_f64()).collect(),

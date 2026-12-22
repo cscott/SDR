@@ -9,12 +9,21 @@ license.workspace = true
 midly = { version = "0.5", default-features = false, features = ["std"] }
 rustysynth = "1.3"
 rustfst = "1.3"
+rustfft = "6"
 aec3 = { version = "0.4", optional = true }
 libloading = { version = "0.9", optional = true }
 rtrb = "0.3"
 serde_json = "1"
 hound = "3.5"
 symphonia = { version = "0.5", default-features = false, features = ["ogg", "vorbis", "mp3", "flac", "wav", "pcm"] }
+
+# Desktop sound, for `io`.  Needs libasound2-dev on Linux.
+cpal = { version = "0.18", optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# AAudio, for `io`: Android 8 (API 26) or later; 28 for input presets.
+ndk = { version = "0.9", default-features = false, features = ["audio", "api-level-28"] }
+libc = "0.2"
 
 [build-dependencies]
 cc = "1"
@@ -24,3 +33,8 @@ default = ["vosk", "aec3"]
 # Vosk is loaded at run time (libvosk.so / vosk.dll / libvosk.dylib), so a
 # build with this feature still runs where the library is missing.
 vosk = ["dep:libloading"]
+cpal = ["dep:cpal"]
+
+[[bin]]
+name = "sdr-io"
+required-features = ["cpal"]

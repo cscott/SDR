@@ -6,6 +6,7 @@
 pub mod aec;
 pub mod asr;
 pub mod grammar;
+pub mod io;
 pub mod pipeline;
 pub mod player;
 pub mod recording;
