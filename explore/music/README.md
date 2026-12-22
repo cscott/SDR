@@ -59,7 +59,8 @@ The recordings:
   no better by this measure.
 - A tempo change is heard about a tenth of a second after it is asked for.  The clock
   allows for that.
-- A track is decoded whole: about 1 s here, and 10 MB a minute.
+- A track is decoded whole, 10 MB a minute: 0.4 s here, but 3.3 s if it must be
+  converted from 44.1 to 48 kHz.  Convert it beforehand, or stream it, for a phone.
 
 ## Not done
 
