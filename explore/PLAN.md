@@ -78,6 +78,7 @@ Also in parallel, independent of all of them: a prototype of the
 dancing animation in Godot, played from timelines exported from the
 Java engine.  Handoff:
 [`handoff/animation-prototype.md`](handoff/animation-prototype.md).
+Round one is done (2026-12-22): [`anim-proto/README.md`](anim-proto/README.md).
 
 ## Part 3: the sound crate's own I/O, and echo cancelling
 

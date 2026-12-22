@@ -1,0 +1,5 @@
+.godot/
+*.import
+*.avi
+# extracted from the .gltf files by the importer
+assets/quaternius/*_Atlas_Monsters.png

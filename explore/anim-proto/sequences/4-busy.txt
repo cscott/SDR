@@ -1,0 +1,13 @@
+# Tight and busy, from the transcript test plus-calls-1
+program=PLUS
+heads square thru ; touch
+acey deucey
+extend
+acey deucey
+extend
+swing thru ; girls trade ; pass thru
+chase left
+follow your neighbor and spread
+linear cycle
+pass the ocean ; swing thru once and a half
+right and left grand ; promenade home

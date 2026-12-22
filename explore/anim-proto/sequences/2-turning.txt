@@ -1,0 +1,8 @@
+# Turning in place and side steps
+program=PLUS
+heads lead left
+trade and roll
+half sashay
+trade
+roll away
+face in

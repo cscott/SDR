@@ -1,5 +1,12 @@
 # Handoff: a prototype of the dancing animation (Godot)
 
+**Round one is built (2026-12-22): see
+[`../anim-proto/README.md`](../anim-proto/README.md).**  It departs from
+this brief in places: Kenney's Mini Characters are the main cast, not
+blobs; all motion is procedural, with no walk cycles; and Kenney's
+characters have no knees or elbows, so the "hybrid" below doesn't apply to
+them.  Still open: frame rate on the Pixel, and Scott's verdict.
+
 For an agent starting cold.  [`../PLAN.md`](../PLAN.md) has the
 context; this part stands alone.  **Goal:** see whether cartoony 3D
 dancers that bounce to the beat and take steps read well, and feel
