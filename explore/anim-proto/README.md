@@ -36,7 +36,7 @@ settings; `--play` skips the settings screen.  When filming,
 
 ```sh
 GODOT=/path/to/godot ./android.sh          # makes build/sdr-dancers.apk (31 MB, arm64)
-adb install -r build/sdr-dancers.apk       # or copy it to the phone and open it
+adb install -r build/sdr-dancers.apk       # or save it to Google Drive, and install from there
 ```
 
 The top of `android.sh` says what it needs: Godot 4.6.1, its Android template,
@@ -197,9 +197,11 @@ picture, which shows more of the place and less empty floor.
 | Planted feet drift, worst | 111 mm | under 1 mm | 0 |
 | Closest two bodies come | 373 mm | 373 mm | 373 mm |
 
-In the filmed sound the clicks are within 2 ms of the beat.  Frame rates on
-a real GPU and on the Pixel have **not** been measured: this was made on a
-machine without a GPU, and filmed offline.
+In the filmed sound the clicks are within 2 ms of the beat.  On
+Scott's phone (2026-12-22, version 0.1) every venue runs at 60 frames a second, the slowest
+frame 17 ms.  That is the screen's own rate, so it says the demo keeps up, not
+how much time is left over, and nothing else was running: no microphone, speech
+recognition or synthesizer.
 
 ## The characters
 
@@ -259,9 +261,9 @@ beats), which cuts corners slightly.
 
 ## Next
 
-- On the Pixel: frame rate, and the feel of the controls under a thumb.  The
-  APK builds, and the files in it pass `live_test.gd` on Linux, but it has not run on
-  a phone.  (`live_test.gd` has clicked them all with a mouse.)
+- On the phone, the same with music, echo cancelling and speech recognition at once, as
+  in `../godot`: frame rate, underruns, and how late a call is heard.  Show the time
+  spent on each frame too, not only the rate, to see what is left over.  (`live_test.gd` has clicked them all with a mouse.)
 - The kind of hold (forearm, handshake, swing), which the engine doesn't say.
 - Elbows for Kenney's characters, if swings look too stiff.
 - Bows, claps and twirls on top.
