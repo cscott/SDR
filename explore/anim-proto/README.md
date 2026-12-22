@@ -263,7 +263,7 @@ beats), which cuts corners slightly.
 
 - On the phone, the same with music, echo cancelling and speech recognition at once, as
   in `../godot`: frame rate, underruns, and how late a call is heard.  Show the time
-  spent on each frame too, not only the rate, to see what is left over.  (`live_test.gd` has clicked them all with a mouse.)
+  spent on each frame too, not only the rate, to see what is left over.
 - The kind of hold (forearm, handshake, swing), which the engine doesn't say.
 - Elbows for Kenney's characters, if swings look too stiff.
 - Bows, claps and twirls on top.
