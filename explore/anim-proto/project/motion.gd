@@ -7,18 +7,17 @@ extends RefCounted
 ## engine y -> -Z.  Angles are radians clockwise from north, as in the engine.
 
 ## Metres per engine unit.  Dancers stand 2 units apart.
-const UNIT := 0.34
+const UNIT := 0.38
 ## Bodies closer than this (in units) are pushed apart.
-const MIN_GAP := 1.35
+const MIN_GAP := 1.1
 ## A dancer covering more units than this in a beat takes two steps in it.
-const LONG_STEP := 1.25
+const LONG_STEP := 1.15
 ## ... or turning by more than this (radians).
 const LONG_TURN := 2.2
 ## The part of a step's time the foot is in the air: walking, and hurrying
 ## (over 1, both feet are off the floor for a moment).
 const AIR := 0.85
 const AIR_FAST := 1.1
-const HOLD_RANGE := 2.45   # units
 const HOLD_RAMP := 0.45    # beats
 enum { LEFT, RIGHT }
 
@@ -31,9 +30,9 @@ class Step:
 class Hold:
 	var start: float
 	var end: float
-	var partner: int       # another dancer, or -1 for a star
+	var partner: int
 	var partner_hand: int
-	var center: PackedVector2Array  # star only: where, from `start`, per sample
+	var star: bool         # two such holds cross
 
 class Dancer:
 	var id: String
@@ -78,7 +77,7 @@ func _init(path: String, half_stance := 0.075) -> void:
 		_separate()
 	for d in dancers:
 		_plan_steps(d)
-	_find_holds(g.segments)
+	_find_holds(g.hands)
 
 # ---- Sampling
 
@@ -227,90 +226,42 @@ func foot(d: Dancer, which: int, t: float) -> Dictionary:
 
 # ---- Hands
 
-func _find_holds(segments: Array) -> void:
+## From the engine: for each sample, whom each hand holds (dancer * 2, plus 1
+## for the right hand), or -1.
+func _find_holds(hands: Dictionary) -> void:
 	var n := dancers[0].pos.size()
-	var index := {}
 	for i in dancers.size():
-		index[dancers[i].id] = i
-	# who turns about the centre of four, when
-	var four: Array = []
-	for i in dancers.size():
-		var row := PackedByteArray()
-		row.resize(n)
-		four.append(row)
-	for s in segments:
-		if s.rotation == "FOUR_DANCERS" or s.rotation == "SQUARE_CENTER":
-			for k in range(ceili(s.start * rate),
-					mini(n, floori((s.start + s.duration) * rate) + 1)):
-				four[index[s.dancer]][k] = 1
-	# raw[dancer][hand][sample] = partner * 2 + partner's hand, -1, or STAR
-	const STAR := 1000
-	var raw: Array = []
-	var centers := PackedVector2Array()
-	centers.resize(n)
-	for i in dancers.size():
-		var l := PackedInt32Array()
-		l.resize(n)
-		l.fill(-1)
-		raw.append([l, l.duplicate()])
-	for k in n:
-		var ring: Array = []
-		var c := Vector2.ZERO
-		for i in dancers.size():
-			if four[i][k]:
-				ring.append(i)
-				c += dancers[i].pos[k]
-		if ring.size() == 4:
-			c /= 4
-			centers[k] = c
-			for i in ring:
-				var d := dancers[i]
-				var to := c - d.pos[k]
-				if to.length() > 1.9 * UNIT:
-					continue
-				for h in [LEFT, RIGHT]:
-					if to.normalized().dot(side(d.yaw[k], h)) > 0.6:
-						raw[i][h][k] = STAR
-		# Beside each other: inside hands.  Nearest pairs first.
-		var pairs: Array = []
-		for a in dancers.size():
-			for b in range(a + 1, dancers.size()):
-				var ab := dancers[b].pos[k] - dancers[a].pos[k]
-				if ab.length() > HOLD_RANGE * UNIT:
-					continue
-				for ha in [LEFT, RIGHT]:
-					for hb in [LEFT, RIGHT]:
-						var u := ab.normalized()
-						if u.dot(side(dancers[a].yaw[k], ha)) > 0.75 \
-								and -u.dot(side(dancers[b].yaw[k], hb)) > 0.75:
-							pairs.append([ab.length(), a, ha, b, hb])
-		pairs.sort_custom(func(x, y): return x[0] < y[0])
-		for p in pairs:
-			if raw[p[1]][p[2]][k] == -1 and raw[p[3]][p[4]][k] == -1:
-				raw[p[1]][p[2]][k] = p[3] * 2 + p[4]
-				raw[p[3]][p[4]][k] = p[1] * 2 + p[2]
-	for i in dancers.size():
+		var row: Array = hands[dancers[i].id]
+		n = mini(n, row.size())
 		for h in [LEFT, RIGHT]:
-			var row: PackedInt32Array = raw[i][h]
 			var k := 0
 			while k < n:
-				var v := row[k]
+				var v := int(row[k][h])
 				var j := k
-				while j < n and row[j] == v:
+				while j < n and int(row[j][h]) == v:
 					j += 1
-				# Too short to take hands?
-				if v != -1 and j - k >= 0.6 * rate:
+				if v >= 0:
 					var o := Hold.new()
 					o.start = float(k) / rate if k > 0 else -100.0
 					o.end = float(j - 1) / rate if j < n else beats + 100
-					if v == STAR:
-						o.partner = -1
-						o.center = centers
-					else:
-						o.partner = v / 2
-						o.partner_hand = v % 2
+					o.partner = v / 2
+					o.partner_hand = v % 2
+					var m := (k + j - 1) / 2
+					o.star = _crossed(hands, i, o.partner, m)
 					dancers[i].holds[h].append(o)
 				k = j
+
+## Do two others join hands in the same place?  Then it is a star.
+func _crossed(hands: Dictionary, a: int, b: int, k: int) -> bool:
+	var c := (dancers[a].pos[k] + dancers[b].pos[k]) / 2
+	for i in dancers.size():
+		if i == a or i == b:
+			continue
+		for h in 2:
+			var v := int(hands[dancers[i].id][k][h])
+			if v >= 0 and ((dancers[i].pos[k] + dancers[v / 2].pos[k]) / 2).distance_to(c) < 0.25 * UNIT:
+				return true
+	return false
 
 ## How strongly each hold of this hand applies: [[weight, Hold], ...]
 func holds(d: Dancer, hand: int, t: float) -> Array:
@@ -321,11 +272,6 @@ func holds(d: Dancer, hand: int, t: float) -> Array:
 		if w > 0:
 			r.append([w, o])
 	return r
-
-func star_center(o: Hold, t: float) -> Vector2:
-	var k := clampi(roundi(clampf(t, o.start, o.end) * rate), 0,
-		o.center.size() - 1)
-	return o.center[k]
 
 func call_at(t: float) -> String:
 	for c in calls:

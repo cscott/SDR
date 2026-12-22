@@ -32,6 +32,8 @@ public class ExportTimeline {
         Map<Dancer, List<DancerBezierPath>> paths = new LinkedHashMap<>();
         for (Dancer d : dancers) paths.put(d, new ArrayList<>());
         List<String> callJson = new ArrayList<>(), segJson = new ArrayList<>();
+        Map<Dancer, List<int[]>> hands = new LinkedHashMap<>();
+        for (Dancer d : dancers) hands.put(d, new ArrayList<>());
         Fraction offset = Fraction.ZERO;
         for (String call : calls) {
             try {
@@ -43,10 +45,14 @@ public class ExportTimeline {
                 System.err.println(ds.currentFormation().toStringDiagram());
                 System.exit(1);
             }
-            ds.syncDancers();
+            // The engine packs dancers as tightly as it can; this spaces
+            // them for the eye, and routes them round each other.
+            Map<Dancer, List<DancerPath>> expanded =
+                FormationExpansion.expandedMovements(ds);
+            addHands(ds, offset, dancers, hands);
             for (Dancer d : dancers) {
                 Fraction start = offset;
-                for (DancerPath dp : ds.movements(d)) {
+                for (DancerPath dp : expanded.get(d)) {
                     if (dp.time.equals(Fraction.ZERO)) continue;
                     paths.get(d).add(dp.bezier(start));
                     segJson.add(String.format(Locale.ROOT,
@@ -68,7 +74,7 @@ public class ExportTimeline {
             System.err.printf("%6.2f %s%n%s%n", offset.doubleValue(), call,
                               ds.currentFormation().toStringDiagram());
             offset = end;
-            ds = ds.cloneAndClear();
+            ds = ds.cloneAndClear(ds.currentFormation());
         }
         int n = (int) Math.ceil(offset.doubleValue() * RATE);
         try (PrintWriter pw = new PrintWriter(args[1], "UTF-8")) {
@@ -102,8 +108,43 @@ public class ExportTimeline {
                 pw.printf("%s\"%s\":[%s]", sep, id(d), sb);
                 sep = ",\n";
             }
+            // for each sample, whom the left and right hands hold: the
+            // dancer's index times 2, plus 1 for its right hand; -1 is nobody
+            pw.printf("},%n\"hands\":{%n");
+            sep = "";
+            for (Dancer d : dancers) {
+                pw.printf("%s\"%s\":[%s]", sep, id(d), String.join(",",
+                    hands.get(d).stream()
+                        .map(h -> "[" + h[0] + "," + h[1] + "]").toList()));
+                sep = ",\n";
+            }
             pw.printf("},%n\"segments\":[%n%s]}%n", String.join(",\n", segJson));
         }
+    }
+    /** Add who holds hands with whom at each sample of this call. */
+    static void addHands(DanceState ds, Fraction offset, List<Dancer> dancers,
+                         Map<Dancer, List<int[]>> hands) {
+        Fraction end = offset.add(ds.currentTime());
+        for (int i = hands.get(dancers.get(0)).size(); ; i++) {
+            Fraction t = Fraction.valueOf(i, RATE);
+            if (t.compareTo(end) > 0) break;
+            t = t.subtract(offset);
+            for (Dancer d : dancers) {
+                DanceState.DancerHands h = ds.handholds(d, t);
+                hands.get(d).add(new int[] { held(ds, d, h.left(), t, dancers),
+                                             held(ds, d, h.right(), t, dancers) });
+            }
+        }
+    }
+    static int held(DanceState ds, Dancer d, Dancer other, Fraction t,
+                    List<Dancer> dancers) {
+        if (other == null) return -1;
+        // The other dancer may be in the middle of a path that ends without
+        // this hold, and so not agree; then it isn't one.
+        DanceState.DancerHands h = ds.handholds(other, t);
+        if (d.equals(h.left())) return dancers.indexOf(other) * 2;
+        if (d.equals(h.right())) return dancers.indexOf(other) * 2 + 1;
+        return -1;
     }
     static String id(Dancer d) {
         StandardDancer sd = (StandardDancer) d;

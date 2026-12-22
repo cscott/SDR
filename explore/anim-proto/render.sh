@@ -1,7 +1,7 @@
 #!/bin/bash
 # Film a sequence with Godot's Movie Maker, frame by frame, so the video is
 # smooth however slow the machine:
-#   GODOT=/path/to/godot ./render.sh 1 kenney out.mp4 [more arguments]
+#   GODOT=/path/to/godot ./render.sh 1 people out.mp4 [more arguments]
 # Needs ffmpeg, and xvfb-run if there is no display.
 set -e
 seq=$1 cast=$2 out=$(realpath "$3"); shift 3

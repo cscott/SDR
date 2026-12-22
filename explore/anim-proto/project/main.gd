@@ -5,20 +5,17 @@ extends Node3D
 const SEQUENCES := ["1-walking", "2-turning", "3-hands", "4-busy"]
 const BPM := 120.0
 const LEAD_IN := 4.0  # beats before the first call, and after the last
-const COLORS := [Color("e4572e"), Color("3a86d8"), Color("f2b134"), Color("4caf6d")]
-const CASTS := {
-	kenney = {boys = ["male-a", "male-b", "male-d", "male-e"],
-		girls = ["female-b", "female-c", "female-d", "female-e"]},
-	big = {boys = ["Yeti", "Frog", "Cactoro", "Monkroose"],
-		girls = ["Bunny", "Dino", "Alien", "Birb"]},
-}
 
 var motion: Motion
 var dancers: Array = []
 var markers: Array = []
 var stage: Node3D
 var sequence := 0
-var cast := "kenney"
+var cast := "people"
+var hard := false      # strangers, and no help from the markers
+var mix := 0           # which couples (0: the first four)
+var square: Array = [] # the four couples, numbered from 0
+var pickers: Array = []
 var view := 0
 var opts := {}
 
@@ -42,8 +39,10 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	cast = opts.get("cast", "kenney")
-	movie = opts.has("movie") or opts.has("shot")
+	cast = opts.get("cast", "people")
+	hard = opts.has("hard")
+	mix = int(opts.get("mix", "1" if hard else "0"))
+	movie = opts.has("movie") or opts.has("shot") or opts.has("parade")
 	fps = float(opts.get("fps", "60"))
 	debug = opts.has("debug")
 	for i in SEQUENCES.size():
@@ -51,6 +50,7 @@ func _ready() -> void:
 			sequence = i
 	_build_hall()
 	_build_ui()
+	_cast_square()
 	player = AudioStreamPlayer.new()
 	add_child(player)
 	load_sequence()
@@ -60,6 +60,8 @@ func _ready() -> void:
 		get_tree().quit()
 	elif opts.has("shot"):
 		_shots()
+	elif opts.has("parade"):
+		_parade()
 
 func load_sequence() -> void:
 	if stage:
@@ -67,19 +69,20 @@ func load_sequence() -> void:
 	stage = Node3D.new()
 	add_child(stage)
 	motion = Motion.new("res://data/%s.json" % SEQUENCES[sequence],
-		0.078 if cast == "kenney" else 0.085)
+		Casts.ALL[cast].stance)
 	dancers = []
 	markers = []
 	for i in motion.dancers.size():
 		var d: Motion.Dancer = motion.dancers[i]
-		var who: String = CASTS[cast]["boys" if d.boy else "girls"][d.couple - 1]
-		var path := ("res://assets/kenney/character-%s.glb" if cast == "kenney"
-			else "res://assets/quaternius/%s.gltf") % who
-		var a := AnimDancer.new()
+		var couple: Dictionary = square[d.couple - 1]
+		var who: Dictionary = couple.boy if d.boy else couple.girl
+		var a: AnimDancer = Casts.ALL[cast].rig.new()
 		stage.add_child(a)
-		a.setup(motion, i, load(path), dancers)
+		a.setup(motion, i, load(Casts.ALL[cast].path % who.model), dancers,
+			cast, who, couple)
 		dancers.append(a)
-		markers.append(_marker(d))
+		if not hard:
+			markers.append(_marker(d))
 	debug_mesh = MeshInstance3D.new()
 	debug_mesh.mesh = ImmediateMesh.new()
 	stage.add_child(debug_mesh)
@@ -89,6 +92,27 @@ func load_sequence() -> void:
 	player.stream = _band(motion.beats)
 	player.play()
 	player.stream_paused = not playing
+	_pose()
+
+func _cast_square() -> void:
+	square = Casts.pick_strangers(cast, mix) if hard else Casts.pick_couples(cast, mix)
+	square = square.duplicate(true)
+	if opts.has("colors"):
+		var given: PackedStringArray = opts.colors.split(",")
+		for i in mini(4, given.size()):
+			square[i].color = Color(given[i])
+	for i in pickers.size():
+		pickers[i].color = square[i].color
+		pickers[i].tooltip_text = "Couple %d: %s" % [i + 1, square[i].name]
+		pickers[i].disabled = hard
+
+## New dancers or colours, at the same point in the dance.
+func _recast() -> void:
+	var b := beat
+	load_sequence()
+	beat = b
+	if playing:
+		player.seek((b + LEAD_IN) * 60 / BPM)
 	_pose()
 
 # ---- Clock
@@ -105,7 +129,7 @@ func _now() -> float:
 	return s * BPM / 60 - LEAD_IN
 
 func _process(_dt: float) -> void:
-	if opts.has("shot"):
+	if opts.has("shot") or opts.has("parade"):
 		return
 	beat = _now()
 	if movie:
@@ -124,6 +148,8 @@ func _pose() -> void:
 	for i in dancers.size():
 		var a: AnimDancer = dancers[i]
 		a.pose(beat)
+		if hard:
+			continue
 		var m: Node3D = markers[i]
 		m.position = Vector3(a.position.x, 0.002, a.position.z)
 		m.rotation.y = a.rotation.y
@@ -219,7 +245,7 @@ func _build_hall() -> void:
 		tri.size = Vector3(0.18, 0.2, 0.01)
 		var mi := MeshInstance3D.new()
 		mi.mesh = tri
-		mi.material_override = _flat(COLORS[i % 4])
+		mi.material_override = _flat([Color("e0403a"), Color("3f7fd0"), Color("e8b52c"), Color("3fa34d")][i % 4])
 		mi.position = Vector3(x, 1.15 - 0.12 * sin(PI * fmod(i, 9) / 8.0), -3.44)
 		mi.rotation.z = PI
 		add_child(mi)
@@ -249,7 +275,8 @@ func _box(size: Vector3, at: Vector3, mat: Material, _floor := false) -> void:
 func _marker(d: Motion.Dancer) -> Node3D:
 	var n := Node3D.new()
 	stage.add_child(n)
-	var mat := _flat(COLORS[d.couple - 1])
+	var color: Color = square[d.couple - 1].color
+	var mat := _flat(color)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mi := MeshInstance3D.new()
 	if d.boy:
@@ -280,9 +307,9 @@ func _marker(d: Motion.Dancer) -> Node3D:
 	l.pixel_size = 0.0022
 	l.outline_size = 16
 	l.modulate = Color.WHITE
-	l.outline_modulate = COLORS[d.couple - 1].darkened(0.45)
+	l.outline_modulate = color.darkened(0.5)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.position.y = 0.86 if cast == "kenney" else 1.0
+	l.position.y = 0.88 if cast == "people" else 1.18
 	n.add_child(l)
 	return n
 
@@ -345,10 +372,31 @@ func _build_ui() -> void:
 	pick.item_selected.connect(func(i): sequence = i; load_sequence())
 	bar.add_child(pick)
 	var who := OptionButton.new()
-	for c in CASTS:
-		who.add_item(c)
-	who.item_selected.connect(func(i): cast = CASTS.keys()[i]; load_sequence())
+	for c in Casts.ALL:
+		who.add_item(Casts.ALL[c].title)
+	who.selected = Casts.ALL.keys().find(cast)
+	who.item_selected.connect(func(i):
+		cast = Casts.ALL.keys()[i]
+		_cast_square()
+		_recast())
 	bar.add_child(who)
+	for i in 4:  # the couples' colours
+		var p := ColorPickerButton.new()
+		p.custom_minimum_size.x = 36
+		p.edit_alpha = false
+		p.popup_closed.connect(func(): square[i].color = p.color; _recast())
+		pickers.append(p)
+		bar.add_child(p)
+	_button(bar, "New couples", func(): mix += 1; _cast_square(); _recast())
+	var h := CheckButton.new()
+	h.text = "Hard"
+	h.button_pressed = hard
+	h.toggled.connect(func(on):
+		hard = on
+		mix = maxi(mix, 1) if on else mix
+		_cast_square()
+		_recast())
+	bar.add_child(h)
 	_button(bar, "Play / pause", func():
 		playing = not playing
 		if playing:
@@ -515,6 +563,38 @@ func _check() -> void:
 		gap / maxi(gap_n, 1) * 1000, gap_max * 1000])
 	print("  bodies never closer than %.0f mm (beat %.1f); near collisions separated: %s" % [
 		near * 1000, near_at, motion.separated])
+
+## --parade: every couple of the cast in a row, to look them over.
+func _parade() -> void:
+	var all: Array = Casts.ALL[cast].couples
+	for n in range(0, all.size(), 4):
+		square = []
+		for i in 4:
+			square.append(all[(n + i) % all.size()])
+		load_sequence()
+		beat = -2
+		for i in 8:
+			var d: Motion.Dancer = motion.dancers[i]
+			var x := (d.couple - 2.5) * 0.98 + (-0.22 if d.boy else 0.22)
+			for k in d.pos.size():
+				d.pos[k] = Vector2(x, 0.4)
+				d.yaw[k] = PI
+			for f in 2:
+				var s: Motion.Step = d.steps[f][0]
+				s.pos = d.pos[0] + Motion.side(PI, f) * motion.stance
+				s.yaw = PI
+				d.steps[f] = [s]
+				d.holds[f] = []
+		_pose()
+		camera.fov = 24
+		camera.position = Vector3(0, 0.85, 5.6)
+		camera.look_at(Vector3(0, 0.36, 0.4))
+		caption.text = "   ".join(square.map(func(c): return c.name))
+		for i in 3:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(
+			opts.get("out", "/tmp") + "/parade-%s-%d.png" % [cast, n / 4])
+	get_tree().quit()
 
 ## --shot=beat,beat,...: a still of each, to shot-<beat>.png
 func _shots() -> void:

@@ -80,6 +80,13 @@ Java engine.  Handoff:
 [`handoff/animation-prototype.md`](handoff/animation-prototype.md).
 Round one is done (2026-12-22): [`anim-proto/README.md`](anim-proto/README.md).
 
+Settled there with Scott (2026-12-22):
+- The player chooses people or monsters.  They share all but the limbs' code.
+- Squares are filled with *couples* from a repertoire, who match in ways that
+  differ from couple to couple.  By default the markers under the dancers show.
+- Hard mode: dancers picked one by one, who don't match, and no markers.
+- Two steps in a beat where the choreography needs it, and the bounce, stay.
+
 ## Part 3: the sound crate's own I/O, and echo cancelling
 
 Work in `explore/godot/rust/sdr-sound` as before.  Part 2 changes
