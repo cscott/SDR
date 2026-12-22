@@ -130,13 +130,13 @@ def find_start(C, form):
 
 
 def clicks(y, beats, first, form):
-    y = .6 * y / (np.abs(y).max() + 1e-9)
-    t = np.arange(int(.03 * RATE)) / RATE
+    y = .2 * y / (np.abs(y).max() + 1e-9)  # well down, or its own beat hides them
+    t = np.arange(int(.08 * RATE)) / RATE
     for i, b in enumerate(beats):
         k = i - first
-        hz, g = (2400, .7) if k >= 0 and k % form == 0 else (1500, .5) if k >= 0 and k % 8 == 0 else (900, .3)
+        hz, g = (2800, .8) if k >= 0 and k % form == 0 else (1800, .65) if k >= 0 and k % 8 == 0 else (1100, .5)
         a = int(b * RATE)
-        w = g * np.sin(2 * np.pi * hz * t) * np.exp(-t * 150)
+        w = g * np.sin(2 * np.pi * hz * t) * np.exp(-t * 45)
         y[a:a + len(w)] += w[:len(y) - a]
     return y
 

@@ -85,19 +85,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         1000.0 * block as f64 / rate as f64
     );
     if flag("--clicks") {
+        // The music well down, or its own beat hides them.
+        out.iter_mut().for_each(|o| *o *= 0.3);
         for (b, at) in &beats {
             let (hz, gain) = match b.rem_euclid(form) {
-                0 => (2400.0, 0.6),
-                k if k % 8 == 0 => (1500.0, 0.45),
-                _ => (900.0, 0.3),
+                0 => (2800.0, 0.8),
+                k if k % 8 == 0 => (1800.0, 0.65),
+                _ => (1100.0, 0.5),
             };
             let first = (at * rate as f64) as usize;
-            for i in 0..(rate as usize * 3 / 100) {
+            for i in 0..(rate as usize * 8 / 100) {
                 let s = i as f32 / rate as f32;
-                let x = gain * (std::f32::consts::TAU * hz * s).sin() * (-150.0 * s).exp();
+                let x = gain * (std::f32::consts::TAU * hz * s).sin() * (-45.0 * s).exp();
                 for c in 0..2 {
                     if let Some(o) = out.get_mut(2 * (first + i) + c) {
-                        *o = 0.8 * *o + x;
+                        *o += x;
                     }
                 }
             }
